@@ -1,0 +1,250 @@
+package com.gymlog.app.data.core
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.put
+import org.junit.Assert.assertEquals
+import org.junit.Assert.fail
+import org.junit.Test
+import java.io.File
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlin.math.abs
+import kotlin.math.max
+
+/**
+ * The Kotlin port against what the web page's own code computed for the fictional fixtures
+ * (golden/expected.json, made by 运动/core-tests/golden.mjs in Europe/Rome). Numbers must agree to
+ * 1e-9 (relative), text exactly. When the page's rules change, regenerate expected.json and this
+ * test says what to port.
+ */
+class CoreGoldenTest {
+    private val golden = Json.parseToJsonElement(File("src/test/resources/golden/expected.json").readText()).jsonObject
+    private val zone = ZoneId.of(golden.getValue("timezone").jsonPrimitive.content)
+
+    // ---------------------------------------------------------------- fixture -> page data
+
+    private fun JsonObject.d(k: String) = (this[k] as? JsonPrimitive)?.doubleOrNull
+    private fun JsonObject.s(k: String) = (this[k] as? JsonPrimitive)?.contentOrNull
+    private fun JsonObject.list(k: String) = (this[k] as? JsonArray)?.map { it.jsonObject } ?: emptyList()
+    private fun date(s: String?) = LocalDate.parse(s!!)
+
+    private fun source(fx: JsonObject): CoreSource {
+        val p = fx.getValue("profile").jsonObject
+        return CoreSource(
+            workouts = fx.list("workouts").map { w ->
+                CoreWorkout(
+                    date = date(w.s("date")),
+                    title = w.s("title"),
+                    exercises = w.list("exercises").map { e ->
+                        CoreExercise(e.s("name") ?: "", e.s("group"), e.list("sets").map { CoreSet(it.d("w"), it.d("r"), it.d("rpe")) })
+                    },
+                    cardio = w.list("cardio").map { CoreCardio(it.s("type"), it.d("min"), it.d("speed"), it.d("km"), it.d("incline"), it.d("hr"), it.d("kcal")) },
+                    duration = w.d("duration"),
+                    rpe = w.d("rpe"),
+                    createdAt = (w["createdAt"] as? JsonPrimitive)?.longOrNull,
+                )
+            },
+            body = fx.list("body").map { CoreBody(date(it.s("date")), it.d("weight"), it.d("bodyFat"), it.d("waist"), it.d("steps")) },
+            meals = fx.list("meals").map { m ->
+                CoreMealDay(date(m.s("date")), m.list("items").map {
+                    CoreFood(it.s("meal"), it.s("name"), it.s("unit"), it.d("qty"), it.d("kcal"), it.d("p"), it.d("c"), it.d("f"))
+                })
+            },
+            profile = CoreProfile(p.s("sex"), p.d("age"), p.d("height"), p.s("goal"), p.s("level"), p.d("days"), p.s("activity")),
+            today = date(fx.s("today")),
+            zone = zone,
+        )
+    }
+
+    // ---------------------------------------------------------------- results -> the page's JSON
+
+    private fun n(v: Double) = JsonPrimitive(v)
+
+    private fun json(k: CardioKcal?): JsonElement = k?.let {
+        buildJsonObject {
+            put("gross", it.gross); put("net", it.net); put("min", it.min); put("method", it.method)
+            it.own?.let { o -> put("own", o) }
+            it.assumed?.let { a -> put("assumed", a) }
+        }
+    } ?: JsonNull
+
+    private fun json(e: WorkoutEnergy) = buildJsonObject {
+        put("kcal", e.kcal)
+        put("parts", buildJsonArray {
+            e.parts.forEach { p ->
+                add(buildJsonObject { put("name", p.name); put("min", p.min); put("kcal", p.kcal); p.own?.let { put("own", it) } })
+            }
+        })
+    }
+
+    private fun json(e: DayEnergy): JsonElement = if (e.missing.isNotEmpty()) {
+        buildJsonObject { put("missing", JsonArray(e.missing.map { JsonPrimitive(it) })) }
+    } else {
+        buildJsonObject {
+            put("kg", e.kg); put("bmr", e.bmr); put("neat", e.neat); put("ex", json(e.ex)); put("total", e.total)
+            put("method", e.method); put("neatNote", e.neatNote); put("missing", JsonArray(emptyList()))
+        }
+    }
+
+    private fun json(a: AdaptiveTdee?): JsonElement =
+        a?.let { buildJsonObject { put("tdee", it.tdee); put("avgIn", it.avgIn); put("n", it.n); put("slopeWk", it.slopeWk) } } ?: JsonNull
+
+    private fun json(t: IntakeTarget) = buildJsonObject { put("lo", t.lo); put("hi", t.hi); put("clamped", t.clamped); put("wk", t.wk) }
+
+    private fun json(i: Intake) = buildJsonObject { put("kcal", i.kcal); put("p", i.p); put("c", i.c); put("f", i.f) }
+
+    // ---------------------------------------------------------------- comparison
+
+    private fun same(path: String, want: JsonElement, got: JsonElement, errors: MutableList<String>) {
+        when {
+            want is JsonObject && got is JsonObject -> (want.keys + got.keys).forEach { k ->
+                same("$path.$k", want[k] ?: JsonNull, got[k] ?: JsonNull, errors)
+            }
+            want is JsonArray && got is JsonArray -> {
+                if (want.size != got.size) errors += "$path: ${want.size} items, got ${got.size}"
+                else want.indices.forEach { same("$path[$it]", want[it], got[it], errors) }
+            }
+            want is JsonPrimitive && got is JsonPrimitive && !want.isString && !got.isString &&
+                want.doubleOrNull != null && got.doubleOrNull != null -> {
+                val a = want.doubleOrNull!!
+                val b = got.doubleOrNull!!
+                if (abs(a - b) > 1e-9 * max(1.0, abs(a))) errors += "$path: $a, got $b"
+            }
+            want is JsonPrimitive && got is JsonPrimitive && want.booleanOrNull != null && !want.isString ->
+                if (want.booleanOrNull != got.booleanOrNull) errors += "$path: $want, got $got"
+            else -> if (want != got) errors += "$path: $want, got $got"
+        }
+    }
+
+    private fun check(errors: List<String>) {
+        if (errors.isNotEmpty()) fail(errors.size.toString() + " differences:\n" + errors.take(25).joinToString("\n"))
+    }
+
+    // ---------------------------------------------------------------- the tests
+
+    private val fixtures get() = golden.getValue("fixtures").jsonArray.map { it.jsonObject }
+
+    @Test
+    fun `energy, intake and food lists match the web page for every fixture`() {
+        val errors = mutableListOf<String>()
+        for (g in fixtures) {
+            val name = g.getValue("name").jsonPrimitive.content
+            val fx = g.getValue("input").jsonObject
+            val out = g.getValue("output").jsonObject
+            val src = source(fx)
+            val today = src.today
+
+            same("$name.energyWeek", out.getValue("energyWeek"), JsonArray(src.energyWeek().map {
+                buildJsonObject { put("ds", it.ds.toString()); put("E", json(it.e)) }
+            }), errors)
+            same("$name.dayEnergyToday", out.getValue("dayEnergyToday"), json(src.dayEnergy(today)), errors)
+            same("$name.adaptiveTDEE", out.getValue("adaptiveTDEE"), json(src.adaptiveTDEE()), errors)
+            val base = src.tdeeBase()
+            same("$name.tdeeBase", out.getValue("tdeeBase"), base?.let {
+                buildJsonObject { put("avg", it.avg); put("formula", it.formula); put("ad", json(it.ad)); put("bmr", it.bmr); put("kg", it.kg) }
+            } ?: JsonNull, errors)
+            val goal = src.profile.goal
+            same("$name.intake", out.getValue("intake"), base?.let {
+                buildJsonObject {
+                    put("target", json(intakeTarget(it.avg, it.bmr, goal)))
+                    put("advice", intakeAdvice(it.avg, it.bmr, it.kg, goal))
+                }
+            } ?: JsonNull, errors)
+            same("$name.cardio", out.getValue("cardio"), JsonArray(src.workouts.flatMap { w ->
+                w.cardio.map { c ->
+                    buildJsonObject {
+                        put("date", w.date.toString())
+                        // The item as the fixture wrote it: only the fields it has.
+                        put("item", buildJsonObject {
+                            c.type?.let { put("type", it) }
+                            mapOf("min" to c.min, "speed" to c.speed, "km" to c.km, "incline" to c.incline, "hr" to c.hr, "kcal" to c.kcal)
+                                .forEach { (k, v) -> v?.let { put(k, it) } }
+                        })
+                        put("met", cardioMET(c))
+                        put("kcal", json(src.cardioKcal(c, src.weightOn(w.date))))
+                    }
+                }
+            }), errors)
+            same("$name.workoutEnergy", out.getValue("workoutEnergy"), JsonArray(src.workouts.map { w ->
+                val e = src.workoutEnergy(w, src.weightOn(w.date) ?: 70.0)
+                buildJsonObject {
+                    put("date", w.date.toString())
+                    w.title?.let { put("title", it) }
+                    put("kcal", e.kcal)
+                    put("parts", json(e).getValue("parts"))
+                }
+            }), errors)
+            same("$name.dayIntakeToday", out.getValue("dayIntakeToday"), json(src.dayIntake(today)), errors)
+            same("$name.frequentFoods", out.getValue("frequentFoods"), JsonArray(src.frequentFoods().map {
+                buildJsonObject { put("name", it.name); put("unit", it.unit); put("kcal", it.kcal); put("p", it.p); put("c", it.c); put("f", it.f); put("n", it.n) }
+            }), errors)
+        }
+        check(errors)
+    }
+
+    private val cases get() = golden.getValue("cases").jsonObject
+
+    @Test
+    fun `formatting matches the page`() {
+        cases.getValue("fmt").jsonArray.forEach { c ->
+            val (v, d, want) = c.jsonArray
+            assertEquals(c.toString(), want.jsonPrimitive.content, CoreFormat.fmt((v as? JsonPrimitive)?.doubleOrNull, d.jsonPrimitive.content.toInt()))
+        }
+    }
+
+    @Test
+    fun `intake targets match the page`() {
+        val errors = mutableListOf<String>()
+        cases.getValue("intakeTarget").jsonArray.forEachIndexed { i, c ->
+            val a = c.jsonArray
+            same("intakeTarget[$i]", a[3], json(intakeTarget(a[0].jsonPrimitive.doubleOrNull!!, a[1].jsonPrimitive.doubleOrNull!!, a[2].jsonPrimitive.content)), errors)
+        }
+        check(errors)
+    }
+
+    /** A JSON value as the Kotlin side receives it from the AI. */
+    private fun value(e: JsonElement?): Any? = when {
+        e == null || e is JsonNull -> null
+        e is JsonPrimitive && e.isString -> e.content
+        e is JsonPrimitive -> e.booleanOrNull ?: e.doubleOrNull
+        else -> e.toString()
+    }
+
+    @Test
+    fun `meal names and AI food items are cleaned up like on the page`() {
+        cases.getValue("splitMealName").jsonArray.forEach { c ->
+            val (input, want) = c.jsonArray
+            val (name, meal) = splitMealName(input.jsonPrimitive.content)
+            assertEquals(c.toString(), want.jsonObject.getValue("name").jsonPrimitive.content, name)
+            assertEquals(c.toString(), (want.jsonObject["meal"] as? JsonPrimitive)?.contentOrNull, meal)
+        }
+        cases.getValue("normMeal").jsonArray.forEach { c ->
+            val (input, want) = c.jsonArray
+            assertEquals(c.toString(), (want as? JsonPrimitive)?.contentOrNull, normMeal(input.jsonPrimitive.content))
+        }
+        val errors = mutableListOf<String>()
+        cases.getValue("normFood").jsonArray.forEachIndexed { i, c ->
+            val (input, want) = c.jsonArray
+            val o = input.jsonObject
+            val f = normFood(value(o["name"]), value(o["unit"]), value(o["kcal"]), value(o["p"]), value(o["c"]), value(o["f"]), value(o["meal"]))
+            same("normFood[$i]", want, buildJsonObject {
+                put("name", f.name); put("unit", f.unit); put("kcal", f.kcal); put("p", f.p); put("c", f.c); put("f", f.f); put("meal", f.meal)
+            }, errors)
+        }
+        check(errors)
+    }
+}
