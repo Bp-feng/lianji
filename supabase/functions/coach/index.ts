@@ -1,5 +1,8 @@
-// 练迹's AI: the coach chat, weekly review, quick entry and photo calorie estimates.
-// The page posts { input, images, tier, json }; the answer streams back as plain text.
+// 练迹's AI: the coach chat, weekly review, training plan, quick entry and food estimates.
+// The answer streams back as plain text. Two request forms:
+//   { task, today, images, ... }  the page and the App send only what to do (see "tasks" below); the
+//                                 prompt is built here from the user's own data, with lianji-core.js.
+//   { input, images, tier, json } the older form, a finished prompt from the page; still forwarded as is.
 //
 // Provider: DeepSeek when the secret DEEPSEEK_API_KEY is set, otherwise Claude (ANTHROPIC_API_KEY).
 // The keys live only here, as Supabase secrets; the page never sees them.
@@ -7,6 +10,8 @@
 // Only signed-in users of this project can call it: the function asks Supabase Auth who the
 // bearer token belongs to, so it works whether or not the dashboard's "Verify JWT" is on.
 import Anthropic from "npm:@anthropic-ai/sdk";
+// The page's shared rules, copied from 运动/fitness-tracker.html by 运动/lianji-web/sync_core.py.
+import { lianjiCore } from "./lianji-core.js";
 
 const ANTHROPIC_KEY = Deno.env.get("ANTHROPIC_API_KEY");
 const DEEPSEEK_KEY = Deno.env.get("DEEPSEEK_API_KEY");
@@ -43,9 +48,11 @@ function toTurns(input: unknown): Turn[] | null {
   return turns.length && turns[turns.length - 1].role === "user" ? turns : null;
 }
 
+const apikeyOf = (req: Request) => req.headers.get("apikey") ?? Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+
 async function signedIn(req: Request): Promise<boolean> {
   const auth = req.headers.get("authorization") ?? "";
-  const apikey = req.headers.get("apikey") ?? Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+  const apikey = apikeyOf(req);
   if (!SUPABASE_URL || !auth.startsWith("Bearer ") || !apikey) return false;
   try {
     const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { Authorization: auth, apikey } });
@@ -221,6 +228,94 @@ async function viaClaude(turns: Turn[], images: ImageIn[], tier: string, json: b
   }, () => stream.abort());
 }
 
+// ---------- tasks: the prompt is built here, from the user's own data ----------
+//
+//   chat    { history: [{role, content}, ...] ending with the question, tier }
+//   review  {}                        the weekly review
+//   plan    {}                        7 days of training for the App, as JSON
+//   food    { text } and/or a photo   food items with kcal and macros, as JSON
+//   parse   { text } and/or a photo   a workout or body measurement to log, as JSON
+// Every task also sends today (the user's YYYY-MM-DD; this server runs in UTC). With dryRun: true the
+// function returns the prompt it built as JSON instead of asking the AI (see cloud.js checkTask).
+
+class DataError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+type Row = Record<string, unknown>;
+
+// Reads with the caller's own token, so the database's row rules return only their rows. The queries,
+// filters and paging are the web page's (cloud.js loadAll), so rows come back in the same order.
+async function readRows(req: Request, table: string, query: string, paged = true): Promise<Row[]> {
+  const headers = { Authorization: req.headers.get("authorization") ?? "", apikey: apikeyOf(req), Accept: "application/json" };
+  const out: Row[] = [];
+  for (let from = 0; ; from += 1000) {
+    const page = paged ? `&offset=${from}&limit=1000` : "";
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*${query}${page}`, { headers });
+    if (!r.ok) throw new DataError(r.status, `${table}: ${await r.text().catch(() => "")}`);
+    const rows: Row[] = await r.json();
+    out.push(...rows);
+    if (!paged || rows.length < 1000) return out;
+  }
+}
+
+async function loadRows(req: Request) {
+  const live = "&deleted=eq.false";
+  const [exercises, plans, sessions, sets, meals, body, profiles, notes] = await Promise.all([
+    readRows(req, "exercises", ""),
+    readRows(req, "plans", live),
+    readRows(req, "sessions", live),
+    readRows(req, "sets", live),
+    readRows(req, "meal_items", live),
+    readRows(req, "body_logs", live),
+    readRows(req, "profiles", "&limit=1", false),
+    readRows(req, "coach_notes", live + "&order=created_at.desc&limit=1", false),
+  ]);
+  const byId = (rows: Row[]) => new Map(rows.map((r) => [r.id, r]));
+  return {
+    exercises: byId(exercises), plans: byId(plans), sessions: byId(sessions), sets: byId(sets), meals: byId(meals),
+    body: new Map(body.map((r) => [r.date, r])), profile: profiles[0] ?? null, advice: notes[0] ?? null,
+  };
+}
+
+// The user's own date. Any time zone is within a day of UTC; anything else falls back to UTC's date.
+function userToday(v: unknown): string {
+  const utc = new Date().toISOString().slice(0, 10);
+  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return utc;
+  return Math.abs(Date.parse(v) - Date.parse(utc)) <= 86_400_000 ? v : utc;
+}
+
+type TaskBody = { task: string; text?: unknown; history?: unknown; tier?: unknown; today?: unknown };
+type Built = { input: unknown; json: boolean; tier?: string };
+
+async function buildTask(req: Request, body: TaskBody, hasImg: boolean): Promise<Built | null> {
+  const data: Row = { workouts: [], body: [], meals: [], profile: {}, advice: null };
+  const today = userToday(body.today);
+  // deno-lint-ignore no-explicit-any
+  const core: any = lianjiCore({
+    workouts: () => data.workouts, body: () => data.body, meals: () => data.meals,
+    profile: () => data.profile, advice: () => data.advice, today: () => today,
+  });
+  const spec = Object.hasOwn(core.AI_TASKS, body.task) ? core.AI_TASKS[body.task] : null;
+  if (!spec) return null;
+  if (spec.data) {
+    const docs = core.rowsToDocs(await loadRows(req));
+    // The page keeps the two settings documents without their ids.
+    const setting = (id: string) => {
+      const d = docs.settings.find((x: Row) => x.id === id);
+      if (!d) return null;
+      const { id: _id, ...rest } = d;
+      return rest;
+    };
+    Object.assign(data, { workouts: docs.workouts, body: docs.body, meals: docs.meals, profile: setting("profile") ?? {}, advice: setting("advice") });
+  }
+  return core.taskInput(body.task, { text: body.text, history: body.history, tier: body.tier, hasImg });
+}
+
 // ---------- entry ----------
 
 Deno.serve(async (req) => {
@@ -229,7 +324,7 @@ Deno.serve(async (req) => {
   if (!(await signedIn(req))) return fail(401, "session_expired");
   if (!DEEPSEEK_KEY && !ANTHROPIC_KEY) return fail(500, "not_declared", "set DEEPSEEK_API_KEY or ANTHROPIC_API_KEY");
 
-  let body: { input?: unknown; images?: ImageIn[]; tier?: string; json?: boolean };
+  let body: { input?: unknown; images?: ImageIn[]; tier?: string; json?: boolean; task?: unknown; dryRun?: boolean };
   try {
     body = await req.json();
   } catch {
@@ -237,10 +332,28 @@ Deno.serve(async (req) => {
   }
   const images = (Array.isArray(body.images) ? body.images : []).filter((i) => typeof i?.data === "string");
   if (images.length > MAX_IMAGES || images.some((i) => i.data!.length > 7_000_000)) return fail(413, "image_rejected");
-  if (JSON.stringify(body.input ?? "").length > MAX_INPUT_CHARS) return fail(413, "prompt_too_large");
-  const turns = toTurns(body.input);
+
+  let input: unknown = body.input, tier = body.tier ?? "default", json = !!body.json;
+  if (typeof body.task === "string") {
+    const t = body as TaskBody;
+    if (JSON.stringify([t.text ?? "", t.history ?? []]).length > MAX_INPUT_CHARS) return fail(413, "prompt_too_large");
+    let built: Built | null;
+    try {
+      built = await buildTask(req, t, images.length > 0);
+    } catch (err) {
+      if (err instanceof DataError && err.status === 401) return fail(401, "session_expired");
+      return fail(502, "data_unavailable", String(err));
+    }
+    if (!built) return fail(400, "bad_request", "unknown task");
+    if (body.dryRun) {
+      return new Response(JSON.stringify(built), { headers: { ...cors, "Content-Type": "application/json" } });
+    }
+    ({ input, json } = built);
+    tier = built.tier ?? "default";
+  }
+  if (JSON.stringify(input ?? "").length > MAX_INPUT_CHARS) return fail(413, "prompt_too_large");
+  const turns = toTurns(input);
   if (!turns) return fail(400, "bad_request", "input must end with a user turn");
 
-  const tier = body.tier ?? "default";
-  return DEEPSEEK_KEY ? viaDeepSeek(turns, images, tier) : viaClaude(turns, images, tier, !!body.json);
+  return DEEPSEEK_KEY ? viaDeepSeek(turns, images, tier) : viaClaude(turns, images, tier, json);
 });

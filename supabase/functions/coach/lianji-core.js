@@ -487,7 +487,107 @@ const fitPlanFile=plans=>({format:'lianji-plan',formatVersion:1,exportedAt:NOW()
   plans:plans.filter(pl=>pl.exercises.length||pl.cardio.length).map(pl=>({name:pl.name,exercises:[
     ...pl.exercises.map(e=>({name:e.name,libraryId:LJ2FIT[e.name]||null,sets:e.sets,reps:e.reps,weightKg:e.weightKg,durationSec:e.durationSec,restSeconds:e.restSeconds})),
     ...pl.cardio.map(c=>({name:c.name,libraryId:LJ2FIT_CARDIO[c.name]||null,sets:1,reps:null,weightKg:null,durationSec:null,restSeconds:null,cardioMin:c.min,speedKmh:c.speed,inclinePct:c.incline}))]}))});
-return {num,fmt,fmtInt,fmtK,sign,pad,ymd,todayStr,pd,addDays,mondayOf,daysBetween,WD,md2,fmtTime,FITLIB,CAT2GROUP,GROUPS,EXTRA_BY_GROUP,LIB_NAME,canonName,LIB_BY_GROUP,LIB,LIBMAP,nameMatches,GROUP_KEYS,guessGroup,MAIN,BARBELL,BIG_LOWER,CARDIO_LIST,CARDIO,fmtCardio,validSets,exGroup,wVol,wSetN,cardioMin,e1rm,setRpe,setE1,isHard,liftName,HINGE,isAdv,FS_LABEL,FIT_RPE,FIT2LJ,FIT_CARDIO,LJ2FIT,LJ2FIT_CARDIO,fmtSets,W,B,exampleCount,sumVol,groupSets,weekly,liftData,liftSummary,weightSlope,computeTips,ACT,MET,WALK,r10,cardioMET,r5,cardioSpeed,weightOn,cardioKcal,workoutEnergy,dayEnergy,energyWeek,intakeTarget,intakeAdvice,MEALS,FOODS,r1,rid,dayItems,sumItems,dayIntake,adaptiveTDEE,tdeeBase,foodPrompt,MEAL_ALIAS,normMeal,MEAL_IN_NAME,splitMealName,normFood,frequentFoods,COACH_RULES,COACH_ADV,coachRules,reviewAsk,workoutLine,buildContext,parsePrompt,clampI,fitPlanAsk,normFitPlans,fitPlanFile,LIB_ID,LIB_ALIASES,RUN};
+/* Cloud rows -> the documents above. raw holds the tables the 练迹 App syncs, as Maps in the order they
+   were read: exercises, plans, sessions, sets, meals (meal_items), body (body_logs, by date), profile, advice
+   (the latest coach_notes row). The web version (cloud.js) and the coach function both read data through this. */
+const TIMED_MARK='〔计时〕';
+function rowsToDocs(raw){
+  const round1=v=>Math.round(v*10)/10;
+  const strengthName=ex=>(ex.library_id&&FIT2LJ[ex.library_id])||ex.name;
+  const cardioName=ex=>(ex.library_id&&FIT_CARDIO[ex.library_id])||ex.name;
+  const groupOf=name=>LIBMAP[name]||guessGroup(name)||'其他';
+  const bySession=new Map();
+  for(const s of raw.sets.values()){
+    if(s.status==='PENDING')continue;
+    if(!bySession.has(s.session_id))bySession.set(s.session_id,[]);
+    bySession.get(s.session_id).push(s);
+  }
+  function toWorkoutDoc(se){
+    const sets=(bySession.get(se.id)||[]).slice();
+    // Exercises in the order they were done: a set's modified time is when it was logged.
+    sets.sort((a,b)=>a.client_modified_at-b.client_modified_at||a.set_number-b.set_number);
+    const groups=new Map();
+    for(const s of sets){if(!groups.has(s.exercise_id))groups.set(s.exercise_id,[]);groups.get(s.exercise_id).push(s);}
+    const exercises=[],cardio=[],timed=[];
+    const fromFit=se.source==='fit';
+    for(const [eid,list] of groups){
+      const e=raw.exercises.get(eid);
+      if(!e)continue;
+      list.sort((a,b)=>a.set_number-b.set_number);
+      if(e.type==='CARDIO'){
+        for(const s of list){
+          const sec=s.duration_sec??(e.cardio_fixed_dimension==='TIME'?e.fixed_value:null);
+          const m=s.distance_m??(e.cardio_fixed_dimension==='DISTANCE'?e.fixed_value:null);
+          cardio.push({type:cardioName(e),min:sec?round1(sec/60):null,speed:s.speed_kmh??null,
+            km:m?Math.round(m/10)/100:null,incline:s.incline_pct??null,hr:s.avg_hr??null,kcal:s.kcal??null});
+        }
+      }else if(e.type==='TIMED'){
+        const secs=list.map(s=>s.duration_sec||s.reps).filter(v=>v>0);
+        if(secs.length)timed.push(`${e.name} ${secs.map(v=>v+' 秒').join(' / ')}`);
+      }else{
+        const name=strengthName(e);
+        const out=list.filter(s=>s.reps>0).map(s=>{
+          const o={w:s.weight_kg??0,r:s.reps};
+          if(s.rpe!=null)o.rpe=s.rpe;
+          if(fromFit&&s.status)o.fs=s.status; // Fit's 轻松 / 吃力 / 没做完
+          return o;
+        });
+        if(out.length)exercises.push({name,group:groupOf(name),sets:out});
+      }
+    }
+    const started=Date.parse(se.started_at),done=se.completed_at?Date.parse(se.completed_at):null;
+    const plan=se.plan_id&&raw.plans.get(se.plan_id);
+    const notes=[se.notes,timed.length?TIMED_MARK+timed.join('；'):''].filter(Boolean).join('\n');
+    return {id:se.id,date:se.date,title:se.title||(plan&&plan.name)||'',exercises,cardio,
+      duration:se.duration_min??(done&&started?Math.round((done-started)/60000):null),
+      rpe:se.rpe??null,notes,...(fromFit?{src:'fit'}:{}),
+      createdAt:started||Number(se.client_modified_at),updatedAt:Number(se.client_modified_at)};
+  }
+  const workouts=[...raw.sessions.values()].filter(s=>s.status==='COMPLETED').map(toWorkoutDoc);
+  const body=[...raw.body.values()].map(b=>({id:'b-'+b.date,date:b.date,weight:b.weight_kg,bodyFat:b.body_fat_pct,
+    waist:b.waist_cm,steps:b.steps,notes:b.notes||'',updatedAt:Number(b.client_modified_at)}));
+  const days=new Map();
+  for(const m of raw.meals.values()){if(!days.has(m.date))days.set(m.date,[]);days.get(m.date).push(m);}
+  const meals=[...days.entries()].map(([date,items])=>({id:'d-'+date,date,
+    items:items.sort((a,b)=>a.client_modified_at-b.client_modified_at).map(m=>({id:m.id,meal:m.meal,name:m.name,
+      unit:m.unit||'',qty:m.qty,kcal:m.kcal,p:m.protein_g,c:m.carbs_g,f:m.fat_g,src:m.src||'manual',t:Number(m.client_modified_at)})),
+    updatedAt:Math.max(...items.map(m=>Number(m.client_modified_at)))}));
+  const settings=[],p=raw.profile;
+  if(p)settings.push({id:'profile',sex:p.sex||'',age:p.age,height:p.height_cm,days:p.days_per_week,goal:p.goal||'',
+    level:p.level||'',activity:p.activity||'',equipment:p.equipment||'',injuries:p.injuries||'',notes:p.notes||'',
+    updatedAt:Number(p.client_modified_at)});
+  if(raw.advice)settings.push({id:'advice',text:raw.advice.text,createdAt:Date.parse(raw.advice.created_at),truncated:false});
+  return {workouts,body,meals,settings};
+}
+
+/* AI requests. Each task's prompt is built here, from the data in src (advice() is the latest weekly review).
+   The web version sends only the task and the coach function builds the same prompt from the cloud data;
+   the claude.ai page builds it itself. json: the answer must be one JSON object. tier: the 快速 / 标准 / 深入
+   choice, when the task sets one. */
+const AI_TASKS={chat:{json:false,data:true},review:{json:false,data:true},plan:{json:true,data:true},food:{json:true,data:false},parse:{json:true,data:false}};
+const AI_TIERS=['quick','default','complex'];
+/** The chat so far, ending with the new question: the last 12 turns, starting with a question. */
+function chatTurns(h){
+  const t=(Array.isArray(h)?h:[]).filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string'&&m.content)
+    .slice(-12).map(m=>({role:m.role,content:m.content}));
+  while(t.length&&t[0].role!=='user')t.shift();
+  return t;
+}
+/** p: chat {history, tier}; food and parse {text, hasImg}; review and plan nothing. */
+function taskInput(task,p={}){
+  const text=String(p.text||''),hasImg=!!p.hasImg;
+  if(task==='chat')return {input:[{role:'user',content:coachRules()+'\n\n'+buildContext()+'\n\n以上是我的资料和记录，下面是我的问题。'},...chatTurns(p.history)],
+    json:false,tier:AI_TIERS.includes(p.tier)?p.tier:'default'};
+  if(task==='review')return {input:coachRules()+'\n\n'+buildContext()+'\n\n'+reviewAsk(),json:false};
+  if(task==='plan'){
+    const a=src.advice&&src.advice(),adv=a&&a.text?`\n\n【最近一次 AI 周点评】\n${a.text}`:'';
+    return {input:coachRules()+'\n\n'+buildContext()+adv+'\n\n'+fitPlanAsk(),json:true};
+  }
+  if(task==='food')return {input:foodPrompt(text,hasImg),json:true};
+  if(task==='parse')return {input:parsePrompt(text,hasImg),json:true,tier:hasImg?'default':'quick'};
+  return null;
+}
+return {num,fmt,fmtInt,fmtK,sign,pad,ymd,todayStr,pd,addDays,mondayOf,daysBetween,WD,md2,fmtTime,FITLIB,CAT2GROUP,GROUPS,EXTRA_BY_GROUP,LIB_NAME,canonName,LIB_BY_GROUP,LIB,LIBMAP,nameMatches,GROUP_KEYS,guessGroup,MAIN,BARBELL,BIG_LOWER,CARDIO_LIST,CARDIO,fmtCardio,validSets,exGroup,wVol,wSetN,cardioMin,e1rm,setRpe,setE1,isHard,liftName,HINGE,isAdv,FS_LABEL,FIT_RPE,FIT2LJ,FIT_CARDIO,LJ2FIT,LJ2FIT_CARDIO,fmtSets,W,B,exampleCount,sumVol,groupSets,weekly,liftData,liftSummary,weightSlope,computeTips,ACT,MET,WALK,r10,cardioMET,r5,cardioSpeed,weightOn,cardioKcal,workoutEnergy,dayEnergy,energyWeek,intakeTarget,intakeAdvice,MEALS,FOODS,r1,rid,dayItems,sumItems,dayIntake,adaptiveTDEE,tdeeBase,foodPrompt,MEAL_ALIAS,normMeal,MEAL_IN_NAME,splitMealName,normFood,frequentFoods,COACH_RULES,COACH_ADV,coachRules,reviewAsk,workoutLine,buildContext,parsePrompt,clampI,fitPlanAsk,normFitPlans,fitPlanFile,LIB_ID,LIB_ALIASES,RUN,TIMED_MARK,rowsToDocs,AI_TASKS,AI_TIERS,chatTurns,taskInput};
 }
 
 export { lianjiCore };
