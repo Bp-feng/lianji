@@ -10,15 +10,12 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "io.github.dcmcand.gymlog"
+        applicationId = "io.github.fengbaipin.fit"
         minSdk = 31
         targetSdk = 36
-        // Source of truth for the version: clean literals so F-Droid's update checker can parse
-        // them and rebuild each new git tag reproducibly. Bump both on every release (versionCode
-        // scheme: major*10000 + minor*100 + patch), then tag v<versionName>; the release
-        // workflow refuses a tag that doesn't match.
-        versionCode = 20002
-        versionName = "2.0.2"
+        // versionCode scheme: major*10000 + minor*100 + patch. Bump both on every release.
+        versionCode = 10000
+        versionName = "1.0.0"
     }
 
     val keystoreFile = System.getenv("KEYSTORE_FILE")
@@ -42,9 +39,6 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // Otherwise AGP embeds the git revision, so the APK would depend on how the source was
-            // checked out (F-Droid rebuilds it and compares byte for byte).
-            vcsInfo.include = false
             signingConfig = if (keystoreFile != null) {
                 signingConfigs.getByName("release")
             } else {
@@ -61,13 +55,11 @@ android {
     buildFeatures {
         compose = true
     }
+}
 
-    dependenciesInfo {
-        // AGP otherwise stores Google-encrypted dependency metadata in the APK signing block.
-        // F-Droid publishes our signed APK as-is (reproducible builds) and rejects that blob.
-        // The bundle keeps it (default) for Google Play.
-        includeInApk = false
-    }
+ksp {
+    // Keep a JSON copy of every database version so future migrations can be checked against it.
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {
@@ -84,7 +76,8 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
     implementation(libs.vico.compose.m3)
-    implementation(libs.pebblekit2.client)
     implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)
+    // Real SQLite in JVM tests, for the sync triggers (the same driver Room's compiler uses).
+    testImplementation("org.xerial:sqlite-jdbc:3.41.2.2")
 }

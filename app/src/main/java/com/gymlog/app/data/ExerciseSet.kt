@@ -32,5 +32,15 @@ data class ExerciseSet(
     val repsCompleted: Int? = null,
     val distanceM: Int? = null,
     val durationSec: Int? = null,
-    val status: SetStatus = SetStatus.PENDING
+    val status: SetStatus = SetStatus.PENDING,
+    /** Cardio: treadmill or average speed. */
+    val speedKmh: Double? = null,
+    /** Cardio: treadmill incline. */
+    val inclinePct: Double? = null,
+    /** Cardio: average heart rate. */
+    val avgHr: Int? = null,
+    /** Cardio: kcal shown by the machine or a watch; null means Fit estimates it. */
+    val kcal: Int? = null,
+    /** How hard the set was, 5–10 (10 = nothing left, 8 = two reps left); optional. Shared with 练迹. */
+    val rpe: Double? = null
 )

@@ -1,0 +1,7999 @@
+{
+ "version": 1,
+ "imageSource": {
+  "repo": "https://github.com/hitmanrepo/open-exercise-illustrations",
+  "commit": "2786aefa4b36a08faeca8114e0d1eb0af3ef6732",
+  "license": "CC0-1.0"
+ },
+ "categories": [
+  {
+   "key": "chest",
+   "name": "胸部"
+  },
+  {
+   "key": "back",
+   "name": "背部"
+  },
+  {
+   "key": "shoulders",
+   "name": "肩部"
+  },
+  {
+   "key": "arms",
+   "name": "手臂"
+  },
+  {
+   "key": "legs",
+   "name": "腿部"
+  },
+  {
+   "key": "glutes",
+   "name": "臀部"
+  },
+  {
+   "key": "core",
+   "name": "核心"
+  },
+  {
+   "key": "fullbody",
+   "name": "全身"
+  },
+  {
+   "key": "cardio",
+   "name": "有氧"
+  },
+  {
+   "key": "stretch",
+   "name": "拉伸热身"
+  }
+ ],
+ "exercises": [
+  {
+   "id": "bench-press",
+   "name": "杠铃卧推",
+   "nameEn": "Barbell Bench Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "杠铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "仰卧在平凳上，双脚踩实地面，肩胛骨向后收紧、向下沉。",
+    "双手略宽于肩握杠，把杠铃从架上取下，停在肩部正上方，手臂伸直。",
+    "吸气，控制杠铃下放到胸部中下方，前臂保持与地面垂直。",
+    "呼气，把杠铃推回起始位置。"
+   ],
+   "tips": [
+    "臀部始终贴住凳面，杠铃不要在胸口弹起；大重量时请有人保护。"
+   ],
+   "images": [
+    "images/bench-press/start.webp",
+    "images/bench-press/end.webp"
+   ],
+   "aliases": [
+    "卧推",
+    "平板卧推",
+    "杠铃平板卧推"
+   ]
+  },
+  {
+   "id": "incline-bench-press",
+   "name": "上斜杠铃卧推",
+   "nameEn": "Incline Bench Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "杠铃",
+    "上斜凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "把凳子调到 30–45 度，仰卧，双脚踩实地面，肩胛骨收紧。",
+    "双手略宽于肩握杠，取下杠铃停在锁骨上方。",
+    "控制杠铃下放到上胸部（锁骨下方）。",
+    "呼气，向上推起到手臂伸直。"
+   ],
+   "tips": [
+    "角度太大会变成练肩；下放时手肘不要完全外展成一条直线。"
+   ],
+   "images": [
+    "images/incline-bench-press/start.webp",
+    "images/incline-bench-press/end.webp"
+   ],
+   "aliases": [
+    "上斜卧推"
+   ]
+  },
+  {
+   "id": "decline-bench-press",
+   "name": "下斜杠铃卧推",
+   "nameEn": "Decline Bench Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "杠铃",
+    "下斜凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "仰卧在下斜凳上，双脚勾住脚垫固定身体。",
+    "双手略宽于肩握杠，取下杠铃停在胸部正上方。",
+    "控制杠铃下放到下胸部。",
+    "呼气，把杠铃推回起始位置。"
+   ],
+   "tips": [
+    "头部低于臀部，取杠和还杠时更需要保护人协助。"
+   ],
+   "images": [
+    "images/decline-bench-press/start.webp",
+    "images/decline-bench-press/end.webp"
+   ],
+   "aliases": [
+    "下斜卧推"
+   ]
+  },
+  {
+   "id": "dumbbell-chest-press",
+   "name": "哑铃卧推",
+   "nameEn": "Dumbbell Chest Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "双手各持一只哑铃坐在凳端，把哑铃放在大腿上，躺下时顺势带到胸部两侧。",
+    "肩胛骨收紧，掌心朝向脚的方向，把哑铃推到胸部正上方。",
+    "吸气，控制哑铃下放到胸部两侧，感觉胸部被拉伸。",
+    "呼气，向上向内推回起始位置。"
+   ],
+   "tips": [
+    "下放幅度以肩部舒适为准，两只哑铃在顶端不要相撞。"
+   ],
+   "images": [
+    "images/dumbbell-chest-press/start.webp",
+    "images/dumbbell-chest-press/end.webp"
+   ]
+  },
+  {
+   "id": "incline-dumbbell-press",
+   "name": "上斜哑铃卧推",
+   "nameEn": "Incline Dumbbell Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "上斜凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "把凳子调到 30–45 度，持哑铃仰卧，肩胛骨收紧。",
+    "把哑铃推到上胸部正上方，掌心朝前。",
+    "控制哑铃下放到上胸两侧。",
+    "呼气，向上推回起始位置。"
+   ],
+   "tips": [
+    "背部贴住凳面，不要为了推起重量而大幅挺腰。"
+   ],
+   "images": [
+    "images/incline-dumbbell-press/start.webp",
+    "images/incline-dumbbell-press/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-decline-press",
+   "name": "下斜哑铃卧推",
+   "nameEn": "Dumbbell Decline Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "下斜凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "仰卧在下斜凳上，双脚勾住脚垫，双手持哑铃于胸部上方。",
+    "控制哑铃下放到下胸两侧。",
+    "呼气，把哑铃推回起始位置。"
+   ],
+   "tips": [
+    "做完先把哑铃放到胸前，再慢慢坐起，不要直接扔下哑铃。"
+   ],
+   "images": [
+    "images/dumbbell-decline-press/start.webp",
+    "images/dumbbell-decline-press/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-fly",
+   "name": "哑铃飞鸟",
+   "nameEn": "Dumbbell Fly",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "仰卧在平凳上，双手持哑铃于胸部上方，掌心相对，肘部微屈。",
+    "保持肘部角度不变，双臂向两侧打开，下放到胸部有明显拉伸感。",
+    "用胸部发力，沿原路线把哑铃合拢到胸部上方。"
+   ],
+   "tips": [
+    "全程手肘保持微屈，不要变成推举；重量宜轻，避免肩部过度拉伸。"
+   ],
+   "images": [
+    "images/dumbbell-fly/start.webp",
+    "images/dumbbell-fly/end.webp"
+   ]
+  },
+  {
+   "id": "incline-dumbbell-fly",
+   "name": "上斜哑铃飞鸟",
+   "nameEn": "Incline Dumbbell Fly",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "上斜凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "把凳子调到 30–45 度，仰卧，双手持哑铃于上胸上方，掌心相对，肘部微屈。",
+    "双臂向两侧打开，下放到上胸有拉伸感。",
+    "用胸部发力把哑铃合拢回起始位置。"
+   ],
+   "tips": [
+    "动作要慢，下放时不要低于肩膀太多。"
+   ],
+   "images": [
+    "images/incline-dumbbell-fly/start.webp",
+    "images/incline-dumbbell-fly/end.webp"
+   ]
+  },
+  {
+   "id": "cable-crossover",
+   "name": "龙门架夹胸",
+   "nameEn": "Cable Crossover",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "胸大肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "把两侧滑轮调到与肩同高或略高，双手各握一个把手，向前迈一步站稳。",
+    "身体微微前倾，双臂向两侧打开，肘部微屈。",
+    "胸部发力，双手向身体前方合拢，在胸前稍作停顿。",
+    "控制速度让双臂回到两侧。"
+   ],
+   "tips": [
+    "肘部角度全程固定，用胸部而不是手臂把把手拉到一起。"
+   ],
+   "images": [
+    "images/cable-crossover/start.webp",
+    "images/cable-crossover/end.webp"
+   ],
+   "aliases": [
+    "绳索夹胸"
+   ]
+  },
+  {
+   "id": "cable-fly-high-to-low",
+   "name": "高位绳索夹胸",
+   "nameEn": "Cable Fly High To Low",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "胸大肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "把滑轮调到最高处，双手握把手，向前迈一步，身体微微前倾。",
+    "双臂从上方两侧斜向下拉，在腹部前方合拢。",
+    "稍作停顿后控制回到起始位置。"
+   ],
+   "tips": [
+    "主要刺激下胸部；不要耸肩，肩膀保持下沉。"
+   ],
+   "images": [
+    "images/cable-fly-high-to-low/start.webp",
+    "images/cable-fly-high-to-low/end.webp"
+   ]
+  },
+  {
+   "id": "cable-fly-low-to-high",
+   "name": "低位绳索夹胸",
+   "nameEn": "Cable Fly Low To High",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "胸大肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "把滑轮调到最低处，双手握把手，掌心朝前，向前迈一步站稳。",
+    "双臂从下方两侧斜向上拉，在胸前与下巴之间的高度合拢。",
+    "稍作停顿后控制回到起始位置。"
+   ],
+   "tips": [
+    "主要刺激上胸部；手肘微屈固定，不要借助身体摆动。"
+   ],
+   "images": [
+    "images/cable-fly-low-to-high/start.webp",
+    "images/cable-fly-low-to-high/end.webp"
+   ]
+  },
+  {
+   "id": "pec-deck",
+   "name": "蝴蝶机夹胸",
+   "nameEn": "Pec Deck",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "胸大肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "调整座椅，让把手与胸部同高，背部贴紧靠背坐好。",
+    "双手握住把手（或前臂贴住挡板），手肘微屈。",
+    "胸部发力，把双臂向身体前方合拢，停顿一下。",
+    "控制速度回到起始位置，胸部有拉伸感即可。"
+   ],
+   "tips": [
+    "回放时不要让配重片撞击，肩膀不要前探。"
+   ],
+   "images": [
+    "images/pec-deck/start.webp",
+    "images/pec-deck/end.webp"
+   ]
+  },
+  {
+   "id": "chest-press-machine",
+   "name": "坐姿推胸机",
+   "nameEn": "Machine Chest Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "调整座椅，让把手与胸部中段同高，背部贴紧靠背。",
+    "双手握住把手，肩胛骨收紧。",
+    "呼气，向前推到手臂接近伸直。",
+    "吸气，控制回到起始位置。"
+   ],
+   "tips": [
+    "推到顶端不要锁死肘关节，适合新手体会胸部发力。"
+   ],
+   "images": [
+    "images/chest-press-machine/start.webp",
+    "images/chest-press-machine/end.webp"
+   ],
+   "aliases": [
+    "器械推胸"
+   ]
+  },
+  {
+   "id": "smith-machine-bench-press",
+   "name": "史密斯卧推",
+   "nameEn": "Smith Machine Bench Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "史密斯机",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "把平凳放在史密斯机下，仰卧时杠铃正对胸部中下方。",
+    "双手略宽于肩握杠，转动杠铃解锁。",
+    "控制杠铃下放到胸部，再推起到手臂伸直。",
+    "做完转动杠铃挂回卡钩。"
+   ],
+   "tips": [
+    "轨道固定，凳子位置要摆正；开始前先确认安全挡块的高度。"
+   ],
+   "images": [
+    "images/smith-machine-bench-press/start.webp",
+    "images/smith-machine-bench-press/end.webp"
+   ]
+  },
+  {
+   "id": "plate-loaded-incline-chest-press",
+   "name": "悍马上斜推胸",
+   "nameEn": "Plate-Loaded Incline Chest Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "胸大肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌",
+    "肱三头肌"
+   ],
+   "steps": [
+    "调整座椅高度，让把手大约与上胸部同高，背部贴紧靠背。",
+    "双手握住把手，肩胛骨收紧。",
+    "呼气，向前上方推起。",
+    "控制回到起始位置，胸部有拉伸感。"
+   ],
+   "tips": [
+    "双侧独立的器械可以单臂交替练习，注意左右用力均衡。"
+   ],
+   "images": [
+    "images/plate-loaded-incline-chest-press/start.webp",
+    "images/plate-loaded-incline-chest-press/end.webp"
+   ],
+   "aliases": [
+    "上斜器械推胸"
+   ]
+  },
+  {
+   "id": "push-up",
+   "name": "俯卧撑",
+   "nameEn": "Push-Up",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "双手略宽于肩撑地，双脚并拢，身体从头到脚成一条直线。",
+    "收紧核心，屈肘让胸部下降到接近地面，肘部与身体约成 45 度。",
+    "呼气，推地回到起始位置。"
+   ],
+   "tips": [
+    "不要塌腰或撅臀；做不动时可以先练跪姿或上斜俯卧撑。"
+   ],
+   "images": [
+    "images/push-up/start.webp",
+    "images/push-up/end.webp"
+   ]
+  },
+  {
+   "id": "incline-push-up",
+   "name": "上斜俯卧撑",
+   "nameEn": "Incline Push-Up",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "双手撑在凳子或台面边缘，略宽于肩，身体成一条直线。",
+    "屈肘让胸部靠近凳子边缘。",
+    "推起回到起始位置。"
+   ],
+   "tips": [
+    "支撑面越高越容易，适合新手过渡到标准俯卧撑。"
+   ],
+   "images": [
+    "images/incline-push-up/start.webp",
+    "images/incline-push-up/end.webp"
+   ]
+  },
+  {
+   "id": "decline-push-up",
+   "name": "下斜俯卧撑",
+   "nameEn": "Decline Push-Up",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "双脚放在凳子上，双手在地面撑开略宽于肩，身体成一条直线。",
+    "屈肘让胸部靠近地面。",
+    "推起回到起始位置。"
+   ],
+   "tips": [
+    "比标准俯卧撑更难，更多刺激上胸和肩部；注意不要塌腰。"
+   ],
+   "images": [
+    "images/decline-push-up/start.webp",
+    "images/decline-push-up/end.webp"
+   ]
+  },
+  {
+   "id": "wide-push-up",
+   "name": "宽距俯卧撑",
+   "nameEn": "Wide Push-Up",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "双手撑地，距离明显宽于肩，身体成一条直线。",
+    "屈肘让胸部下降到接近地面。",
+    "推起回到起始位置。"
+   ],
+   "tips": [
+    "宽距更多刺激胸部；手距过宽会增加肩部压力，以舒适为准。"
+   ],
+   "images": [
+    "images/wide-push-up/start.webp",
+    "images/wide-push-up/end.webp"
+   ]
+  },
+  {
+   "id": "knee-push-up",
+   "name": "跪姿俯卧撑",
+   "nameEn": "Knee Push-Up",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "双膝跪地，双手略宽于肩撑地，从头到膝盖成一条直线。",
+    "屈肘让胸部靠近地面。",
+    "推起回到起始位置。"
+   ],
+   "tips": [
+    "臀部不要翘起；能轻松做 15 个以上后可以尝试标准俯卧撑。"
+   ],
+   "images": [
+    "images/knee-push-up/start.webp",
+    "images/knee-push-up/end.webp"
+   ]
+  },
+  {
+   "id": "dips",
+   "name": "双杠臂屈伸",
+   "nameEn": "Dips",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "双杠"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "双手握住双杠，手臂伸直把身体撑起，双腿可以弯曲交叉。",
+    "身体稍微前倾，屈肘让身体下降，直到上臂约与地面平行。",
+    "呼气，撑起回到起始位置。"
+   ],
+   "tips": [
+    "前倾更多练胸、直立更多练三头；肩部不适时减小下降幅度。"
+   ],
+   "images": [
+    "images/dips/start.webp",
+    "images/dips/end.webp"
+   ]
+  },
+  {
+   "id": "assisted-dip-machine",
+   "name": "辅助臂屈伸机",
+   "nameEn": "Assisted Dip",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "选择辅助重量（重量越大越轻松），跪在或站在踏板上，双手握住把手。",
+    "屈肘让身体下降，直到上臂约与地面平行。",
+    "撑起回到起始位置。"
+   ],
+   "tips": [
+    "适合还做不了双杠臂屈伸的新手，逐步减小辅助重量。"
+   ],
+   "images": [
+    "images/assisted-dip-machine/start.webp",
+    "images/assisted-dip-machine/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-pullover",
+   "name": "哑铃仰卧上拉",
+   "nameEn": "Dumbbell Pullover",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "胸大肌"
+   ],
+   "secondaryMuscles": [
+    "肱三头肌"
+   ],
+   "steps": [
+    "上背部横躺或纵躺在凳上，双手托住一只哑铃举在胸部上方。",
+    "手肘微屈，把哑铃经头顶向后下方放，直到胸部和背部有拉伸感。",
+    "用胸背发力，沿弧线把哑铃拉回胸部上方。"
+   ],
+   "tips": [
+    "手肘角度保持不变，重量宜轻，避免肩部受伤。"
+   ],
+   "images": [
+    "images/dumbbell-pullover/start.webp",
+    "images/dumbbell-pullover/end.webp"
+   ]
+  },
+  {
+   "id": "barbell-floor-press",
+   "name": "杠铃地板卧推",
+   "nameEn": "Barbell Floor Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "仰卧在地面上，屈膝脚踩地，杠铃放在深蹲架低位，或由同伴递给你。",
+    "双手略宽于肩握杠，肩胛骨收紧下沉，把杠铃推到胸部正上方。",
+    "控制下放，直到上臂外侧轻触地面，停顿一下。",
+    "呼气，把杠铃推回起始位置。"
+   ],
+   "tips": [
+    "上臂触地后不要借地面反弹；行程比卧推短，适合练锁定段和三头。"
+   ],
+   "images": [
+    "images/barbell-floor-press/start.webp",
+    "images/barbell-floor-press/end.webp"
+   ],
+   "aliases": [
+    "地板卧推"
+   ]
+  },
+  {
+   "id": "wide-grip-bench-press",
+   "name": "宽握杠铃卧推",
+   "nameEn": "Wide Grip Bench Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "仰卧在平凳上，双脚踩实，肩胛骨收紧下沉。",
+    "双手握距明显宽于常规卧推（约为肩宽的 1.5 倍以上），取下杠铃停在胸部上方。",
+    "控制杠铃下放到胸部中部。",
+    "呼气，把杠铃推回起始位置。"
+   ],
+   "tips": [
+    "握距越宽，行程越短、胸部拉伸越大；肩部不适时缩小握距。"
+   ],
+   "images": [
+    "images/wide-grip-bench-press/start.webp",
+    "images/wide-grip-bench-press/end.webp"
+   ],
+   "aliases": [
+    "宽握卧推"
+   ]
+  },
+  {
+   "id": "barbell-pullover",
+   "name": "杠铃仰卧上拉",
+   "nameEn": "Barbell Pullover",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "杠铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "胸大肌"
+   ],
+   "secondaryMuscles": [
+    "肱三头肌"
+   ],
+   "steps": [
+    "仰卧在平凳上，双手与肩同宽握住杠铃，举在胸部正上方，手肘微屈。",
+    "保持手肘角度不变，吸气，让杠铃沿弧线向头后方下放，直到上臂与身体大致成一条线。",
+    "用背阔肌和胸部发力，把杠铃沿原路拉回胸部上方。"
+   ],
+   "tips": [
+    "重量宜轻；肋骨不要外翻，腰部不要明显离开凳面。"
+   ],
+   "images": [
+    "images/barbell-pullover/start.webp",
+    "images/barbell-pullover/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-floor-press",
+   "name": "哑铃地板卧推",
+   "nameEn": "Dumbbell Floor Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "仰卧在地面上，屈膝脚踩地，双手各持一只哑铃，上臂贴地、前臂竖直。",
+    "收紧肩胛骨，把哑铃推到胸部正上方。",
+    "控制下放，直到上臂外侧轻触地面，停顿一下。",
+    "呼气，把哑铃推回起始位置。"
+   ],
+   "tips": [
+    "上臂与身体约成 45 度；触地时不要放松，也不要借力弹起。"
+   ],
+   "images": [
+    "images/dumbbell-floor-press/start.webp",
+    "images/dumbbell-floor-press/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-squeeze-press",
+   "name": "哑铃挤压卧推",
+   "nameEn": "Dumbbell Squeeze Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "胸大肌"
+   ],
+   "secondaryMuscles": [
+    "肱三头肌",
+    "三角肌"
+   ],
+   "steps": [
+    "仰卧在平凳上，双手各持一只哑铃，掌心相对，让两只哑铃在胸部上方贴在一起。",
+    "全程用力把两只哑铃互相挤压。",
+    "保持挤压，控制哑铃下放到胸部。",
+    "呼气，把哑铃推回起始位置，两只哑铃始终不要分开。"
+   ],
+   "tips": [
+    "挤压的力量比重量更重要，选比平时哑铃卧推轻得多的重量。"
+   ],
+   "images": [
+    "images/dumbbell-squeeze-press/start.webp",
+    "images/dumbbell-squeeze-press/end.webp"
+   ]
+  },
+  {
+   "id": "kettlebell-press",
+   "name": "壶铃卧推",
+   "nameEn": "Kettlebell Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "壶铃"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "仰卧在平凳或地面上，双手各握一只壶铃，壶铃球体靠在前臂外侧，手腕伸直。",
+    "收紧肩胛骨，把壶铃推到胸部正上方。",
+    "控制下放到胸部两侧，上臂与身体约成 45 度。",
+    "呼气，把壶铃推回起始位置。"
+   ],
+   "tips": [
+    "壶铃的重心在手腕外侧，手腕要始终保持中立，不要向后折。"
+   ],
+   "images": [
+    "images/kettlebell-press/start.webp",
+    "images/kettlebell-press/end.webp"
+   ]
+  },
+  {
+   "id": "paused-bench-press",
+   "name": "暂停卧推",
+   "nameEn": "Paused Bench Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "杠铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "按平时卧推躺好，收紧肩胛骨，双脚踩实。",
+    "控制杠铃下放到胸部。",
+    "杠铃触胸后完全停住 1–2 秒，保持全身紧张。",
+    "停顿后用力推起。"
+   ],
+   "tips": [
+    "比赛卧推要求触胸停顿；用来练离胸发力，重量通常比不停顿时低 5–10%。示意图为杠铃卧推。"
+   ],
+   "images": [
+    "images/bench-press/start.webp",
+    "images/bench-press/end.webp"
+   ],
+   "aliases": [
+    "停顿卧推"
+   ]
+  },
+  {
+   "id": "spoto-press",
+   "name": "离胸停顿卧推",
+   "nameEn": "Spoto Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "杠铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "按平时卧推躺好，收紧肩胛骨。",
+    "控制杠铃下放，在离胸约 2–3 厘米处停住，不要碰到胸口。",
+    "在这个位置停顿 1–2 秒，保持紧张。",
+    "停顿后推起。"
+   ],
+   "tips": [
+    "练下放控制和离胸发力，重量比正常卧推轻 10–20%。示意图为杠铃卧推。"
+   ],
+   "images": [
+    "images/bench-press/start.webp",
+    "images/bench-press/end.webp"
+   ],
+   "aliases": [
+    "Spoto 卧推",
+    "斯波托卧推"
+   ]
+  },
+  {
+   "id": "pull-up",
+   "name": "引体向上",
+   "nameEn": "Pull-Up",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "单杠"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双手正握单杠，略宽于肩，身体自然悬垂。",
+    "肩胛骨先下沉，背部发力把身体拉起，直到下巴超过单杠。",
+    "控制速度下放到手臂伸直。"
+   ],
+   "tips": [
+    "不要借助身体摆动；做不了时先练辅助引体或离心引体。"
+   ],
+   "images": [
+    "images/pull-up/start.webp",
+    "images/pull-up/end.webp"
+   ]
+  },
+  {
+   "id": "chin-up",
+   "name": "反手引体向上",
+   "nameEn": "Chin-Up",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "单杠"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双手反握单杠（掌心朝自己），与肩同宽，身体悬垂。",
+    "背部和手臂发力把身体拉起，直到下巴超过单杠。",
+    "控制速度下放到手臂伸直。"
+   ],
+   "tips": [
+    "反握对二头肌刺激更大，通常比正握引体容易一些。"
+   ],
+   "images": [
+    "images/chin-up/start.webp",
+    "images/chin-up/end.webp"
+   ]
+  },
+  {
+   "id": "wide-grip-pull-up",
+   "name": "宽握引体向上",
+   "nameEn": "Wide Grip Pull Up",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "单杠"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双手正握单杠，距离明显宽于肩，身体悬垂。",
+    "背阔肌发力，把胸部向单杠拉近，直到下巴超过单杠。",
+    "控制速度下放。"
+   ],
+   "tips": [
+    "比标准握距更难，肩部不适时缩小握距。"
+   ],
+   "images": [
+    "images/wide-grip-pull-up/start.webp",
+    "images/wide-grip-pull-up/end.webp"
+   ]
+  },
+  {
+   "id": "neutral-grip-pull-up",
+   "name": "对握引体向上",
+   "nameEn": "Neutral Grip Pull Up",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "单杠"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双手握住平行把手，掌心相对，身体悬垂。",
+    "背部发力把身体拉起，直到下巴超过把手。",
+    "控制速度下放到手臂伸直。"
+   ],
+   "tips": [
+    "对握对肩部和手腕更友好，适合肩部容易不适的人。"
+   ],
+   "images": [
+    "images/neutral-grip-pull-up/start.webp",
+    "images/neutral-grip-pull-up/end.webp"
+   ]
+  },
+  {
+   "id": "assisted-pull-up",
+   "name": "辅助引体向上",
+   "nameEn": "Assisted Pull-Up",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "选择辅助重量，跪在踏板上，双手握住上方把手。",
+    "背部发力把身体拉起，直到下巴超过把手。",
+    "控制速度下放。"
+   ],
+   "tips": [
+    "辅助重量越大越轻松；逐步减小辅助，过渡到自重引体。"
+   ],
+   "images": [
+    "images/assisted-pull-up/start.webp",
+    "images/assisted-pull-up/end.webp"
+   ]
+  },
+  {
+   "id": "negative-pull-up",
+   "name": "离心引体向上",
+   "nameEn": "Negative Pull-Up",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "单杠"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "借助凳子或跳起，让下巴先超过单杠。",
+    "用 3–5 秒尽量慢地下放，直到手臂伸直。",
+    "回到凳子上，重复。"
+   ],
+   "tips": [
+    "只做下放阶段，是练出第一个引体向上的好方法。"
+   ],
+   "images": [
+    "images/negative-pull-up/start.webp",
+    "images/negative-pull-up/end.webp"
+   ]
+  },
+  {
+   "id": "lat-pulldown",
+   "name": "高位下拉",
+   "nameEn": "Lat Pulldown",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "调整膝垫压住大腿，双手宽握横杆坐好。",
+    "身体微微后倾，肩胛骨下沉，把横杆拉到上胸部。",
+    "停顿一下，控制速度让横杆回到上方，手臂伸直。"
+   ],
+   "tips": [
+    "不要把杆拉到颈后，也不要靠大幅后仰借力。"
+   ],
+   "images": [
+    "images/lat-pulldown/start.webp",
+    "images/lat-pulldown/end.webp"
+   ]
+  },
+  {
+   "id": "close-grip-lat-pulldown",
+   "name": "窄握高位下拉",
+   "nameEn": "Close-Grip Lat Pulldown",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "挂上 V 形把手，双手对握坐好，膝垫压住大腿。",
+    "肩胛骨下沉，把把手拉向上胸部，手肘贴近身体。",
+    "控制速度回到起始位置。"
+   ],
+   "tips": [
+    "动作中挺胸，感受背阔肌下部发力。"
+   ],
+   "images": [
+    "images/close-grip-lat-pulldown/start.webp",
+    "images/close-grip-lat-pulldown/end.webp"
+   ]
+  },
+  {
+   "id": "reverse-grip-lat-pulldown",
+   "name": "反握高位下拉",
+   "nameEn": "Reverse-Grip Lat Pulldown",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双手反握横杆，与肩同宽，膝垫压住大腿。",
+    "把横杆拉到上胸部，手肘向下向后。",
+    "控制速度回到起始位置。"
+   ],
+   "tips": [
+    "反握会更多用到二头肌，注意用背部带动手臂。"
+   ],
+   "images": [
+    "images/reverse-grip-lat-pulldown/start.webp",
+    "images/reverse-grip-lat-pulldown/end.webp"
+   ],
+   "aliases": [
+    "反手高位下拉"
+   ]
+  },
+  {
+   "id": "straight-arm-pulldown",
+   "name": "直臂下压",
+   "nameEn": "Straight-Arm Pulldown",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "站在高位滑轮前，双手握直杆或绳索，手臂伸直，身体微微前倾。",
+    "保持手臂伸直（肘部微屈），用背阔肌把杆压到大腿前方。",
+    "控制速度回到起始位置。"
+   ],
+   "tips": [
+    "手肘角度全程不变，不要变成三头下压。"
+   ],
+   "images": [
+    "images/straight-arm-pulldown/start.webp",
+    "images/straight-arm-pulldown/end.webp"
+   ]
+  },
+  {
+   "id": "seated-cable-row",
+   "name": "坐姿绳索划船",
+   "nameEn": "Seated Cable Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "坐在划船器上，双脚踩住踏板，膝盖微屈，双手握住把手，背部挺直。",
+    "肩胛骨后收，把把手拉向腹部，手肘贴近身体。",
+    "停顿一下，控制速度回到起始位置，手臂伸直。"
+   ],
+   "tips": [
+    "上身不要前后大幅摆动，用背部而不是腰部发力。"
+   ],
+   "images": [
+    "images/seated-cable-row/start.webp",
+    "images/seated-cable-row/end.webp"
+   ],
+   "aliases": [
+    "坐姿划船"
+   ]
+  },
+  {
+   "id": "single-arm-cable-row",
+   "name": "单臂绳索划船",
+   "nameEn": "Single-Arm Cable Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "面对滑轮站立或坐下，单手握住把手，另一只手扶住支撑物。",
+    "把把手拉向腰侧，手肘贴近身体。",
+    "控制速度回到起始位置，背部有拉伸感。"
+   ],
+   "tips": [
+    "躯干不要随拉动大幅旋转，左右两侧次数相同。"
+   ],
+   "images": [
+    "images/single-arm-cable-row/start.webp",
+    "images/single-arm-cable-row/end.webp"
+   ]
+  },
+  {
+   "id": "machine-row",
+   "name": "坐姿划船机",
+   "nameEn": "Seated Machine Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "调整座椅，胸部贴住胸垫，双手握住把手。",
+    "肩胛骨后收，把把手拉向身体。",
+    "控制速度回到起始位置。"
+   ],
+   "tips": [
+    "胸部始终贴住胸垫，避免用腰部借力。"
+   ],
+   "images": [
+    "images/machine-row/start.webp",
+    "images/machine-row/end.webp"
+   ],
+   "aliases": [
+    "器械划船"
+   ]
+  },
+  {
+   "id": "machine-high-row",
+   "name": "高位划船机",
+   "nameEn": "Machine High Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "三角肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "调整座椅，坐好后双手握住上方把手。",
+    "把把手向下向后拉，手肘拉到身体两侧。",
+    "控制速度回到起始位置。"
+   ],
+   "tips": [
+    "肩膀下沉，不要耸肩。"
+   ],
+   "images": [
+    "images/machine-high-row/start.webp",
+    "images/machine-high-row/end.webp"
+   ]
+  },
+  {
+   "id": "bent-over-row",
+   "name": "杠铃俯身划船",
+   "nameEn": "Bent-Over Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "双脚与肩同宽，双手略宽于肩握杠，屈髋让上身前倾约 45 度，背部挺直。",
+    "把杠铃拉向下腹部，肩胛骨后收。",
+    "控制速度下放到手臂伸直。"
+   ],
+   "tips": [
+    "背部保持平直，不要弓背；上身角度在动作中保持不变。"
+   ],
+   "images": [
+    "images/bent-over-row/start.webp",
+    "images/bent-over-row/end.webp"
+   ],
+   "aliases": [
+    "杠铃划船"
+   ]
+  },
+  {
+   "id": "pendlay-row",
+   "name": "潘德雷划船",
+   "nameEn": "Pendlay Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "杠铃放在地上，屈髋让上身几乎与地面平行，背部挺直，双手握杠。",
+    "爆发式地把杠铃拉到下胸部。",
+    "把杠铃放回地面，停稳后再做下一次。"
+   ],
+   "tips": [
+    "每次都从地面静止开始，上身角度不要抬高。"
+   ],
+   "images": [
+    "images/pendlay-row/start.webp",
+    "images/pendlay-row/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-row",
+   "name": "单臂哑铃划船",
+   "nameEn": "Dumbbell Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "一侧手和膝盖撑在平凳上，另一只手持哑铃，背部平直。",
+    "把哑铃拉向腰侧，手肘贴近身体向后上方。",
+    "控制速度下放到手臂伸直。"
+   ],
+   "tips": [
+    "躯干不要旋转，用背部带动手肘，而不是用手臂往上提。"
+   ],
+   "images": [
+    "images/dumbbell-row/start.webp",
+    "images/dumbbell-row/end.webp"
+   ],
+   "aliases": [
+    "哑铃划船"
+   ]
+  },
+  {
+   "id": "chest-supported-dumbbell-row",
+   "name": "俯卧上斜哑铃划船",
+   "nameEn": "Chest-Supported Dumbbell Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "上斜凳"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "把凳子调成小角度上斜，胸部贴住凳面趴好，双手持哑铃自然下垂。",
+    "肩胛骨后收，把哑铃拉向身体两侧。",
+    "控制速度下放。"
+   ],
+   "tips": [
+    "胸部贴凳消除了腰部借力，能更专注于背部。"
+   ],
+   "images": [
+    "images/chest-supported-dumbbell-row/start.webp",
+    "images/chest-supported-dumbbell-row/end.webp"
+   ],
+   "aliases": [
+    "胸托划船"
+   ]
+  },
+  {
+   "id": "t-bar-row",
+   "name": "T 杠划船",
+   "nameEn": "T-Bar Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "地雷管",
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "跨站在杠杆两侧，屈髋屈膝，背部挺直，双手握住把手。",
+    "把杠铃一端拉向胸部，肩胛骨后收。",
+    "控制速度下放。"
+   ],
+   "tips": [
+    "背部保持平直，不要靠起身的惯性拉起重量。"
+   ],
+   "images": [
+    "images/t-bar-row/start.webp",
+    "images/t-bar-row/end.webp"
+   ],
+   "aliases": [
+    "T杠划船"
+   ]
+  },
+  {
+   "id": "chest-supported-t-bar-row",
+   "name": "胸托 T 杠划船",
+   "nameEn": "Chest-Supported T-Bar Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "三角肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "站上踏板，胸部贴住胸垫，双手握住把手。",
+    "把把手拉向身体，肩胛骨后收。",
+    "控制速度下放到手臂伸直。"
+   ],
+   "tips": [
+    "胸部不要离开胸垫。"
+   ],
+   "images": [
+    "images/chest-supported-t-bar-row/start.webp",
+    "images/chest-supported-t-bar-row/end.webp"
+   ]
+  },
+  {
+   "id": "inverted-row",
+   "name": "反向划船",
+   "nameEn": "Inverted Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "深蹲架",
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "横杆约在腰部高度，仰身躺在杆下，双手握杆，身体成一条直线，脚跟着地。",
+    "把胸部拉向横杆。",
+    "控制速度下放到手臂伸直。"
+   ],
+   "tips": [
+    "身体越接近水平越难；臀部不要下沉。"
+   ],
+   "images": [
+    "images/inverted-row/start.webp",
+    "images/inverted-row/end.webp"
+   ]
+  },
+  {
+   "id": "deadlift",
+   "name": "杠铃硬拉",
+   "nameEn": "Deadlift",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "双脚与髋同宽站在杠铃后面，杠铃位于脚掌中部上方。",
+    "屈髋屈膝，双手在腿外侧握杠，背部挺直，肩膀略在杠铃前方。",
+    "腿推地站起，杠铃贴着腿向上，髋部和膝盖同时伸直。",
+    "站直后屈髋屈膝，把杠铃沿原路线放回地面。"
+   ],
+   "tips": [
+    "全程保持背部中立，不要弓背；站直时不要过度后仰。"
+   ],
+   "images": [
+    "images/deadlift/start.webp",
+    "images/deadlift/end.webp"
+   ],
+   "aliases": [
+    "硬拉",
+    "传统硬拉"
+   ]
+  },
+  {
+   "id": "rack-pull",
+   "name": "架上硬拉",
+   "nameEn": "Rack Pull",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "杠铃",
+    "深蹲架"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "把杠铃放在深蹲架安全杆上，高度在膝盖附近。",
+    "屈髋握杠，背部挺直。",
+    "髋部前推站直，把杠铃拉起。",
+    "控制速度放回安全杆。"
+   ],
+   "tips": [
+    "起始高度比硬拉高，可以用更大重量练背部和锁定阶段。"
+   ],
+   "images": [
+    "images/rack-pull/start.webp",
+    "images/rack-pull/end.webp"
+   ],
+   "aliases": [
+    "架上拉"
+   ]
+  },
+  {
+   "id": "back-extensions",
+   "name": "山羊挺身",
+   "nameEn": "Back Extension",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "罗马椅"
+   ],
+   "primaryMuscles": [
+    "下背",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "调整罗马椅，让髋部刚好在垫子边缘，双脚固定。",
+    "双手交叉放在胸前，上身向下弯到感觉腘绳肌拉伸。",
+    "用臀部和下背发力，把上身抬到与腿成一条直线。"
+   ],
+   "tips": [
+    "顶端不要过度后仰，动作要平稳。"
+   ],
+   "images": [
+    "images/back-extensions/start.webp",
+    "images/back-extensions/end.webp"
+   ]
+  },
+  {
+   "id": "superman",
+   "name": "超人式",
+   "nameEn": "Superman",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "下背",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌"
+   ],
+   "steps": [
+    "俯卧在垫子上，双臂向前伸直。",
+    "同时抬起双臂、胸部和双腿，离开地面。",
+    "停顿 1–2 秒，慢慢放下。"
+   ],
+   "tips": [
+    "颈部保持自然，眼睛看地面，不要用力仰头。"
+   ],
+   "images": [
+    "images/superman/start.webp",
+    "images/superman/end.webp"
+   ]
+  },
+  {
+   "id": "shrugs",
+   "name": "杠铃耸肩",
+   "nameEn": "Shrug",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "斜方肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "站直，双手略宽于肩握杠铃，杠铃垂在大腿前方。",
+    "肩膀尽量向耳朵方向耸起。",
+    "在顶端停顿一下，慢慢放下。"
+   ],
+   "tips": [
+    "只做上下耸动，不要转动肩膀，手臂不要弯曲发力。"
+   ],
+   "images": [
+    "images/shrugs/start.webp",
+    "images/shrugs/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-shrug",
+   "name": "哑铃耸肩",
+   "nameEn": "Dumbbell Shrug",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "斜方肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "站直，双手持哑铃垂在身体两侧。",
+    "肩膀尽量向上耸起。",
+    "停顿一下，慢慢放下。"
+   ],
+   "tips": [
+    "哑铃在身体两侧，比杠铃更容易保持直上直下。"
+   ],
+   "images": [
+    "images/dumbbell-shrug/start.webp",
+    "images/dumbbell-shrug/end.webp"
+   ]
+  },
+  {
+   "id": "reverse-grip-barbell-row",
+   "name": "反手杠铃划船",
+   "nameEn": "Reverse Grip Barbell Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "双脚与髋同宽站立，掌心朝前、与肩同宽握住杠铃。",
+    "屈髋俯身，背部挺直，上身与地面约成 30–45 度，杠铃垂在膝盖前方。",
+    "手肘贴近身体，把杠铃拉向下腹部，挤压背部。",
+    "控制下放到手臂伸直。"
+   ],
+   "tips": [
+    "反握更多用到背阔肌下部和二头肌；上身角度不要随次数越抬越高。"
+   ],
+   "images": [
+    "images/reverse-grip-barbell-row/start.webp",
+    "images/reverse-grip-barbell-row/end.webp"
+   ],
+   "aliases": [
+    "反握杠铃划船"
+   ]
+  },
+  {
+   "id": "meadows-row",
+   "name": "地雷管单臂划船",
+   "nameEn": "Meadows Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "地雷管",
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "侧对地雷管杠铃的末端站立，前后脚分开，屈髋俯身，靠近杠铃一侧的手正握杠端。",
+    "另一只手撑在前侧大腿上，背部挺直。",
+    "手肘向后上方拉，把杠铃拉到髋部旁边，挤压背部。",
+    "控制下放到手臂伸直，感受背阔肌拉伸。"
+   ],
+   "tips": [
+    "不要扭转躯干借力；杠端太粗时可以握在杠铃片内侧的套筒上。"
+   ],
+   "images": [
+    "images/meadows-row/start.webp",
+    "images/meadows-row/end.webp"
+   ],
+   "aliases": [
+    "梅多斯划船"
+   ]
+  },
+  {
+   "id": "seal-row",
+   "name": "海豹划船",
+   "nameEn": "Seal Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "三角肌"
+   ],
+   "steps": [
+    "在垫高的平凳上俯卧，胸部和腹部贴住凳面，双手各持一只哑铃自然下垂。",
+    "肩胛骨先向后收，再屈肘把哑铃拉向身体两侧。",
+    "在顶端停顿，挤压背部。",
+    "控制下放到手臂伸直。"
+   ],
+   "tips": [
+    "胸口始终贴住凳面，完全去掉腿和腰的借力，可以专注地用较大重量练背。"
+   ],
+   "images": [
+    "images/seal-row/start.webp",
+    "images/seal-row/end.webp"
+   ]
+  },
+  {
+   "id": "renegade-row",
+   "name": "叛逆者划船",
+   "nameEn": "Renegade Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "双手各握一只哑铃，以俯卧撑姿势撑在地上，双脚略宽于肩。",
+    "收紧腹部和臀部，身体保持一条直线。",
+    "一侧手肘向后上方拉，把哑铃拉到肋骨旁边，另一只手稳住身体。",
+    "控制放回地面，换另一侧。"
+   ],
+   "tips": [
+    "髋部不要随划船左右扭转；双脚分得越宽越稳。"
+   ],
+   "images": [
+    "images/renegade-row/start.webp",
+    "images/renegade-row/end.webp"
+   ]
+  },
+  {
+   "id": "kettlebell-row",
+   "name": "壶铃划船",
+   "nameEn": "Kettlebell Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "壶铃"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "屈髋俯身，背部挺直，双手（或一只手）握住壶铃，手臂自然下垂。",
+    "手肘贴近身体，把壶铃拉向髋部。",
+    "在顶端停顿，挤压背部。",
+    "控制下放到手臂伸直。"
+   ],
+   "tips": [
+    "拉向髋部而不是胸口，背阔肌参与更多；肩部不要耸起。"
+   ],
+   "images": [
+    "images/kettlebell-row/start.webp",
+    "images/kettlebell-row/end.webp"
+   ]
+  },
+  {
+   "id": "deficit-deadlift",
+   "name": "赤字硬拉",
+   "nameEn": "Deficit Deadlift",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "站在 2–5 厘米高的杠铃片或平台上，杠铃在脚中部正上方。",
+    "屈髋屈膝握杠，起始位置比平时更低，背部挺直。",
+    "腿和髋同时发力把杠铃拉起，杠铃贴近腿部上升。",
+    "站直后控制放回地面。"
+   ],
+   "tips": [
+    "加长行程，练离地发力；台子不要太高，否则难以保持背部中立。示意图为杠铃硬拉。"
+   ],
+   "images": [
+    "images/deadlift/start.webp",
+    "images/deadlift/end.webp"
+   ],
+   "aliases": [
+    "站高硬拉"
+   ]
+  },
+  {
+   "id": "overhead-press",
+   "name": "杠铃站姿推举",
+   "nameEn": "Overhead Press",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "胸大肌"
+   ],
+   "steps": [
+    "双脚与肩同宽，双手略宽于肩握杠，杠铃放在锁骨前方。",
+    "收紧臀部和核心，把杠铃垂直向上推过头顶。",
+    "杠铃过头后头部稍向前，让杠铃位于头顶正上方。",
+    "控制速度放回锁骨前方。"
+   ],
+   "tips": [
+    "不要大幅后仰腰部，核心全程收紧。"
+   ],
+   "images": [
+    "images/overhead-press/start.webp",
+    "images/overhead-press/end.webp"
+   ],
+   "aliases": [
+    "站姿推举",
+    "推举",
+    "杠铃推举",
+    "军事推举"
+   ]
+  },
+  {
+   "id": "dumbbell-shoulder-press",
+   "name": "哑铃推肩",
+   "nameEn": "Dumbbell Shoulder Press",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "胸大肌"
+   ],
+   "steps": [
+    "坐在直角靠背凳上，双手持哑铃于肩部两侧，掌心朝前。",
+    "把哑铃向上推到头顶上方。",
+    "控制速度下放到耳朵附近高度。"
+   ],
+   "tips": [
+    "背部贴住靠背，不要挺腰借力。"
+   ],
+   "images": [
+    "images/dumbbell-shoulder-press/start.webp",
+    "images/dumbbell-shoulder-press/end.webp"
+   ],
+   "aliases": [
+    "哑铃推举"
+   ]
+  },
+  {
+   "id": "arnold-press",
+   "name": "阿诺德推举",
+   "nameEn": "Arnold Press",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "胸大肌"
+   ],
+   "steps": [
+    "坐在靠背凳上，双手持哑铃在胸前，掌心朝向自己。",
+    "一边向上推，一边旋转手腕，到顶端时掌心朝前。",
+    "下放时反向旋转，回到起始位置。"
+   ],
+   "tips": [
+    "动作连贯，旋转和推举同时进行，重量比普通推肩轻一些。"
+   ],
+   "images": [
+    "images/arnold-press/start.webp",
+    "images/arnold-press/end.webp"
+   ]
+  },
+  {
+   "id": "shoulder-press-machine",
+   "name": "坐姿推肩机",
+   "nameEn": "Machine Shoulder Press",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "胸大肌"
+   ],
+   "steps": [
+    "调整座椅，让把手约与肩同高，背部贴紧靠背。",
+    "双手握住把手向上推起。",
+    "控制速度回到起始位置。"
+   ],
+   "tips": [
+    "推到顶端不要锁死肘关节。"
+   ],
+   "images": [
+    "images/shoulder-press-machine/start.webp",
+    "images/shoulder-press-machine/end.webp"
+   ],
+   "aliases": [
+    "器械推肩"
+   ]
+  },
+  {
+   "id": "smith-machine-overhead-press",
+   "name": "史密斯推肩",
+   "nameEn": "Smith Machine Overhead Press",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "史密斯机"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "胸大肌"
+   ],
+   "steps": [
+    "把凳子放在史密斯机下，坐好后杠铃在下巴前方。",
+    "双手略宽于肩握杠，解锁后向上推起。",
+    "控制速度下放到下巴高度。"
+   ],
+   "tips": [
+    "凳子位置要让杠铃从脸前经过，而不是从头顶正上方落下。"
+   ],
+   "images": [
+    "images/smith-machine-overhead-press/start.webp",
+    "images/smith-machine-overhead-press/end.webp"
+   ]
+  },
+  {
+   "id": "push-press",
+   "name": "借力推举",
+   "nameEn": "Push Press",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "胸大肌"
+   ],
+   "steps": [
+    "杠铃放在锁骨前方，双脚与髋同宽。",
+    "膝盖快速微屈，再迅速蹬直，借腿部的力量把杠铃推过头顶。",
+    "手臂锁定后，控制速度把杠铃放回肩上。"
+   ],
+   "tips": [
+    "下蹲幅度很小，躯干保持竖直，不要前倾。"
+   ],
+   "images": [
+    "images/push-press/start.webp",
+    "images/push-press/end.webp"
+   ]
+  },
+  {
+   "id": "landmine-press",
+   "name": "地雷管推举",
+   "nameEn": "Landmine Press",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "地雷管",
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "胸大肌"
+   ],
+   "steps": [
+    "把杠铃一端固定在地雷管或墙角，另一端握在肩前。",
+    "呈半跪或站姿，把杠铃向前上方推出。",
+    "控制速度回到肩前。"
+   ],
+   "tips": [
+    "斜向推举对肩部更友好，适合肩部容易不适的人。"
+   ],
+   "images": [
+    "images/landmine-press/start.webp",
+    "images/landmine-press/end.webp"
+   ]
+  },
+  {
+   "id": "lateral-raises",
+   "name": "哑铃侧平举",
+   "nameEn": "Lateral Raise",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "站直，双手持哑铃垂在身体两侧，肘部微屈。",
+    "用肩部发力把双臂向两侧抬起，到与肩同高。",
+    "停顿一下，慢慢放下。"
+   ],
+   "tips": [
+    "不要耸肩或甩动身体借力；重量宜轻，动作要控制。"
+   ],
+   "images": [
+    "images/lateral-raises/start.webp",
+    "images/lateral-raises/end.webp"
+   ],
+   "aliases": [
+    "侧平举"
+   ]
+  },
+  {
+   "id": "cable-lateral-raise",
+   "name": "绳索侧平举",
+   "nameEn": "Cable Lateral Raise",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "侧身站在低位滑轮旁，用远离滑轮的一只手握住把手。",
+    "手臂从身前向侧上方抬起，到与肩同高。",
+    "慢慢放回。"
+   ],
+   "tips": [
+    "绳索全程提供阻力，比哑铃更均匀；左右两侧各做一组。"
+   ],
+   "images": [
+    "images/cable-lateral-raise/start.webp",
+    "images/cable-lateral-raise/end.webp"
+   ]
+  },
+  {
+   "id": "machine-lateral-raise",
+   "name": "器械侧平举",
+   "nameEn": "Machine Lateral Raise",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "调整座椅，让肩关节与器械转轴对齐，上臂贴住挡板。",
+    "双臂向两侧抬起到与肩同高。",
+    "慢慢放回起始位置。"
+   ],
+   "tips": [
+    "用肩部发力，不要耸肩。"
+   ],
+   "images": [
+    "images/machine-lateral-raise/start.webp",
+    "images/machine-lateral-raise/end.webp"
+   ]
+  },
+  {
+   "id": "front-raises",
+   "name": "哑铃前平举",
+   "nameEn": "Front Raise",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "站直，双手持哑铃放在大腿前方。",
+    "手臂伸直（肘部微屈），把哑铃向前抬到与肩同高。",
+    "慢慢放下。"
+   ],
+   "tips": [
+    "不要后仰借力，可以双手同时或左右交替。"
+   ],
+   "images": [
+    "images/front-raises/start.webp",
+    "images/front-raises/end.webp"
+   ],
+   "aliases": [
+    "前平举"
+   ]
+  },
+  {
+   "id": "plate-front-raise",
+   "name": "杠铃片前平举",
+   "nameEn": "Plate Front Raise",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "杠铃片"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌"
+   ],
+   "steps": [
+    "双手握住杠铃片两侧，放在大腿前方。",
+    "手臂伸直把杠铃片向前抬到与肩同高或略高。",
+    "慢慢放下。"
+   ],
+   "tips": [
+    "躯干保持稳定，不要用腰部摆动借力。"
+   ],
+   "images": [
+    "images/plate-front-raise/start.webp",
+    "images/plate-front-raise/end.webp"
+   ]
+  },
+  {
+   "id": "rear-delt-fly",
+   "name": "俯身哑铃飞鸟",
+   "nameEn": "Rear Delt Fly",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "斜方肌"
+   ],
+   "secondaryMuscles": [
+    "背部"
+   ],
+   "steps": [
+    "双手持哑铃，屈髋让上身前倾接近与地面平行，背部挺直。",
+    "手肘微屈，把双臂向两侧抬起，到与身体成一条线。",
+    "慢慢放下。"
+   ],
+   "tips": [
+    "练的是肩部后侧，重量宜轻，不要耸肩。"
+   ],
+   "images": [
+    "images/rear-delt-fly/start.webp",
+    "images/rear-delt-fly/end.webp"
+   ],
+   "aliases": [
+    "反向飞鸟"
+   ]
+  },
+  {
+   "id": "reverse-pec-deck",
+   "name": "反向蝴蝶机",
+   "nameEn": "Reverse Pec Deck",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "斜方肌"
+   ],
+   "secondaryMuscles": [
+    "背部"
+   ],
+   "steps": [
+    "面向蝴蝶机坐下，胸部贴住靠垫，双手握住把手。",
+    "手臂向两侧向后打开。",
+    "慢慢回到起始位置。"
+   ],
+   "tips": [
+    "用肩后侧发力，不要过度夹紧肩胛骨借力。"
+   ],
+   "images": [
+    "images/reverse-pec-deck/start.webp",
+    "images/reverse-pec-deck/end.webp"
+   ],
+   "aliases": [
+    "器械反向飞鸟"
+   ]
+  },
+  {
+   "id": "face-pulls",
+   "name": "绳索面拉",
+   "nameEn": "Face Pull",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "斜方肌"
+   ],
+   "secondaryMuscles": [
+    "背部"
+   ],
+   "steps": [
+    "把滑轮调到与脸同高，双手握住绳索两端，后退一步站好。",
+    "把绳索拉向面部，双手向两侧分开，手肘高于手腕。",
+    "停顿一下，慢慢回到起始位置。"
+   ],
+   "tips": [
+    "对改善圆肩、保护肩关节很有帮助，重量宜轻。"
+   ],
+   "images": [
+    "images/face-pulls/start.webp",
+    "images/face-pulls/end.webp"
+   ],
+   "aliases": [
+    "面拉"
+   ]
+  },
+  {
+   "id": "upright-row",
+   "name": "杠铃直立划船",
+   "nameEn": "Upright Row",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "斜方肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌"
+   ],
+   "steps": [
+    "站直，双手比肩稍窄握杠铃，垂在大腿前方。",
+    "手肘带动，把杠铃沿身体向上拉到胸部高度。",
+    "慢慢放下。"
+   ],
+   "tips": [
+    "手肘不要高于肩膀太多；肩部不适时改用宽握或换别的动作。"
+   ],
+   "images": [
+    "images/upright-row/start.webp",
+    "images/upright-row/end.webp"
+   ],
+   "aliases": [
+    "直立划船"
+   ]
+  },
+  {
+   "id": "band-pull-apart",
+   "name": "弹力带拉开",
+   "nameEn": "Band Pull-Apart",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "弹力带"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "斜方肌"
+   ],
+   "secondaryMuscles": [
+    "背部"
+   ],
+   "steps": [
+    "双手握住弹力带，手臂伸直举在胸前。",
+    "双臂向两侧拉开，直到弹力带碰到胸部。",
+    "慢慢回到起始位置。"
+   ],
+   "tips": [
+    "很适合作为热身，练肩部后侧和上背部。"
+   ],
+   "images": [
+    "images/band-pull-apart/start.webp",
+    "images/band-pull-apart/end.webp"
+   ]
+  },
+  {
+   "id": "pike-push-up",
+   "name": "屈体俯卧撑",
+   "nameEn": "Pike Push-Up",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "胸大肌"
+   ],
+   "steps": [
+    "双手撑地，臀部抬高，身体成倒 V 字形。",
+    "屈肘让头部向地面靠近。",
+    "推起回到起始位置。"
+   ],
+   "tips": [
+    "臀部越高越难，是练倒立俯卧撑之前的过渡动作。"
+   ],
+   "images": [
+    "images/pike-push-up/start.webp",
+    "images/pike-push-up/end.webp"
+   ]
+  },
+  {
+   "id": "handstand-push-up",
+   "name": "倒立俯卧撑",
+   "nameEn": "Handstand Push-Up",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "墙"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "胸大肌"
+   ],
+   "steps": [
+    "面对墙倒立，双手撑地略宽于肩，脚跟靠墙。",
+    "屈肘让头部慢慢靠近地面。",
+    "推起回到手臂伸直。"
+   ],
+   "tips": [
+    "高阶动作，需要先能稳定靠墙倒立；头下可以垫软垫。"
+   ],
+   "images": [
+    "images/handstand-push-up/start.webp",
+    "images/handstand-push-up/end.webp"
+   ]
+  },
+  {
+   "id": "band-external-rotation",
+   "name": "弹力带肩外旋",
+   "nameEn": "Band External Rotation",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "弹力带"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "把弹力带固定在肘部高度，侧身站立，上臂贴住身体，手肘弯成 90 度。",
+    "保持上臂不动，前臂向外旋转拉开弹力带。",
+    "慢慢回到起始位置。"
+   ],
+   "tips": [
+    "练的是肩袖，阻力要小，动作要慢。"
+   ],
+   "images": [
+    "images/band-external-rotation/start.webp",
+    "images/band-external-rotation/end.webp"
+   ]
+  },
+  {
+   "id": "cable-external-rotation",
+   "name": "绳索肩外旋",
+   "nameEn": "Cable External Rotation",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "滑轮调到肘部高度，侧身站立，上臂贴住身体，手肘弯成 90 度握住把手。",
+    "保持上臂不动，前臂向外旋转。",
+    "慢慢回到起始位置。"
+   ],
+   "tips": [
+    "可以在上臂和身体之间夹一条毛巾，帮助上臂保持不动。"
+   ],
+   "images": [
+    "images/cable-external-rotation/start.webp",
+    "images/cable-external-rotation/end.webp"
+   ]
+  },
+  {
+   "id": "push-jerk",
+   "name": "借力挺",
+   "nameEn": "Push Jerk",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "胸大肌"
+   ],
+   "steps": [
+    "杠铃放在前架位置（锁骨和三角肌前束上），双手略宽于肩握杠，手肘略高于杠。",
+    "屈膝下蹲约十几厘米，躯干保持竖直。",
+    "腿和髋快速伸展把杠铃向上送，同时身体再次下蹲钻到杠下，手臂在头顶锁直。",
+    "站直后稳定一下，再把杠铃放回前架位置。"
+   ],
+   "tips": [
+    "与借力推举不同，借力挺靠第二次下蹲接住杠铃；膝盖不要内扣。"
+   ],
+   "images": [
+    "images/push-jerk/start.webp",
+    "images/push-jerk/end.webp"
+   ]
+  },
+  {
+   "id": "single-arm-overhead-press",
+   "name": "单臂哑铃推举",
+   "nameEn": "Single Arm Overhead Press",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "胸大肌"
+   ],
+   "steps": [
+    "站立或坐姿，一只手持哑铃停在肩部高度，掌心朝前或朝内。",
+    "收紧腹部和臀部，另一只手叉腰或侧平举保持平衡。",
+    "呼气，把哑铃向上推到手臂伸直。",
+    "控制下放到肩部，做完一侧换另一侧。"
+   ],
+   "tips": [
+    "身体不要向另一侧歪；单侧负重同时练到核心抗侧屈。"
+   ],
+   "images": [
+    "images/single-arm-overhead-press/start.webp",
+    "images/single-arm-overhead-press/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-push-press",
+   "name": "哑铃借力推举",
+   "nameEn": "Dumbbell Push Press",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "股四头肌",
+    "臀肌",
+    "腹肌"
+   ],
+   "steps": [
+    "站立，双手各持一只哑铃停在肩部上方。",
+    "屈膝下蹲几厘米，躯干保持竖直。",
+    "腿快速蹬伸，借势把哑铃推过头顶，手臂伸直。",
+    "控制下放到肩部，膝盖顺势微屈缓冲。"
+   ],
+   "tips": [
+    "下蹲幅度要小、速度要快；可以用比严格推举更大的重量练锁定。"
+   ],
+   "images": [
+    "images/dumbbell-push-press/start.webp",
+    "images/dumbbell-push-press/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-scaption",
+   "name": "哑铃 Y 字前举",
+   "nameEn": "Dumbbell Scaption",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "站立，双手各持一只哑铃垂在身前，拇指朝上。",
+    "手臂在身体前方约 30 度的平面上抬起，两臂成 Y 字。",
+    "抬到与肩同高或略高，停顿一下。",
+    "控制放下。"
+   ],
+   "tips": [
+    "这个角度顺着肩胛骨平面，比正前平举和侧平举对肩关节更友好；不要耸肩。"
+   ],
+   "images": [
+    "images/dumbbell-scaption/start.webp",
+    "images/dumbbell-scaption/end.webp"
+   ],
+   "aliases": [
+    "肩胛面上举"
+   ]
+  },
+  {
+   "id": "dumbbell-upright-row",
+   "name": "哑铃直立划船",
+   "nameEn": "Dumbbell Upright Row",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "斜方肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌"
+   ],
+   "steps": [
+    "站立，双手各持一只哑铃垂在大腿前方，掌心朝向身体。",
+    "手肘向外向上带动，把哑铃沿身体拉到下胸或肋骨高度。",
+    "手肘始终高于手腕，停顿一下。",
+    "控制放下。"
+   ],
+   "tips": [
+    "拉到肩部以下即可；肩部有夹挤感时降低高度，或改做侧平举。"
+   ],
+   "images": [
+    "images/dumbbell-upright-row/start.webp",
+    "images/dumbbell-upright-row/end.webp"
+   ]
+  },
+  {
+   "id": "seated-barbell-press",
+   "name": "坐姿杠铃推举",
+   "nameEn": "Seated Barbell Press",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "胸大肌"
+   ],
+   "steps": [
+    "坐在有靠背的直角凳上（可以放在深蹲架里），双手略宽于肩握杠，杠铃停在锁骨前方。",
+    "背部贴住靠背，双脚踩实，核心收紧。",
+    "呼气，把杠铃垂直推到头顶，手臂伸直。",
+    "控制下放到锁骨高度。"
+   ],
+   "tips": [
+    "坐姿去掉腿部借力和身体后仰，更专注三角肌；腰部不要离开靠背拱起。示意图为站姿推举。"
+   ],
+   "images": [
+    "images/overhead-press/start.webp",
+    "images/overhead-press/end.webp"
+   ],
+   "aliases": [
+    "坐姿推举"
+   ]
+  },
+  {
+   "id": "incline-y-raise",
+   "name": "上斜俯卧 Y 字上举",
+   "nameEn": "Incline Prone Y Raise",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "把上斜凳调到 30–45 度，俯卧在凳上，双手各持一只轻哑铃垂向地面，拇指朝上。",
+    "手臂伸直，沿 Y 字方向向前上方抬起，直到与身体成一条线。",
+    "在顶端停顿，感受肩胛骨下沉、下斜方肌发力。",
+    "控制放下。"
+   ],
+   "tips": [
+    "重量要很轻；练三角肌后中束和下斜方肌，对肩部健康有帮助。示意图为站姿 Y 字前举。"
+   ],
+   "images": [
+    "images/dumbbell-scaption/start.webp",
+    "images/dumbbell-scaption/end.webp"
+   ],
+   "aliases": [
+    "Y 字上举"
+   ]
+  },
+  {
+   "id": "barbell-curl",
+   "name": "杠铃弯举",
+   "nameEn": "Barbell Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "站直，双手与肩同宽反握杠铃，垂在大腿前方。",
+    "上臂贴住身体，屈肘把杠铃弯举到胸前。",
+    "在顶端收紧二头肌，慢慢放下到手臂伸直。"
+   ],
+   "tips": [
+    "不要前后摆动身体借力，手肘不要向前移动。"
+   ],
+   "images": [
+    "images/barbell-curl/start.webp",
+    "images/barbell-curl/end.webp"
+   ]
+  },
+  {
+   "id": "ez-bar-curl",
+   "name": "曲杆弯举",
+   "nameEn": "EZ-Bar Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "曲杆"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "站直，双手握住曲杆的斜握位置，垂在大腿前方。",
+    "上臂贴住身体，屈肘把曲杆举到胸前。",
+    "慢慢放下到手臂伸直。"
+   ],
+   "tips": [
+    "曲杆比直杆对手腕更友好。"
+   ],
+   "images": [
+    "images/ez-bar-curl/start.webp",
+    "images/ez-bar-curl/end.webp"
+   ],
+   "aliases": [
+    "EZ杆弯举"
+   ]
+  },
+  {
+   "id": "biceps-curl",
+   "name": "哑铃弯举",
+   "nameEn": "Biceps Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "站直，双手持哑铃垂在身体两侧，掌心朝前。",
+    "上臂不动，屈肘把哑铃举到肩前。",
+    "慢慢放下到手臂伸直。"
+   ],
+   "tips": [
+    "下放要慢，控制住重量，不要甩。"
+   ],
+   "images": [
+    "images/biceps-curl/start.webp",
+    "images/biceps-curl/end.webp"
+   ]
+  },
+  {
+   "id": "alternating-dumbbell-curl",
+   "name": "交替哑铃弯举",
+   "nameEn": "Alternating Dumbbell Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "站直，双手持哑铃垂在身体两侧，掌心相对。",
+    "一侧屈肘向上举，同时手腕外旋让掌心朝上。",
+    "慢慢放下后，换另一侧。"
+   ],
+   "tips": [
+    "躯干保持稳定，不要左右晃动。"
+   ],
+   "images": [
+    "images/alternating-dumbbell-curl/start.webp",
+    "images/alternating-dumbbell-curl/end.webp"
+   ]
+  },
+  {
+   "id": "hammer-curls",
+   "name": "锤式弯举",
+   "nameEn": "Hammer Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "站直，双手持哑铃垂在身体两侧，掌心相对。",
+    "保持掌心相对，屈肘把哑铃举到肩前。",
+    "慢慢放下。"
+   ],
+   "tips": [
+    "同时练到肱桡肌和前臂，手腕全程保持中立。"
+   ],
+   "images": [
+    "images/hammer-curls/start.webp",
+    "images/hammer-curls/end.webp"
+   ]
+  },
+  {
+   "id": "incline-dumbbell-curl",
+   "name": "上斜哑铃弯举",
+   "nameEn": "Incline Dumbbell Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "上斜凳"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "把凳子调到约 45 度，仰靠在凳上，双臂持哑铃自然下垂。",
+    "上臂保持垂直不动，屈肘把哑铃举起。",
+    "慢慢放下到手臂伸直。"
+   ],
+   "tips": [
+    "起始位置二头肌被充分拉伸，重量要比站姿弯举轻。"
+   ],
+   "images": [
+    "images/incline-dumbbell-curl/start.webp",
+    "images/incline-dumbbell-curl/end.webp"
+   ]
+  },
+  {
+   "id": "concentration-curl",
+   "name": "集中弯举",
+   "nameEn": "Concentration Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "坐在凳子边缘，双腿分开，一只手持哑铃，手肘抵在同侧大腿内侧。",
+    "屈肘把哑铃举向肩部。",
+    "慢慢放下到手臂伸直。"
+   ],
+   "tips": [
+    "手肘固定在大腿上，不要借助身体摆动。"
+   ],
+   "images": [
+    "images/concentration-curl/start.webp",
+    "images/concentration-curl/end.webp"
+   ]
+  },
+  {
+   "id": "preacher-curl",
+   "name": "牧师凳弯举",
+   "nameEn": "Preacher Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "曲杆",
+    "牧师凳"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "坐在牧师凳上，上臂后侧贴住斜垫，双手反握曲杆。",
+    "屈肘把曲杆举起。",
+    "慢慢放下，手臂接近伸直即可。"
+   ],
+   "tips": [
+    "底部不要完全锁直或弹起，避免肘部受伤。"
+   ],
+   "images": [
+    "images/preacher-curl/start.webp",
+    "images/preacher-curl/end.webp"
+   ]
+  },
+  {
+   "id": "machine-preacher-curl",
+   "name": "器械弯举",
+   "nameEn": "Machine Preacher Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "调整座椅，上臂贴住斜垫，双手握住把手。",
+    "屈肘把把手拉向肩部。",
+    "慢慢回到起始位置。"
+   ],
+   "tips": [
+    "动作轨迹固定，适合新手专注于二头肌发力。"
+   ],
+   "images": [
+    "images/machine-preacher-curl/start.webp",
+    "images/machine-preacher-curl/end.webp"
+   ]
+  },
+  {
+   "id": "cable-curl",
+   "name": "绳索弯举",
+   "nameEn": "Cable Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "面对低位滑轮站立，双手反握直杆。",
+    "上臂贴住身体，屈肘把杆拉到胸前。",
+    "慢慢放回。"
+   ],
+   "tips": [
+    "绳索全程有阻力，顶端可以多停顿一下。"
+   ],
+   "images": [
+    "images/cable-curl/start.webp",
+    "images/cable-curl/end.webp"
+   ]
+  },
+  {
+   "id": "rope-hammer-curl",
+   "name": "绳索锤式弯举",
+   "nameEn": "Rope Hammer Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "低位滑轮挂上绳索，双手对握绳索两端。",
+    "上臂贴住身体，屈肘把绳索拉向肩前。",
+    "慢慢放回。"
+   ],
+   "tips": [
+    "掌心全程相对，同时锻炼前臂。"
+   ],
+   "images": [
+    "images/rope-hammer-curl/start.webp",
+    "images/rope-hammer-curl/end.webp"
+   ]
+  },
+  {
+   "id": "reverse-curl",
+   "name": "反握弯举",
+   "nameEn": "Reverse Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "曲杆"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "站直，双手正握（掌心朝下）曲杆，垂在大腿前方。",
+    "上臂不动，屈肘把杆举到胸前。",
+    "慢慢放下。"
+   ],
+   "tips": [
+    "主要练前臂和肱桡肌，重量要比普通弯举轻。"
+   ],
+   "images": [
+    "images/reverse-curl/start.webp",
+    "images/reverse-curl/end.webp"
+   ]
+  },
+  {
+   "id": "tricep-pushdowns",
+   "name": "绳索三头下压",
+   "nameEn": "Tricep Pushdown",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "面对高位滑轮站立，双手握住绳索或直杆，上臂贴住身体两侧。",
+    "保持上臂不动，伸肘把绳索压到大腿前方。",
+    "慢慢回到前臂约与地面平行。"
+   ],
+   "tips": [
+    "手肘位置固定，不要用身体压重量。"
+   ],
+   "images": [
+    "images/tricep-pushdowns/start.webp",
+    "images/tricep-pushdowns/end.webp"
+   ],
+   "aliases": [
+    "绳索下压"
+   ]
+  },
+  {
+   "id": "skull-crushers",
+   "name": "仰卧杠铃臂屈伸",
+   "nameEn": "Skull Crusher",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "曲杆",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "仰卧在平凳上，双手窄握曲杆，手臂伸直举在胸部上方。",
+    "上臂不动，屈肘把杆下放到额头附近。",
+    "伸肘把杆推回起始位置。"
+   ],
+   "tips": [
+    "上臂保持稳定，手肘不要向两侧打开；重量从轻开始。"
+   ],
+   "images": [
+    "images/skull-crushers/start.webp",
+    "images/skull-crushers/end.webp"
+   ],
+   "aliases": [
+    "仰卧臂屈伸"
+   ]
+  },
+  {
+   "id": "dumbbell-skull-crusher",
+   "name": "仰卧哑铃臂屈伸",
+   "nameEn": "Dumbbell Skull Crusher",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "仰卧在平凳或垫子上，双手持哑铃，手臂伸直举在胸部上方，掌心相对。",
+    "上臂不动，屈肘把哑铃下放到头部两侧。",
+    "伸肘推回起始位置。"
+   ],
+   "tips": [
+    "哑铃版本比杠铃对手腕更友好。"
+   ],
+   "images": [
+    "images/dumbbell-skull-crusher/start.webp",
+    "images/dumbbell-skull-crusher/end.webp"
+   ]
+  },
+  {
+   "id": "overhead-triceps-extension",
+   "name": "哑铃颈后臂屈伸",
+   "nameEn": "Overhead Triceps Extension",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "站立或坐下，双手托住一只哑铃举过头顶。",
+    "上臂贴近头部不动，屈肘把哑铃下放到头后。",
+    "伸肘把哑铃推回头顶。"
+   ],
+   "tips": [
+    "手肘尽量朝前，不要向两侧打开；核心收紧避免挺腰。"
+   ],
+   "images": [
+    "images/overhead-triceps-extension/start.webp",
+    "images/overhead-triceps-extension/end.webp"
+   ],
+   "aliases": [
+    "过头臂屈伸"
+   ]
+  },
+  {
+   "id": "cable-overhead-triceps-extension",
+   "name": "绳索过头臂屈伸",
+   "nameEn": "Cable Overhead Triceps Extension",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "背对滑轮，双手握住绳索举过头顶，身体前倾、一脚在前站稳。",
+    "上臂不动，伸肘把绳索向前上方推直。",
+    "慢慢屈肘回到头后。"
+   ],
+   "tips": [
+    "起始位置三头肌充分拉伸，重量要适中。"
+   ],
+   "images": [
+    "images/cable-overhead-triceps-extension/start.webp",
+    "images/cable-overhead-triceps-extension/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-kickback",
+   "name": "哑铃俯身臂屈伸",
+   "nameEn": "Triceps Kickback",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "一侧手和膝盖撑在凳上，另一只手持哑铃，上臂贴住身体并与地面平行。",
+    "保持上臂不动，伸肘把哑铃向后推直。",
+    "慢慢回到前臂垂直。"
+   ],
+   "tips": [
+    "上臂不要下垂，重量宜轻，顶端收紧三头肌。"
+   ],
+   "images": [
+    "images/dumbbell-kickback/start.webp",
+    "images/dumbbell-kickback/end.webp"
+   ],
+   "aliases": [
+    "俯身臂屈伸"
+   ]
+  },
+  {
+   "id": "cable-triceps-kickback",
+   "name": "绳索三头后踢",
+   "nameEn": "Cable Triceps Kickback",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "面对低位滑轮，单手握住把手，屈髋让上身前倾，上臂贴住身体。",
+    "保持上臂不动，伸肘向后推直。",
+    "慢慢回到起始位置。"
+   ],
+   "tips": [
+    "绳索全程有阻力，左右两侧各做一组。"
+   ],
+   "images": [
+    "images/cable-triceps-kickback/start.webp",
+    "images/cable-triceps-kickback/end.webp"
+   ]
+  },
+  {
+   "id": "bench-dip",
+   "name": "凳上臂屈伸",
+   "nameEn": "Bench Dip",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "背对凳子，双手撑在凳子边缘，双腿向前伸出。",
+    "屈肘让身体下降，直到上臂约与地面平行。",
+    "伸肘撑起回到起始位置。"
+   ],
+   "tips": [
+    "身体贴近凳子；肩部不适时减小下降幅度。"
+   ],
+   "images": [
+    "images/bench-dip/start.webp",
+    "images/bench-dip/end.webp"
+   ]
+  },
+  {
+   "id": "diamond-push-up",
+   "name": "钻石俯卧撑",
+   "nameEn": "Diamond Push-Up",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "双手在胸部下方并拢，拇指和食指组成菱形，身体成一条直线。",
+    "屈肘让胸部靠近双手。",
+    "推起回到起始位置。"
+   ],
+   "tips": [
+    "主要练三头肌，难度比普通俯卧撑高，可以先跪姿练习。"
+   ],
+   "images": [
+    "images/diamond-push-up/start.webp",
+    "images/diamond-push-up/end.webp"
+   ]
+  },
+  {
+   "id": "close-grip-bench-press",
+   "name": "窄距杠铃卧推",
+   "nameEn": "Close-Grip Bench Press",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "杠铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "仰卧在平凳上，双手与肩同宽或略窄握杠。",
+    "控制杠铃下放到胸部下方，手肘贴近身体。",
+    "推起回到手臂伸直。"
+   ],
+   "tips": [
+    "握距不要过窄，以免手腕受压。"
+   ],
+   "images": [
+    "images/close-grip-bench-press/start.webp",
+    "images/close-grip-bench-press/end.webp"
+   ],
+   "aliases": [
+    "窄距卧推"
+   ]
+  },
+  {
+   "id": "machine-triceps-extension",
+   "name": "器械三头臂屈伸",
+   "nameEn": "Machine Triceps Extension",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "调整座椅，上臂贴住垫子，双手握住把手。",
+    "伸肘把把手向下推直。",
+    "慢慢回到起始位置。"
+   ],
+   "tips": [
+    "动作轨迹固定，适合新手专注三头发力。"
+   ],
+   "images": [
+    "images/machine-triceps-extension/start.webp",
+    "images/machine-triceps-extension/end.webp"
+   ]
+  },
+  {
+   "id": "seated-dip-machine",
+   "name": "坐姿臂屈伸机",
+   "nameEn": "Seated Dip Machine",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "坐在器械上，双手握住身体两侧的把手。",
+    "向下推把手到手臂伸直。",
+    "慢慢回到起始位置。"
+   ],
+   "tips": [
+    "背部贴住靠背，不要耸肩。"
+   ],
+   "images": [
+    "images/seated-dip-machine/start.webp",
+    "images/seated-dip-machine/end.webp"
+   ]
+  },
+  {
+   "id": "wrist-curl",
+   "name": "杠铃腕弯举",
+   "nameEn": "Wrist Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "杠铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "前臂"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "坐在凳上，前臂放在大腿或凳面上，手腕伸出边缘，掌心朝上握杠铃。",
+    "只动手腕，把杠铃向上卷起。",
+    "慢慢放下。"
+   ],
+   "tips": [
+    "前臂固定不动，重量宜轻、次数宜多。"
+   ],
+   "images": [
+    "images/wrist-curl/start.webp",
+    "images/wrist-curl/end.webp"
+   ],
+   "aliases": [
+    "腕弯举"
+   ]
+  },
+  {
+   "id": "reverse-wrist-curl",
+   "name": "反握腕弯举",
+   "nameEn": "Reverse Wrist Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "杠铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "前臂"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "坐在凳上，前臂放在大腿或凳面上，掌心朝下握杠铃。",
+    "只动手腕，把杠铃向上抬起。",
+    "慢慢放下。"
+   ],
+   "tips": [
+    "练前臂背侧，重量要比正握腕弯举轻。"
+   ],
+   "images": [
+    "images/reverse-wrist-curl/start.webp",
+    "images/reverse-wrist-curl/end.webp"
+   ]
+  },
+  {
+   "id": "seated-dumbbell-curl",
+   "name": "坐姿哑铃弯举",
+   "nameEn": "Seated Dumbbell Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "坐在平凳上，背部挺直，双手各持一只哑铃垂在身体两侧，掌心朝前。",
+    "上臂固定，屈肘把哑铃举到肩部前方。",
+    "在顶端挤压二头肌。",
+    "控制放下到手臂伸直。"
+   ],
+   "tips": [
+    "坐姿能去掉身体摆动借力；放下时把手臂完全伸直。"
+   ],
+   "images": [
+    "images/seated-dumbbell-curl/start.webp",
+    "images/seated-dumbbell-curl/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-preacher-curl",
+   "name": "哑铃牧师凳弯举",
+   "nameEn": "Dumbbell Preacher Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "牧师凳"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "坐在牧师凳上，一只手持哑铃，上臂背面贴住斜垫。",
+    "从手臂接近伸直开始，屈肘把哑铃举向肩部。",
+    "在顶端挤压二头肌。",
+    "控制放下，手臂不要在底部猛地锁死。"
+   ],
+   "tips": [
+    "底部是最吃力的位置，重量宜适中，下放要慢。"
+   ],
+   "images": [
+    "images/dumbbell-preacher-curl/start.webp",
+    "images/dumbbell-preacher-curl/end.webp"
+   ]
+  },
+  {
+   "id": "zottman-curl",
+   "name": "佐特曼弯举",
+   "nameEn": "Zottman Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "站立，双手各持一只哑铃，掌心朝前。",
+    "屈肘把哑铃举到肩部前方。",
+    "在顶端把手腕翻转到掌心朝下。",
+    "保持掌心朝下慢慢放下，到底后再翻回掌心朝前。"
+   ],
+   "tips": [
+    "向上练二头肌，向下练肱桡肌和前臂；离心阶段放慢到 3 秒左右。"
+   ],
+   "images": [
+    "images/zottman-curl/start.webp",
+    "images/zottman-curl/end.webp"
+   ]
+  },
+  {
+   "id": "cross-body-hammer-curl",
+   "name": "交叉锤式弯举",
+   "nameEn": "Cross-Body Hammer Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "站立，双手各持一只哑铃垂在身体两侧，掌心相对。",
+    "一只手屈肘，把哑铃斜向举到对侧胸前。",
+    "在顶端停顿，挤压手臂。",
+    "控制放下，换另一只手。"
+   ],
+   "tips": [
+    "斜向路线更多练到肱肌和肱桡肌；上臂不要前后摆动。"
+   ],
+   "images": [
+    "images/cross-body-hammer-curl/start.webp",
+    "images/cross-body-hammer-curl/end.webp"
+   ]
+  },
+  {
+   "id": "spider-curl",
+   "name": "蜘蛛弯举",
+   "nameEn": "Spider Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "曲杆",
+    "上斜凳"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "把上斜凳调到约 45 度，俯卧在凳上，胸口贴住靠背。",
+    "双手握住曲杆或哑铃，手臂垂直向下，掌心朝前。",
+    "上臂保持竖直，屈肘把重量举起。",
+    "在顶端挤压二头肌，再控制放下。"
+   ],
+   "tips": [
+    "顶端张力最大，适合较轻重量配合顶端停顿；身体不要离开凳面借力。"
+   ],
+   "images": [
+    "images/spider-curl/start.webp",
+    "images/spider-curl/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-wrist-curl",
+   "name": "哑铃腕弯举",
+   "nameEn": "Dumbbell Wrist Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "前臂"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "坐在平凳上，前臂放在大腿上，手腕伸出膝盖外，掌心朝上握住哑铃。",
+    "让手腕向下伸展，哑铃滑到手指附近。",
+    "屈腕把哑铃卷起，尽量抬高。",
+    "控制放下。"
+   ],
+   "tips": [
+    "前臂固定不动，只靠手腕发力；次数可以多一些。"
+   ],
+   "images": [
+    "images/dumbbell-wrist-curl/start.webp",
+    "images/dumbbell-wrist-curl/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-reverse-wrist-curl",
+   "name": "哑铃反握腕弯举",
+   "nameEn": "Dumbbell Reverse Wrist Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "前臂"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "坐在平凳上，前臂放在大腿上，手腕伸出膝盖外，掌心朝下握住哑铃。",
+    "手腕向下放低。",
+    "伸腕把哑铃抬起，尽量抬高。",
+    "控制放下。"
+   ],
+   "tips": [
+    "练前臂伸肌，重量要比腕弯举轻；对预防网球肘有帮助。"
+   ],
+   "images": [
+    "images/dumbbell-reverse-wrist-curl/start.webp",
+    "images/dumbbell-reverse-wrist-curl/end.webp"
+   ]
+  },
+  {
+   "id": "jm-press",
+   "name": "JM 推",
+   "nameEn": "JM Press",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "杠铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "仰卧在平凳上，双手握距与肩同宽或略窄，把杠铃举在胸部上方。",
+    "下放时手肘向前、朝脚的方向移动，杠铃沿弧线落向下巴到上胸之间。",
+    "前臂和上臂折叠到接近贴合时停住。",
+    "用三头肌把杠铃推回起始位置。"
+   ],
+   "tips": [
+    "介于窄距卧推和仰卧臂屈伸之间，三头负荷很大；重量从窄距卧推的一半左右开始。示意图为窄距杠铃卧推。"
+   ],
+   "images": [
+    "images/close-grip-bench-press/start.webp",
+    "images/close-grip-bench-press/end.webp"
+   ],
+   "aliases": [
+    "JM推举"
+   ]
+  },
+  {
+   "id": "squat",
+   "name": "杠铃深蹲",
+   "nameEn": "Barbell Back Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "杠铃放在上背部（斜方肌上），双脚略宽于肩，脚尖稍微外展。",
+    "吸气收紧核心，屈髋屈膝下蹲，膝盖与脚尖方向一致。",
+    "蹲到大腿至少与地面平行。",
+    "脚掌发力站起，回到起始位置。"
+   ],
+   "tips": [
+    "背部保持挺直，膝盖不要内扣；大重量时要用安全杆或保护人。"
+   ],
+   "images": [
+    "images/squat/start.webp",
+    "images/squat/end.webp"
+   ],
+   "aliases": [
+    "深蹲",
+    "后蹲",
+    "高杠深蹲",
+    "低杠深蹲"
+   ]
+  },
+  {
+   "id": "front-squat",
+   "name": "杠铃前蹲",
+   "nameEn": "Front Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "杠铃放在锁骨和三角肌前方，手肘抬高，上臂约与地面平行。",
+    "保持上身直立，屈髋屈膝下蹲。",
+    "脚掌发力站起。"
+   ],
+   "tips": [
+    "手肘下掉会让杠铃前滑，全程保持手肘抬高。"
+   ],
+   "images": [
+    "images/front-squat/start.webp",
+    "images/front-squat/end.webp"
+   ],
+   "aliases": [
+    "前蹲"
+   ]
+  },
+  {
+   "id": "goblet-squat",
+   "name": "高脚杯深蹲",
+   "nameEn": "Goblet Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双手托住一只哑铃或壶铃放在胸前，双脚略宽于肩。",
+    "保持上身直立，屈髋屈膝下蹲，手肘落在两膝之间。",
+    "脚掌发力站起。"
+   ],
+   "tips": [
+    "非常适合新手学习深蹲姿势。"
+   ],
+   "images": [
+    "images/goblet-squat/start.webp",
+    "images/goblet-squat/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-squat",
+   "name": "哑铃深蹲",
+   "nameEn": "Dumbbell Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双手持哑铃垂在身体两侧，双脚与肩同宽。",
+    "屈髋屈膝下蹲，背部挺直。",
+    "脚掌发力站起。"
+   ],
+   "tips": [
+    "膝盖与脚尖方向一致，不要内扣。"
+   ],
+   "images": [
+    "images/dumbbell-squat/start.webp",
+    "images/dumbbell-squat/end.webp"
+   ]
+  },
+  {
+   "id": "bodyweight-squat",
+   "name": "自重深蹲",
+   "nameEn": "Bodyweight Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双脚略宽于肩站立，双臂向前平举保持平衡。",
+    "屈髋屈膝下蹲，到大腿约与地面平行。",
+    "站起回到起始位置。"
+   ],
+   "tips": [
+    "重心落在全脚掌，脚跟不要离地。"
+   ],
+   "images": [
+    "images/bodyweight-squat/start.webp",
+    "images/bodyweight-squat/end.webp"
+   ]
+  },
+  {
+   "id": "box-squat",
+   "name": "坐凳深蹲",
+   "nameEn": "Box Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "背对凳子或箱子站立，双脚略宽于肩。",
+    "屈髋屈膝向后坐，臀部轻轻碰到凳面。",
+    "不要完全坐实，直接站起。"
+   ],
+   "tips": [
+    "适合新手控制下蹲深度，也适合膝盖不适时练习。"
+   ],
+   "images": [
+    "images/box-squat/start.webp",
+    "images/box-squat/end.webp"
+   ],
+   "aliases": [
+    "箱式深蹲"
+   ]
+  },
+  {
+   "id": "sumo-squat",
+   "name": "相扑深蹲",
+   "nameEn": "Sumo Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双脚明显宽于肩，脚尖外展约 45 度，双手托一只哑铃垂在身前。",
+    "屈髋屈膝垂直下蹲，膝盖朝向脚尖。",
+    "站起时夹紧臀部。"
+   ],
+   "tips": [
+    "更多刺激大腿内侧和臀部。"
+   ],
+   "images": [
+    "images/sumo-squat/start.webp",
+    "images/sumo-squat/end.webp"
+   ]
+  },
+  {
+   "id": "smith-machine-squat",
+   "name": "史密斯深蹲",
+   "nameEn": "Smith Machine Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "史密斯机"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "杠铃放在上背部，双脚略在杠铃前方，与肩同宽。",
+    "解锁后屈髋屈膝下蹲。",
+    "站起回到起始位置。"
+   ],
+   "tips": [
+    "双脚站位会影响发力部位；开始前先设好安全挡块。"
+   ],
+   "images": [
+    "images/smith-machine-squat/start.webp",
+    "images/smith-machine-squat/end.webp"
+   ]
+  },
+  {
+   "id": "hack-squat",
+   "name": "哈克深蹲",
+   "nameEn": "Hack Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "背部贴住靠垫，肩膀顶住肩垫，双脚与肩同宽踩在踏板上。",
+    "解锁后屈膝下蹲，到大腿约与踏板平行。",
+    "蹬起回到起始位置。"
+   ],
+   "tips": [
+    "膝盖不要内扣，站起时不要锁死膝关节。"
+   ],
+   "images": [
+    "images/hack-squat/start.webp",
+    "images/hack-squat/end.webp"
+   ]
+  },
+  {
+   "id": "leg-press",
+   "name": "腿举",
+   "nameEn": "Leg Press",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "坐在腿举机上，背部贴紧靠背，双脚与肩同宽踩在踏板中部。",
+    "解锁后屈膝让踏板下降，到膝盖约成 90 度。",
+    "蹬起踏板回到起始位置。"
+   ],
+   "tips": [
+    "下放时臀部不要离开座椅，蹬直时不要锁死膝盖。"
+   ],
+   "images": [
+    "images/leg-press/start.webp",
+    "images/leg-press/end.webp"
+   ]
+  },
+  {
+   "id": "bulgarian-split-squat",
+   "name": "保加利亚分腿蹲",
+   "nameEn": "Bulgarian Split Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "背对凳子，后脚脚背放在凳上，前脚向前迈出一大步，双手可持哑铃。",
+    "前腿屈膝下蹲，到前侧大腿约与地面平行。",
+    "前脚发力站起。"
+   ],
+   "tips": [
+    "前膝不要内扣，上身可以稍微前倾；两侧次数相同。"
+   ],
+   "images": [
+    "images/bulgarian-split-squat/start.webp",
+    "images/bulgarian-split-squat/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-lunge",
+   "name": "哑铃箭步蹲",
+   "nameEn": "Dumbbell Lunge",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双手持哑铃站直。",
+    "一只脚向前迈一大步，双膝下蹲，后膝接近地面。",
+    "前脚发力蹬回起始位置，或继续向前走（行进箭步蹲）。"
+   ],
+   "tips": [
+    "前膝不要超出脚尖太多，上身保持直立。"
+   ],
+   "images": [
+    "images/dumbbell-lunge/start.webp",
+    "images/dumbbell-lunge/end.webp"
+   ],
+   "aliases": [
+    "箭步蹲"
+   ]
+  },
+  {
+   "id": "barbell-lunge",
+   "name": "杠铃箭步蹲",
+   "nameEn": "Barbell Lunge",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "杠铃放在上背部站直。",
+    "一只脚向前迈一大步，双膝下蹲，后膝接近地面。",
+    "前脚发力蹬回起始位置，换另一侧。"
+   ],
+   "tips": [
+    "需要较好的平衡，先用哑铃或徒手练熟。"
+   ],
+   "images": [
+    "images/barbell-lunge/start.webp",
+    "images/barbell-lunge/end.webp"
+   ]
+  },
+  {
+   "id": "reverse-lunge",
+   "name": "后撤步箭步蹲",
+   "nameEn": "Reverse Lunge",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "站直，双手叉腰或自然放在身体两侧。",
+    "一只脚向后撤一大步，双膝下蹲，后膝接近地面。",
+    "前脚发力站回起始位置。"
+   ],
+   "tips": [
+    "后撤比前跨对膝盖更友好，平衡也更容易控制。"
+   ],
+   "images": [
+    "images/reverse-lunge/start.webp",
+    "images/reverse-lunge/end.webp"
+   ],
+   "aliases": [
+    "反向箭步蹲"
+   ]
+  },
+  {
+   "id": "lateral-lunge",
+   "name": "侧弓步",
+   "nameEn": "Lateral Lunge",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双脚并拢站立。",
+    "一只脚向侧面跨出一大步，屈膝下蹲，另一条腿保持伸直。",
+    "跨出的脚发力蹬回起始位置。"
+   ],
+   "tips": [
+    "臀部向后坐，脚尖朝前，大腿内侧会有拉伸感。"
+   ],
+   "images": [
+    "images/lateral-lunge/start.webp",
+    "images/lateral-lunge/end.webp"
+   ]
+  },
+  {
+   "id": "step-ups",
+   "name": "登阶",
+   "nameEn": "Step-Up",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "跳箱"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "面对一个稳固的箱子或台阶站立。",
+    "一只脚踩上去，用这只脚发力把身体带上台阶。",
+    "慢慢下来，换另一侧。"
+   ],
+   "tips": [
+    "用上面那条腿发力，后脚尽量不要蹬地借力。"
+   ],
+   "images": [
+    "images/step-ups/start.webp",
+    "images/step-ups/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-step-up",
+   "name": "哑铃登阶",
+   "nameEn": "Dumbbell Step Up",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "台阶"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双手持哑铃，面对箱子站立。",
+    "一只脚踩上箱子，发力站上去。",
+    "慢慢下来，换另一侧。"
+   ],
+   "tips": [
+    "箱子高度让膝盖约成 90 度即可。"
+   ],
+   "images": [
+    "images/dumbbell-step-up/start.webp",
+    "images/dumbbell-step-up/end.webp"
+   ]
+  },
+  {
+   "id": "leg-extension",
+   "name": "腿屈伸",
+   "nameEn": "Leg Extension",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "股四头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "坐在器械上，脚踝前侧抵住滚垫，膝盖与器械转轴对齐。",
+    "伸膝把滚垫抬起，到腿接近伸直。",
+    "慢慢放下。"
+   ],
+   "tips": [
+    "主要练大腿前侧，顶端可以停顿一下，不要甩腿。"
+   ],
+   "images": [
+    "images/leg-extension/start.webp",
+    "images/leg-extension/end.webp"
+   ]
+  },
+  {
+   "id": "leg-curl",
+   "name": "俯卧腿弯举",
+   "nameEn": "Leg Curl",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "小腿"
+   ],
+   "steps": [
+    "俯卧在器械上，脚踝后侧抵住滚垫，膝盖刚好在垫子边缘。",
+    "屈膝把滚垫拉向臀部。",
+    "慢慢放下。"
+   ],
+   "tips": [
+    "髋部贴住垫子，不要翘臀借力。"
+   ],
+   "images": [
+    "images/leg-curl/start.webp",
+    "images/leg-curl/end.webp"
+   ],
+   "aliases": [
+    "腿弯举"
+   ]
+  },
+  {
+   "id": "seated-leg-curl",
+   "name": "坐姿腿弯举",
+   "nameEn": "Seated Leg Curl",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "小腿"
+   ],
+   "steps": [
+    "坐在器械上，小腿后侧放在滚垫上，大腿用压垫固定。",
+    "屈膝把滚垫向下向后压。",
+    "慢慢回到起始位置。"
+   ],
+   "tips": [
+    "背部贴住靠背，动作要慢而有控制。"
+   ],
+   "images": [
+    "images/seated-leg-curl/start.webp",
+    "images/seated-leg-curl/end.webp"
+   ]
+  },
+  {
+   "id": "romanian-deadlift",
+   "name": "罗马尼亚硬拉",
+   "nameEn": "Romanian Deadlift",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "站直，双手握住杠铃放在大腿前方，膝盖微屈。",
+    "臀部向后推，上身前倾，杠铃贴着大腿下放到小腿中段附近。",
+    "感到大腿后侧明显拉伸后，髋部前推站直。"
+   ],
+   "tips": [
+    "背部全程挺直，膝盖角度基本不变，主要是髋部在动。"
+   ],
+   "images": [
+    "images/romanian-deadlift/start.webp",
+    "images/romanian-deadlift/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-romanian-deadlift",
+   "name": "哑铃罗马尼亚硬拉",
+   "nameEn": "Dumbbell Romanian Deadlift",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "双手持哑铃放在大腿前方，膝盖微屈。",
+    "臀部向后推，上身前倾，哑铃贴着腿下放。",
+    "感到大腿后侧拉伸后，髋部前推站直。"
+   ],
+   "tips": [
+    "背部保持挺直，不要弓背。"
+   ],
+   "images": [
+    "images/dumbbell-romanian-deadlift/start.webp",
+    "images/dumbbell-romanian-deadlift/end.webp"
+   ]
+  },
+  {
+   "id": "single-leg-romanian-deadlift",
+   "name": "单腿罗马尼亚硬拉",
+   "nameEn": "Single-Leg Romanian Deadlift",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "单手或双手持哑铃，单腿站立，支撑腿膝盖微屈。",
+    "上身前倾，另一条腿向后抬起，身体和后腿成一条直线。",
+    "用支撑腿的臀部发力回到站直。"
+   ],
+   "tips": [
+    "髋部保持水平，不要向一侧打开；可以先徒手练平衡。"
+   ],
+   "images": [
+    "images/single-leg-romanian-deadlift/start.webp",
+    "images/single-leg-romanian-deadlift/end.webp"
+   ]
+  },
+  {
+   "id": "sumo-deadlift",
+   "name": "相扑硬拉",
+   "nameEn": "Sumo Deadlift",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "双脚明显宽于肩，脚尖外展，双手在两腿之间握杠。",
+    "背部挺直，胸部抬起。",
+    "腿推地、髋部前推站直，杠铃贴着身体向上。",
+    "控制速度放回地面。"
+   ],
+   "tips": [
+    "膝盖朝向脚尖，不要内扣。"
+   ],
+   "images": [
+    "images/sumo-deadlift/start.webp",
+    "images/sumo-deadlift/end.webp"
+   ]
+  },
+  {
+   "id": "trap-bar-deadlift",
+   "name": "六角杠硬拉",
+   "nameEn": "Trap Bar Deadlift",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "六角杠"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "股四头肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "斜方肌",
+    "腹肌"
+   ],
+   "steps": [
+    "站在六角杠中间，双手握住两侧把手。",
+    "屈髋屈膝，背部挺直。",
+    "腿推地站直。",
+    "控制速度放回地面。"
+   ],
+   "tips": [
+    "重心在身体正中，比传统硬拉对下背压力小，适合新手。"
+   ],
+   "images": [
+    "images/trap-bar-deadlift/start.webp",
+    "images/trap-bar-deadlift/end.webp"
+   ]
+  },
+  {
+   "id": "good-morning",
+   "name": "杠铃早安式",
+   "nameEn": "Good Morning",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "杠铃放在上背部，双脚与髋同宽，膝盖微屈。",
+    "臀部向后推，上身前倾到接近与地面平行。",
+    "髋部前推回到站直。"
+   ],
+   "tips": [
+    "背部全程挺直，重量从很轻开始。"
+   ],
+   "images": [
+    "images/good-morning/start.webp",
+    "images/good-morning/end.webp"
+   ],
+   "aliases": [
+    "早安式体前屈"
+   ]
+  },
+  {
+   "id": "nordic-hamstring-curl",
+   "name": "北欧挺",
+   "nameEn": "Nordic Hamstring Curl",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "固定点"
+   ],
+   "primaryMuscles": [
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "小腿"
+   ],
+   "steps": [
+    "跪在垫子上，脚踝固定住（器械或同伴压住）。",
+    "身体保持一条直线，尽量慢地向前倒下。",
+    "撑不住时用手撑地，再借助手推回起始位置。"
+   ],
+   "tips": [
+    "难度很高，主要练离心阶段，下放越慢越好。"
+   ],
+   "images": [
+    "images/nordic-hamstring-curl/start.webp",
+    "images/nordic-hamstring-curl/end.webp"
+   ]
+  },
+  {
+   "id": "standing-calf-raise-machine",
+   "name": "站姿提踵机",
+   "nameEn": "Standing Calf Raise Machine",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "小腿"
+   ],
+   "secondaryMuscles": [
+    "胫骨前肌"
+   ],
+   "steps": [
+    "肩膀顶住肩垫，前脚掌踩在踏板边缘，脚跟悬空。",
+    "脚跟下沉到小腿有拉伸感。",
+    "踮起脚尖到最高处，停顿一下。"
+   ],
+   "tips": [
+    "动作幅度要完整，不要弹动。"
+   ],
+   "images": [
+    "images/standing-calf-raise-machine/start.webp",
+    "images/standing-calf-raise-machine/end.webp"
+   ],
+   "aliases": [
+    "站姿提踵"
+   ]
+  },
+  {
+   "id": "seated-calf-raise-machine",
+   "name": "坐姿提踵机",
+   "nameEn": "Seated Calf Raise Machine",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "小腿"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "坐在器械上，膝盖放在压垫下，前脚掌踩在踏板边缘。",
+    "脚跟下沉到有拉伸感。",
+    "踮起脚尖到最高处。"
+   ],
+   "tips": [
+    "坐姿更多练比目鱼肌，与站姿提踵互补。"
+   ],
+   "images": [
+    "images/seated-calf-raise-machine/start.webp",
+    "images/seated-calf-raise-machine/end.webp"
+   ],
+   "aliases": [
+    "坐姿提踵"
+   ]
+  },
+  {
+   "id": "calf-raises",
+   "name": "自重提踵",
+   "nameEn": "Calf Raises",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "台阶"
+   ],
+   "primaryMuscles": [
+    "小腿"
+   ],
+   "secondaryMuscles": [
+    "胫骨前肌"
+   ],
+   "steps": [
+    "前脚掌站在台阶边缘，脚跟悬空，可以扶墙保持平衡。",
+    "脚跟下沉到小腿有拉伸感。",
+    "踮起脚尖到最高处，停顿一下再放下。"
+   ],
+   "tips": [
+    "可以单腿做来增加难度。"
+   ],
+   "images": [
+    "images/calf-raises/start.webp",
+    "images/calf-raises/end.webp"
+   ]
+  },
+  {
+   "id": "pistol-squat",
+   "name": "单腿深蹲",
+   "nameEn": "Pistol Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "单腿站立，另一条腿向前伸直抬起，双臂前伸保持平衡。",
+    "支撑腿慢慢下蹲到最低处。",
+    "支撑腿发力站起。"
+   ],
+   "tips": [
+    "高阶动作，可以先扶着东西或坐到凳子上练习。"
+   ],
+   "images": [
+    "images/pistol-squat/start.webp",
+    "images/pistol-squat/end.webp"
+   ]
+  },
+  {
+   "id": "wall-sit",
+   "name": "靠墙静蹲",
+   "nameEn": "Wall Sit",
+   "category": "legs",
+   "kind": "timed",
+   "equipment": [
+    "墙"
+   ],
+   "primaryMuscles": [
+    "股四头肌"
+   ],
+   "secondaryMuscles": [
+    "臀肌",
+    "腹肌"
+   ],
+   "steps": [
+    "背靠墙，双脚向前走两步。",
+    "沿墙下滑，到大腿与地面平行，膝盖约成 90 度。",
+    "保持这个姿势 30–60 秒。"
+   ],
+   "tips": [
+    "膝盖在脚踝正上方，不要超过脚尖。"
+   ],
+   "images": [
+    "images/wall-sit/hold.webp"
+   ]
+  },
+  {
+   "id": "hip-adduction-machine",
+   "name": "髋内收机",
+   "nameEn": "Hip Adduction",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "坐在器械上，大腿内侧抵住挡垫，双腿向两侧打开。",
+    "大腿内侧发力，把双腿向中间夹拢。",
+    "慢慢回到起始位置。"
+   ],
+   "tips": [
+    "练大腿内侧，背部贴住靠背，动作要慢。"
+   ],
+   "images": [
+    "images/hip-adduction-machine/start.webp",
+    "images/hip-adduction-machine/end.webp"
+   ],
+   "aliases": [
+    "髋内收"
+   ]
+  },
+  {
+   "id": "barbell-split-squat",
+   "name": "杠铃分腿蹲",
+   "nameEn": "Barbell Split Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "杠铃放在上背部，双脚前后分开约一大步，后脚脚跟抬起。",
+    "躯干挺直，前后膝同时弯曲，垂直下蹲。",
+    "下蹲到后膝接近地面，前膝在脚尖附近。",
+    "用前脚发力站起，做完一侧换另一侧。"
+   ],
+   "tips": [
+    "双脚左右也要分开一点，像站在两条轨道上，更稳。"
+   ],
+   "images": [
+    "images/barbell-split-squat/start.webp",
+    "images/barbell-split-squat/end.webp"
+   ]
+  },
+  {
+   "id": "barbell-reverse-lunge",
+   "name": "杠铃后撤步箭步蹲",
+   "nameEn": "Barbell Reverse Lunge",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "杠铃放在上背部，双脚与髋同宽站立。",
+    "一条腿向后迈一大步，前后膝同时弯曲下蹲。",
+    "下蹲到后膝接近地面。",
+    "用前脚蹬地，收回后腿回到站立，再换另一侧。"
+   ],
+   "tips": [
+    "后撤步比前跨步对膝盖更友好；前脚始终踩实。"
+   ],
+   "images": [
+    "images/barbell-reverse-lunge/start.webp",
+    "images/barbell-reverse-lunge/end.webp"
+   ]
+  },
+  {
+   "id": "barbell-step-up",
+   "name": "杠铃登阶",
+   "nameEn": "Barbell Step-Up",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "杠铃放在上背部，面对跳箱或高凳站立。",
+    "一只脚整个踩上箱面，身体略前倾。",
+    "用上面那条腿发力站上箱子，另一条腿跟上或悬空。",
+    "控制下来，做完一侧换另一侧。"
+   ],
+   "tips": [
+    "下面的脚不要蹬地借力；箱子高度以膝盖约成 90 度为宜。"
+   ],
+   "images": [
+    "images/barbell-step-up/start.webp",
+    "images/barbell-step-up/end.webp"
+   ]
+  },
+  {
+   "id": "zercher-squat",
+   "name": "泽奇深蹲",
+   "nameEn": "Zercher Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "把杠铃放在深蹲架较低的位置，屈肘用肘窝托住杠铃，双手在胸前相扣。",
+    "起杠后双脚与肩同宽站立，上身挺直。",
+    "下蹲到大腿至少与地面平行，手肘不要撞到膝盖。",
+    "用全脚掌发力站起。"
+   ],
+   "tips": [
+    "对上背和核心要求高；肘窝可以垫毛巾减轻压迫。"
+   ],
+   "images": [
+    "images/zercher-squat/start.webp",
+    "images/zercher-squat/end.webp"
+   ]
+  },
+  {
+   "id": "overhead-squat",
+   "name": "过顶深蹲",
+   "nameEn": "Overhead Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "宽握把杠铃举过头顶，手臂伸直锁定，杠铃位于脚中部正上方。",
+    "双脚与肩同宽，脚尖略向外。",
+    "保持杠铃在头顶稳定，下蹲到大腿至少与地面平行。",
+    "站起，杠铃全程不要前后晃动。"
+   ],
+   "tips": [
+    "需要很好的肩和踝灵活性，先用空杆或木棍练习。"
+   ],
+   "images": [
+    "images/overhead-squat/start.webp",
+    "images/overhead-squat/end.webp"
+   ]
+  },
+  {
+   "id": "landmine-squat",
+   "name": "地雷管深蹲",
+   "nameEn": "Landmine Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "地雷管",
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "面对地雷管站立，双手在胸前握住杠铃末端。",
+    "双脚与肩同宽，身体略前倾靠向杠铃。",
+    "下蹲到大腿与地面平行或更低。",
+    "用全脚掌发力站起。"
+   ],
+   "tips": [
+    "杠铃沿弧线运动，对下背压力小，适合学习深蹲或腰部不适时替代。"
+   ],
+   "images": [
+    "images/landmine-squat/start.webp",
+    "images/landmine-squat/end.webp"
+   ]
+  },
+  {
+   "id": "landmine-romanian-deadlift",
+   "name": "地雷管罗马尼亚硬拉",
+   "nameEn": "Landmine Romanian Deadlift",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "地雷管",
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "腘绳肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "面对地雷管站立，双手握住杠铃末端，膝盖微屈。",
+    "保持背部挺直，屈髋把臀部向后推，杠铃沿腿前侧下放。",
+    "下放到腘绳肌充分拉伸。",
+    "伸髋站直，臀部发力。"
+   ],
+   "tips": [
+    "弧形轨迹让动作更容易保持脊柱中立；不要变成弯腰。"
+   ],
+   "images": [
+    "images/landmine-romanian-deadlift/start.webp",
+    "images/landmine-romanian-deadlift/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-deadlift",
+   "name": "哑铃硬拉",
+   "nameEn": "Dumbbell Deadlift",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "双脚与髋同宽站立，两只哑铃放在脚两侧。",
+    "屈髋屈膝下蹲，背部挺直，握住哑铃。",
+    "腿和髋同时发力站直，哑铃贴近身体上升。",
+    "控制原路放回地面。"
+   ],
+   "tips": [
+    "哑铃在身体两侧，起始姿势比杠铃硬拉更直立，适合学习动作模式。"
+   ],
+   "images": [
+    "images/dumbbell-deadlift/start.webp",
+    "images/dumbbell-deadlift/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-reverse-lunge",
+   "name": "哑铃后撤步箭步蹲",
+   "nameEn": "Dumbbell Reverse Lunge",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双手各持一只哑铃垂在身体两侧，双脚与髋同宽站立。",
+    "一条腿向后迈一大步，前后膝同时弯曲下蹲。",
+    "下蹲到后膝接近地面。",
+    "用前脚蹬地收回，再换另一侧。"
+   ],
+   "tips": [
+    "躯干保持竖直，前膝不要内扣。"
+   ],
+   "images": [
+    "images/dumbbell-reverse-lunge/start.webp",
+    "images/dumbbell-reverse-lunge/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-calf-raise",
+   "name": "哑铃提踵",
+   "nameEn": "Dumbbell Calf Raise",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "台阶",
+    "立柱"
+   ],
+   "primaryMuscles": [
+    "小腿"
+   ],
+   "secondaryMuscles": [
+    "胫骨前肌"
+   ],
+   "steps": [
+    "单手或双手持哑铃，前脚掌踩在台阶边缘，脚跟悬空。",
+    "脚跟充分下沉，感受小腿拉伸。",
+    "用前脚掌发力，把脚跟抬到最高。",
+    "在顶端停顿，再慢慢放下。"
+   ],
+   "tips": [
+    "底部停顿 1–2 秒，去掉跟腱的弹性借力；单腿做更容易加大负荷。"
+   ],
+   "images": [
+    "images/dumbbell-calf-raise/start.webp",
+    "images/dumbbell-calf-raise/end.webp"
+   ]
+  },
+  {
+   "id": "seated-calf-raise",
+   "name": "哑铃坐姿提踵",
+   "nameEn": "Seated Calf Raise",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "平凳",
+    "台阶"
+   ],
+   "primaryMuscles": [
+    "小腿"
+   ],
+   "secondaryMuscles": [
+    "胫骨前肌"
+   ],
+   "steps": [
+    "坐在平凳上，前脚掌踩在杠铃片或台阶上，把哑铃压在膝盖上方。",
+    "脚跟充分下沉。",
+    "用前脚掌发力，把脚跟抬到最高。",
+    "停顿一下，再慢慢放下。"
+   ],
+   "tips": [
+    "屈膝时主要练比目鱼肌，和站姿提踵互补。"
+   ],
+   "images": [
+    "images/seated-calf-raise/start.webp",
+    "images/seated-calf-raise/end.webp"
+   ]
+  },
+  {
+   "id": "kettlebell-goblet-squat",
+   "name": "壶铃高脚杯深蹲",
+   "nameEn": "Kettlebell Goblet Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "壶铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双手握住壶铃把手两侧，把壶铃抱在胸前。",
+    "双脚与肩同宽或略宽，脚尖略向外。",
+    "挺胸下蹲，手肘落在两膝之间，蹲到大腿与地面平行或更低。",
+    "用全脚掌发力站起。"
+   ],
+   "tips": [
+    "前置负重帮助保持躯干直立，是学习深蹲的好动作。"
+   ],
+   "images": [
+    "images/kettlebell-goblet-squat/start.webp",
+    "images/kettlebell-goblet-squat/end.webp"
+   ]
+  },
+  {
+   "id": "kettlebell-goblet-lunge",
+   "name": "壶铃高脚杯箭步蹲",
+   "nameEn": "Kettlebell Goblet Lunge",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "壶铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双手把壶铃抱在胸前，双脚与髋同宽站立。",
+    "一条腿向前或向后迈一大步，前后膝同时下蹲。",
+    "下蹲到后膝接近地面。",
+    "用前脚蹬地回到站立，再换另一侧。"
+   ],
+   "tips": [
+    "壶铃贴近胸口，躯干保持竖直。"
+   ],
+   "images": [
+    "images/kettlebell-goblet-lunge/start.webp",
+    "images/kettlebell-goblet-lunge/end.webp"
+   ]
+  },
+  {
+   "id": "kettlebell-deadlift",
+   "name": "壶铃硬拉",
+   "nameEn": "Kettlebell Deadlift",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "壶铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "双脚与髋同宽站立，壶铃放在两脚中间。",
+    "屈髋屈膝下蹲，背部挺直，双手握住壶铃把手。",
+    "腿和髋同时发力站直，挤压臀部。",
+    "控制屈髋，把壶铃放回地面。"
+   ],
+   "tips": [
+    "壶铃在两脚之间，路线最短，适合初学者学硬拉。"
+   ],
+   "images": [
+    "images/kettlebell-deadlift/start.webp",
+    "images/kettlebell-deadlift/end.webp"
+   ]
+  },
+  {
+   "id": "kettlebell-romanian-deadlift",
+   "name": "壶铃罗马尼亚硬拉",
+   "nameEn": "Kettlebell Romanian Deadlift",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "壶铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "双手握住壶铃站直，膝盖微屈。",
+    "保持背部挺直，屈髋把臀部向后推，壶铃沿腿前侧下放。",
+    "下放到腘绳肌充分拉伸。",
+    "伸髋站直。"
+   ],
+   "tips": [
+    "膝盖角度基本不变，动作来自髋部。"
+   ],
+   "images": [
+    "images/kettlebell-romanian-deadlift/start.webp",
+    "images/kettlebell-romanian-deadlift/end.webp"
+   ]
+  },
+  {
+   "id": "kettlebell-sumo-deadlift",
+   "name": "壶铃相扑硬拉",
+   "nameEn": "Kettlebell Sumo Deadlift",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "壶铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "双脚宽于肩站立，脚尖向外，壶铃放在两脚中间。",
+    "屈髋屈膝下蹲，膝盖朝脚尖方向打开，背部挺直，双手握住把手。",
+    "腿和髋发力站直。",
+    "控制放回地面。"
+   ],
+   "tips": [
+    "宽站距更多练到内收肌和臀部；膝盖不要内扣。"
+   ],
+   "images": [
+    "images/kettlebell-sumo-deadlift/start.webp",
+    "images/kettlebell-sumo-deadlift/end.webp"
+   ]
+  },
+  {
+   "id": "paused-squat",
+   "name": "暂停深蹲",
+   "nameEn": "Paused Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "杠铃放在上背部，按平时深蹲站好并收紧核心。",
+    "控制下蹲到平时的深度。",
+    "在底部完全停住 2–3 秒，保持紧张，不要放松或弹动。",
+    "停顿结束后用力站起。"
+   ],
+   "tips": [
+    "去掉底部的牵张反射，练底部发力和位置控制；重量通常是正常深蹲的 70–85%。示意图为杠铃深蹲。"
+   ],
+   "images": [
+    "images/squat/start.webp",
+    "images/squat/end.webp"
+   ],
+   "aliases": [
+    "停顿深蹲"
+   ]
+  },
+  {
+   "id": "hip-thrusts",
+   "name": "杠铃臀推",
+   "nameEn": "Hip Thrust",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "杠铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "上背部靠在凳子边缘，杠铃放在髋部（垫上杠铃垫），双脚踩地。",
+    "臀部发力向上推起，直到身体从肩到膝成一条直线。",
+    "在顶端夹紧臀部停顿一下，慢慢放下。"
+   ],
+   "tips": [
+    "顶端小腿约与地面垂直，不要过度挺腰。"
+   ],
+   "images": [
+    "images/hip-thrusts/start.webp",
+    "images/hip-thrusts/end.webp"
+   ],
+   "aliases": [
+    "臀推"
+   ]
+  },
+  {
+   "id": "hip-thrust-machine",
+   "name": "臀推机",
+   "nameEn": "Hip Thrust Machine",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "股四头肌"
+   ],
+   "steps": [
+    "坐进器械，上背部靠住靠垫，髋部压在挡垫下，双脚踩实。",
+    "臀部发力把髋部向上推起。",
+    "顶端夹紧臀部，慢慢放下。"
+   ],
+   "tips": [
+    "下巴微收，目光朝前，避免挺腰。"
+   ],
+   "images": [
+    "images/hip-thrust-machine/start.webp",
+    "images/hip-thrust-machine/end.webp"
+   ]
+  },
+  {
+   "id": "smith-machine-hip-thrust",
+   "name": "史密斯臀推",
+   "nameEn": "Smith Machine Hip Thrust",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "史密斯机",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "凳子放在史密斯机旁，上背部靠在凳边，杠铃放在髋部。",
+    "解锁后臀部发力向上推起。",
+    "顶端夹紧臀部，慢慢放下。"
+   ],
+   "tips": [
+    "杠铃轨道固定，比自由杠铃更容易上手。"
+   ],
+   "images": [
+    "images/smith-machine-hip-thrust/start.webp",
+    "images/smith-machine-hip-thrust/end.webp"
+   ]
+  },
+  {
+   "id": "glute-bridge",
+   "name": "臀桥",
+   "nameEn": "Glute Bridge",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "仰卧，屈膝，双脚踩地与髋同宽，双臂放在身体两侧。",
+    "臀部发力把髋部抬起，到肩、髋、膝成一条直线。",
+    "顶端夹紧臀部停顿一下，慢慢放下。"
+   ],
+   "tips": [
+    "用臀部而不是腰部发力。"
+   ],
+   "images": [
+    "images/glute-bridge/start.webp",
+    "images/glute-bridge/end.webp"
+   ]
+  },
+  {
+   "id": "barbell-glute-bridge",
+   "name": "杠铃臀桥",
+   "nameEn": "Barbell Glute Bridge",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "仰卧在地上，杠铃放在髋部，屈膝双脚踩地。",
+    "臀部发力把杠铃向上推起。",
+    "顶端夹紧臀部，慢慢放下。"
+   ],
+   "tips": [
+    "比臀推幅度小，适合重量较大时练习。"
+   ],
+   "images": [
+    "images/barbell-glute-bridge/start.webp",
+    "images/barbell-glute-bridge/end.webp"
+   ]
+  },
+  {
+   "id": "single-leg-glute-bridge",
+   "name": "单腿臀桥",
+   "nameEn": "Single-Leg Glute Bridge",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "仰卧屈膝，一只脚踩地，另一条腿伸直抬起。",
+    "支撑腿的臀部发力，把髋部抬起。",
+    "慢慢放下，两侧轮流。"
+   ],
+   "tips": [
+    "髋部保持水平，不要向一侧倾斜。"
+   ],
+   "images": [
+    "images/single-leg-glute-bridge/start.webp",
+    "images/single-leg-glute-bridge/end.webp"
+   ]
+  },
+  {
+   "id": "cable-kickback",
+   "name": "绳索后踢腿",
+   "nameEn": "Cable Glute Kickback",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "脚踝绑上低位滑轮的绑带，面向器械扶稳。",
+    "绑带那条腿向后踢，臀部发力。",
+    "慢慢回到起始位置。"
+   ],
+   "tips": [
+    "上身保持稳定，不要用腰部甩腿。"
+   ],
+   "images": [
+    "images/cable-kickback/start.webp",
+    "images/cable-kickback/end.webp"
+   ]
+  },
+  {
+   "id": "machine-glute-kickback",
+   "name": "器械后踢腿",
+   "nameEn": "Machine Glute Kickback",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌"
+   ],
+   "steps": [
+    "按器械要求站好或跪好，一只脚抵住踏板。",
+    "臀部发力把踏板向后蹬。",
+    "慢慢回到起始位置。"
+   ],
+   "tips": [
+    "动作末端夹紧臀部，腰部不要过度后仰。"
+   ],
+   "images": [
+    "images/machine-glute-kickback/start.webp",
+    "images/machine-glute-kickback/end.webp"
+   ]
+  },
+  {
+   "id": "donkey-kicks",
+   "name": "跪姿后踢腿",
+   "nameEn": "Donkey Kicks",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "四点跪姿，双手在肩下，双膝在髋下。",
+    "保持膝盖弯曲 90 度，一条腿向上踢，脚掌朝向天花板。",
+    "慢慢放下，两侧轮流。"
+   ],
+   "tips": [
+    "腰背保持平直，不要塌腰。"
+   ],
+   "images": [
+    "images/donkey-kicks/start.webp",
+    "images/donkey-kicks/end.webp"
+   ]
+  },
+  {
+   "id": "fire-hydrants",
+   "name": "消防栓式",
+   "nameEn": "Fire Hydrants",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌"
+   ],
+   "steps": [
+    "四点跪姿，双手在肩下，双膝在髋下。",
+    "保持膝盖弯曲，一条腿向侧面抬起。",
+    "慢慢放下，两侧轮流。"
+   ],
+   "tips": [
+    "练臀部外侧，躯干不要随腿倾斜。"
+   ],
+   "images": [
+    "images/fire-hydrants/start.webp",
+    "images/fire-hydrants/end.webp"
+   ]
+  },
+  {
+   "id": "clamshells",
+   "name": "蚌式开合",
+   "nameEn": "Clamshells",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌"
+   ],
+   "steps": [
+    "侧卧，屈髋屈膝，双脚并拢。",
+    "双脚保持接触，上面那条腿的膝盖向上打开。",
+    "慢慢合拢，两侧轮流。"
+   ],
+   "tips": [
+    "骨盆不要向后翻，可以在膝盖上方套迷你弹力带增加难度。"
+   ],
+   "images": [
+    "images/clamshells/start.webp",
+    "images/clamshells/end.webp"
+   ]
+  },
+  {
+   "id": "hip-abduction-machine",
+   "name": "髋外展机",
+   "nameEn": "Hip Abduction",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌"
+   ],
+   "steps": [
+    "坐在器械上，大腿外侧抵住挡垫。",
+    "臀部发力，把双腿向两侧打开。",
+    "慢慢合拢。"
+   ],
+   "tips": [
+    "练臀部外侧（臀中肌），动作要慢。"
+   ],
+   "images": [
+    "images/hip-abduction-machine/start.webp",
+    "images/hip-abduction-machine/end.webp"
+   ],
+   "aliases": [
+    "髋外展"
+   ]
+  },
+  {
+   "id": "standing-cable-hip-abduction",
+   "name": "绳索站姿外展",
+   "nameEn": "Standing Cable Hip Abduction",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌"
+   ],
+   "steps": [
+    "侧身站在低位滑轮旁，远离滑轮那只脚的脚踝绑上绑带。",
+    "绑带那条腿向侧面抬起。",
+    "慢慢放回。"
+   ],
+   "tips": [
+    "上身保持直立，不要向另一侧倾斜。"
+   ],
+   "images": [
+    "images/standing-cable-hip-abduction/start.webp",
+    "images/standing-cable-hip-abduction/end.webp"
+   ]
+  },
+  {
+   "id": "band-lateral-walk",
+   "name": "弹力带侧向行走",
+   "nameEn": "Band Lateral Walk",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "迷你弹力带"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "股四头肌"
+   ],
+   "steps": [
+    "把迷你弹力带套在膝盖上方或脚踝处，半蹲站好。",
+    "保持半蹲，向侧面迈步，另一只脚跟上，弹力带始终绷紧。",
+    "走 10–15 步后换方向。"
+   ],
+   "tips": [
+    "很适合作为腿部训练前的热身。"
+   ],
+   "images": [
+    "images/band-lateral-walk/start.webp",
+    "images/band-lateral-walk/end.webp"
+   ]
+  },
+  {
+   "id": "cable-pull-through",
+   "name": "绳索后拉",
+   "nameEn": "Cable Pull-Through",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "背对低位滑轮，双手从两腿间握住绳索，向前走两步。",
+    "臀部向后推，上身前倾，绳索穿过两腿之间。",
+    "髋部前推站直，夹紧臀部。"
+   ],
+   "tips": [
+    "是髋部动作而不是深蹲，膝盖只微屈。"
+   ],
+   "images": [
+    "images/cable-pull-through/start.webp",
+    "images/cable-pull-through/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-hip-thrust",
+   "name": "哑铃臀推",
+   "nameEn": "Dumbbell Hip Thrust",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "上背靠在平凳边缘坐在地上，把哑铃横放在髋部，双手扶住。",
+    "屈膝，双脚踩地与髋同宽。",
+    "臀部发力把髋部向上推，直到躯干与大腿成一条直线。",
+    "在顶端挤压臀部，再控制放下。"
+   ],
+   "tips": [
+    "顶端时小腿大致垂直，下巴微收，不要用腰拱起来代替伸髋。"
+   ],
+   "images": [
+    "images/dumbbell-hip-thrust/start.webp",
+    "images/dumbbell-hip-thrust/end.webp"
+   ]
+  },
+  {
+   "id": "plank",
+   "name": "平板支撑",
+   "nameEn": "Plank",
+   "category": "core",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "前臂撑地，手肘在肩膀正下方，双脚并拢，脚尖着地。",
+    "收紧腹部和臀部，身体从头到脚成一条直线。",
+    "保持 30–60 秒，正常呼吸。"
+   ],
+   "tips": [
+    "不要塌腰或撅臀；坚持不住时宁可缩短时间也要保持姿势。"
+   ],
+   "images": [
+    "images/plank/hold.webp"
+   ]
+  },
+  {
+   "id": "side-plank",
+   "name": "侧平板支撑",
+   "nameEn": "Side Plank",
+   "category": "core",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹斜肌",
+    "腹肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "侧卧，一侧前臂撑地，手肘在肩膀正下方，双脚叠放。",
+    "把髋部抬起，身体成一条直线。",
+    "保持 20–45 秒，换另一侧。"
+   ],
+   "tips": [
+    "髋部不要下沉，也不要向前或向后转。"
+   ],
+   "images": [
+    "images/side-plank/hold.webp"
+   ]
+  },
+  {
+   "id": "crunches",
+   "name": "卷腹",
+   "nameEn": "Crunch",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "仰卧屈膝，双脚踩地，双手轻放在耳侧或交叉在胸前。",
+    "腹部发力，把肩膀和上背部卷离地面。",
+    "慢慢放下。"
+   ],
+   "tips": [
+    "不要用手拉脖子；下背部始终贴地，动作幅度不用很大。"
+   ],
+   "images": [
+    "images/crunches/start.webp",
+    "images/crunches/end.webp"
+   ]
+  },
+  {
+   "id": "sit-up",
+   "name": "仰卧起坐",
+   "nameEn": "Sit-Up",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "仰卧屈膝，双脚踩地（可以固定住），双手交叉在胸前。",
+    "腹部发力，把上身完全坐起。",
+    "慢慢躺回地面。"
+   ],
+   "tips": [
+    "下放要慢；腰部不适时改做卷腹。"
+   ],
+   "images": [
+    "images/sit-up/start.webp",
+    "images/sit-up/end.webp"
+   ]
+  },
+  {
+   "id": "bicycle-crunch",
+   "name": "交替卷腹",
+   "nameEn": "Bicycle Crunch",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹斜肌",
+    "腹肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "仰卧，双手放在耳侧，双腿抬起，膝盖弯曲。",
+    "上身卷起，一侧手肘向对侧膝盖靠近，同时另一条腿伸直。",
+    "换另一侧，像蹬自行车一样交替进行。"
+   ],
+   "tips": [
+    "速度不要太快，转动身体而不只是摆动手肘。"
+   ],
+   "images": [
+    "images/bicycle-crunch/start.webp",
+    "images/bicycle-crunch/end.webp"
+   ]
+  },
+  {
+   "id": "reverse-crunch",
+   "name": "反向卷腹",
+   "nameEn": "Reverse Crunch",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "仰卧，双手放在身体两侧，双腿抬起，屈膝约 90 度。",
+    "腹部发力把臀部卷离地面，膝盖向胸部靠近。",
+    "慢慢放下臀部。"
+   ],
+   "tips": [
+    "不要用腿甩动，主要练下腹部。"
+   ],
+   "images": [
+    "images/reverse-crunch/start.webp",
+    "images/reverse-crunch/end.webp"
+   ]
+  },
+  {
+   "id": "leg-raises",
+   "name": "仰卧抬腿",
+   "nameEn": "Leg Raise",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "仰卧，双腿伸直并拢，双手放在身体两侧或臀部下方。",
+    "保持双腿伸直，抬到与地面垂直。",
+    "慢慢放下，脚跟不碰地再做下一次。"
+   ],
+   "tips": [
+    "下背部要贴住地面，拱腰时可以稍微屈膝降低难度。"
+   ],
+   "images": [
+    "images/leg-raises/start.webp",
+    "images/leg-raises/end.webp"
+   ],
+   "aliases": [
+    "仰卧举腿"
+   ]
+  },
+  {
+   "id": "hanging-leg-raise",
+   "name": "悬垂举腿",
+   "nameEn": "Hanging Leg Raise",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "单杠"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "双手握住单杠，身体悬垂。",
+    "腹部发力，把伸直的双腿向前抬起，到与地面平行或更高。",
+    "慢慢放下。"
+   ],
+   "tips": [
+    "不要前后摆动借力，难度高于悬垂屈膝举腿。"
+   ],
+   "images": [
+    "images/hanging-leg-raise/start.webp",
+    "images/hanging-leg-raise/end.webp"
+   ]
+  },
+  {
+   "id": "hanging-knee-raise",
+   "name": "悬垂屈膝举腿",
+   "nameEn": "Hanging Knee Raise",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "单杠"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "双手握住单杠，身体悬垂。",
+    "屈膝，把膝盖抬向胸部。",
+    "慢慢放下。"
+   ],
+   "tips": [
+    "适合作为悬垂举腿的入门动作。"
+   ],
+   "images": [
+    "images/hanging-knee-raise/start.webp",
+    "images/hanging-knee-raise/end.webp"
+   ]
+  },
+  {
+   "id": "captains-chair-knee-raise",
+   "name": "罗马椅屈膝举腿",
+   "nameEn": "Captain's Chair Knee Raise",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "举腿架"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "背靠罗马椅，前臂放在扶手上，双手握住把手，双腿悬空。",
+    "屈膝把膝盖抬向胸部。",
+    "慢慢放下。"
+   ],
+   "tips": [
+    "背部贴住靠垫，不要摆腿借力。"
+   ],
+   "images": [
+    "images/captains-chair-knee-raise/start.webp",
+    "images/captains-chair-knee-raise/end.webp"
+   ]
+  },
+  {
+   "id": "cable-crunch",
+   "name": "跪姿绳索卷腹",
+   "nameEn": "Cable Crunch",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "高位滑轮挂绳索，跪在滑轮前，双手握住绳索放在头部两侧。",
+    "腹部发力向下卷曲上身，手肘向大腿靠近。",
+    "慢慢回到起始位置。"
+   ],
+   "tips": [
+    "臀部保持不动，用腹部卷曲而不是用手拉。"
+   ],
+   "images": [
+    "images/cable-crunch/start.webp",
+    "images/cable-crunch/end.webp"
+   ],
+   "aliases": [
+    "绳索卷腹"
+   ]
+  },
+  {
+   "id": "machine-abdominal-crunch",
+   "name": "器械卷腹",
+   "nameEn": "Machine Abdominal Crunch",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "调整座椅，双手握住把手或胸前抵住挡垫。",
+    "腹部发力向前卷曲。",
+    "慢慢回到起始位置。"
+   ],
+   "tips": [
+    "动作轨迹固定，适合新手体会腹部发力。"
+   ],
+   "images": [
+    "images/machine-abdominal-crunch/start.webp",
+    "images/machine-abdominal-crunch/end.webp"
+   ]
+  },
+  {
+   "id": "ab-wheel-rollout",
+   "name": "健腹轮",
+   "nameEn": "Ab Wheel Rollout",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "健腹轮"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "跪在垫子上，双手握住健腹轮放在膝盖前方。",
+    "收紧腹部，慢慢向前推出，身体尽量伸展。",
+    "腹部发力把轮子拉回起始位置。"
+   ],
+   "tips": [
+    "不要塌腰；先从小幅度开始，能力提升后再加大幅度。"
+   ],
+   "images": [
+    "images/ab-wheel-rollout/start.webp",
+    "images/ab-wheel-rollout/end.webp"
+   ]
+  },
+  {
+   "id": "russian-twists",
+   "name": "俄罗斯转体",
+   "nameEn": "Russian Twist",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹斜肌",
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "坐在地上，屈膝，上身后倾约 45 度，双手在胸前合拢或持重物。",
+    "上身向一侧转动，双手接近地面。",
+    "转向另一侧，交替进行。"
+   ],
+   "tips": [
+    "双脚可以离地增加难度，背部保持挺直。"
+   ],
+   "images": [
+    "images/russian-twists/start.webp",
+    "images/russian-twists/end.webp"
+   ]
+  },
+  {
+   "id": "mountain-climbers",
+   "name": "登山跑",
+   "nameEn": "Mountain Climber",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "双手撑地，身体成俯卧撑起始姿势。",
+    "一侧膝盖快速向胸部提起，再收回。",
+    "两腿快速交替，像在原地跑步。"
+   ],
+   "tips": [
+    "臀部不要抬高，核心保持收紧。"
+   ],
+   "images": [
+    "images/mountain-climbers/start.webp",
+    "images/mountain-climbers/end.webp"
+   ]
+  },
+  {
+   "id": "dead-bug",
+   "name": "死虫式",
+   "nameEn": "Dead Bug",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "仰卧，双臂伸直指向天花板，双腿抬起，膝盖弯成 90 度。",
+    "一侧手臂向头后伸，同时对侧腿向前伸直，都接近地面但不碰地。",
+    "回到起始位置，换另一侧。"
+   ],
+   "tips": [
+    "下背部始终贴住地面，动作要慢。"
+   ],
+   "images": [
+    "images/dead-bug/start.webp",
+    "images/dead-bug/end.webp"
+   ],
+   "aliases": [
+    "死虫"
+   ]
+  },
+  {
+   "id": "bird-dog",
+   "name": "鸟狗式",
+   "nameEn": "Bird Dog",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌",
+    "下背"
+   ],
+   "secondaryMuscles": [
+    "臀肌",
+    "腹斜肌"
+   ],
+   "steps": [
+    "四点跪姿，双手在肩下，双膝在髋下。",
+    "一侧手臂向前伸直，同时对侧腿向后伸直，身体保持稳定。",
+    "停顿 1–2 秒，收回，换另一侧。"
+   ],
+   "tips": [
+    "髋部保持水平，不要扭转身体。"
+   ],
+   "images": [
+    "images/bird-dog/start.webp",
+    "images/bird-dog/end.webp"
+   ]
+  },
+  {
+   "id": "v-up",
+   "name": "V 字两头起",
+   "nameEn": "V-Up",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "仰卧，双臂伸过头顶，双腿伸直。",
+    "同时抬起上身和双腿，双手去碰脚尖，身体成 V 字。",
+    "慢慢放下。"
+   ],
+   "tips": [
+    "难度较高，可以先屈膝练习。"
+   ],
+   "images": [
+    "images/v-up/start.webp",
+    "images/v-up/end.webp"
+   ],
+   "aliases": [
+    "V字两头起"
+   ]
+  },
+  {
+   "id": "flutter-kicks",
+   "name": "交替踢腿",
+   "nameEn": "Flutter Kick",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "仰卧，双手放在臀部下方，双腿伸直抬离地面。",
+    "双腿小幅度上下交替摆动。",
+    "持续 20–40 秒。"
+   ],
+   "tips": [
+    "下背部贴住地面，腿抬得越低越难。"
+   ],
+   "images": [
+    "images/flutter-kicks/start.webp",
+    "images/flutter-kicks/end.webp"
+   ]
+  },
+  {
+   "id": "hollow-body-hold",
+   "name": "空心支撑",
+   "nameEn": "Hollow Body Hold",
+   "category": "core",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "仰卧，双臂伸过头顶，双腿伸直。",
+    "同时抬起肩膀和双腿，下背部紧贴地面，身体成浅香蕉形。",
+    "保持 20–40 秒。"
+   ],
+   "tips": [
+    "下背部离开地面时，把手臂或腿抬高一些降低难度。"
+   ],
+   "images": [
+    "images/hollow-body-hold/hold.webp"
+   ]
+  },
+  {
+   "id": "decline-sit-up",
+   "name": "下斜仰卧起坐",
+   "nameEn": "Decline Sit Up",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "下斜凳"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "仰卧在下斜凳上，双脚勾住脚垫，双手交叉在胸前。",
+    "腹部发力把上身坐起。",
+    "慢慢躺回。"
+   ],
+   "tips": [
+    "比平地仰卧起坐更难，角度越大越难。"
+   ],
+   "images": [
+    "images/decline-sit-up/start.webp",
+    "images/decline-sit-up/end.webp"
+   ]
+  },
+  {
+   "id": "cable-woodchopper",
+   "name": "绳索伐木",
+   "nameEn": "Cable Woodchopper",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "腹斜肌",
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "把滑轮调到高位，侧身站立，双手握住把手放在肩部上方。",
+    "转动躯干，把把手斜向下拉到对侧髋部外侧。",
+    "慢慢回到起始位置，两侧轮流。"
+   ],
+   "tips": [
+    "用核心转动身体，手臂基本伸直。"
+   ],
+   "images": [
+    "images/cable-woodchopper/start.webp",
+    "images/cable-woodchopper/end.webp"
+   ]
+  },
+  {
+   "id": "pallof-press",
+   "name": "帕洛夫推",
+   "nameEn": "Pallof Press",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "腹斜肌",
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "滑轮调到胸部高度，侧身站立，双手握住把手放在胸前。",
+    "把把手向正前方推出，抵抗绳索把身体拉向一侧的力量。",
+    "停顿 2 秒，收回胸前。"
+   ],
+   "tips": [
+    "练的是核心抗旋转，身体不要转动。"
+   ],
+   "images": [
+    "images/pallof-press/start.webp",
+    "images/pallof-press/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-side-bend",
+   "name": "哑铃体侧屈",
+   "nameEn": "Dumbbell Side Bend",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "腹斜肌",
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "站直，一只手持哑铃垂在身体一侧。",
+    "上身向持铃一侧侧弯。",
+    "用另一侧腹斜肌发力回到站直，做完换手。"
+   ],
+   "tips": [
+    "只在左右方向弯曲，不要前倾或后仰。"
+   ],
+   "images": [
+    "images/dumbbell-side-bend/hold.webp"
+   ]
+  },
+  {
+   "id": "plank-shoulder-tap",
+   "name": "平板支撑触肩",
+   "nameEn": "Plank Shoulder Tap",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌",
+    "三角肌"
+   ],
+   "steps": [
+    "手臂伸直撑地，身体成一条直线，双脚稍微分开。",
+    "一只手抬起触碰对侧肩膀，再放回地面。",
+    "两手交替进行。"
+   ],
+   "tips": [
+    "髋部尽量不要左右晃动。"
+   ],
+   "images": [
+    "images/plank-shoulder-tap/start.webp",
+    "images/plank-shoulder-tap/end.webp"
+   ]
+  },
+  {
+   "id": "landmine-rotation",
+   "name": "地雷管转体",
+   "nameEn": "Landmine Rotation",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "地雷管",
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "腹斜肌",
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "面对地雷管站立，双臂伸直，双手在头前上方握住杠铃末端。",
+    "双脚与肩同宽，核心收紧。",
+    "转动躯干和髋部，把杠铃沿弧线带到一侧髋部旁。",
+    "控制回到中间，再转向另一侧。"
+   ],
+   "tips": [
+    "手臂保持伸直，动作来自躯干和髋部；速度要可控。"
+   ],
+   "images": [
+    "images/landmine-rotation/start.webp",
+    "images/landmine-rotation/end.webp"
+   ]
+  },
+  {
+   "id": "kettlebell-windmill",
+   "name": "壶铃风车",
+   "nameEn": "Kettlebell Windmill",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "壶铃"
+   ],
+   "primaryMuscles": [
+    "腹斜肌",
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌",
+    "腘绳肌",
+    "臀肌"
+   ],
+   "steps": [
+    "一只手把壶铃举过头顶，手臂伸直，双脚略宽于肩，脚尖转向不持铃的一侧。",
+    "眼睛看着壶铃，屈髋把臀部推向持铃一侧。",
+    "另一只手沿腿内侧向下滑，尽量接近地面。",
+    "保持持铃手臂垂直，回到站立。"
+   ],
+   "tips": [
+    "需要良好的肩部稳定和髋部灵活性，先用轻重量或不负重练习。"
+   ],
+   "images": [
+    "images/kettlebell-windmill/start.webp",
+    "images/kettlebell-windmill/end.webp"
+   ]
+  },
+  {
+   "id": "barbell-rollout",
+   "name": "杠铃健腹轮",
+   "nameEn": "Barbell Rollout",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "背阔肌",
+    "三角肌"
+   ],
+   "steps": [
+    "在杠铃两端装上圆形杠铃片，跪在杠铃后方，双手与肩同宽握杠。",
+    "收紧腹部和臀部，让杠铃向前滚出，身体逐渐伸展。",
+    "滚到能控制住的最远位置，腰部不要塌陷。",
+    "用腹部发力把杠铃拉回膝盖下方。"
+   ],
+   "tips": [
+    "动作和健腹轮相同，杠铃更稳，也可以加片；示意图为健腹轮。"
+   ],
+   "images": [
+    "images/barbell-rollout/start.webp",
+    "images/barbell-rollout/end.webp"
+   ],
+   "aliases": [
+    "杠铃滚轮"
+   ]
+  },
+  {
+   "id": "burpees",
+   "name": "波比跳",
+   "nameEn": "Burpee",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌",
+    "胸大肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "肱三头肌"
+   ],
+   "steps": [
+    "站立，下蹲双手撑地。",
+    "双脚向后跳成俯卧撑姿势（可加一个俯卧撑）。",
+    "双脚跳回手边，起身向上跳起，双手举过头顶。"
+   ],
+   "tips": [
+    "强度很高，注意落地缓冲；新手可以去掉跳跃部分。"
+   ],
+   "images": [
+    "images/burpees/start.webp",
+    "images/burpees/mid.webp",
+    "images/burpees/end.webp"
+   ]
+  },
+  {
+   "id": "kettlebell-swing",
+   "name": "壶铃摇摆",
+   "nameEn": "Kettlebell Swing",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "壶铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "双脚略宽于肩，双手握住壶铃，屈髋让壶铃摆到两腿之间。",
+    "髋部用力向前推，把壶铃摆到胸部高度。",
+    "让壶铃自然落下，顺势屈髋进入下一次。"
+   ],
+   "tips": [
+    "是髋部发力的动作，不要用手臂去举，也不要变成深蹲。"
+   ],
+   "images": [
+    "images/kettlebell-swing/start.webp",
+    "images/kettlebell-swing/end.webp"
+   ],
+   "aliases": [
+    "壶铃摆荡"
+   ]
+  },
+  {
+   "id": "thruster",
+   "name": "杠铃火箭推",
+   "nameEn": "Thruster",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌",
+    "三角肌"
+   ],
+   "secondaryMuscles": [
+    "肱三头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "杠铃放在锁骨前方，双脚与肩同宽。",
+    "下蹲到大腿约与地面平行。",
+    "站起的同时把杠铃推过头顶，一气呵成。"
+   ],
+   "tips": [
+    "用腿部站起的力量带动推举，核心收紧。"
+   ],
+   "images": [
+    "images/thruster/start.webp",
+    "images/thruster/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-thruster",
+   "name": "哑铃火箭推",
+   "nameEn": "Dumbbell Thruster",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌",
+    "三角肌"
+   ],
+   "secondaryMuscles": [
+    "肱三头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双手持哑铃放在肩上。",
+    "下蹲到大腿约与地面平行。",
+    "站起的同时把哑铃推过头顶。"
+   ],
+   "tips": [
+    "哑铃版本更容易上手，可以作为体能训练。"
+   ],
+   "images": [
+    "images/dumbbell-thruster/start.webp",
+    "images/dumbbell-thruster/end.webp"
+   ]
+  },
+  {
+   "id": "power-clean",
+   "name": "杠铃高翻",
+   "nameEn": "Power Clean",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "股四头肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "斜方肌",
+    "三角肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双脚与髋同宽站在杠铃后，像硬拉一样握杠。",
+    "把杠铃拉过膝盖后，髋部爆发式伸展，耸肩向上拉。",
+    "迅速翻腕，屈膝接住杠铃放在肩前。"
+   ],
+   "tips": [
+    "技术要求高，建议在教练指导下学习，从空杆开始。"
+   ],
+   "images": [
+    "images/power-clean/start.webp",
+    "images/power-clean/mid.webp",
+    "images/power-clean/end.webp"
+   ],
+   "aliases": [
+    "高翻"
+   ]
+  },
+  {
+   "id": "medicine-ball-slam",
+   "name": "药球砸地",
+   "nameEn": "Medicine Ball Slam",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "药球"
+   ],
+   "primaryMuscles": [
+    "腹肌",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌",
+    "股四头肌",
+    "臀肌"
+   ],
+   "steps": [
+    "双手把药球举过头顶，踮起脚尖。",
+    "全身发力把球用力砸向地面。",
+    "下蹲接住弹起的球，重复。"
+   ],
+   "tips": [
+    "要用不会大幅弹起的砸地球（slam ball）。"
+   ],
+   "images": [
+    "images/medicine-ball-slam/start.webp",
+    "images/medicine-ball-slam/end.webp"
+   ]
+  },
+  {
+   "id": "battle-rope-double-waves",
+   "name": "战绳双手甩绳",
+   "nameEn": "Battle Rope Double Waves",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "战绳"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "前臂"
+   ],
+   "steps": [
+    "双脚与肩同宽，半蹲，双手各握一根绳的末端。",
+    "双臂同时上下快速甩动，让绳子形成波浪。",
+    "持续 20–30 秒。"
+   ],
+   "tips": [
+    "核心收紧，保持半蹲姿势。"
+   ],
+   "images": [
+    "images/battle-rope-double-waves/start.webp",
+    "images/battle-rope-double-waves/end.webp"
+   ]
+  },
+  {
+   "id": "turkish-get-up",
+   "name": "土耳其起立",
+   "nameEn": "Turkish Get-Up",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "壶铃"
+   ],
+   "primaryMuscles": [
+    "腹肌",
+    "三角肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "股四头肌"
+   ],
+   "steps": [
+    "仰卧，一只手持壶铃举向天花板，同侧腿屈膝。",
+    "依次用肘、手撑起上身，抬起髋部，把后腿收到身下成跪姿。",
+    "站起；再按相反顺序回到仰卧。"
+   ],
+   "tips": [
+    "眼睛始终看着壶铃，手臂全程伸直，先用很轻的重量练熟。"
+   ],
+   "images": [
+    "images/turkish-get-up/start.webp",
+    "images/turkish-get-up/mid.webp",
+    "images/turkish-get-up/end.webp"
+   ]
+  },
+  {
+   "id": "farmers-walk",
+   "name": "农夫行走",
+   "nameEn": "Farmer's Walk",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "斜方肌",
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "前臂",
+    "臀肌"
+   ],
+   "steps": [
+    "双手各提一只重哑铃或壶铃，站直。",
+    "挺胸收腹，向前走 20–40 米。",
+    "放下重物，休息后重复。"
+   ],
+   "tips": [
+    "肩膀下沉，不要耸肩，步伐小而稳。"
+   ],
+   "images": [
+    "images/farmers-walk/start.webp",
+    "images/farmers-walk/end.webp"
+   ]
+  },
+  {
+   "id": "box-jump",
+   "name": "跳箱",
+   "nameEn": "Box Jump",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "跳箱"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "小腿"
+   ],
+   "steps": [
+    "站在跳箱前约一步的距离。",
+    "屈髋屈膝摆臂，向上跳到箱子上，轻轻落地。",
+    "在箱上站直，然后走下来（不要跳下来）。"
+   ],
+   "tips": [
+    "箱子高度从低开始，落地时屈膝缓冲。"
+   ],
+   "images": [
+    "images/box-jump/start.webp",
+    "images/box-jump/end.webp"
+   ]
+  },
+  {
+   "id": "jump-squat",
+   "name": "深蹲跳",
+   "nameEn": "Jump Squat",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "小腿"
+   ],
+   "steps": [
+    "双脚与肩同宽站立。",
+    "下蹲后用力向上跳起。",
+    "落地时屈膝缓冲，直接进入下一次下蹲。"
+   ],
+   "tips": [
+    "落地要轻，膝盖与脚尖方向一致。"
+   ],
+   "images": [
+    "images/jump-squat/start.webp",
+    "images/jump-squat/end.webp"
+   ]
+  },
+  {
+   "id": "jumping-jacks",
+   "name": "开合跳",
+   "nameEn": "Jumping Jack",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "小腿",
+    "三角肌"
+   ],
+   "secondaryMuscles": [
+    "股四头肌"
+   ],
+   "steps": [
+    "双脚并拢，双手放在身体两侧。",
+    "跳起的同时双脚向两侧分开，双手举过头顶。",
+    "再跳回起始位置。"
+   ],
+   "tips": [
+    "常用于热身，用前脚掌落地。"
+   ],
+   "images": [
+    "images/jumping-jacks/start.webp",
+    "images/jumping-jacks/end.webp"
+   ]
+  },
+  {
+   "id": "high-knees",
+   "name": "原地高抬腿",
+   "nameEn": "High Knees",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "小腿"
+   ],
+   "steps": [
+    "站直，原地跑步。",
+    "每一步都把膝盖抬到约与髋部同高。",
+    "双臂配合摆动，持续 20–40 秒。"
+   ],
+   "tips": [
+    "用前脚掌着地，上身保持直立。"
+   ],
+   "images": [
+    "images/high-knees/start.webp",
+    "images/high-knees/end.webp"
+   ]
+  },
+  {
+   "id": "jump-rope",
+   "name": "跳绳",
+   "nameEn": "Jump Rope",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "跳绳"
+   ],
+   "primaryMuscles": [
+    "小腿"
+   ],
+   "secondaryMuscles": [
+    "股四头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双手握住跳绳两端，绳子放在身后。",
+    "用手腕摇绳，绳子经过脚下时轻轻跳起。",
+    "保持节奏连续进行。"
+   ],
+   "tips": [
+    "跳得低一些，用前脚掌着地，手肘贴近身体。"
+   ],
+   "images": [
+    "images/jump-rope/start.webp",
+    "images/jump-rope/end.webp"
+   ]
+  },
+  {
+   "id": "hang-clean",
+   "name": "悬垂高翻",
+   "nameEn": "Hang Clean",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "股四头肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "斜方肌",
+    "三角肌",
+    "腹肌"
+   ],
+   "steps": [
+    "正握杠铃站直，双手略宽于肩，杠铃贴在大腿前侧。",
+    "屈髋让杠铃下滑到膝盖上方，背部挺直，肩在杠铃前方。",
+    "快速伸髋伸膝，耸肩把杠铃向上拉起。",
+    "迅速转肘钻到杠下，用前架位置接住杠铃，顺势下蹲缓冲后站起。"
+   ],
+   "tips": [
+    "发力来自髋部而不是手臂；学习时先用空杆。"
+   ],
+   "images": [
+    "images/hang-clean/start.webp",
+    "images/hang-clean/end.webp"
+   ]
+  },
+  {
+   "id": "snatch",
+   "name": "杠铃抓举",
+   "nameEn": "Snatch",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "股四头肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "斜方肌",
+    "三角肌",
+    "腹肌"
+   ],
+   "steps": [
+    "宽握杠铃，屈髋屈膝下蹲起始，背部挺直，杠铃贴近小腿。",
+    "先把杠铃拉过膝盖，再快速伸髋伸膝发力。",
+    "杠铃上升时身体迅速下蹲钻到杠下，手臂在头顶锁直接住。",
+    "在过顶深蹲位置稳定后站起。"
+   ],
+   "tips": [
+    "技术要求最高的举重动作之一，建议在教练指导下学习。"
+   ],
+   "images": [
+    "images/snatch/start.webp",
+    "images/snatch/mid.webp",
+    "images/snatch/end.webp"
+   ],
+   "aliases": [
+    "抓举"
+   ]
+  },
+  {
+   "id": "kettlebell-clean",
+   "name": "壶铃高翻",
+   "nameEn": "Kettlebell Clean",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "壶铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "股四头肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "斜方肌",
+    "三角肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双脚与髋同宽，壶铃放在两脚之间，屈髋用一只手握住把手。",
+    "把壶铃向后摆到两腿之间。",
+    "快速伸髋，壶铃贴近身体向上，手顺势穿过把手，让壶铃落在前臂外侧的前架位置。",
+    "稳定后放回，重复，做完一侧换另一侧。"
+   ],
+   "tips": [
+    "壶铃应该\"落\"到前臂上而不是砸上去；手肘贴近身体。"
+   ],
+   "images": [
+    "images/kettlebell-clean/start.webp",
+    "images/kettlebell-clean/end.webp"
+   ]
+  },
+  {
+   "id": "kettlebell-snatch",
+   "name": "壶铃抓举",
+   "nameEn": "Kettlebell Snatch",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "壶铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "股四头肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "斜方肌",
+    "三角肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双脚与髋同宽，屈髋用一只手握住两脚之间的壶铃。",
+    "把壶铃向后摆到两腿之间。",
+    "快速伸髋，带动壶铃一路上升，手在顶端穿过把手，手臂在头顶锁直。",
+    "控制壶铃回落，顺势摆回两腿之间，连续进行。"
+   ],
+   "tips": [
+    "壶铃在顶端翻转时要贴近手腕，避免砸到前臂。"
+   ],
+   "images": [
+    "images/kettlebell-snatch/start.webp",
+    "images/kettlebell-snatch/end.webp"
+   ]
+  },
+  {
+   "id": "suitcase-carry",
+   "name": "手提箱行走",
+   "nameEn": "Suitcase Carry",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "腹斜肌",
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "前臂",
+    "斜方肌",
+    "臀肌"
+   ],
+   "steps": [
+    "一只手提起一只重哑铃，像提手提箱一样垂在身体一侧。",
+    "站直，肩部放平，核心收紧。",
+    "稳步向前走，身体不要向负重一侧倾斜。",
+    "走完距离或时间后换另一只手。"
+   ],
+   "tips": [
+    "单侧负重主要练核心抗侧屈，重量要够大才有效。"
+   ],
+   "images": [
+    "images/suitcase-carry/start.webp",
+    "images/suitcase-carry/end.webp"
+   ]
+  },
+  {
+   "id": "overhead-carry",
+   "name": "过顶行走",
+   "nameEn": "Overhead Carry",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "斜方肌",
+    "腹斜肌",
+    "肱三头肌"
+   ],
+   "steps": [
+    "把一只或两只哑铃举过头顶，手臂伸直锁定。",
+    "收紧腹部和臀部，肋骨不要外翻。",
+    "稳步向前走，哑铃保持在头顶正上方。",
+    "走完距离后控制放下。"
+   ],
+   "tips": [
+    "腰部不要过度后仰；肩部不稳时先用较轻重量。"
+   ],
+   "images": [
+    "images/overhead-carry/start.webp",
+    "images/overhead-carry/end.webp"
+   ]
+  },
+  {
+   "id": "dumbbell-front-rack-carry",
+   "name": "哑铃前架行走",
+   "nameEn": "Dumbbell Front Rack Carry",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "前臂",
+    "三角肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "双手各持一只哑铃，放在肩部前方的前架位置，手肘朝前。",
+    "站直，核心收紧。",
+    "稳步向前走，保持呼吸。",
+    "走完距离后放下。"
+   ],
+   "tips": [
+    "前置负重会把身体往前拉，要主动挺直上背。"
+   ],
+   "images": [
+    "images/dumbbell-front-rack-carry/start.webp",
+    "images/dumbbell-front-rack-carry/end.webp"
+   ]
+  },
+  {
+   "id": "treadmill-run",
+   "name": "跑步机跑步",
+   "nameEn": "Treadmill Run",
+   "category": "cardio",
+   "kind": "cardio",
+   "equipment": [
+    "有氧器械"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "小腿"
+   ],
+   "secondaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "steps": [
+    "从慢走开始热身 3–5 分钟。",
+    "逐渐加速到跑步速度，保持自然的跑姿。",
+    "结束前降速慢走 3–5 分钟。"
+   ],
+   "tips": [
+    "不要一直抓着扶手，眼睛看前方。"
+   ],
+   "images": [
+    "images/treadmill-run/hold.webp"
+   ]
+  },
+  {
+   "id": "treadmill-incline-walk",
+   "name": "跑步机坡度走",
+   "nameEn": "Treadmill Incline Walk",
+   "category": "cardio",
+   "kind": "cardio",
+   "equipment": [
+    "有氧器械"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "小腿"
+   ],
+   "secondaryMuscles": [
+    "股四头肌",
+    "腘绳肌"
+   ],
+   "steps": [
+    "把坡度调到 5%–12%，速度调到能稳定快走。",
+    "挺胸快走，手臂自然摆动。",
+    "持续 20–40 分钟。"
+   ],
+   "tips": [
+    "不要抓着扶手借力，否则效果会打折扣。"
+   ],
+   "images": [
+    "images/treadmill-incline-walk/hold.webp"
+   ]
+  },
+  {
+   "id": "elliptical",
+   "name": "椭圆机",
+   "nameEn": "Elliptical",
+   "category": "cardio",
+   "kind": "cardio",
+   "equipment": [
+    "有氧器械"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "小腿",
+    "三角肌",
+    "背部"
+   ],
+   "steps": [
+    "双脚踩在踏板上，双手握住扶手。",
+    "双腿推动踏板做椭圆运动，手臂配合推拉。",
+    "保持稳定节奏 20–40 分钟。"
+   ],
+   "tips": [
+    "对膝盖冲击小，适合体重较大或关节不适的人。"
+   ],
+   "images": [
+    "images/elliptical/start.webp",
+    "images/elliptical/end.webp"
+   ]
+  },
+  {
+   "id": "stationary-bike",
+   "name": "动感单车",
+   "nameEn": "Stationary Bike",
+   "category": "cardio",
+   "kind": "cardio",
+   "equipment": [
+    "有氧器械"
+   ],
+   "primaryMuscles": [
+    "股四头肌"
+   ],
+   "secondaryMuscles": [
+    "臀肌",
+    "腘绳肌",
+    "小腿"
+   ],
+   "steps": [
+    "调整座椅高度，踩到最低点时膝盖微屈。",
+    "保持稳定踩踏，根据需要调整阻力。",
+    "持续 20–40 分钟，或做间歇训练。"
+   ],
+   "tips": [
+    "座椅太低会增加膝盖压力。"
+   ],
+   "images": [
+    "images/stationary-bike/hold.webp"
+   ]
+  },
+  {
+   "id": "rowing-machine",
+   "name": "划船机",
+   "nameEn": "Rowing Machine",
+   "category": "cardio",
+   "kind": "cardio",
+   "equipment": [
+    "有氧器械"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "股四头肌"
+   ],
+   "secondaryMuscles": [
+    "背阔肌",
+    "臀肌",
+    "腘绳肌",
+    "肱二头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "坐好后双脚固定在踏板上，双手握住把手。",
+    "先蹬腿，再后仰身体，最后用手臂把把手拉到下胸部。",
+    "按相反顺序回到起始位置：手臂、身体、腿。"
+   ],
+   "tips": [
+    "发力主要来自腿部，背部保持挺直。"
+   ],
+   "images": [
+    "images/rowing-machine/start.webp",
+    "images/rowing-machine/end.webp"
+   ]
+  },
+  {
+   "id": "stair-climber",
+   "name": "爬楼机",
+   "nameEn": "Stair Climber",
+   "category": "cardio",
+   "kind": "cardio",
+   "equipment": [
+    "有氧器械"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "股四头肌"
+   ],
+   "secondaryMuscles": [
+    "小腿",
+    "腘绳肌"
+   ],
+   "steps": [
+    "站上踏板，双手轻扶扶手。",
+    "保持上身直立，一步一步向上踩。",
+    "持续 15–30 分钟。"
+   ],
+   "tips": [
+    "不要趴在扶手上，用腿和臀部发力。"
+   ],
+   "images": [
+    "images/stair-climber/hold.webp"
+   ]
+  },
+  {
+   "id": "air-bike",
+   "name": "风阻单车",
+   "nameEn": "Air Bike",
+   "category": "cardio",
+   "kind": "cardio",
+   "equipment": [
+    "有氧器械"
+   ],
+   "primaryMuscles": [
+    "股四头肌"
+   ],
+   "secondaryMuscles": [
+    "臀肌",
+    "腘绳肌",
+    "三角肌",
+    "胸大肌",
+    "背部"
+   ],
+   "steps": [
+    "坐好后双脚踩踏板，双手握住把手。",
+    "手脚同时推拉蹬踩，用力越大阻力越大。",
+    "适合短时间高强度间歇，比如冲刺 20 秒、休息 40 秒。"
+   ],
+   "tips": [
+    "强度非常高，注意循序渐进。"
+   ],
+   "images": [
+    "images/air-bike/hold.webp"
+   ]
+  },
+  {
+   "id": "arm-circles",
+   "name": "手臂绕环",
+   "nameEn": "Arm Circles",
+   "category": "stretch",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "站直，双臂向两侧平举。",
+    "手臂做小圈绕环，逐渐加大幅度。",
+    "向前 10–15 次后，再向后 10–15 次。"
+   ],
+   "tips": [
+    "训练上肢前的热身动作。"
+   ],
+   "images": [
+    "images/arm-circles/start.webp",
+    "images/arm-circles/mid.webp",
+    "images/arm-circles/end.webp"
+   ]
+  },
+  {
+   "id": "leg-swings",
+   "name": "摆腿",
+   "nameEn": "Leg Swings",
+   "category": "stretch",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌"
+   ],
+   "steps": [
+    "扶住墙或支撑物，单腿站立。",
+    "另一条腿前后自然摆动，幅度逐渐加大。",
+    "每侧 10–15 次，也可以左右摆动。"
+   ],
+   "tips": [
+    "训练下肢前的动态热身，上身保持直立。"
+   ],
+   "images": [
+    "images/leg-swings/start.webp",
+    "images/leg-swings/end.webp"
+   ]
+  },
+  {
+   "id": "cat-cow",
+   "name": "猫牛式",
+   "nameEn": "Cat-Cow",
+   "category": "stretch",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "腹肌"
+   ],
+   "steps": [
+    "四点跪姿，双手在肩下，双膝在髋下。",
+    "吸气，塌腰抬头（牛式）；呼气，拱背低头（猫式）。",
+    "缓慢交替 8–10 次。"
+   ],
+   "tips": [
+    "活动脊柱，动作配合呼吸。"
+   ],
+   "images": [
+    "images/cat-cow/start.webp",
+    "images/cat-cow/end.webp"
+   ]
+  },
+  {
+   "id": "band-dislocates",
+   "name": "弹力带转肩",
+   "nameEn": "Band Dislocates",
+   "category": "stretch",
+   "kind": "strength",
+   "equipment": [
+    "弹力带"
+   ],
+   "primaryMuscles": [
+    "斜方肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "双手宽握弹力带，手臂伸直放在身前。",
+    "保持手臂伸直，把弹力带从身前经头顶转到身后。",
+    "再转回身前，重复 10–15 次。"
+   ],
+   "tips": [
+    "握距越宽越容易，肩部不适时加宽握距。"
+   ],
+   "images": [
+    "images/band-dislocates/start.webp",
+    "images/band-dislocates/end.webp"
+   ]
+  },
+  {
+   "id": "standing-quad-stretch",
+   "name": "站姿股四头肌拉伸",
+   "nameEn": "Standing Quad Stretch",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "股四头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "单腿站立，可扶墙保持平衡。",
+    "另一条腿屈膝，用手抓住脚踝拉向臀部。",
+    "保持 20–30 秒，换另一侧。"
+   ],
+   "tips": [
+    "两膝靠拢，髋部稍向前推，感受大腿前侧拉伸。"
+   ],
+   "images": [
+    "images/standing-quad-stretch/hold.webp"
+   ]
+  },
+  {
+   "id": "standing-hamstring-stretch",
+   "name": "站姿腘绳肌拉伸",
+   "nameEn": "Standing Hamstring Stretch",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "站直，一只脚向前伸出，脚跟着地，脚尖朝上。",
+    "背部挺直，从髋部向前俯身。",
+    "保持 20–30 秒，换另一侧。"
+   ],
+   "tips": [
+    "不要弓背，感受大腿后侧拉伸。"
+   ],
+   "images": [
+    "images/standing-hamstring-stretch/hold.webp"
+   ]
+  },
+  {
+   "id": "kneeling-hip-flexor-stretch",
+   "name": "跪姿髋屈肌拉伸",
+   "nameEn": "Kneeling Hip Flexor Stretch",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "股四头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "单膝跪地，另一只脚在前踩地，成弓步姿势。",
+    "收紧臀部，髋部慢慢向前推。",
+    "保持 20–30 秒，换另一侧。"
+   ],
+   "tips": [
+    "上身保持直立，久坐的人很需要这个动作。"
+   ],
+   "images": [
+    "images/kneeling-hip-flexor-stretch/hold.webp"
+   ]
+  },
+  {
+   "id": "pigeon-stretch",
+   "name": "鸽子式拉伸",
+   "nameEn": "Pigeon Stretch",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "从四点跪姿开始，一条腿屈膝放到身前，小腿横放，另一条腿向后伸直。",
+    "髋部慢慢下沉，上身可以前倾。",
+    "保持 30 秒，换另一侧。"
+   ],
+   "tips": [
+    "拉伸臀部深层，膝盖不适时减小前腿的弯曲角度。"
+   ],
+   "images": [
+    "images/pigeon-stretch/hold.webp"
+   ]
+  },
+  {
+   "id": "butterfly-stretch",
+   "name": "蝴蝶式拉伸",
+   "nameEn": "Butterfly Stretch",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "坐在地上，两脚掌相对，脚跟拉近身体。",
+    "双手握住双脚，手肘轻压膝盖向下。",
+    "保持 20–30 秒。"
+   ],
+   "tips": [
+    "背部挺直，拉伸大腿内侧。"
+   ],
+   "images": [
+    "images/butterfly-stretch/hold.webp"
+   ]
+  },
+  {
+   "id": "childs-pose",
+   "name": "婴儿式",
+   "nameEn": "Child's Pose",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "背阔肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "跪坐在脚跟上，双膝分开。",
+    "上身向前趴下，双臂向前伸直，额头贴地。",
+    "保持 30–60 秒，深呼吸。"
+   ],
+   "tips": [
+    "放松背部和肩部，适合训练结束时做。"
+   ],
+   "images": [
+    "images/childs-pose/hold.webp"
+   ]
+  },
+  {
+   "id": "cobra-stretch",
+   "name": "眼镜蛇式",
+   "nameEn": "Cobra Stretch",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "俯卧，双手放在肩膀两侧。",
+    "手臂慢慢推起上身，髋部贴地。",
+    "保持 15–30 秒。"
+   ],
+   "tips": [
+    "拉伸腹部，腰部不适时只撑到前臂着地。"
+   ],
+   "images": [
+    "images/cobra-stretch/hold.webp"
+   ]
+  },
+  {
+   "id": "downward-dog",
+   "name": "下犬式",
+   "nameEn": "Downward Dog",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "小腿",
+    "三角肌"
+   ],
+   "steps": [
+    "从四点跪姿开始，双手撑地，把臀部向上推高。",
+    "身体成倒 V 字，脚跟尽量向地面下压。",
+    "保持 20–30 秒。"
+   ],
+   "tips": [
+    "背部伸直比腿伸直更重要，可以稍微屈膝。"
+   ],
+   "images": [
+    "images/downward-dog/hold.webp"
+   ]
+  },
+  {
+   "id": "doorway-chest-stretch",
+   "name": "门框扩胸拉伸",
+   "nameEn": "Chest Stretch on Post",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "立柱"
+   ],
+   "primaryMuscles": [
+    "胸大肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "站在门框中间，前臂贴住门框两侧，手肘约与肩同高。",
+    "身体慢慢向前倾，直到胸部有拉伸感。",
+    "保持 20–30 秒。"
+   ],
+   "tips": [
+    "适合练胸之后，或改善圆肩。"
+   ],
+   "images": [
+    "images/doorway-chest-stretch/hold.webp"
+   ]
+  },
+  {
+   "id": "cross-body-shoulder-stretch",
+   "name": "交叉手臂肩部拉伸",
+   "nameEn": "Cross-Body Shoulder Stretch",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "站直，一条手臂横过胸前。",
+    "用另一只手把这条手臂拉向身体。",
+    "保持 20–30 秒，换另一侧。"
+   ],
+   "tips": [
+    "肩膀下沉，不要耸肩。"
+   ],
+   "images": [
+    "images/cross-body-shoulder-stretch/hold.webp"
+   ]
+  },
+  {
+   "id": "overhead-triceps-stretch",
+   "name": "过头三头肌拉伸",
+   "nameEn": "Overhead Triceps Stretch",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "一条手臂举过头顶，屈肘让手放到背后。",
+    "另一只手轻推手肘向下。",
+    "保持 20–30 秒，换另一侧。"
+   ],
+   "tips": [
+    "头部保持正直，不要被手臂推向前。"
+   ],
+   "images": [
+    "images/overhead-triceps-stretch/hold.webp"
+   ]
+  },
+  {
+   "id": "wall-calf-stretch",
+   "name": "扶墙小腿拉伸",
+   "nameEn": "Wall Calf Stretch",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "墙"
+   ],
+   "primaryMuscles": [
+    "小腿"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "面对墙站立，双手扶墙，一只脚向后迈一大步。",
+    "后腿伸直，脚跟踩地，身体向墙靠近。",
+    "保持 20–30 秒，换另一侧。"
+   ],
+   "tips": [
+    "后脚脚尖朝前，脚跟不要离地。"
+   ],
+   "images": [
+    "images/wall-calf-stretch/hold.webp"
+   ]
+  },
+  {
+   "id": "lying-spinal-twist",
+   "name": "仰卧脊柱扭转",
+   "nameEn": "Lying Spinal Twist",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹斜肌"
+   ],
+   "secondaryMuscles": [
+    "下背"
+   ],
+   "steps": [
+    "仰卧，双臂向两侧伸开。",
+    "一条腿屈膝，倒向身体另一侧，肩膀贴地。",
+    "保持 20–30 秒，换另一侧。"
+   ],
+   "tips": [
+    "放松下背部，适合训练结束时做。"
+   ],
+   "images": [
+    "images/lying-spinal-twist/hold.webp"
+   ]
+  }
+ ]
+}

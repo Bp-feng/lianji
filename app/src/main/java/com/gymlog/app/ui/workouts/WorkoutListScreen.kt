@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -26,7 +27,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.gymlog.app.R
 import com.gymlog.app.data.GymLogDatabase
 import kotlinx.coroutines.launch
 
@@ -34,7 +37,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun WorkoutListScreen(
     onWorkoutClick: (Long) -> Unit,
-    onCreateClick: () -> Unit
+    onCreateClick: () -> Unit,
+    onExercisesClick: () -> Unit,
 ) {
     val context = LocalContext.current
     val db = remember { GymLogDatabase.getDatabase(context) }
@@ -43,10 +47,20 @@ fun WorkoutListScreen(
     val scope = rememberCoroutineScope()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Workouts") }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.workouts_title)) },
+                actions = {
+                    // The exercise list lives here now that the bottom bar has the web tabs.
+                    IconButton(onClick = onExercisesClick) {
+                        Icon(Icons.Default.FitnessCenter, contentDescription = stringResource(R.string.exercises_title))
+                    }
+                }
+            )
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = onCreateClick) {
-                Icon(Icons.Default.Add, contentDescription = "Create workout")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.workouts_create))
             }
         }
     ) { padding ->
@@ -57,7 +71,7 @@ fun WorkoutListScreen(
                     .padding(padding),
                 contentAlignment = Alignment.Center
             ) {
-                Text("No workouts yet. Tap + to create one.")
+                Text(stringResource(R.string.workouts_empty))
             }
         } else {
             LazyColumn(
@@ -72,7 +86,7 @@ fun WorkoutListScreen(
                             IconButton(onClick = {
                                 scope.launch { dao.delete(workout) }
                             }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Delete")
+                                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.action_delete))
                             }
                         }
                     )

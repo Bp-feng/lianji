@@ -49,6 +49,8 @@ data class ExerciseDto(
     val level: Int? = null,
     val distanceDisplayKm: Boolean = false,
     val weightIncrementKg: Double = 2.5,
+    // Added in Fit; older files lack it, so those exercises import without a how-to guide.
+    val libraryId: String? = null,
 )
 
 @Serializable
@@ -65,6 +67,11 @@ data class WorkoutExerciseDto(
     val targetDistanceM: Int? = null,
     val targetDurationSec: Int? = null,
     val sortOrder: Int,
+    // Added in Fit; older files simply lack it and import with the Settings default.
+    val restSeconds: Int? = null,
+    // Added with cardio details; older files lack them.
+    val targetSpeedKmh: Double? = null,
+    val targetInclinePct: Double? = null,
 )
 
 @Serializable
@@ -75,6 +82,9 @@ data class SessionDto(
     val status: SessionStatus,
     val startedAt: String,
     val completedAt: String? = null,
+    // Added later; older files lack them.
+    val notes: String? = null,
+    val rpe: Double? = null,
 )
 
 @Serializable
@@ -88,6 +98,12 @@ data class SetDto(
     val distanceM: Int? = null,
     val durationSec: Int? = null,
     val status: SetStatus,
+    // Cardio details, added later; older files lack them.
+    val speedKmh: Double? = null,
+    val inclinePct: Double? = null,
+    val avgHr: Int? = null,
+    val kcal: Int? = null,
+    val rpe: Double? = null,
 )
 
 fun BackupData.toFile(exportedAt: Instant, appVersion: String) = BackupFile(
@@ -95,42 +111,59 @@ fun BackupData.toFile(exportedAt: Instant, appVersion: String) = BackupFile(
     exportedAt = exportedAt.toString(),
     appVersion = appVersion,
     exercises = exercises.map {
-        ExerciseDto(it.id, it.name, it.type, it.cardioFixedDimension, it.fixedValue, it.level, it.distanceDisplayKm, it.weightIncrementKg)
+        ExerciseDto(
+            it.id, it.name, it.type, it.cardioFixedDimension, it.fixedValue, it.level, it.distanceDisplayKm,
+            it.weightIncrementKg, it.libraryId,
+        )
     },
     workouts = workouts.map { WorkoutDto(it.id, it.name) },
     workoutExercises = workoutExercises.map {
         WorkoutExerciseDto(
             it.id, it.workoutId, it.exerciseId, it.targetSets, it.targetReps, it.targetWeightKg,
-            it.targetDistanceM, it.targetDurationSec, it.sortOrder,
+            it.targetDistanceM, it.targetDurationSec, it.sortOrder, it.restSeconds,
+            it.targetSpeedKmh, it.targetInclinePct,
         )
     },
     sessions = sessions.map {
-        SessionDto(it.id, it.workoutId, it.date.toString(), it.status, it.startedAt.toString(), it.completedAt?.toString())
+        SessionDto(
+            it.id, it.workoutId, it.date.toString(), it.status, it.startedAt.toString(), it.completedAt?.toString(),
+            it.notes, it.rpe,
+        )
     },
     sets = sets.map {
-        SetDto(it.id, it.sessionId, it.exerciseId, it.setNumber, it.weightKg, it.repsCompleted, it.distanceM, it.durationSec, it.status)
+        SetDto(
+            it.id, it.sessionId, it.exerciseId, it.setNumber, it.weightKg, it.repsCompleted, it.distanceM, it.durationSec, it.status,
+            it.speedKmh, it.inclinePct, it.avgHr, it.kcal, it.rpe,
+        )
     },
 )
 
 /** Throws [java.time.DateTimeException] if a date or instant string is malformed. */
 fun BackupFile.toData() = BackupData(
     exercises = exercises.map {
-        Exercise(it.id, it.name, it.type, it.cardioFixedDimension, it.fixedValue, it.level, it.distanceDisplayKm, it.weightIncrementKg)
+        Exercise(
+            it.id, it.name, it.type, it.cardioFixedDimension, it.fixedValue, it.level, it.distanceDisplayKm,
+            it.weightIncrementKg, it.libraryId,
+        )
     },
     workouts = workouts.map { Workout(it.id, it.name) },
     workoutExercises = workoutExercises.map {
         WorkoutExercise(
             it.id, it.workoutId, it.exerciseId, it.targetSets, it.targetReps, it.targetWeightKg,
-            it.targetDistanceM, it.targetDurationSec, it.sortOrder,
+            it.targetDistanceM, it.targetDurationSec, it.sortOrder, it.restSeconds,
+            it.targetSpeedKmh, it.targetInclinePct,
         )
     },
     sessions = sessions.map {
         WorkoutSession(
             it.id, it.workoutId, LocalDate.parse(it.date), it.status,
-            Instant.parse(it.startedAt), it.completedAt?.let(Instant::parse),
+            Instant.parse(it.startedAt), it.completedAt?.let(Instant::parse), it.notes, it.rpe,
         )
     },
     sets = sets.map {
-        ExerciseSet(it.id, it.sessionId, it.exerciseId, it.setNumber, it.weightKg, it.repsCompleted, it.distanceM, it.durationSec, it.status)
+        ExerciseSet(
+            it.id, it.sessionId, it.exerciseId, it.setNumber, it.weightKg, it.repsCompleted, it.distanceM, it.durationSec, it.status,
+            it.speedKmh, it.inclinePct, it.avgHr, it.kcal, it.rpe,
+        )
     },
 )

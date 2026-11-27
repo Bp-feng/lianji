@@ -73,7 +73,7 @@ class BackupServiceTest {
             val svc = service(store) { notified++ }
             try {
                 val preview = svc.preview(file)
-                store.inProgress = c.inProgressAtConfirm // e.g. a workout started from the watch
+                store.inProgress = c.inProgressAtConfirm // e.g. a workout started in the meantime
                 svc.import(preview)
                 fail("${c.name}: expected WorkoutInProgress")
             } catch (_: BackupException.WorkoutInProgress) {

@@ -50,6 +50,10 @@ class BackupCodecTest {
         assertEquals(1, data.sessions.size)
         assertEquals(null, data.sessions[0].completedAt)
         assertEquals(2, data.sets.size)
+        // GymLog files predate per-exercise rest; they fall back to the Settings default.
+        assertEquals(null, data.workoutExercises[0].restSeconds)
+        // ...and predate the built-in exercise library.
+        assertEquals(null, data.exercises[0].libraryId)
     }
 
     // Encoding does not validate, so this produces a well-formed file with bad contents.

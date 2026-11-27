@@ -1,28 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only used after signing in, to sync with the cloud (Settings → 账号与同步). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-
-    <!-- Discover the Core app's PebbleKitAndroid2 sender (Bluetooth is brokered there; no
-         INTERNET or Bluetooth permission is needed in this app). -->
-    <queries>
-        <intent>
-            <action android:name="io.rebble.pebblekit2.SEND_DATA_TO_WATCH" />
-        </intent>
-    </queries>
+    <!-- The end of the rest timer as a system alarm, so it still goes off with the app in the background. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+    <!-- Lets Settings offer to exempt the app from battery optimisation, which can pause the timer. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="GymLog"
+        android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.GymLog">
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
             android:exported="true"
             android:theme="@style/Theme.GymLog">
             <intent-filter>
@@ -33,13 +36,23 @@
         <service
             android:name=".service.RestTimerService"
             android:foregroundServiceType="specialUse"
-            android:exported="false" />
-        <service
-            android:name=".watch.GymLogPebbleListenerService"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="io.rebble.pebblekit2.RECEIVE_DATA_FROM_WATCH" />
-            </intent-filter>
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Countdown of the rest between gym sets and of timed exercise holds, started by the user" />
         </service>
+        <receiver
+            android:name=".service.RestAlarmReceiver"
+            android:exported="false" />
+        <!-- Hands the camera app a file to save a photo in, for the web pages' photo buttons. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>

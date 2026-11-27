@@ -42,7 +42,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.gymlog.app.R
+import com.gymlog.app.data.AppSettings
+import com.gymlog.app.ui.workout.CardioExtrasDetail
 import com.gymlog.app.data.CardioFixedDimension
 import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseSet
@@ -52,7 +56,14 @@ import com.gymlog.app.data.SessionStatus
 import com.gymlog.app.data.SetStatus
 import com.gymlog.app.data.WorkoutSession
 import com.gymlog.app.data.displayName
+import com.gymlog.app.ui.common.formatKg
+import com.gymlog.app.ui.common.RpeChips
+import com.gymlog.app.ui.common.SESSION_RPE_VALUES
+import com.gymlog.app.ui.common.formatRpe
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
 import com.gymlog.app.ui.common.formatMMSS
+import com.gymlog.app.ui.common.holdText
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -64,6 +75,7 @@ fun WorkoutDetailScreen(
     onReopen: (Long) -> Unit = {}
 ) {
     val context = LocalContext.current
+    val bodyWeightKg = androidx.compose.runtime.remember { AppSettings(context).bodyWeightKg }
     val db = remember { GymLogDatabase.getDatabase(context) }
     val sessionDao = db.workoutSessionDao()
     val exerciseDao = db.exerciseDao()
@@ -94,10 +106,10 @@ fun WorkoutDetailScreen(
     if (showReopenBlockedDialog) {
         AlertDialog(
             onDismissRequest = { showReopenBlockedDialog = false },
-            title = { Text("Another workout is in progress") },
-            text = { Text("Finish or delete the active workout before reopening this one.") },
+            title = { Text(stringResource(R.string.detail_reopen_blocked_title)) },
+            text = { Text(stringResource(R.string.detail_reopen_blocked_text)) },
             confirmButton = {
-                TextButton(onClick = { showReopenBlockedDialog = false }) { Text("OK") }
+                TextButton(onClick = { showReopenBlockedDialog = false }) { Text(stringResource(R.string.action_ok)) }
             }
         )
     }
@@ -105,8 +117,8 @@ fun WorkoutDetailScreen(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Delete workout?") },
-            text = { Text("This will permanently delete this workout and all its sets.") },
+            title = { Text(stringResource(R.string.dialog_delete_title)) },
+            text = { Text(stringResource(R.string.dialog_delete_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     showDeleteDialog = false
@@ -114,10 +126,10 @@ fun WorkoutDetailScreen(
                         sessionDao.deleteById(sessionId)
                         onDelete()
                     }
-                }) { Text("Delete") }
+                }) { Text(stringResource(R.string.action_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showDeleteDialog = false }) { Text(stringResource(R.string.action_cancel)) }
             }
         )
     }
@@ -125,12 +137,12 @@ fun WorkoutDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Workout Details") },
+                title = { Text(stringResource(R.string.detail_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 },
@@ -150,11 +162,11 @@ fun WorkoutDetailScreen(
                                 onReopen(sessionId)
                             }
                         }) {
-                            Icon(Icons.Default.PlayArrow, contentDescription = "Reopen workout")
+                            Icon(Icons.Default.PlayArrow, contentDescription = stringResource(R.string.detail_reopen))
                         }
                     }
                     IconButton(onClick = { showDeleteDialog = true }) {
-                        Icon(Icons.Default.Delete, contentDescription = "Delete workout")
+                        Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.active_delete))
                     }
                 }
             )
@@ -162,6 +174,7 @@ fun WorkoutDetailScreen(
     ) { padding ->
         val currentSession = session
         if (currentSession == null) return@Scaffold
+        val dayFormatter = rememberDateFormatter(R.string.pattern_full_date)
 
         LazyColumn(
             modifier = Modifier
@@ -174,18 +187,18 @@ fun WorkoutDetailScreen(
             item {
                 Column {
                     Text(
-                        text = workoutName ?: "Workout",
+                        text = workoutName ?: stringResource(R.string.detail_workout_fallback),
                         style = MaterialTheme.typography.headlineSmall
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         Text(
-                            text = currentSession.date.toString(),
+                            text = currentSession.date.format(dayFormatter),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = currentSession.status.name.lowercase().replace('_', ' '),
+                            text = currentSession.status.label(),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -193,16 +206,60 @@ fun WorkoutDetailScreen(
                 }
             }
 
+            // Notes and how hard it felt, shared with 练迹
+            if (currentSession.status == SessionStatus.COMPLETED) {
+                item {
+                    SessionFeelCard(currentSession) { notes, rpe ->
+                        scope.launch {
+                            val s = sessionDao.getById(sessionId) ?: return@launch
+                            val updated = s.copy(notes = notes, rpe = rpe)
+                            sessionDao.update(updated)
+                            session = updated
+                        }
+                    }
+                }
+            }
+
             // Exercise cards
             items(exerciseGroups) { (exercise, sets) ->
-                ExerciseDetailCard(exercise = exercise, sets = sets)
+                ExerciseDetailCard(exercise = exercise, sets = sets, weightKg = bodyWeightKg)
             }
         }
     }
 }
 
 @Composable
-private fun ExerciseDetailCard(exercise: Exercise, sets: List<ExerciseSet>) {
+private fun SessionFeelCard(session: WorkoutSession, onSave: (notes: String?, rpe: Double?) -> Unit) {
+    var notes by remember(session.id, session.notes) { mutableStateOf(session.notes ?: "") }
+    var rpe by remember(session.id, session.rpe) { mutableStateOf(session.rpe) }
+    val changed = notes.trim() != (session.notes ?: "").trim() || rpe != session.rpe
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.detail_feel_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.detail_session_rpe),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            RpeChips(SESSION_RPE_VALUES, rpe, { rpe = it })
+            OutlinedTextField(
+                value = notes,
+                onValueChange = { if (it.length <= 2000) notes = it },
+                label = { Text(stringResource(R.string.detail_notes)) },
+                minLines = 2,
+                modifier = Modifier.fillMaxWidth()
+            )
+            if (changed) {
+                Button(onClick = { onSave(notes.trim().ifEmpty { null }, rpe) }) {
+                    Text(stringResource(R.string.action_save))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExerciseDetailCard(exercise: Exercise, sets: List<ExerciseSet>, weightKg: Double?) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
@@ -226,15 +283,36 @@ private fun ExerciseDetailCard(exercise: Exercise, sets: List<ExerciseSet>) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        "Weight",
+                        stringResource(R.string.col_weight),
                         style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.weight(1f),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        "Reps",
+                        stringResource(R.string.col_reps),
                         style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.width(40.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.width(24.dp))
+                }
+            } else if (exercise.type == ExerciseType.TIMED) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "#",
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.width(28.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        stringResource(R.string.col_duration),
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.weight(1f),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.width(24.dp))
@@ -254,10 +332,12 @@ private fun ExerciseDetailCard(exercise: Exercise, sets: List<ExerciseSet>) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        when (exercise.cardioFixedDimension) {
-                            CardioFixedDimension.DISTANCE -> "Time"
-                            CardioFixedDimension.TIME -> "Distance"
-                        },
+                        stringResource(
+                            when (exercise.cardioFixedDimension) {
+                                CardioFixedDimension.DISTANCE -> R.string.col_time
+                                CardioFixedDimension.TIME -> R.string.col_distance
+                            }
+                        ),
                         style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.weight(1f),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -279,13 +359,13 @@ private fun ExerciseDetailCard(exercise: Exercise, sets: List<ExerciseSet>) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        "Distance",
+                        stringResource(R.string.col_distance),
                         style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.weight(1f),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        "Duration",
+                        stringResource(R.string.col_duration),
                         style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.weight(1f),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -300,10 +380,14 @@ private fun ExerciseDetailCard(exercise: Exercise, sets: List<ExerciseSet>) {
             sets.forEach { set ->
                 if (exercise.type == ExerciseType.WEIGHT) {
                     WeightSetDetailRow(set)
+                } else if (exercise.type == ExerciseType.TIMED) {
+                    TimedSetDetailRow(set)
                 } else if (exercise.cardioFixedDimension != null) {
                     NewCardioSetDetailRow(set, exercise.cardioFixedDimension)
+                    CardioExtrasDetail(exercise, set, weightKg)
                 } else {
                     CardioSetDetailRow(set)
+                    if (exercise.type == ExerciseType.CARDIO) CardioExtrasDetail(exercise, set, weightKg)
                 }
             }
         }
@@ -324,7 +408,7 @@ private fun WeightSetDetailRow(set: ExerciseSet) {
             modifier = Modifier.width(28.dp)
         )
         Text(
-            "${set.weightKg ?: "-"} kg",
+            set.weightKg?.let { stringResource(R.string.weight_kg, formatKg(it)) } ?: "-",
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f)
         )
@@ -332,6 +416,37 @@ private fun WeightSetDetailRow(set: ExerciseSet) {
             "${set.repsCompleted ?: "-"}",
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.width(40.dp)
+        )
+        Text(
+            set.rpe?.let { stringResource(R.string.set_rpe_short, formatRpe(it)) } ?: "",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.width(56.dp)
+        )
+        SetStatusIcon(
+            status = set.status,
+            modifier = Modifier.size(24.dp)
+        )
+    }
+}
+
+@Composable
+private fun TimedSetDetailRow(set: ExerciseSet) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            "${set.setNumber}",
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.width(28.dp)
+        )
+        Text(
+            holdText(set.durationSec),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f)
         )
         SetStatusIcon(
             status = set.status,
@@ -356,7 +471,7 @@ private fun NewCardioSetDetailRow(set: ExerciseSet, fixedDimension: CardioFixedD
         Text(
             when (fixedDimension) {
                 CardioFixedDimension.DISTANCE -> formatMMSS(set.durationSec)
-                CardioFixedDimension.TIME -> "${set.distanceM ?: "-"} m"
+                CardioFixedDimension.TIME -> set.distanceM?.let { stringResource(R.string.distance_m, it.toString()) } ?: "-"
             },
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f)
@@ -382,7 +497,7 @@ private fun CardioSetDetailRow(set: ExerciseSet) {
             modifier = Modifier.width(28.dp)
         )
         Text(
-            "${set.distanceM ?: "-"} m",
+            set.distanceM?.let { stringResource(R.string.distance_m, it.toString()) } ?: "-",
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f)
         )
@@ -403,31 +518,31 @@ private fun SetStatusIcon(status: SetStatus, modifier: Modifier = Modifier) {
     when (status) {
         SetStatus.EASY -> Icon(
             Icons.Default.ThumbUp,
-            contentDescription = "Easy",
+            contentDescription = stringResource(R.string.status_easy),
             tint = MaterialTheme.colorScheme.primary,
             modifier = modifier
         )
         SetStatus.HARD -> Icon(
             Icons.Default.Whatshot,
-            contentDescription = "Hard",
+            contentDescription = stringResource(R.string.status_hard),
             tint = MaterialTheme.colorScheme.tertiary,
             modifier = modifier
         )
         SetStatus.PARTIAL -> Icon(
             Icons.Default.Remove,
-            contentDescription = "Partial",
+            contentDescription = stringResource(R.string.status_partial),
             tint = MaterialTheme.colorScheme.secondary,
             modifier = modifier
         )
         SetStatus.FAILED -> Icon(
             Icons.Default.Close,
-            contentDescription = "Failed",
+            contentDescription = stringResource(R.string.status_failed),
             tint = MaterialTheme.colorScheme.error,
             modifier = modifier
         )
         SetStatus.PENDING -> Icon(
             Icons.Default.Remove,
-            contentDescription = "Pending",
+            contentDescription = stringResource(R.string.status_pending),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = modifier
         )

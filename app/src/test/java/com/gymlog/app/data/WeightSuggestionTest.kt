@@ -7,6 +7,18 @@ import java.time.LocalDate
 
 class WeightSuggestionTest {
 
+    @Test
+    fun `sets rated RPE 9 or more count as hard even when marked easy`() {
+        val day = LocalDate.parse("2026-11-20")
+        fun set(n: Int, rpe: Double?) = ExerciseSet(
+            sessionId = 1, exerciseId = 1, setNumber = n, weightKg = 100.0, repsCompleted = 5, status = SetStatus.EASY, rpe = rpe,
+        )
+        // Two near-limit sets: hold the weight.
+        assertEquals(100.0, suggestWeight(listOf(set(1, 9.0), set(2, 9.5), set(3, 8.0)), day, day.plusDays(3))!!, 0.0)
+        // Comfortable sets: go up.
+        assertEquals(105.0, suggestWeight(listOf(set(1, 7.0), set(2, 8.0), set(3, null)), day, day.plusDays(3))!!, 0.0)
+    }
+
     // -- roundToNearest --
 
     @Test

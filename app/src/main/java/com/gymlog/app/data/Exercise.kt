@@ -15,7 +15,9 @@ data class Exercise(
     @ColumnInfo(defaultValue = "0")
     val distanceDisplayKm: Boolean = false,
     @ColumnInfo(defaultValue = "2.5")
-    val weightIncrementKg: Double = 2.5
+    val weightIncrementKg: Double = 2.5,
+    /** Id of the built-in library entry this exercise was added from (for its how-to guide), or null. */
+    val libraryId: String? = null
 )
 
 fun Exercise.displayName(): String {

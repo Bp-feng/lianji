@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fit 动作库</title>
+<style>
+  :root {
+    --bg: #f6f6f4;
+    --surface: #ffffff;
+    --text: #1b1c1e;
+    --muted: #63666b;
+    --line: #e2e2de;
+    --accent: #2e7d32;
+    --accent-soft: #e3f0e3;
+    --chip: #ececea;
+    --stage: #0d0d0e;
+    --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121314;
+      --surface: #1b1c1e;
+      --text: #ececea;
+      --muted: #9a9da2;
+      --line: #2c2e31;
+      --accent: #7cc47f;
+      --accent-soft: #1f3321;
+      --chip: #26282b;
+      --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121314; --surface: #1b1c1e; --text: #ececea; --muted: #9a9da2;
+    --line: #2c2e31; --accent: #7cc47f; --accent-soft: #1f3321; --chip: #26282b; --shadow: none;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.6 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  header { max-width: 1180px; margin: 0 auto; padding: 28px 16px 8px; }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: .5px; }
+  .sub { color: var(--muted); margin: 0 0 18px; font-size: 14px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .search {
+    flex: 1 1 220px; min-width: 0; height: 40px; padding: 0 14px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit;
+  }
+  .search:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .chip {
+    border: 0; border-radius: 999px; padding: 6px 12px; background: var(--chip); color: var(--text);
+    font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .chip[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  :root[data-theme="dark"] .chip[aria-pressed="true"] { color: #10210f; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chip[aria-pressed="true"] { color: #10210f; } }
+  .chip small { opacity: .7; margin-left: 4px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 16px 16px 48px; }
+  .count { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+    box-shadow: var(--shadow); cursor: pointer; text-align: left; padding: 0; font: inherit; color: inherit;
+  }
+  .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .stage { position: relative; aspect-ratio: 4 / 3; background: var(--stage); }
+  .stage img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+    opacity: 0; transition: opacity .35s ease;
+  }
+  .stage img.on { opacity: 1; }
+  .card .meta { padding: 10px 12px 12px; }
+  .card .name { font-weight: 600; font-size: 15px; }
+  .card .en { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag {
+    display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 6px;
+    background: var(--accent-soft); color: var(--accent); margin: 6px 4px 0 0;
+  }
+  .empty { color: var(--muted); padding: 40px 0; text-align: center; }
+
+  dialog {
+    width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 0; border: 0;
+    border-radius: 16px; background: var(--surface); color: var(--text); overflow: auto;
+  }
+  dialog::backdrop { background: rgba(0,0,0,.55); }
+  dialog .stage { aspect-ratio: 16 / 10; }
+  .detail { padding: 18px 22px 22px; }
+  .detail h2 { margin: 0; font-size: 22px; }
+  .detail .en { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 14px; margin: 12px 0 4px; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; }
+  .detail h3 { font-size: 15px; margin: 18px 0 6px; }
+  .detail ol { margin: 0; padding-left: 22px; }
+  .detail li { margin: 4px 0; }
+  .tip { background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; margin-top: 6px; font-size: 14px; }
+  .close {
+    position: absolute; top: 10px; right: 10px; z-index: 2; width: 36px; height: 36px; border-radius: 50%;
+    border: 0; background: rgba(255,255,255,.14); color: #fff; font-size: 20px; cursor: pointer;
+  }
+  .frames { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 6px; z-index: 2; }
+  .frames span { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.3); }
+  .frames span.on { background: #fff; }
+  footer { max-width: 1180px; margin: 0 auto; padding: 0 16px 32px; color: var(--muted); font-size: 13px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fit 动作库</h1>
+  <p class="sub" id="sub"></p>
+  <div class="bar">
+    <input class="search" id="q" type="search" placeholder="搜索动作名、器械或肌群，如：卧推、哑铃、臀" autocomplete="off">
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+<main>
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+</main>
+<footer>
+  图片来自 <a href="https://github.com/hitmanrepo/open-exercise-illustrations" target="_blank" rel="noopener">open-exercise-illustrations</a>（CC0 公有领域）。图片由 AI 生成，未经教练审核；中文说明为 Fit 编写，仅供参考，不构成专业训练或医疗建议。
+</footer>
+
+<dialog id="dlg" aria-label="动作详情"></dialog>
+
+<script src="preview-data.js"></script>
+<script>
+(function () {
+  const data = window.FIT_EXERCISES;
+  const KIND = { strength: "力量 · 计次数", timed: "计时", cardio: "有氧 · 计时长" };
+  const grid = document.getElementById("grid");
+  const chips = document.getElementById("chips");
+  const q = document.getElementById("q");
+  const dlg = document.getElementById("dlg");
+  let category = "all";
+
+  document.getElementById("sub").textContent =
+    `${data.exercises.length} 个常用动作 · ${data.categories.length} 个分类 · 鼠标移到卡片上看动作，点击看步骤`;
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const catName = Object.fromEntries(data.categories.map(c => [c.key, c.name]));
+
+  function stage(ex, cls) {
+    const imgs = ex.images.map((src, i) =>
+      `<img src="${(data.imageBase || "") + src}" alt="${esc(ex.name)} 第 ${i + 1} 帧" loading="lazy" class="${i === 0 ? "on" : ""}">`).join("");
+    return `<div class="stage ${cls || ""}">${imgs}</div>`;
+  }
+
+  // Cycle through frames: hold each one, then crossfade (CSS does the fade).
+  function animate(stageEl, dots) {
+    const imgs = stageEl.querySelectorAll("img");
+    if (imgs.length < 2) return () => {};
+    let i = 0;
+    const id = setInterval(() => {
+      imgs[i].classList.remove("on"); if (dots) dots[i].classList.remove("on");
+      i = (i + 1) % imgs.length;
+      imgs[i].classList.add("on"); if (dots) dots[i].classList.add("on");
+    }, 1250);
+    return () => {
+      clearInterval(id);
+      imgs.forEach((im, k) => im.classList.toggle("on", k === 0));
+      if (dots) dots.forEach((d, k) => d.classList.toggle("on", k === 0));
+    };
+  }
+
+  function renderChips() {
+    const counts = {};
+    data.exercises.forEach(e => counts[e.category] = (counts[e.category] || 0) + 1);
+    const all = [{ key: "all", name: "全部" }, ...data.categories];
+    chips.innerHTML = all.map(c =>
+      `<button class="chip" data-key="${c.key}" aria-pressed="${c.key === category}">${esc(c.name)}<small>${c.key === "all" ? data.exercises.length : counts[c.key] || 0}</small></button>`).join("");
+  }
+
+  function matches(ex, words) {
+    const hay = [ex.name, ex.nameEn, catName[ex.category], ...ex.equipment, ...ex.primaryMuscles, ...ex.secondaryMuscles]
+      .join(" ").toLowerCase();
+    return words.every(w => hay.includes(w));
+  }
+
+  function render() {
+    const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const list = data.exercises.filter(ex => (category === "all" || ex.category === category) && matches(ex, words));
+    document.getElementById("count").textContent = `显示 ${list.length} 个动作`;
+    grid.innerHTML = list.length ? list.map(ex => `
+      <button class="card" data-id="${ex.id}">
+        ${stage(ex)}
+        <div class="meta">
+          <div class="name">${esc(ex.name)}</div>
+          <div class="en">${esc(ex.nameEn)}</div>
+          <span class="tag">${esc(ex.primaryMuscles.join("、"))}</span><span class="tag">${esc(ex.equipment.join("、"))}</span>
+        </div>
+      </button>`).join("") : `<p class="empty">没有找到匹配的动作</p>`;
+  }
+
+  let stopCard = null;
+  grid.addEventListener("pointerover", e => {
+    const card = e.target.closest(".card");
+    if (!card || card.dataset.playing) return;
+    if (stopCard) stopCard();
+    grid.querySelectorAll(".card[data-playing]").forEach(c => delete c.dataset.playing);
+    card.dataset.playing = "1";
+    stopCard = animate(card.querySelector(".stage"));
+  });
+  grid.addEventListener("pointerleave", () => {
+    if (stopCard) stopCard();
+    stopCard = null;
+    grid.querySelectorAll(".card[data-playing]").forEach(c => delete c.dataset.playing);
+  });
+
+  let stopDetail = null;
+  function open(id) {
+    const ex = data.exercises.find(x => x.id === id);
+    dlg.innerHTML = `
+      <div style="position:relative">
+        <button class="close" aria-label="关闭">×</button>
+        ${stage(ex, "big")}
+        ${ex.images.length > 1 ? `<div class="frames">${ex.images.map((_, i) => `<span class="${i ? "" : "on"}"></span>`).join("")}</div>` : ""}
+      </div>
+      <div class="detail">
+        <h2>${esc(ex.name)}</h2>
+        <div class="en">${esc(ex.nameEn)}</div>
+        <dl class="facts">
+          <dt>分类</dt><dd>${esc(catName[ex.category])} · ${KIND[ex.kind]}</dd>
+          <dt>器械</dt><dd>${esc(ex.equipment.join("、"))}</dd>
+          <dt>主要肌群</dt><dd>${esc(ex.primaryMuscles.join("、"))}</dd>
+          ${ex.secondaryMuscles.length ? `<dt>辅助肌群</dt><dd>${esc(ex.secondaryMuscles.join("、"))}</dd>` : ""}
+        </dl>
+        <h3>动作步骤</h3>
+        <ol>${ex.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+        <h3>要点</h3>
+        ${ex.tips.map(t => `<div class="tip">${esc(t)}</div>`).join("")}
+      </div>`;
+    dlg.querySelector(".close").onclick = () => dlg.close();
+    dlg.showModal();
+    stopDetail = animate(dlg.querySelector(".stage"), [...dlg.querySelectorAll(".frames span")]);
+  }
+  dlg.addEventListener("close", () => { if (stopDetail) stopDetail(); stopDetail = null; });
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+
+  grid.addEventListener("click", e => { const c = e.target.closest(".card"); if (c) open(c.dataset.id); });
+  chips.addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    category = b.dataset.key; renderChips(); render();
+  });
+  q.addEventListener("input", render);
+
+  renderChips();
+  render();
+})();
+</script>
+</body>
+</html>

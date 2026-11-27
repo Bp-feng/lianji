@@ -1,169 +1,51 @@
-# GymLog
+# Fit
 
-A simple, privacy-focused Android app for tracking your gym workouts. No accounts, no cloud, no tracking. Just you and your lifts.
+一个记录力量训练、组间休息自动计时的安卓 App。无广告；默认不联网、无账号，数据只存在手机上。也可以在「设置 → 账号与同步」登录，把数据自动同步到自己的 Supabase 云端（只有本人能读写）。
 
-GymLog lets you define exercises, build reusable workout templates, log sets in real time at the gym, and view your progress over time with charts and a calendar view.
+Fit 基于开源项目 [GymLog](https://github.com/dcmcand/gymlog)（作者 David McAndrew，MIT 许可证）修改而来。
 
-## Screenshots
+## 功能
 
-<p align="center">
-  <img src="docs/screenshots/01_workout_list.png" width="22%" alt="Workout list" />
-  &nbsp;
-  <img src="docs/screenshots/02_active_workout.png" width="22%" alt="Active workout tracking" />
-  &nbsp;
-  <img src="docs/screenshots/03_calendar_view.png" width="22%" alt="Calendar view" />
-  &nbsp;
-  <img src="docs/screenshots/04_exercise_progress.png" width="22%" alt="Exercise progress" />
-</p>
+- **内置动作库**：208 个常用动作，有中文名、动作步骤、要点和示意图，可搜索、按部位筛选，一键加入“我的动作”（数据和来源见 [exercise-library](exercise-library/README.md)）。
+- **我的动作**：力量 / 计时 / 有氧三类，也可以自己添加。力量动作可单独设置加减重量的步长；计时动作（平板支撑、靠墙静蹲、拉伸）按秒记录。
+- **训练计划**：把动作组合成计划（如“推日”），设定组数、次数、重量（计时动作设每组秒数），以及**每个动作自己的组间休息时长**（不填就用设置里的默认值）。动作顺序可以随时上下调整。也可以**不用计划，直接开练**。
+- **训练中**：
+  - 卡片上直接显示**上次成绩**，如“上次（11月6日）：60 kg × 8 × 3组”。
+  - 可以随时**加动作、换动作、移除动作**，只影响这一次训练，不改计划。换动作和移除只动没做的组，做完的组会保留。
+  - 点每组的圆圈，可以**单独调这一组的重量和次数**，再选“轻松 / 吃力 / 没做完”。
+  - 计时动作点圆圈会打开**倒计时**，可暂停、提前结束（记录实际秒数），也可以不开计时直接记结果。
+  - 卡片上的 +/− 只改**还没做的组**，做完的组保留实际记录。
+  - 一组做完自动开始休息倒计时。倒计时在 App 切到后台时继续走，通知栏里也能看到；结束时震动并**响铃**。提示音可以在设置里换（5 种内置音效，也可以用手机通知音），也可以设成手机静音时仍然响，或者关掉。
+  - 动作名旁边的 ⓘ 随时打开**动作指导**。
+  - 训练期间**屏幕常亮**（可在设置里关掉）。
+- **加重建议**：根据上次表现自动给出本次重量。
+- **日历与进度**：回看每次训练，查看重量或坚持时长的变化曲线（带日期和刻度）和个人最佳。
+- **备份**：导出 / 导入 JSON 文件（也能导入 GymLog 的备份）。
 
-## Features
+## 环境要求
 
-### Exercise Library
-Create and manage your personal exercise library. GymLog supports two exercise types:
-- **Weight exercises** - bench press, squats, deadlifts, etc.
-- **Cardio exercises** - rowing, running, cycling, etc.
+- Android 12 及以上（API 31+）
 
-### Workout Templates
-Build reusable workout plans by combining exercises from your library. For each exercise in a template, set your targets:
-- Number of sets
-- Target reps and weight (for weight exercises)
-- Target distance (for cardio exercises)
+## 编译
 
-Templates save time so you can start a session with one tap instead of rebuilding your workout each time.
-
-### Active Workout Tracking
-Log your workout in real time as you train:
-- **Compact exercise cards** - each exercise shown as a card with set summary and weight control
-- **Set circles** - tap a set circle to open the completion modal, colored by status (green for easy, orange for hard, grey for incomplete)
-- **Set completion modal** - Easy/Hard/Incomplete buttons, with a rep counter for incomplete sets
-- **Quick weight adjustments** - +/- 2.5 kg buttons adjust all sets at once
-- **Rest timer** - bottom bar with countdown, +1:30 extend button, and persistent notification
-- **Add sets** - add extra sets on the fly if you want more than planned
-- **Cardio logging** - fixed distance (track time) or fixed time (track distance)
-
-### Auto-Adjust Weight Suggestions
-When you start a new session, GymLog suggests weights based on how your last session went:
-- All sets easy recently? Weight goes up by 5% (minimum 2.5 kg)
-- Sets were hard or you had failures? Weight stays the same or decreases
-- Haven't trained in a while? Weight is reduced to account for detraining
-
-### Calendar View
-The home screen shows a monthly calendar with indicators on days you worked out. Tap any day to see your workout details for that session, including every set, rep count, weight, and status.
-
-### Progress Charts
-Select any exercise to see a line chart of your progression over time. The chart shows:
-- Weight or distance trends across sessions
-- Number of sessions logged
-- Your most recent value
-- Your personal best
-
-### Resume Workouts
-If you close the app mid-workout, GymLog saves your progress. When you come back, a banner on the home screen lets you pick up right where you left off.
-
-## Getting Started
-
-### 1. Add your exercises
-Go to the **Exercises** tab and tap the + button. Give each exercise a name and choose whether it's a weight or cardio exercise.
-
-### 2. Create a workout template
-Go to the **Templates** tab and tap the + button. Name your template (e.g., "Push Day", "Full Body"), then add exercises from your library. Set target reps, weight, and number of sets for each exercise.
-
-### 3. Start a workout
-From the **Calendar** tab, tap the + button to start a new workout. Pick a template, and GymLog loads your exercises with targets pre-filled. If you've done the exercise before, it auto-fills your last weight.
-
-### 4. Log your sets
-As you train, tap a set circle to open the completion modal. Choose Easy, Hard, or Incomplete for each set. Adjust weight with the +/- buttons on each card, and use the rest timer between sets.
-
-### 5. Finish and review
-Tap "Finish Workout" when you're done. Your session is saved and visible on the calendar. Check the progress chart for any exercise to see how you're improving over time.
-
-## Privacy
-
-GymLog is designed with privacy as a core principle:
-
-- **No internet access** - the app requests zero network permissions
-- **No accounts** - there is nothing to sign up for
-- **No analytics or tracking** - no data leaves your device
-- **No cloud sync** - all data is stored locally in an on-device database
-- **No ads** - the app is completely free with no monetization
-- **Backup disabled** - `android:allowBackup` is set to false so your workout data is not included in Android cloud backups
-
-Your data stays on your device, period.
-
-## Installation
-
-### GitHub Releases (sideload)
-
-1. Go to the [Releases](https://github.com/dcmcand/gymlog/releases) page and download the latest `app-release.apk`
-2. On your Android device, open **Settings > Apps > Special app access > Install unknown apps** and allow your browser or file manager to install APKs
-3. Open the downloaded APK and tap **Install**
-4. Once installed, you can revoke the "Install unknown apps" permission if you prefer
-
-### Upgrading from 1.x
-
-GymLog 2.0 has a new app ID (`io.github.dcmcand.gymlog`, needed for F-Droid and Google Play), so it installs as a **separate app** next to your old one instead of updating it. To move your history:
-
-1. In your old GymLog (update it to 1.5 first if needed), open **Settings** (gear on the Calendar tab) and tap **Export data**
-2. Install 2.0, open **Settings** and tap **Import data**, then pick the file you exported
-3. Check your history in the new app (its Settings shows "GymLog 2.0"), then uninstall the old one
-
-Do this before your next workout: once 2.0 is installed, the Pebble watch app talks only to the new app. If you track releases with an updater app, add GymLog again under the new ID.
-
-### F-Droid
-_Coming soon_
-
-### Build from source
-See [Building from Source](#building-from-source) below.
-
-## Requirements
-
-- Android 12 or newer (API level 31+)
-
-## Building from Source
-
-### Prerequisites
-- JDK 21 (Temurin recommended)
-- Android SDK with API level 36
-- Android Build Tools
-
-### Build the debug APK
+需要 JDK 21+（Android Studio 自带的 JBR 即可）和安卓 SDK（API 36）。
 
 ```bash
-git clone https://github.com/dcmcand/gymlog.git
-cd gymlog
 ./gradlew assembleDebug
 ```
 
-The APK will be at `app/build/outputs/apk/debug/app-debug.apk`. Transfer it to your device and install.
+APK 在 `app/build/outputs/apk/debug/app-debug.apk`。
 
-### Build the release APK
-
-```bash
-./gradlew assembleRelease
-```
-
-Note: release builds need to be signed before installation. See the [Android signing documentation](https://developer.android.com/studio/publish/app-signing) for details.
-
-### Run tests
+运行单元测试：
 
 ```bash
 ./gradlew test
 ```
 
-## Tech Stack
+## 技术栈
 
-- **Language**: Kotlin
-- **UI**: Jetpack Compose with Material 3
-- **Database**: Room (local SQLite)
-- **Navigation**: Compose Navigation
-- **Charts**: Vico
-- **Min SDK**: 31 (Android 12)
-- **Target SDK**: 36 (Android 15)
+Kotlin、Jetpack Compose（Material 3）、Room、Compose Navigation、Vico 图表。
 
-## Contributing
+## 许可证
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and guidelines.
-
-## License
-
-GymLog is open source under the [MIT License](LICENSE).
+MIT，见 [LICENSE](LICENSE)（保留原作者 GymLog 的版权声明）。

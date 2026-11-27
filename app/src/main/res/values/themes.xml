@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.GymLog" parent="android:Theme.Material.NoActionBar" />
+    <!-- Light, like the Compose colour scheme: dark status and navigation bar icons on the app's
+         light screens, and the web pages' native pop-ups (dropdowns) drawn light too. -->
+    <style name="Theme.GymLog" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
 </resources>

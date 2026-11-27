@@ -18,6 +18,12 @@ data class TimeProgressEntry(
     val date: LocalDate
 )
 
+/** Longest hold of a timed exercise on one day. */
+data class HoldProgressEntry(
+    val maxDuration: Int,
+    val date: LocalDate
+)
+
 data class DistanceProgressEntry(
     val maxDistance: Int,
     val date: LocalDate

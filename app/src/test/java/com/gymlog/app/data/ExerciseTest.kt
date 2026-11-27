@@ -19,10 +19,9 @@ class ExerciseTest {
     }
 
     @Test
-    fun `exercise type has WEIGHT and CARDIO`() {
-        assertEquals(2, ExerciseType.entries.size)
-        assertEquals("WEIGHT", ExerciseType.WEIGHT.name)
-        assertEquals("CARDIO", ExerciseType.CARDIO.name)
+    fun `exercise types keep their stored names`() {
+        // Stored by name in the database and backups: renaming one would break existing data.
+        assertEquals(listOf("WEIGHT", "CARDIO", "TIMED"), ExerciseType.entries.map { it.name })
     }
 
     @Test

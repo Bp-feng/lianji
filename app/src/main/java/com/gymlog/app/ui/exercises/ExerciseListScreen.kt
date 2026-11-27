@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.exercises
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,14 +12,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
@@ -35,28 +41,38 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.gymlog.app.R
 import com.gymlog.app.data.CardioFixedDimension
 import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.GymLogDatabase
 import com.gymlog.app.data.displayName
+import com.gymlog.app.data.library.ExerciseLibrary
+import com.gymlog.app.data.library.LibraryEntry
+import com.gymlog.app.ui.library.LibraryThumbnail
+import com.gymlog.app.ui.workouts.label
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExerciseListScreen(onExerciseClick: (Long) -> Unit) {
+fun ExerciseListScreen(onExerciseClick: (Long) -> Unit, onLibraryClick: () -> Unit, onNavigateBack: () -> Unit) {
     val context = LocalContext.current
     val db = remember { GymLogDatabase.getDatabase(context) }
     val exerciseDao = db.exerciseDao()
     val exercises by exerciseDao.getAll().collectAsState(initial = emptyList())
+    val library by produceState<ExerciseLibrary?>(null) { value = ExerciseLibrary.load(context) }
     val scope = rememberCoroutineScope()
 
     var showAddDialog by remember { mutableStateOf(false) }
@@ -64,17 +80,26 @@ fun ExerciseListScreen(onExerciseClick: (Long) -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Exercises") })
+            TopAppBar(
+                title = { Text(stringResource(R.string.exercises_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                    }
+                },
+                actions = {
+                    IconButton(onClick = onLibraryClick) {
+                        Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = stringResource(R.string.library_title))
+                    }
+                }
+            )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { showAddDialog = true }) {
-                Icon(Icons.Default.Add, contentDescription = "Add exercise")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.exercises_add))
             }
         }
     ) { padding ->
-        val weightExercises = exercises.filter { it.type == ExerciseType.WEIGHT }
-        val cardioExercises = exercises.filter { it.type == ExerciseType.CARDIO }
-
         if (exercises.isEmpty()) {
             Box(
                 modifier = Modifier
@@ -82,43 +107,37 @@ fun ExerciseListScreen(onExerciseClick: (Long) -> Unit) {
                     .padding(padding),
                 contentAlignment = Alignment.Center
             ) {
-                Text("No exercises yet. Tap + to add one.")
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.padding(32.dp)
+                ) {
+                    Text(stringResource(R.string.exercises_empty), textAlign = TextAlign.Center)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Button(onClick = onLibraryClick) {
+                        Text(stringResource(R.string.exercises_open_library))
+                    }
+                }
             }
         } else {
             LazyColumn(
                 modifier = Modifier.padding(padding),
                 contentPadding = PaddingValues(16.dp)
             ) {
-                if (weightExercises.isNotEmpty()) {
-                    item {
+                for (type in listOf(ExerciseType.WEIGHT, ExerciseType.TIMED, ExerciseType.CARDIO)) {
+                    val ofType = exercises.filter { it.type == type }
+                    if (ofType.isEmpty()) continue
+                    item(key = "header-$type") {
                         Text(
-                            "Weight",
+                            type.label(),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(vertical = 8.dp)
                         )
                     }
-                    items(weightExercises, key = { it.id }) { exercise ->
+                    items(ofType, key = { it.id }) { exercise ->
                         ExerciseRow(
                             exercise = exercise,
-                            onClick = { onExerciseClick(exercise.id) },
-                            onEdit = { editingExercise = exercise },
-                            onDelete = { scope.launch { exerciseDao.delete(exercise) } }
-                        )
-                    }
-                }
-                if (cardioExercises.isNotEmpty()) {
-                    item {
-                        Text(
-                            "Cardio",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(vertical = 8.dp)
-                        )
-                    }
-                    items(cardioExercises, key = { it.id }) { exercise ->
-                        ExerciseRow(
-                            exercise = exercise,
+                            guide = library?.get(exercise.libraryId),
                             onClick = { onExerciseClick(exercise.id) },
                             onEdit = { editingExercise = exercise },
                             onDelete = { scope.launch { exerciseDao.delete(exercise) } }
@@ -151,33 +170,62 @@ fun ExerciseListScreen(onExerciseClick: (Long) -> Unit) {
 @Composable
 private fun ExerciseRow(
     exercise: Exercise,
+    guide: LibraryEntry?,
     onClick: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
     ListItem(
         headlineContent = { Text(exercise.displayName()) },
+        leadingContent = {
+            val thumbModifier = Modifier
+                .size(width = 64.dp, height = 48.dp)
+                .clip(MaterialTheme.shapes.small)
+            if (guide != null) {
+                LibraryThumbnail(guide, thumbModifier)
+            } else {
+                // Same footprint as a thumbnail so names line up.
+                Box(
+                    thumbModifier.background(MaterialTheme.colorScheme.surfaceVariant),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Default.FitnessCenter,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        },
         modifier = Modifier.clickable(onClick = onClick),
         trailingContent = {
             Row {
                 IconButton(onClick = onEdit) {
-                    Icon(Icons.Default.Edit, contentDescription = "Edit")
+                    Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.action_edit))
                 }
                 IconButton(onClick = onDelete) {
-                    Icon(Icons.Default.Delete, contentDescription = "Delete")
+                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.action_delete))
                 }
             }
         }
     )
 }
 
+/**
+ * Add or edit an exercise. When adding from the library, [initialName], [initialType] and
+ * [libraryId] prefill it; editing keeps the exercise's existing library link.
+ */
 @Composable
-private fun ExerciseDialog(
+internal fun ExerciseDialog(
     existing: Exercise? = null,
+    initialName: String = "",
+    initialType: ExerciseType = ExerciseType.WEIGHT,
+    libraryId: String? = null,
     onDismiss: () -> Unit,
     onConfirm: (Exercise) -> Unit
 ) {
     val isEdit = existing != null
+    val linkedLibraryId = existing?.libraryId ?: libraryId
 
     // Pre-fill the cardio fixed-value text in its display units (km vs m, min vs s).
     val initialFixedValueText = remember(existing) {
@@ -190,10 +238,14 @@ private fun ExerciseDialog(
         }
     }
 
-    var name by remember { mutableStateOf(existing?.name ?: "") }
-    var selectedType by remember { mutableStateOf(existing?.type ?: ExerciseType.WEIGHT) }
+    var name by remember { mutableStateOf(existing?.name ?: initialName) }
+    var selectedType by remember { mutableStateOf(existing?.type ?: initialType) }
     var fixedDimension by remember {
-        mutableStateOf(existing?.cardioFixedDimension ?: CardioFixedDimension.DISTANCE)
+        // Cardio machines from the library are usually done for a set time.
+        mutableStateOf(
+            existing?.cardioFixedDimension
+                ?: if (libraryId != null) CardioFixedDimension.TIME else CardioFixedDimension.DISTANCE
+        )
     }
     var fixedValueText by remember { mutableStateOf(initialFixedValueText) }
     var distanceDisplayKm by remember { mutableStateOf(existing?.distanceDisplayKm ?: true) }
@@ -204,12 +256,16 @@ private fun ExerciseDialog(
 
     fun buildExercise(): Exercise {
         val id = existing?.id ?: 0L
+        if (selectedType == ExerciseType.TIMED) {
+            return Exercise(id = id, name = name.trim(), type = ExerciseType.TIMED, libraryId = linkedLibraryId)
+        }
         if (selectedType == ExerciseType.WEIGHT) {
             return Exercise(
                 id = id,
                 name = name.trim(),
                 type = ExerciseType.WEIGHT,
-                weightIncrementKg = parsedIncrement() ?: 2.5
+                weightIncrementKg = parsedIncrement() ?: 2.5,
+                libraryId = linkedLibraryId
             )
         }
         val rawValue = fixedValueText.toIntOrNull()
@@ -226,7 +282,8 @@ private fun ExerciseDialog(
             cardioFixedDimension = fixedDimension,
             fixedValue = fixedValue,
             level = levelText.toIntOrNull(),
-            distanceDisplayKm = distanceDisplayKm
+            distanceDisplayKm = distanceDisplayKm,
+            libraryId = linkedLibraryId
         )
     }
 
@@ -234,29 +291,34 @@ private fun ExerciseDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (isEdit) "Edit Exercise" else "Add Exercise") },
+        title = { Text(stringResource(if (isEdit) R.string.exercise_dialog_edit else R.string.exercise_dialog_add)) },
         text = {
             Column {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Exercise name") },
+                    label = { Text(stringResource(R.string.exercise_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(16.dp))
+                // The type can't change later: existing sets are recorded in that type's fields.
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = selectedType == ExerciseType.WEIGHT,
-                        onClick = { selectedType = ExerciseType.WEIGHT },
-                        label = { Text("Weight") },
-                        enabled = !isEdit
-                    )
-                    FilterChip(
-                        selected = selectedType == ExerciseType.CARDIO,
-                        onClick = { selectedType = ExerciseType.CARDIO },
-                        label = { Text("Cardio") },
-                        enabled = !isEdit
+                    for (type in listOf(ExerciseType.WEIGHT, ExerciseType.TIMED, ExerciseType.CARDIO)) {
+                        FilterChip(
+                            selected = selectedType == type,
+                            onClick = { selectedType = type },
+                            label = { Text(type.label()) },
+                            enabled = !isEdit
+                        )
+                    }
+                }
+                if (selectedType == ExerciseType.TIMED) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.exercise_timed_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -265,7 +327,7 @@ private fun ExerciseDialog(
                     OutlinedTextField(
                         value = incrementText,
                         onValueChange = { incrementText = it },
-                        label = { Text("Increment (kg)") },
+                        label = { Text(stringResource(R.string.exercise_increment)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         isError = parsedIncrement() == null,
@@ -276,7 +338,7 @@ private fun ExerciseDialog(
                 if (selectedType == ExerciseType.CARDIO) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        "Fixed dimension",
+                        stringResource(R.string.exercise_fixed_dimension),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -284,12 +346,12 @@ private fun ExerciseDialog(
                         FilterChip(
                             selected = fixedDimension == CardioFixedDimension.DISTANCE,
                             onClick = { fixedDimension = CardioFixedDimension.DISTANCE },
-                            label = { Text("Distance") }
+                            label = { Text(stringResource(R.string.exercise_distance)) }
                         )
                         FilterChip(
                             selected = fixedDimension == CardioFixedDimension.TIME,
                             onClick = { fixedDimension = CardioFixedDimension.TIME },
-                            label = { Text("Time") }
+                            label = { Text(stringResource(R.string.exercise_time)) }
                         )
                     }
 
@@ -303,7 +365,9 @@ private fun ExerciseDialog(
                             OutlinedTextField(
                                 value = fixedValueText,
                                 onValueChange = { fixedValueText = it },
-                                label = { Text(if (distanceDisplayKm) "Distance (km)" else "Distance (m)") },
+                                label = {
+                                    Text(stringResource(if (distanceDisplayKm) R.string.exercise_distance_km else R.string.exercise_distance_m))
+                                },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 singleLine = true,
                                 modifier = Modifier.weight(1f)
@@ -311,19 +375,19 @@ private fun ExerciseDialog(
                             FilterChip(
                                 selected = distanceDisplayKm,
                                 onClick = { distanceDisplayKm = true },
-                                label = { Text("km") }
+                                label = { Text(stringResource(R.string.unit_km)) }
                             )
                             FilterChip(
                                 selected = !distanceDisplayKm,
                                 onClick = { distanceDisplayKm = false },
-                                label = { Text("m") }
+                                label = { Text(stringResource(R.string.unit_m)) }
                             )
                         }
                     } else {
                         OutlinedTextField(
                             value = fixedValueText,
                             onValueChange = { fixedValueText = it },
-                            label = { Text("Duration (minutes)") },
+                            label = { Text(stringResource(R.string.exercise_duration_minutes)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
@@ -334,7 +398,7 @@ private fun ExerciseDialog(
                     OutlinedTextField(
                         value = levelText,
                         onValueChange = { levelText = it },
-                        label = { Text("Level (optional)") },
+                        label = { Text(stringResource(R.string.exercise_level)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -355,14 +419,15 @@ private fun ExerciseDialog(
             val isValid = name.isNotBlank() && when (selectedType) {
                 ExerciseType.WEIGHT -> parsedIncrement() != null
                 ExerciseType.CARDIO -> fixedValueText.toIntOrNull() != null
+                ExerciseType.TIMED -> true
             }
             TextButton(
                 onClick = { onConfirm(buildExercise()) },
                 enabled = isValid
-            ) { Text(if (isEdit) "Save" else "Add") }
+            ) { Text(stringResource(if (isEdit) R.string.action_save else R.string.action_add)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         }
     )
 }

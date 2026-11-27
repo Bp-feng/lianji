@@ -4,11 +4,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -20,78 +20,80 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.gymlog.app.R
 import com.gymlog.app.data.CardioFixedDimension
 import com.gymlog.app.data.CardioProgressEntry
 import com.gymlog.app.data.DistanceProgressEntry
 import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.GymLogDatabase
+import com.gymlog.app.data.HoldProgressEntry
 import com.gymlog.app.data.ProgressEntry
 import com.gymlog.app.data.TimeProgressEntry
 import com.gymlog.app.data.displayName
+import com.gymlog.app.data.library.ExerciseLibrary
+import com.gymlog.app.ui.calendar.rememberDateFormatter
+import com.gymlog.app.ui.common.formatKg
 import com.gymlog.app.ui.common.formatMMSS
-import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
-import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLayer
-import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
+import com.gymlog.app.ui.common.holdText
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
 import com.patrykandpatrick.vico.compose.cartesian.data.lineSeries
-import java.time.format.DateTimeFormatter
+import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExerciseProgressScreen(exerciseId: Long, onNavigateBack: () -> Unit) {
+fun ExerciseProgressScreen(exerciseId: Long, onNavigateBack: () -> Unit, onOpenGuide: (String) -> Unit) {
     val context = LocalContext.current
     val db = remember { GymLogDatabase.getDatabase(context) }
     val sessionDao = db.workoutSessionDao()
     val exerciseDao = db.exerciseDao()
+    val library by produceState<ExerciseLibrary?>(null) { value = ExerciseLibrary.load(context) }
 
     var exercise by remember { mutableStateOf<Exercise?>(null) }
     var weightProgress by remember { mutableStateOf<List<ProgressEntry>>(emptyList()) }
     var cardioProgress by remember { mutableStateOf<List<CardioProgressEntry>>(emptyList()) }
     var timeProgress by remember { mutableStateOf<List<TimeProgressEntry>>(emptyList()) }
     var distanceProgress by remember { mutableStateOf<List<DistanceProgressEntry>>(emptyList()) }
+    var holdProgress by remember { mutableStateOf<List<HoldProgressEntry>>(emptyList()) }
     val modelProducer = remember { CartesianChartModelProducer() }
+    var chartData by remember { mutableStateOf<ProgressChartData?>(null) }
+
+    suspend fun plot(metric: ProgressMetric, values: List<Double>, dates: List<LocalDate>) {
+        if (values.isEmpty()) return
+        chartData = ProgressChartData(metric, values, dates)
+        modelProducer.runTransaction { lineSeries { series(values) } }
+    }
 
     LaunchedEffect(exerciseId) {
         exercise = exerciseDao.getById(exerciseId)
         exercise?.let { ex ->
-            if (ex.type == ExerciseType.WEIGHT) {
+            if (ex.type == ExerciseType.TIMED) {
+                // Longest hold per day (higher is better)
+                holdProgress = sessionDao.getHoldProgressForExercise(exerciseId)
+                plot(ProgressMetric.HOLD, holdProgress.map { it.maxDuration.toDouble() }, holdProgress.map { it.date })
+            } else if (ex.type == ExerciseType.WEIGHT) {
                 weightProgress = sessionDao.getWeightProgressForExercise(exerciseId)
-                if (weightProgress.isNotEmpty()) {
-                    modelProducer.runTransaction {
-                        lineSeries { series(weightProgress.map { it.maxWeight }) }
-                    }
-                }
+                plot(ProgressMetric.WEIGHT, weightProgress.map { it.maxWeight }, weightProgress.map { it.date })
             } else if (ex.cardioFixedDimension == CardioFixedDimension.DISTANCE) {
                 // Fixed distance: track time (lower is better)
                 timeProgress = sessionDao.getTimeProgressForExercise(exerciseId)
-                if (timeProgress.isNotEmpty()) {
-                    modelProducer.runTransaction {
-                        lineSeries { series(timeProgress.map { it.minDuration.toDouble() }) }
-                    }
-                }
+                plot(ProgressMetric.TIME, timeProgress.map { it.minDuration.toDouble() }, timeProgress.map { it.date })
             } else if (ex.cardioFixedDimension == CardioFixedDimension.TIME) {
                 // Fixed time: track distance (higher is better)
                 distanceProgress = sessionDao.getDistanceProgressForExercise(exerciseId)
-                if (distanceProgress.isNotEmpty()) {
-                    modelProducer.runTransaction {
-                        lineSeries { series(distanceProgress.map { it.maxDistance.toDouble() }) }
-                    }
-                }
+                plot(ProgressMetric.DISTANCE, distanceProgress.map { it.maxDistance.toDouble() }, distanceProgress.map { it.date })
             } else {
                 // Legacy cardio
                 cardioProgress = sessionDao.getCardioProgressForExercise(exerciseId)
-                if (cardioProgress.isNotEmpty()) {
-                    modelProducer.runTransaction {
-                        lineSeries { series(cardioProgress.map { it.maxDistance.toDouble() }) }
-                    }
-                }
+                plot(ProgressMetric.DISTANCE, cardioProgress.map { it.maxDistance.toDouble() }, cardioProgress.map { it.date })
             }
         }
     }
@@ -99,10 +101,18 @@ fun ExerciseProgressScreen(exerciseId: Long, onNavigateBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(exercise?.displayName() ?: "Progress") },
+                title = { Text(exercise?.displayName() ?: stringResource(R.string.progress_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                    }
+                },
+                actions = {
+                    val guide = library?.get(exercise?.libraryId)
+                    if (guide != null) {
+                        IconButton(onClick = { onOpenGuide(guide.id) }) {
+                            Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = stringResource(R.string.guide_title))
+                        }
                     }
                 }
             )
@@ -116,6 +126,7 @@ fun ExerciseProgressScreen(exerciseId: Long, onNavigateBack: () -> Unit) {
         ) {
             val ex = exercise ?: return@Scaffold
             val hasData = when {
+                ex.type == ExerciseType.TIMED -> holdProgress.isNotEmpty()
                 ex.type == ExerciseType.WEIGHT -> weightProgress.isNotEmpty()
                 ex.cardioFixedDimension == CardioFixedDimension.DISTANCE -> timeProgress.isNotEmpty()
                 ex.cardioFixedDimension == CardioFixedDimension.TIME -> distanceProgress.isNotEmpty()
@@ -127,89 +138,109 @@ fun ExerciseProgressScreen(exerciseId: Long, onNavigateBack: () -> Unit) {
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("No workout data yet for ${ex.displayName()}")
+                    Text(stringResource(R.string.progress_no_data, ex.displayName()))
                 }
                 return@Scaffold
             }
 
-            CartesianChartHost(
-                rememberCartesianChart(rememberLineCartesianLayer()),
-                modelProducer,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(250.dp)
-            )
+            chartData?.let { ProgressChart(it, modelProducer) }
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            val dateFormatter = DateTimeFormatter.ofPattern("MMM d")
+            val dateFormatter = rememberDateFormatter(R.string.pattern_short_date)
+            val style = MaterialTheme.typography.bodyLarge
 
             when {
+                ex.type == ExerciseType.TIMED && holdProgress.isNotEmpty() -> {
+                    val latest = holdProgress.last()
+                    val best = holdProgress.maxBy { it.maxDuration }
+                    Text(stringResource(R.string.progress_sessions, holdProgress.size), style = style)
+                    Text(
+                        stringResource(R.string.progress_last, holdText(latest.maxDuration), latest.date.format(dateFormatter)),
+                        style = style
+                    )
+                    Text(
+                        stringResource(R.string.progress_best, holdText(best.maxDuration), best.date.format(dateFormatter)),
+                        style = style
+                    )
+                }
                 ex.type == ExerciseType.WEIGHT && weightProgress.isNotEmpty() -> {
                     val latest = weightProgress.last()
                     val best = weightProgress.maxBy { it.maxWeight }
+                    Text(stringResource(R.string.progress_sessions, weightProgress.size), style = style)
                     Text(
-                        "Sessions: ${weightProgress.size}",
-                        style = MaterialTheme.typography.bodyLarge
+                        stringResource(
+                            R.string.progress_last,
+                            stringResource(R.string.weight_kg, formatKg(latest.maxWeight)),
+                            latest.date.format(dateFormatter)
+                        ),
+                        style = style
                     )
                     Text(
-                        "Last: ${latest.maxWeight} kg (${latest.date.format(dateFormatter)})",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Text(
-                        "Personal Best: ${best.maxWeight} kg (${best.date.format(dateFormatter)})",
-                        style = MaterialTheme.typography.bodyLarge
+                        stringResource(
+                            R.string.progress_best,
+                            stringResource(R.string.weight_kg, formatKg(best.maxWeight)),
+                            best.date.format(dateFormatter)
+                        ),
+                        style = style
                     )
                 }
                 ex.cardioFixedDimension == CardioFixedDimension.DISTANCE && timeProgress.isNotEmpty() -> {
                     // Fixed distance: PB = lowest time
                     val latest = timeProgress.last()
                     val best = timeProgress.minBy { it.minDuration }
+                    Text(stringResource(R.string.progress_sessions, timeProgress.size), style = style)
                     Text(
-                        "Sessions: ${timeProgress.size}",
-                        style = MaterialTheme.typography.bodyLarge
+                        stringResource(R.string.progress_last, formatMMSS(latest.minDuration), latest.date.format(dateFormatter)),
+                        style = style
                     )
                     Text(
-                        "Last: ${formatMMSS(latest.minDuration)} (${latest.date.format(dateFormatter)})",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Text(
-                        "Personal Best: ${formatMMSS(best.minDuration)} (${best.date.format(dateFormatter)})",
-                        style = MaterialTheme.typography.bodyLarge
+                        stringResource(R.string.progress_best, formatMMSS(best.minDuration), best.date.format(dateFormatter)),
+                        style = style
                     )
                 }
                 ex.cardioFixedDimension == CardioFixedDimension.TIME && distanceProgress.isNotEmpty() -> {
                     // Fixed time: PB = highest distance
                     val latest = distanceProgress.last()
                     val best = distanceProgress.maxBy { it.maxDistance }
+                    Text(stringResource(R.string.progress_sessions, distanceProgress.size), style = style)
                     Text(
-                        "Sessions: ${distanceProgress.size}",
-                        style = MaterialTheme.typography.bodyLarge
+                        stringResource(
+                            R.string.progress_last,
+                            stringResource(R.string.distance_m, latest.maxDistance.toString()),
+                            latest.date.format(dateFormatter)
+                        ),
+                        style = style
                     )
                     Text(
-                        "Last: ${latest.maxDistance}m (${latest.date.format(dateFormatter)})",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Text(
-                        "Personal Best: ${best.maxDistance}m (${best.date.format(dateFormatter)})",
-                        style = MaterialTheme.typography.bodyLarge
+                        stringResource(
+                            R.string.progress_best,
+                            stringResource(R.string.distance_m, best.maxDistance.toString()),
+                            best.date.format(dateFormatter)
+                        ),
+                        style = style
                     )
                 }
                 cardioProgress.isNotEmpty() -> {
                     // Legacy cardio
                     val latest = cardioProgress.last()
                     val best = cardioProgress.maxBy { it.maxDistance }
+                    Text(stringResource(R.string.progress_sessions, cardioProgress.size), style = style)
                     Text(
-                        "Sessions: ${cardioProgress.size}",
-                        style = MaterialTheme.typography.bodyLarge
+                        stringResource(
+                            R.string.progress_last,
+                            stringResource(R.string.distance_m, latest.maxDistance.toString()),
+                            latest.date.format(dateFormatter)
+                        ),
+                        style = style
                     )
                     Text(
-                        "Last: ${latest.maxDistance}m (${latest.date.format(dateFormatter)})",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Text(
-                        "Best Distance: ${best.maxDistance}m (${best.date.format(dateFormatter)})",
-                        style = MaterialTheme.typography.bodyLarge
+                        stringResource(
+                            R.string.progress_best_distance,
+                            stringResource(R.string.distance_m, best.maxDistance.toString()),
+                            best.date.format(dateFormatter)
+                        ),
+                        style = style
                     )
                 }
             }

@@ -1,0 +1,347 @@
+<resources>
+    <!-- Common -->
+    <string name="action_back">返回</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_delete">删除</string>
+    <string name="action_edit">编辑</string>
+    <string name="action_save">保存</string>
+    <string name="action_add">添加</string>
+    <string name="action_ok">好</string>
+    <string name="action_confirm">确认</string>
+    <string name="action_finish">完成</string>
+    <string name="action_replace">替换</string>
+    <string name="weight_kg">%1$s kg</string>
+    <string name="distance_m">%1$s 米</string>
+
+    <!-- Navigation -->
+    <string name="nav_calendar">日历</string>
+    <string name="nav_workouts">计划</string>
+    <string name="nav_exercises">动作</string>
+    <string name="nav_overview">总览</string>
+    <string name="nav_diet">饮食</string>
+    <string name="nav_coach">教练</string>
+
+    <!-- Exercise types and set statuses -->
+    <string name="exercise_type_weight">力量</string>
+    <string name="exercise_type_cardio">有氧</string>
+    <string name="status_easy">轻松</string>
+    <string name="status_hard">吃力</string>
+    <string name="status_fail">失败</string>
+    <string name="status_incomplete">没做完</string>
+    <string name="status_partial">没做完</string>
+    <string name="status_failed">失败</string>
+    <string name="status_pending">未做</string>
+    <string name="session_status_in_progress">进行中</string>
+    <string name="session_status_completed">已完成</string>
+
+    <!-- Calendar -->
+    <string name="calendar_settings">设置</string>
+    <string name="calendar_new_workout">开始训练</string>
+    <string name="calendar_resume_banner">有训练正在进行，点这里继续</string>
+    <string name="calendar_prev_month">上个月</string>
+    <string name="calendar_next_month">下个月</string>
+    <string name="calendar_freestyle">自由训练</string>
+    <string name="calendar_no_workouts">%1$s 没有训练</string>
+    <plurals name="calendar_exercise_count">
+        <item quantity="other">%d 个动作</item>
+    </plurals>
+    <!-- java.time DateTimeFormatter patterns -->
+    <string name="pattern_month_year">yyyy年M月</string>
+    <string name="pattern_full_date">yyyy年M月d日 EEEE</string>
+    <string name="pattern_short_date">M月d日</string>
+
+    <!-- Workout picker and list -->
+    <string name="picker_title">选择训练计划</string>
+    <string name="picker_empty">还没有训练计划，先去「计划」页建一个。</string>
+    <string name="workouts_title">训练计划</string>
+    <string name="workouts_create">新建训练计划</string>
+    <string name="workouts_empty">还没有训练计划，点 + 新建一个。</string>
+
+    <!-- Edit workout -->
+    <string name="edit_workout_title_edit">编辑训练计划</string>
+    <string name="edit_workout_title_new">新建训练计划</string>
+    <string name="edit_workout_name">计划名称</string>
+    <string name="edit_workout_add_exercise">+ 添加动作</string>
+    <string name="edit_workout_pick_title">添加动作</string>
+    <string name="edit_workout_remove">移除</string>
+    <string name="field_sets">组数</string>
+    <string name="field_reps">次数</string>
+    <string name="field_kg">kg</string>
+    <string name="field_meters">米</string>
+    <string name="field_seconds">秒</string>
+    <string name="field_rest_seconds">休息(秒)</string>
+    <string name="field_rest_default">默认 %1$s</string>
+
+    <!-- Exercises -->
+    <string name="exercises_title">动作</string>
+    <string name="exercises_add">添加动作</string>
+    <string name="exercises_empty">还没有动作。可以从动作库挑选，也可以点 + 自己添加。</string>
+    <string name="exercise_dialog_edit">编辑动作</string>
+    <string name="exercise_dialog_add">添加动作</string>
+    <string name="exercise_name">动作名称</string>
+    <string name="exercise_increment">加减重量步长(kg)</string>
+    <string name="exercise_fixed_dimension">固定项</string>
+    <string name="exercise_distance">距离</string>
+    <string name="exercise_time">时间</string>
+    <string name="exercise_distance_km">距离(公里)</string>
+    <string name="exercise_distance_m">距离(米)</string>
+    <string name="exercise_duration_minutes">时长(分钟)</string>
+    <string name="exercise_level">档位(可选)</string>
+    <string name="unit_sec">秒</string>
+
+    <!-- Active workout -->
+    <string name="active_title">训练中</string>
+    <string name="active_delete">删除这次训练</string>
+    <string name="active_finish">完成训练</string>
+    <string name="dialog_finish_title">完成训练？</string>
+    <string name="dialog_finish_text">把这次训练标记为已完成。</string>
+    <string name="dialog_finish_rpe">整体感觉多累？（整体 RPE，可不填）</string>
+    <string name="dialog_delete_title">删除这次训练？</string>
+    <string name="dialog_delete_text">这次训练和其中所有组的记录都会被永久删除。</string>
+    <string name="card_decrease_weight">减重</string>
+    <string name="card_increase_weight">加重</string>
+    <string name="card_remaining_sets">剩余组</string>
+    <string name="card_add_set">加一组</string>
+    <string name="card_set_n">第 %1$d 组</string>
+    <string name="modal_set_n">第 %1$d 组</string>
+    <string name="modal_weight">重量</string>
+    <string name="modal_reps">次数</string>
+    <string name="modal_decrease_reps">减少次数</string>
+    <string name="modal_increase_reps">增加次数</string>
+    <string name="modal_reps_question">实际做了几次？</string>
+    <string name="modal_rpe">RPE（可选）</string>
+    <string name="modal_rpe_hint">10 = 一次都做不动了，9 = 还能做 1 次，8 = 还能做 2 次。再点一下取消。</string>
+    <string name="set_rpe_short">RPE %1$s</string>
+    <string name="detail_feel_title">训练感受</string>
+    <string name="detail_session_rpe">整体 RPE</string>
+    <string name="detail_notes">备注</string>
+    <string name="modal_of_target">目标 %1$d 次</string>
+
+    <!-- Rest timer -->
+    <string name="timer_complete">休息结束</string>
+    <string name="timer_dismiss">关闭计时</string>
+    <string name="notif_channel_name">训练计时</string>
+    <string name="notif_channel_desc">组间休息和计时动作的倒计时</string>
+    <string name="notif_title">休息中</string>
+    <string name="notif_text">组间休息</string>
+    <string name="notif_done_title">休息结束</string>
+    <string name="notif_done_text">该做下一组了</string>
+    <string name="notif_left">休息 %1$s</string>
+    <string name="notif_text_until">组间休息，%1$s 结束</string>
+    <string name="notif_hold_left">%1$s %2$s</string>
+    <string name="notif_done_channel_name">休息结束提醒</string>
+    <string name="notif_done_channel_desc">休息或计时结束时弹出的提醒，在别的应用里也能看到</string>
+    <string name="alerts_title">休息结束提醒</string>
+    <string name="alerts_text">切到别的应用或锁屏时，下面几项决定倒计时能不能显示、到点能不能提醒。</string>
+    <string name="alerts_notif_ok">通知已开启：锁屏和通知栏显示倒计时，到点弹出提醒</string>
+    <string name="alerts_notif_off">通知没开：锁屏倒计时和到点弹窗都看不到</string>
+    <string name="alerts_live_ok">实时更新已开启：状态栏和锁屏顶部显示倒计时，支持的手机会显示在灵动岛里</string>
+    <string name="alerts_live_off">实时更新没开：状态栏和灵动岛不会显示倒计时</string>
+    <string name="alerts_live_unsupported">这台手机低于 Android 16，没有「实时更新」；倒计时显示在通知栏和锁屏上</string>
+    <string name="alerts_battery_ok">不受电池优化限制：后台计时更可靠</string>
+    <string name="alerts_battery_off">受电池优化限制：系统可能在后台暂停计时</string>
+    <string name="alerts_fix">去开启</string>
+    <string name="alerts_allow">允许</string>
+    <string name="alerts_oem_hint">OPPO、一加：在练迹的通知设置里打开「流体云显示实时活动」，勾选「锁屏」和「横幅」；再到练迹的「应用详情 → 耗电管理」选「完全允许后台行为」，否则切走几秒后计时会被系统暂停，流体云里的秒数也会停住。小米、华为、vivo 等手机，可能还要允许「自启动」或「后台运行」。</string>
+    <string name="alerts_test">测试：%1$d 秒后提醒</string>
+
+    <!-- Settings -->
+    <string name="settings_title">设置</string>
+    <string name="settings_rest_section">休息计时</string>
+    <string name="settings_default_rest">默认休息时长</string>
+    <string name="settings_default_rest_hint">训练计划里没有单独设休息时长的动作，用这个时长。</string>
+    <string name="settings_rest_shorter">缩短休息</string>
+    <string name="settings_rest_longer">延长休息</string>
+    <string name="settings_sound">倒计时结束时响铃</string>
+    <string name="settings_sound_hint">组间休息和计时动作都算。</string>
+    <string name="settings_keep_screen_on">训练时屏幕常亮</string>
+    <string name="settings_backup">备份</string>
+    <string name="settings_backup_text">把这台手机上的动作、训练计划和训练记录存成一个文件留作备份，或从备份恢复。恢复会替换这台手机上的全部数据。登录后数据也在云端，平时不需要手动备份。</string>
+    <string name="settings_export">导出数据</string>
+    <string name="settings_import">导入数据</string>
+    <string name="settings_version">练迹 %1$s</string>
+    <string name="settings_no_file_manager">没有可用的文件管理器来选择文件。</string>
+    <string name="settings_replace_title">替换全部数据？</string>
+    <plurals name="workout_count">
+        <item quantity="other">%d 次训练</item>
+    </plurals>
+    <string name="backup_exported">已导出 %1$s</string>
+    <string name="backup_imported">已导入 %1$s</string>
+    <string name="backup_confirm">这台手机上的 %1$s将被文件里的 %2$s替换，无法撤销。</string>
+    <string name="backup_error_not_a_backup">这个文件不是备份文件。</string>
+    <string name="backup_error_newer">这个备份来自更新版本的练迹，请先升级 App 再试。</string>
+    <string name="backup_error_corrupt">这个备份已损坏，无法导入。</string>
+    <string name="backup_error_in_progress">请先完成或删除正在进行的训练。</string>
+    <string name="backup_error_io">无法读写这个文件。</string>
+    <string name="settings_lianji">个人资料与目标</string>
+    <string name="settings_lianji_text">身高、年龄、训练目标、训练水平和伤病情况，AI 教练、饮食估算和总览都会用到。电脑上用浏览器打开练迹网页版，登录同一个账号就能看到同样的数据。</string>
+    <string name="settings_open_web">在浏览器打开网页版</string>
+    <string name="settings_profile_open">编辑个人资料与目标</string>
+    <string name="web_profile_title">个人资料与目标</string>
+    <string name="web_offline_title">网页版需要联网</string>
+    <string name="web_offline_text">总览、饮食和 AI 教练的数据在云端，联网后再试。训练照常记，不受影响。</string>
+    <string name="web_retry">重试</string>
+    <string name="web_photo_title">添加图片</string>
+    <string name="web_photo_camera">拍照</string>
+    <string name="web_photo_gallery">从相册选</string>
+    <string name="action_import">导入</string>
+    <!-- Account and sync -->
+    <string name="sync_title">账号与同步</string>
+    <string name="sync_signed_out_text">登录后，训练记录会自动备份到云端，换手机或重装后登录就能找回，练迹网页也能看到同一份数据。不登录时 App 和以前一样，完全离线。</string>
+    <string name="sync_sign_in">登录</string>
+    <string name="sync_sign_up">注册</string>
+    <string name="sync_signed_in_as">已登录：%1$s</string>
+    <string name="sync_now">立即同步</string>
+    <string name="sync_running">正在同步…</string>
+    <string name="sync_sign_out">退出登录</string>
+    <string name="sync_delete_account">删除云端账号和数据</string>
+    <string name="sync_status_never">还没同步过</string>
+    <string name="sync_status_last">上次同步：%1$s</string>
+    <string name="sync_status_pending">还有 %1$d 条待上传</string>
+    <string name="sync_status_up_to_date">已是最新</string>
+    <string name="sync_status_rejected">%1$d 条云端没收下，会再试</string>
+    <string name="sync_err_offline">连不上云端，有网后会自动补传</string>
+    <string name="sync_err_expired">登录已过期，请重新登录</string>
+    <string name="sync_err_server">同步出错（%1$s），稍后会自动再试</string>
+    <string name="time_just_now">刚刚</string>
+    <string name="time_minutes_ago">%1$d 分钟前</string>
+    <string name="time_hours_ago">%1$d 小时前</string>
+    <string name="auth_sign_in_title">登录</string>
+    <string name="auth_sign_up_title">注册账号</string>
+    <string name="auth_email">邮箱</string>
+    <string name="auth_password">密码</string>
+    <string name="auth_password_again">再输一次密码</string>
+    <string name="auth_sign_up_hint">密码至少 6 位。注册后会收到一封确认邮件，点开里面的链接，再回来登录。</string>
+    <string name="auth_backup_hint">第一次登录会把手机上的数据上传到云端。保险起见，可以先在下面的「备份」里导出一份。</string>
+    <string name="auth_err_wrong">邮箱或密码不对</string>
+    <string name="auth_err_unconfirmed">还没确认邮箱：先点开注册时收到的确认邮件里的链接</string>
+    <string name="auth_err_weak">密码太简单，至少要 6 位</string>
+    <string name="auth_err_signup_disabled">这个项目已经关闭了新用户注册</string>
+    <string name="auth_err_rate">操作太频繁，过几分钟再试</string>
+    <string name="auth_err_offline">连不上网络，检查一下再试</string>
+    <string name="auth_err_other">出错了：%1$s</string>
+    <string name="auth_err_mismatch">两次输入的密码不一样</string>
+    <string name="auth_confirm_sent">确认邮件已发到 %1$s。点开邮件里的链接（打开的网页显示错误也没关系），再回来点「登录」。收不到的话看看垃圾邮件；也可能这个邮箱已经注册过了，直接登录试试。</string>
+    <string name="sync_sign_out_title">退出登录？</string>
+    <string name="sync_sign_out_text">手机上的数据都会保留，只是不再自动同步。</string>
+    <string name="sync_delete_title">删除云端账号和数据？</string>
+    <string name="sync_delete_text">云端的账号和所有数据（训练、计划、身体数据、饮食）都会删除，无法恢复。手机上的数据会保留。</string>
+    <string name="sync_deleted">云端账号和数据已删除</string>
+    <!-- Cardio details -->
+    <string name="settings_cardio">有氧</string>
+    <string name="settings_body_weight">体重 kg</string>
+    <string name="settings_body_weight_hint">用来估算有氧消耗的千卡。登录后会和练迹的体重记录同步：在这里改，就是记下当天的体重；在练迹里记了更新的体重，这里也会跟着变。</string>
+    <string name="cardio_speed">速度 km/h</string>
+    <string name="cardio_incline" formatted="false">坡度 %</string>
+    <string name="cardio_hr">平均心率</string>
+    <string name="cardio_kcal">千卡（选填）</string>
+    <string name="cardio_details_title">%1$s · 第 %2$d 组</string>
+    <string name="cardio_add_details">填速度、坡度、心率</string>
+    <string name="cardio_speed_value">%1$s km/h</string>
+    <string name="cardio_incline_value">坡度 %1$s%%</string>
+    <string name="cardio_hr_value">心率 %1$d</string>
+    <string name="cardio_kcal_value">%1$d 千卡</string>
+    <string name="cardio_kcal_about">约 %1$d 千卡</string>
+    <string name="cardio_estimate_line">估算约 %1$d 千卡（%2$s，体重 %3$s kg）</string>
+    <string name="cardio_need_weight">在「设置 → 有氧」里填上体重，就能估算消耗的千卡。</string>
+    <string name="cardio_need_time">填上时长（或者距离加速度），就能估算消耗的千卡。</string>
+    <string name="cardio_kcal_entered_wins">填了千卡就按你填的数值算。机器或手表显示的数字可以填在这里。</string>
+    <string name="cardio_distance_from_speed">按速度算出距离 %1$s km</string>
+    <string name="cardio_src_measured">按你填的数值</string>
+    <string name="cardio_src_run">ACSM 跑步公式</string>
+    <string name="cardio_src_walk">ACSM 步行公式</string>
+    <string name="cardio_src_met">按这项运动的常见强度</string>
+
+    <!-- Workout detail -->
+    <string name="detail_title">训练详情</string>
+    <string name="detail_workout_fallback">训练</string>
+    <string name="detail_reopen">重新打开这次训练</string>
+    <string name="detail_reopen_blocked_title">还有一个训练正在进行</string>
+    <string name="detail_reopen_blocked_text">请先完成或删除正在进行的训练，再重新打开这一次。</string>
+    <string name="col_weight">重量</string>
+    <string name="col_reps">次数</string>
+    <string name="col_time">时间</string>
+    <string name="col_distance">距离</string>
+    <string name="col_duration">时长</string>
+
+    <!-- Progress -->
+    <string name="progress_title">进度</string>
+    <string name="progress_no_data">%1$s 还没有训练数据</string>
+    <string name="progress_sessions">训练次数：%1$d</string>
+    <string name="progress_last">最近：%1$s（%2$s）</string>
+    <string name="progress_best">个人最佳：%1$s（%2$s）</string>
+    <string name="progress_best_distance">最远距离：%1$s（%2$s）</string>
+    <!-- 内置动作库 -->
+    <string name="library_title">动作库</string>
+    <string name="library_search_hint">搜索动作名、器械或肌群</string>
+    <string name="library_all">全部</string>
+    <string name="library_no_match">没有找到匹配的动作</string>
+    <string name="library_added_badge">已添加</string>
+    <string name="library_add">添加到我的动作</string>
+    <string name="library_add_another">再添加一个</string>
+    <string name="library_already_added">已在我的动作中</string>
+    <string name="library_added_message">已添加到我的动作</string>
+    <string name="exercises_open_library">从动作库添加</string>
+    <string name="guide_title">动作指导</string>
+    <string name="guide_steps">动作步骤</string>
+    <string name="guide_tips">要点</string>
+    <string name="guide_category">分类</string>
+    <string name="guide_equipment">器械</string>
+    <string name="guide_primary_muscles">主要肌群</string>
+    <string name="guide_secondary_muscles">辅助肌群</string>
+    <string name="guide_kind_strength">力量 · 计次数</string>
+    <string name="guide_kind_timed">计时</string>
+    <string name="guide_kind_cardio">有氧 · 计时长</string>
+    <string name="guide_credit">图片来自 open-exercise-illustrations（CC0），由 AI 生成、未经教练审核；文字说明仅供参考。</string>
+    <string name="action_close">关闭</string>
+    <!-- 计时动作（平板支撑、靠墙静蹲、拉伸） -->
+    <string name="exercise_type_timed">计时</string>
+    <string name="exercise_timed_hint">每组坚持若干秒，训练时有倒计时。</string>
+    <string name="duration_seconds">%1$d秒</string>
+    <string name="card_decrease_duration">减少时长</string>
+    <string name="card_increase_duration">增加时长</string>
+    <string name="modal_duration">时长</string>
+    <string name="timer_start">开始计时</string>
+    <string name="timer_pause">暂停</string>
+    <string name="timer_resume">继续</string>
+    <string name="timer_stop">提前结束</string>
+    <string name="timer_done">时间到！</string>
+    <string name="timer_held">坚持了 %1$s</string>
+    <string name="timer_skip_hint">自己计过时了？直接选结果就行。</string>
+    <string name="status_could_not_hold">没坚持住</string>
+    <string name="field_hold_seconds">每组秒数</string>
+    <string name="notif_hold_text">计时中</string>
+    <string name="notif_hold_done_text">%1$s：记录一下这组的结果</string>
+    <!-- 训练卡片：上次成绩、换动作、移除 -->
+    <string name="last_time">上次（%1$s）：%2$s</string>
+    <string name="last_separator">，</string>
+    <string name="last_set_count">%1$d组</string>
+    <string name="last_reps_only">%1$d次</string>
+    <string name="card_menu">更多</string>
+    <string name="card_swap">换动作</string>
+    <string name="card_remove">移除动作</string>
+    <string name="card_remove_rest">移除没做的组</string>
+    <string name="active_empty">还没有动作，先添加一个。</string>
+    <string name="active_swap_title">换成哪个动作？</string>
+    <string name="picker_free_title">不用计划，直接开始</string>
+    <string name="picker_free_hint">边练边选动作</string>
+    <string name="picker_section_mine">我的动作</string>
+    <string name="edit_workout_move_up">上移</string>
+    <string name="edit_workout_move_down">下移</string>
+    <string name="progress_chart_weight">最大重量（kg）</string>
+    <string name="progress_chart_hold">最长坚持（分:秒）</string>
+    <string name="progress_chart_time">用时（分:秒）</string>
+    <string name="progress_chart_distance">距离（米）</string>
+    <string name="pattern_axis_date">M/d</string>
+    <!-- 提示音选择 -->
+    <string name="settings_sound_choice">提示音</string>
+    <string name="settings_sound_choice_hint">点一下可以试听。</string>
+    <string name="settings_sound_silent">手机静音时也响</string>
+    <string name="settings_sound_silent_hint">用闹钟音量播放，戴着耳机时手机外放也可能响。关掉时跟随手机的静音和通知音量。</string>
+    <string name="sound_bell">铃声</string>
+    <string name="sound_boxing">拳击铃</string>
+    <string name="sound_beep">双响</string>
+    <string name="sound_whistle">哨声</string>
+    <string name="sound_chime">三音提示</string>
+    <string name="sound_phone">手机通知音</string>
+</resources>

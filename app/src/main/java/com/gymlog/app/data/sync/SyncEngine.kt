@@ -1,0 +1,338 @@
+package com.gymlog.app.data.sync
+
+import androidx.room.withTransaction
+import com.gymlog.app.data.GymLogDatabase
+import com.gymlog.app.data.SessionStatus
+import kotlinx.serialization.json.JsonObject
+import java.time.LocalDate
+import java.time.OffsetDateTime
+
+/** Bump when sessions or sets start keeping more of the server's columns (12: notes and RPE). */
+const val COLUMNS_VERSION = 12
+
+class NotSignedIn : Exception("not signed in")
+
+data class SyncReport(val pulled: Int, val pushed: Int, val rejected: Int)
+
+/**
+ * One sync: pull what changed on the server since last time, then push local changes.
+ * Pulling first lets last-writer-wins settle conflicts before anything is sent; the server
+ * also refuses a write older than what it has (supabase/migrations). Blocking network calls:
+ * run on Dispatchers.IO, one sync at a time ([SyncManager]).
+ */
+class SyncEngine(
+    private val db: GymLogDatabase,
+    private val api: SupabaseApi,
+    private val store: SyncStore,
+    private val bodyWeight: BodyWeightStore? = null,
+) {
+    private val dao = db.syncDao()
+    private var pulled = 0
+
+    suspend fun sync(): SyncReport {
+        val session = store.session ?: throw NotSignedIn()
+        if (store.syncedUserId != session.userId) {
+            // Another account's cursors and upload marks mean nothing here: start over.
+            dao.markAllForUpload()
+            dao.clearAllTombstones()
+            store.resetSyncState()
+            store.syncedUserId = session.userId
+        }
+        if (store.columnsVersion < COLUMNS_VERSION) {
+            // Sessions and sets now keep notes and RPE: pull them again (see SyncSchema.refetchSessionsAndSets).
+            store.clearCursor(SyncTable.SESSIONS.server)
+            store.clearCursor(SyncTable.SETS.server)
+        }
+        pulled = 0
+        for (t in SyncTable.entries) pull(t)
+        val (pushed, rejected) = push()
+        store.firstSyncDone = true
+        store.columnsVersion = COLUMNS_VERSION
+        // The weight is a nicety for kcal estimates: a failure here must not fail the sync.
+        bodyWeight?.let { runCatching { syncBodyWeight(it, session.userId) } }
+        return SyncReport(pulled, pushed, rejected)
+    }
+
+    private fun syncBodyWeight(local: BodyWeightStore, userId: String) {
+        val remote = authed { api.latestBodyWeight(it) }
+        val localKg = local.bodyWeightKg
+        when (bodyWeightAction(localKg, local.bodyWeightModifiedAt, local.bodyWeightSyncedAt, remote)) {
+            WeightAction.PUSH -> {
+                val at = local.bodyWeightModifiedAt
+                authed { api.putBodyWeight(userId, LocalDate.now().toString(), localKg!!, at, it) }
+                local.markBodyWeightSynced(at)
+            }
+            WeightAction.PULL -> local.applyCloudBodyWeight(remote!!.kg, remote.modifiedAt)
+            WeightAction.NOTHING -> Unit
+        }
+    }
+
+    // --- tokens ---
+
+    private fun currentSession(): AuthSession {
+        val s = store.session ?: throw NotSignedIn()
+        return if (s.expiresAt - System.currentTimeMillis() / 1000 > 60) s else refresh(s)
+    }
+
+    private fun refresh(s: AuthSession): AuthSession = try {
+        api.refresh(s.refreshToken).also { store.session = it }
+    } catch (e: SyncError.SessionExpired) {
+        store.session = null // signed out elsewhere or too long ago: sign in again
+        throw e
+    }
+
+    private fun <T> authed(block: (String) -> T): T {
+        val s = currentSession()
+        return try {
+            block(s.accessToken)
+        } catch (_: SyncError.SessionExpired) {
+            block(refresh(s).accessToken)
+        }
+    }
+
+    // --- pull ---
+
+    private suspend fun pull(t: SyncTable) {
+        val saved = store.cursor(t.server)
+        // Start a little before the cursor: a write that committed late can carry an earlier
+        // server time. Re-applying a row is harmless.
+        var since = saved?.first?.let { overlap(it) } ?: EPOCH
+        var afterId: String? = null
+        var stuck = false
+        while (true) {
+            val rows = authed { api.changedSince(t.server, since, afterId, PAGE, it) }
+            if (rows.isEmpty()) break
+            var lastGood: Pair<String, String>? = null
+            db.withTransaction {
+                dao.setApplying(true)
+                try {
+                    for (row in rows) {
+                        if (!apply(t, row)) stuck = true
+                        val ts = SyncRows.serverUpdatedAt(row)
+                        val id = SyncRows.uid(row)
+                        // The cursor stops before the first row that couldn't be applied yet.
+                        if (!stuck && ts != null && id != null) lastGood = ts to id
+                    }
+                } finally {
+                    dao.setApplying(false)
+                }
+            }
+            lastGood?.let { store.setCursor(t.server, it.first, it.second) }
+            if (rows.size < PAGE) break
+            val last = rows.last()
+            since = SyncRows.serverUpdatedAt(last) ?: break
+            afterId = SyncRows.uid(last)
+        }
+    }
+
+    /** False when the row's parent isn't here yet; it is tried again next sync. */
+    private suspend fun apply(t: SyncTable, row: JsonObject): Boolean {
+        val uid = SyncRows.uid(row) ?: return true
+        val remoteAt = SyncRows.modifiedAt(row)
+        val deleted = SyncRows.deleted(row)
+        var local = dao.byUid(uid)
+        if (local != null && local.tbl != t.local) return true
+        if (local == null && !deleted && !store.firstSyncDone) local = adoptMatching(t, row, uid)
+        return when (pullAction(local, remoteAt, deleted)) {
+            PullAction.NOTHING, PullAction.KEEP_LOCAL -> true
+            PullAction.DELETE_LOCAL -> {
+                deleteLocal(t, local!!.localId)
+                pulled++
+                true
+            }
+            PullAction.UPDATE_LOCAL -> writeLocal(t, row, local!!.localId, uid, remoteAt)
+            PullAction.INSERT_LOCAL -> writeLocal(t, row, null, uid, remoteAt)
+        }
+    }
+
+    /** First sync: give a matching local exercise or plan the server's id instead of adding a duplicate. */
+    private suspend fun adoptMatching(t: SyncTable, row: JsonObject, uid: String): SyncId? {
+        val candidates = when (t) {
+            SyncTable.EXERCISES, SyncTable.PLANS -> dao.neverSynced(t.local)
+            else -> return null
+        }
+        if (candidates.isEmpty()) return null
+        val ids = candidates.associateBy { it.localId }
+        val matchId = when (t) {
+            SyncTable.EXERCISES -> {
+                val remote = SyncRows.toExercise(row, 0) ?: return null
+                matchExercise(remote, dao.exercises(ids.keys.toList()))?.id
+            }
+            else -> {
+                val remote = SyncRows.toWorkout(row, 0) ?: return null
+                matchWorkout(remote, dao.workouts(ids.keys.toList()))?.id
+            }
+        } ?: return null
+        val adopted = ids.getValue(matchId).copy(uid = uid, remote = true)
+        dao.putId(adopted)
+        return adopted
+    }
+
+    private suspend fun localIdOf(t: SyncTable, uid: String?): Long? =
+        uid?.let { dao.byUid(it) }?.takeIf { it.tbl == t.local }?.localId
+
+    private suspend fun writeLocal(t: SyncTable, row: JsonObject, localId: Long?, uid: String, remoteAt: Long): Boolean {
+        val id: Long = when (t) {
+            SyncTable.EXERCISES -> {
+                val e = SyncRows.toExercise(row, localId ?: 0) ?: return true
+                if (localId == null) dao.insertExercise(e) else localId.also { dao.updateExercise(e) }
+            }
+            SyncTable.PLANS -> {
+                val w = SyncRows.toWorkout(row, localId ?: 0) ?: return true
+                if (localId == null) dao.insertWorkout(w) else localId.also { dao.updateWorkout(w) }
+            }
+            SyncTable.PLAN_ITEMS -> {
+                val plan = localIdOf(SyncTable.PLANS, SyncRows.ref(row, "plan_id")) ?: return false
+                val ex = localIdOf(SyncTable.EXERCISES, SyncRows.ref(row, "exercise_id")) ?: return false
+                val we = SyncRows.toWorkoutExercise(row, localId ?: 0, plan, ex)
+                if (localId == null) dao.insertWorkoutExercise(we) else localId.also { dao.updateWorkoutExercise(we) }
+            }
+            SyncTable.SESSIONS -> {
+                // A plan that is gone just leaves the workout without one, as deleting it here would.
+                val plan = localIdOf(SyncTable.PLANS, SyncRows.ref(row, "plan_id"))
+                if (localId != null && dao.session(localId)?.status == SessionStatus.IN_PROGRESS) return true
+                val s = SyncRows.toSession(row, localId ?: 0, plan) ?: return true
+                if (localId == null) dao.insertSession(s) else localId.also { dao.updateSession(s) }
+            }
+            SyncTable.SETS -> {
+                val session = localIdOf(SyncTable.SESSIONS, SyncRows.ref(row, "session_id")) ?: return false
+                val ex = localIdOf(SyncTable.EXERCISES, SyncRows.ref(row, "exercise_id")) ?: return false
+                if (dao.session(session)?.status == SessionStatus.IN_PROGRESS) return true
+                val s = SyncRows.toSet(row, localId ?: 0, session, ex)
+                if (localId == null) dao.insertSet(s) else localId.also { dao.updateSet(s) }
+            }
+        }
+        dao.putId(SyncId(t.local, id, uid, remoteAt, dirty = false, remote = true))
+        pulled++
+        return true
+    }
+
+    private suspend fun deleteLocal(t: SyncTable, localId: Long) = when (t) {
+        SyncTable.EXERCISES -> dao.deleteExercise(localId)
+        SyncTable.PLANS -> dao.deleteWorkout(localId)
+        SyncTable.PLAN_ITEMS -> dao.deleteWorkoutExercise(localId)
+        SyncTable.SESSIONS -> {
+            // Never pull the rug from under the workout being done right now.
+            if (dao.session(localId)?.status != SessionStatus.IN_PROGRESS) dao.deleteSession(localId) else Unit
+        }
+        SyncTable.SETS -> dao.deleteSet(localId)
+    }
+
+    // --- push ---
+
+    /** (pushed, rejected). Rejected rows stay due and are reported; nothing else is blocked by them. */
+    private suspend fun push(): Pair<Int, Int> {
+        var pushed = 0
+        var rejected = 0
+        for (t in SyncTable.entries) {
+            val due = dao.dirty(t.local)
+            if (due.isEmpty()) continue
+            val rows = mutableListOf<Pair<SyncId, JsonObject>>()
+            for (chunk in due.chunked(CHUNK)) rows += buildRows(t, chunk)
+            for (batch in rows.chunked(BATCH)) {
+                val (ok, bad) = upload(t, batch)
+                pushed += ok
+                rejected += bad
+            }
+        }
+        for ((tbl, list) in dao.tombstones().groupBy { it.tbl }) {
+            val server = SyncTable.ofLocal(tbl)?.server ?: continue
+            for (chunk in list.chunked(100)) {
+                val uids = chunk.map { it.uid }
+                authed { api.markDeleted(server, uids, chunk.maxOf { it.deletedAt }, it) }
+                dao.clearTombstones(tbl, uids)
+                pushed += chunk.size
+            }
+        }
+        return pushed to rejected
+    }
+
+    /** Parents are pushed first; a row whose parent the server doesn't have yet waits for the next sync. */
+    private suspend fun parentUids(t: SyncTable, localIds: Collection<Long>): Map<Long, String> =
+        if (localIds.isEmpty()) emptyMap()
+        else localIds.distinct().chunked(CHUNK).flatMap { dao.byLocal(t.local, it) }
+            .filter { it.remote }.associate { it.localId to it.uid }
+
+    private suspend fun buildRows(t: SyncTable, ids: List<SyncId>): List<Pair<SyncId, JsonObject>> {
+        val byLocal = ids.associateBy { it.localId }
+        val keys = byLocal.keys.toList()
+        val out = mutableListOf<Pair<SyncId, JsonObject>>()
+        when (t) {
+            SyncTable.EXERCISES -> dao.exercises(keys).forEach { e ->
+                val s = byLocal.getValue(e.id)
+                out += s to SyncRows.exercise(e, s.uid, s.modifiedAt)
+            }
+            SyncTable.PLANS -> dao.workouts(keys).forEach { w ->
+                val s = byLocal.getValue(w.id)
+                out += s to SyncRows.plan(w, s.uid, s.modifiedAt)
+            }
+            SyncTable.PLAN_ITEMS -> {
+                val items = dao.workoutExercises(keys)
+                val plans = parentUids(SyncTable.PLANS, items.map { it.workoutId })
+                val exercises = parentUids(SyncTable.EXERCISES, items.map { it.exerciseId })
+                items.forEach { we ->
+                    val s = byLocal.getValue(we.id)
+                    val p = plans[we.workoutId] ?: return@forEach
+                    val e = exercises[we.exerciseId] ?: return@forEach
+                    out += s to SyncRows.planItem(we, s.uid, p, e, s.modifiedAt)
+                }
+            }
+            SyncTable.SESSIONS -> {
+                val sessions = dao.sessions(keys)
+                val plans = parentUids(SyncTable.PLANS, sessions.mapNotNull { it.workoutId })
+                sessions.forEach { ws ->
+                    val s = byLocal.getValue(ws.id)
+                    // A plan the server doesn't know yet: wait, rather than send the workout without it.
+                    val planUid = ws.workoutId?.let { plans[it] ?: return@forEach }
+                    SyncRows.session(ws, s.uid, planUid, s.modifiedAt)?.let { out += s to it }
+                }
+            }
+            SyncTable.SETS -> {
+                val sets = dao.sets(keys)
+                val sessions = parentUids(SyncTable.SESSIONS, sets.map { it.sessionId })
+                val exercises = parentUids(SyncTable.EXERCISES, sets.map { it.exerciseId })
+                sets.forEach { es ->
+                    val s = byLocal.getValue(es.id)
+                    val sess = sessions[es.sessionId] ?: return@forEach // also: its workout is still in progress
+                    val e = exercises[es.exerciseId] ?: return@forEach
+                    out += s to SyncRows.set(es, s.uid, sess, e, s.modifiedAt)
+                }
+            }
+        }
+        return out
+    }
+
+    private suspend fun upload(t: SyncTable, batch: List<Pair<SyncId, JsonObject>>): Pair<Int, Int> {
+        try {
+            authed { api.upsert(t.server, batch.map { it.second }, it) }
+            batch.forEach { (s, _) -> dao.markPushed(s.tbl, s.localId, s.modifiedAt) }
+            return batch.size to 0
+        } catch (e: SyncError.Server) {
+            if (e.code >= 500) throw e
+        }
+        // The server refused the batch: send rows one by one so one bad row can't hold up the rest.
+        var ok = 0
+        var bad = 0
+        for ((s, row) in batch) {
+            try {
+                authed { api.upsert(t.server, listOf(row), it) }
+                dao.markPushed(s.tbl, s.localId, s.modifiedAt)
+                ok++
+            } catch (e: SyncError.Server) {
+                if (e.code >= 500) throw e
+                bad++
+            }
+        }
+        return ok to bad
+    }
+
+    private companion object {
+        const val PAGE = 500
+        const val CHUNK = 400 // SQLite allows 999 bound parameters
+        const val BATCH = 200
+        const val EPOCH = "1970-01-01T00:00:00+00:00"
+
+        fun overlap(ts: String): String =
+            runCatching { OffsetDateTime.parse(ts).minusMinutes(2).toString() }.getOrDefault(EPOCH)
+    }
+}

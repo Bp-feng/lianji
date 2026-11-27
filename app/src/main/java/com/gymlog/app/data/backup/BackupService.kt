@@ -28,7 +28,7 @@ class BackupService(
     }
 
     suspend fun import(preview: ImportPreview) {
-        // Checked again: a workout may have started (e.g. from the watch) while the dialog was up.
+        // Checked again: a workout may have started while the dialog was up.
         if (store.hasWorkoutInProgress()) throw BackupException.WorkoutInProgress()
         store.replaceAll(preview.data)
         onDataReplaced()

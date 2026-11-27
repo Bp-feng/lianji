@@ -25,5 +25,9 @@ data class WorkoutSession(
     val date: LocalDate,
     val status: SessionStatus,
     val startedAt: Instant,
-    val completedAt: Instant? = null
+    val completedAt: Instant? = null,
+    /** Free text about the session; shared with 练迹. */
+    val notes: String? = null,
+    /** How hard the whole session felt, 1–10 (session RPE); optional, shared with 练迹. */
+    val rpe: Double? = null
 )

@@ -1,3 +1,354 @@
 <resources>
-    <string name="app_name">GymLog</string>
+    <string name="app_name" translatable="false">练迹</string>
+
+    <!-- Common -->
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_save">Save</string>
+    <string name="action_add">Add</string>
+    <string name="action_ok">OK</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_finish">Finish</string>
+    <string name="action_replace">Replace</string>
+    <string name="weight_kg">%1$s kg</string>
+    <string name="distance_m">%1$s m</string>
+
+    <!-- Navigation -->
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_workouts">Workouts</string>
+    <string name="nav_exercises">Exercises</string>
+    <string name="nav_overview">Overview</string>
+    <string name="nav_diet">Diet</string>
+    <string name="nav_coach">Coach</string>
+
+    <!-- Exercise types and set statuses -->
+    <string name="exercise_type_weight">Weight</string>
+    <string name="exercise_type_cardio">Cardio</string>
+    <string name="status_easy">Easy</string>
+    <string name="status_hard">Hard</string>
+    <string name="status_fail">Fail</string>
+    <string name="status_incomplete">Incomplete</string>
+    <string name="status_partial">Partial</string>
+    <string name="status_failed">Failed</string>
+    <string name="status_pending">Pending</string>
+    <string name="session_status_in_progress">In progress</string>
+    <string name="session_status_completed">Completed</string>
+
+    <!-- Calendar -->
+    <string name="calendar_settings">Settings</string>
+    <string name="calendar_new_workout">New workout</string>
+    <string name="calendar_resume_banner">Workout in progress - tap to resume</string>
+    <string name="calendar_prev_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_freestyle">Freestyle</string>
+    <string name="calendar_no_workouts">No workouts on %1$s</string>
+    <plurals name="calendar_exercise_count">
+        <item quantity="one">%d exercise</item>
+        <item quantity="other">%d exercises</item>
+    </plurals>
+    <!-- java.time DateTimeFormatter patterns -->
+    <string name="pattern_month_year">MMMM yyyy</string>
+    <string name="pattern_full_date">EEEE, MMMM d, yyyy</string>
+    <string name="pattern_short_date">MMM d</string>
+
+    <!-- Workout picker and list -->
+    <string name="picker_title">Choose Workout</string>
+    <string name="picker_empty">No workouts yet. Create one in the Workouts tab.</string>
+    <string name="workouts_title">Workouts</string>
+    <string name="workouts_create">Create workout</string>
+    <string name="workouts_empty">No workouts yet. Tap + to create one.</string>
+
+    <!-- Edit workout -->
+    <string name="edit_workout_title_edit">Edit Workout</string>
+    <string name="edit_workout_title_new">New Workout</string>
+    <string name="edit_workout_name">Workout name</string>
+    <string name="edit_workout_add_exercise">+ Add Exercise</string>
+    <string name="edit_workout_pick_title">Add Exercise</string>
+    <string name="edit_workout_remove">Remove</string>
+    <string name="field_sets">Sets</string>
+    <string name="field_reps">Reps</string>
+    <string name="field_kg">kg</string>
+    <string name="field_meters">Meters</string>
+    <string name="field_seconds">Seconds</string>
+    <string name="field_rest_seconds">Rest (s)</string>
+    <string name="field_rest_default">Default %1$s</string>
+
+    <!-- Exercises -->
+    <string name="exercises_title">Exercises</string>
+    <string name="exercises_add">Add exercise</string>
+    <string name="exercises_empty">No exercises yet. Pick some from the library, or tap + to add your own.</string>
+    <string name="exercise_dialog_edit">Edit Exercise</string>
+    <string name="exercise_dialog_add">Add Exercise</string>
+    <string name="exercise_name">Exercise name</string>
+    <string name="exercise_increment">Increment (kg)</string>
+    <string name="exercise_fixed_dimension">Fixed dimension</string>
+    <string name="exercise_distance">Distance</string>
+    <string name="exercise_time">Time</string>
+    <string name="exercise_distance_km">Distance (km)</string>
+    <string name="exercise_distance_m">Distance (m)</string>
+    <string name="exercise_duration_minutes">Duration (minutes)</string>
+    <string name="exercise_level">Level (optional)</string>
+    <string name="unit_km" translatable="false">km</string>
+    <string name="unit_m" translatable="false">m</string>
+    <string name="unit_sec">sec</string>
+    <string name="unit_mmss" translatable="false">MM:SS</string>
+
+    <!-- Active workout -->
+    <string name="active_title">Active Workout</string>
+    <string name="active_delete">Delete workout</string>
+    <string name="active_finish">Finish Workout</string>
+    <string name="dialog_finish_title">Finish workout?</string>
+    <string name="dialog_finish_text">Mark this workout as complete.</string>
+    <string name="dialog_finish_rpe">How hard was it overall? (session RPE, optional)</string>
+    <string name="dialog_delete_title">Delete workout?</string>
+    <string name="dialog_delete_text">This will permanently delete this workout and all its sets.</string>
+    <string name="card_decrease_weight">Decrease weight</string>
+    <string name="card_increase_weight">Increase weight</string>
+    <string name="card_remaining_sets">Remaining sets</string>
+    <string name="card_add_set">Add Set</string>
+    <string name="card_set_n">Set %1$d</string>
+    <string name="modal_set_n">Set %1$d</string>
+    <string name="modal_weight">Weight</string>
+    <string name="modal_reps">Reps</string>
+    <string name="modal_decrease_reps">Decrease reps</string>
+    <string name="modal_increase_reps">Increase reps</string>
+    <string name="modal_reps_question">How many reps completed?</string>
+    <string name="modal_rpe">RPE (optional)</string>
+    <string name="modal_rpe_hint">10 = nothing left, 9 = one more rep, 8 = two more. Tap again to clear.</string>
+    <string name="set_rpe_short">RPE %1$s</string>
+    <string name="detail_feel_title">How it went</string>
+    <string name="detail_session_rpe">Session RPE</string>
+    <string name="detail_notes">Notes</string>
+    <string name="modal_of_target">of %1$d target</string>
+
+    <!-- Rest timer -->
+    <string name="timer_complete">Rest Complete</string>
+    <string name="timer_dismiss">Dismiss timer</string>
+    <string name="notif_channel_name">Workout timers</string>
+    <string name="notif_channel_desc">Countdowns for rest between sets and timed exercises</string>
+    <string name="notif_title">Rest Timer</string>
+    <string name="notif_text">Rest between sets</string>
+    <string name="notif_done_title">Rest Complete</string>
+    <string name="notif_done_text">Time to start your next set</string>
+    <string name="notif_left">Rest %1$s</string>
+    <string name="notif_text_until">Rest between sets, ends at %1$s</string>
+    <string name="notif_hold_left">%1$s %2$s</string>
+    <string name="notif_done_channel_name">Rest over</string>
+    <string name="notif_done_channel_desc">Pops up when rest or a timed hold ends, also over other apps</string>
+    <string name="alerts_title">End-of-rest alerts</string>
+    <string name="alerts_text">With another app open or the phone locked, these decide whether the countdown shows and the end gets through.</string>
+    <string name="alerts_notif_ok">Notifications on: countdown on the lock screen and in the shade, pop-up at the end</string>
+    <string name="alerts_notif_off">Notifications off: no lock screen countdown and no pop-up at the end</string>
+    <string name="alerts_live_ok">Live updates on: countdown in the status bar and at the top of the lock screen (and the island, on phones that show live updates there)</string>
+    <string name="alerts_live_off">Live updates off: no countdown in the status bar or the island</string>
+    <string name="alerts_live_unsupported">This phone runs Android 15 or older, which has no live updates; the countdown shows in the shade and on the lock screen</string>
+    <string name="alerts_battery_ok">Not battery optimised: the timer keeps running in the background</string>
+    <string name="alerts_battery_off">Battery optimised: the system may pause the timer in the background</string>
+    <string name="alerts_fix">Turn on</string>
+    <string name="alerts_allow">Allow</string>
+    <string name="alerts_oem_hint">OPPO and OnePlus: in the 练迹 notification settings turn on live activities in Fluid Cloud, tick lock screen and banners; then in App info, Battery usage, choose to fully allow background activity, or the system pauses the timer (and the seconds in Fluid Cloud) a few seconds after you leave. On Xiaomi, Huawei, vivo and similar phones, also allow auto-start or background running.</string>
+    <string name="alerts_test">Test: alert in %1$d seconds</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_rest_section">Rest timer</string>
+    <string name="settings_default_rest">Default rest</string>
+    <string name="settings_default_rest_hint">Used for exercises that have no rest time of their own in the workout.</string>
+    <string name="settings_rest_shorter">Shorter rest</string>
+    <string name="settings_rest_longer">Longer rest</string>
+    <string name="settings_sound">Sound when a countdown ends</string>
+    <string name="settings_sound_hint">Rest and timed exercises.</string>
+    <string name="settings_keep_screen_on">Keep screen on during a workout</string>
+    <string name="settings_backup">Backup</string>
+    <string name="settings_backup_text">Save the exercises, plans and workouts on this phone to a file as a backup, or restore from one. Restoring replaces everything on this phone. Signed in, your data is in the cloud too, so this is rarely needed.</string>
+    <string name="settings_export">Export data</string>
+    <string name="settings_import">Import data</string>
+    <string name="settings_version">练迹 %1$s</string>
+    <string name="settings_no_file_manager">No file manager is available to pick a file.</string>
+    <string name="settings_replace_title">Replace all data?</string>
+    <plurals name="workout_count">
+        <item quantity="one">%d workout</item>
+        <item quantity="other">%d workouts</item>
+    </plurals>
+    <string name="backup_exported">Exported %1$s</string>
+    <string name="backup_imported">Imported %1$s</string>
+    <string name="backup_confirm">This device\'s %1$s will be replaced by the file\'s %2$s. This can\'t be undone.</string>
+    <string name="backup_error_not_a_backup">That file isn\'t a backup.</string>
+    <string name="backup_error_newer">This backup was made by a newer version of 练迹. Update the app, then try again.</string>
+    <string name="backup_error_corrupt">This backup is damaged and can\'t be imported.</string>
+    <string name="backup_error_in_progress">Finish or discard your current workout first.</string>
+    <string name="backup_error_io">Couldn\'t read or write the file.</string>
+    <string name="settings_lianji">Profile and goals</string>
+    <string name="settings_lianji_text">Height, age, training goal, level and injuries, which the AI coach, the diet estimates and the overview use. On a computer, open the 练迹 web app in a browser and sign in with the same account to see the same data.</string>
+    <string name="settings_open_web">Open the web app in a browser</string>
+    <string name="settings_profile_open">Edit profile and goals</string>
+    <string name="web_profile_title">Profile and goals</string>
+    <string name="web_offline_title">The web pages need a connection</string>
+    <string name="web_offline_text">Overview, diet and the AI coach keep their data in the cloud, so try again when online. Workouts record as usual.</string>
+    <string name="web_retry">Retry</string>
+    <string name="web_photo_title">Add a picture</string>
+    <string name="web_photo_camera">Take a photo</string>
+    <string name="web_photo_gallery">Choose from gallery</string>
+    <string name="action_import">Import</string>
+    <!-- Account and sync -->
+    <string name="sync_title">Account &amp; sync</string>
+    <string name="sync_signed_out_text">Sign in to back your workouts up to the cloud automatically, get them back on a new phone, and see the same data in 练迹. Without signing in, the app stays fully offline as before.</string>
+    <string name="sync_sign_in">Sign in</string>
+    <string name="sync_sign_up">Create account</string>
+    <string name="sync_signed_in_as">Signed in as %1$s</string>
+    <string name="sync_now">Sync now</string>
+    <string name="sync_running">Syncing…</string>
+    <string name="sync_sign_out">Sign out</string>
+    <string name="sync_delete_account">Delete cloud account and data</string>
+    <string name="sync_status_never">Not synced yet</string>
+    <string name="sync_status_last">Last synced %1$s</string>
+    <string name="sync_status_pending">%1$d changes to upload</string>
+    <string name="sync_status_up_to_date">up to date</string>
+    <string name="sync_status_rejected">%1$d refused by the server, will retry</string>
+    <string name="sync_err_offline">Can\'t reach the cloud; changes upload once you\'re online</string>
+    <string name="sync_err_expired">Your sign-in expired; please sign in again</string>
+    <string name="sync_err_server">Sync failed (%1$s); it will retry</string>
+    <string name="time_just_now">just now</string>
+    <string name="time_minutes_ago">%1$d min ago</string>
+    <string name="time_hours_ago">%1$d h ago</string>
+    <string name="auth_sign_in_title">Sign in</string>
+    <string name="auth_sign_up_title">Create account</string>
+    <string name="auth_email">Email</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_password_again">Password again</string>
+    <string name="auth_sign_up_hint">At least 6 characters. You\'ll get a confirmation email: open its link, then come back and sign in.</string>
+    <string name="auth_backup_hint">The first sign-in uploads this phone\'s data. To be safe, export a backup below first.</string>
+    <string name="auth_err_wrong">Wrong email or password</string>
+    <string name="auth_err_unconfirmed">Confirm your email first: open the link in the confirmation email</string>
+    <string name="auth_err_weak">Password too weak: at least 6 characters</string>
+    <string name="auth_err_signup_disabled">New sign-ups are turned off for this project</string>
+    <string name="auth_err_rate">Too many attempts; try again in a few minutes</string>
+    <string name="auth_err_offline">No connection; check your network and try again</string>
+    <string name="auth_err_other">Something went wrong: %1$s</string>
+    <string name="auth_err_mismatch">The passwords don\'t match</string>
+    <string name="auth_confirm_sent">Confirmation email sent to %1$s. Open its link (an error page afterwards is fine), then come back and tap Sign in. Nothing arrived? Check spam, or the address may already have an account: just sign in.</string>
+    <string name="sync_sign_out_title">Sign out?</string>
+    <string name="sync_sign_out_text">Everything on this phone stays; it just stops syncing.</string>
+    <string name="sync_delete_title">Delete cloud account and data?</string>
+    <string name="sync_delete_text">The cloud account and all its data (workouts, plans, body and diet logs) will be deleted for good. This phone\'s data stays.</string>
+    <string name="sync_deleted">Cloud account and data deleted</string>
+    <!-- Cardio details -->
+    <string name="settings_cardio">Cardio</string>
+    <string name="settings_body_weight">Body weight (kg)</string>
+    <string name="settings_body_weight_hint">Used to estimate cardio kcal. Signed in, it syncs with the 练迹 body weight log: a change here becomes today\'s weight there, and a newer weight logged in 练迹 shows up here.</string>
+    <string name="cardio_speed">Speed km/h</string>
+    <string name="cardio_incline" formatted="false">Incline %</string>
+    <string name="cardio_hr">Avg heart rate</string>
+    <string name="cardio_kcal">kcal (optional)</string>
+    <string name="cardio_details_title">%1$s · set %2$d</string>
+    <string name="cardio_add_details">Add speed, incline, heart rate</string>
+    <string name="cardio_speed_value">%1$s km/h</string>
+    <string name="cardio_incline_value">%1$s%% incline</string>
+    <string name="cardio_hr_value">HR %1$d</string>
+    <string name="cardio_kcal_value">%1$d kcal</string>
+    <string name="cardio_kcal_about">≈ %1$d kcal</string>
+    <string name="cardio_estimate_line">About %1$d kcal (%2$s, %3$s kg)</string>
+    <string name="cardio_need_weight">Add your body weight in Settings → Cardio to estimate kcal.</string>
+    <string name="cardio_need_time">Add the time (or distance and speed) to estimate kcal.</string>
+    <string name="cardio_kcal_entered_wins">A kcal number you enter is used as is; this is where a machine\'s or watch\'s figure goes.</string>
+    <string name="cardio_distance_from_speed">Distance from speed: %1$s km</string>
+    <string name="cardio_src_measured">as entered</string>
+    <string name="cardio_src_run">ACSM running equation</string>
+    <string name="cardio_src_walk">ACSM walking equation</string>
+    <string name="cardio_src_met">typical intensity for this activity</string>
+
+    <!-- Workout detail -->
+    <string name="detail_title">Workout Details</string>
+    <string name="detail_workout_fallback">Workout</string>
+    <string name="detail_reopen">Reopen workout</string>
+    <string name="detail_reopen_blocked_title">Another workout is in progress</string>
+    <string name="detail_reopen_blocked_text">Finish or delete the active workout before reopening this one.</string>
+    <string name="col_weight">Weight</string>
+    <string name="col_reps">Reps</string>
+    <string name="col_time">Time</string>
+    <string name="col_distance">Distance</string>
+    <string name="col_duration">Duration</string>
+
+    <!-- Progress -->
+    <string name="progress_title">Progress</string>
+    <string name="progress_no_data">No workout data yet for %1$s</string>
+    <string name="progress_sessions">Sessions: %1$d</string>
+    <string name="progress_last">Last: %1$s (%2$s)</string>
+    <string name="progress_best">Personal Best: %1$s (%2$s)</string>
+    <string name="progress_best_distance">Best Distance: %1$s (%2$s)</string>
+    <!-- Built-in exercise library. Its exercise names and how-to text are Chinese only. -->
+    <string name="library_title">Exercise library</string>
+    <string name="library_search_hint">Search name, equipment or muscle</string>
+    <string name="library_all">All</string>
+    <string name="library_no_match">No matching exercises</string>
+    <string name="library_added_badge">Added</string>
+    <string name="library_add">Add to my exercises</string>
+    <string name="library_add_another">Add another</string>
+    <string name="library_already_added">Already in my exercises</string>
+    <string name="library_added_message">Added to my exercises</string>
+    <string name="exercises_open_library">Add from library</string>
+    <string name="guide_title">How to</string>
+    <string name="guide_steps">Steps</string>
+    <string name="guide_tips">Tips</string>
+    <string name="guide_category">Category</string>
+    <string name="guide_equipment">Equipment</string>
+    <string name="guide_primary_muscles">Main muscles</string>
+    <string name="guide_secondary_muscles">Assisting muscles</string>
+    <string name="guide_kind_strength">Strength · reps</string>
+    <string name="guide_kind_timed">Timed hold</string>
+    <string name="guide_kind_cardio">Cardio · duration</string>
+    <string name="guide_credit">Illustrations: open-exercise-illustrations (CC0). They are AI-generated and not reviewed by a coach; the text is for reference only.</string>
+    <string name="action_close">Close</string>
+    <!-- Timed exercises (planks, wall sits, stretches) -->
+    <string name="exercise_type_timed">Timed</string>
+    <string name="exercise_timed_hint">Each set is held for a number of seconds, with a countdown during the workout.</string>
+    <string name="duration_seconds">%1$d s</string>
+    <string name="card_decrease_duration">Shorter</string>
+    <string name="card_increase_duration">Longer</string>
+    <string name="modal_duration">Hold</string>
+    <string name="timer_start">Start timer</string>
+    <string name="timer_pause">Pause</string>
+    <string name="timer_resume">Resume</string>
+    <string name="timer_stop">Stop here</string>
+    <string name="timer_done">Time is up!</string>
+    <string name="timer_held">Held %1$s</string>
+    <string name="timer_skip_hint">Timed it yourself? Just pick how it went.</string>
+    <string name="status_could_not_hold">Could not hold it</string>
+    <string name="field_hold_seconds">Seconds per set</string>
+    <string name="notif_hold_text">Holding</string>
+    <string name="notif_hold_done_text">%1$s: record how this set went</string>
+    <!-- Workout card: last time, swapping and removing -->
+    <string name="last_time">Last (%1$s): %2$s</string>
+    <string name="last_separator">", "</string>
+    <string name="last_set_count">%1$d sets</string>
+    <string name="last_reps_only">%1$d reps</string>
+    <string name="card_menu">More</string>
+    <string name="card_swap">Swap exercise</string>
+    <string name="card_remove">Remove exercise</string>
+    <string name="card_remove_rest">Remove remaining sets</string>
+    <string name="active_empty">No exercises yet. Add the first one.</string>
+    <string name="active_swap_title">Swap for which exercise?</string>
+    <string name="picker_free_title">Start without a plan</string>
+    <string name="picker_free_hint">Pick exercises as you go</string>
+    <string name="picker_section_mine">My exercises</string>
+    <string name="edit_workout_move_up">Move up</string>
+    <string name="edit_workout_move_down">Move down</string>
+    <string name="progress_chart_weight">Heaviest weight (kg)</string>
+    <string name="progress_chart_hold">Longest hold (min:sec)</string>
+    <string name="progress_chart_time">Time (min:sec)</string>
+    <string name="progress_chart_distance">Distance (m)</string>
+    <string name="pattern_axis_date">M/d</string>
+    <!-- Alert sound choice -->
+    <string name="settings_sound_choice">Alert sound</string>
+    <string name="settings_sound_choice_hint">Tap one to hear it.</string>
+    <string name="settings_sound_silent">Play even when the phone is on silent</string>
+    <string name="settings_sound_silent_hint">Plays at alarm volume, and may also come from the speaker with headphones in. When off, it follows the silent mode and notification volume of the phone.</string>
+    <string name="sound_bell">Bell</string>
+    <string name="sound_boxing">Boxing bell</string>
+    <string name="sound_beep">Double beep</string>
+    <string name="sound_whistle">Whistle</string>
+    <string name="sound_chime">Chime</string>
+    <string name="sound_phone">Notification sound of the phone</string>
 </resources>

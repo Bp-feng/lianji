@@ -32,5 +32,10 @@ data class WorkoutExercise(
     val targetWeightKg: Double? = null,
     val targetDistanceM: Int? = null,
     val targetDurationSec: Int? = null,
-    val sortOrder: Int
+    val sortOrder: Int,
+    /** Rest after each set of this exercise; null means the default from Settings. */
+    val restSeconds: Int? = null,
+    /** Cardio: speed and incline a plan sets for the sets (from 练迹); null leaves last time's. */
+    val targetSpeedKmh: Double? = null,
+    val targetInclinePct: Double? = null
 )

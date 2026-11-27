@@ -1,6 +1,5 @@
 package com.gymlog.app.ui.workouts
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,21 +9,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -33,23 +29,30 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.gymlog.app.R
+import com.gymlog.app.data.AppSettings
 import com.gymlog.app.data.CardioFixedDimension
+import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.GymLogDatabase
 import com.gymlog.app.data.Workout
 import com.gymlog.app.data.WorkoutExercise
 import com.gymlog.app.data.displayName
+import com.gymlog.app.data.parseExerciseRest
+import com.gymlog.app.ui.common.formatMMSS
+import com.gymlog.app.ui.exercises.ExercisePickerDialog
 import kotlinx.coroutines.launch
 
 data class WorkoutExerciseEntry(
@@ -61,8 +64,25 @@ data class WorkoutExerciseEntry(
     val targetReps: Int? = 8,
     val targetWeightKg: Double? = null,
     val targetDistanceM: Int? = null,
-    val targetDurationSec: Int? = null
+    val targetDurationSec: Int? = null,
+    /** Rest after each set; null uses the default from Settings. */
+    val restSeconds: Int? = null,
+    /** Cardio targets from an imported 练迹 plan; kept as they are when the plan is edited here. */
+    val targetSpeedKmh: Double? = null,
+    val targetInclinePct: Double? = null
 )
+
+@Composable
+fun ExerciseType.label(): String = stringResource(
+    when (this) {
+        ExerciseType.WEIGHT -> R.string.exercise_type_weight
+        ExerciseType.CARDIO -> R.string.exercise_type_cardio
+        ExerciseType.TIMED -> R.string.exercise_type_timed
+    }
+)
+
+/** Seconds per set a timed exercise starts with in a new workout plan. */
+const val DEFAULT_HOLD_SECONDS = 30
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,11 +92,11 @@ fun EditWorkoutScreen(workoutId: Long?, onNavigateBack: () -> Unit) {
     val workoutDao = db.workoutDao()
     val exerciseDao = db.exerciseDao()
     val scope = rememberCoroutineScope()
+    val defaultRestSeconds = remember { AppSettings(context).defaultRestSeconds }
 
     var workoutName by remember { mutableStateOf("") }
     val exerciseEntries = remember { mutableStateListOf<WorkoutExerciseEntry>() }
     var showExercisePicker by remember { mutableStateOf(false) }
-    val allExercises by exerciseDao.getAll().collectAsState(initial = emptyList())
     var isLoaded by remember { mutableStateOf(workoutId == null || workoutId == 0L) }
 
     // Load existing workout if editing
@@ -100,7 +120,10 @@ fun EditWorkoutScreen(workoutId: Long?, onNavigateBack: () -> Unit) {
                                 targetReps = we.targetReps,
                                 targetWeightKg = we.targetWeightKg,
                                 targetDistanceM = we.targetDistanceM,
-                                targetDurationSec = we.targetDurationSec
+                                targetDurationSec = we.targetDurationSec,
+                                restSeconds = we.restSeconds,
+                                targetSpeedKmh = we.targetSpeedKmh,
+                                targetInclinePct = we.targetInclinePct
                             )
                         )
                     }
@@ -115,10 +138,12 @@ fun EditWorkoutScreen(workoutId: Long?, onNavigateBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (isEditing) "Edit Workout" else "New Workout") },
+                title = {
+                    Text(stringResource(if (isEditing) R.string.edit_workout_title_edit else R.string.edit_workout_title_new))
+                },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 },
                 actions = {
@@ -149,7 +174,10 @@ fun EditWorkoutScreen(workoutId: Long?, onNavigateBack: () -> Unit) {
                                             targetWeightKg = entry.targetWeightKg,
                                             targetDistanceM = entry.targetDistanceM,
                                             targetDurationSec = entry.targetDurationSec,
-                                            sortOrder = index
+                                            sortOrder = index,
+                                            restSeconds = entry.restSeconds,
+                                            targetSpeedKmh = entry.targetSpeedKmh,
+                                            targetInclinePct = entry.targetInclinePct
                                         )
                                     )
                                 }
@@ -157,7 +185,7 @@ fun EditWorkoutScreen(workoutId: Long?, onNavigateBack: () -> Unit) {
                             }
                         },
                         enabled = workoutName.isNotBlank()
-                    ) { Text("Save") }
+                    ) { Text(stringResource(R.string.action_save)) }
                 }
             )
         }
@@ -175,7 +203,7 @@ fun EditWorkoutScreen(workoutId: Long?, onNavigateBack: () -> Unit) {
                 OutlinedTextField(
                     value = workoutName,
                     onValueChange = { workoutName = it },
-                    label = { Text("Workout name") },
+                    label = { Text(stringResource(R.string.edit_workout_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -185,98 +213,88 @@ fun EditWorkoutScreen(workoutId: Long?, onNavigateBack: () -> Unit) {
             itemsIndexed(exerciseEntries) { index, entry ->
                 ExerciseEntryCard(
                     entry = entry,
+                    defaultRestSeconds = defaultRestSeconds,
                     onUpdate = { updated -> exerciseEntries[index] = updated },
-                    onRemove = { exerciseEntries.removeAt(index) }
+                    onRemove = { exerciseEntries.removeAt(index) },
+                    onMoveUp = if (index > 0) {
+                        { exerciseEntries.add(index - 1, exerciseEntries.removeAt(index)) }
+                    } else null,
+                    onMoveDown = if (index < exerciseEntries.lastIndex) {
+                        { exerciseEntries.add(index + 1, exerciseEntries.removeAt(index)) }
+                    } else null
                 )
             }
 
             item {
                 TextButton(onClick = { showExercisePicker = true }) {
-                    Text("+ Add Exercise")
+                    Text(stringResource(R.string.edit_workout_add_exercise))
                 }
             }
         }
     }
 
     if (showExercisePicker) {
-        AlertDialog(
-            onDismissRequest = { showExercisePicker = false },
-            title = { Text("Add Exercise") },
-            text = {
-                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                    if (allExercises.isEmpty()) {
-                        Text("No exercises. Create some in the Exercises tab first.")
-                    } else {
-                        allExercises.forEach { exercise ->
-                            ListItem(
-                                headlineContent = { Text(exercise.displayName()) },
-                                supportingContent = { Text(exercise.type.name) },
-                                modifier = Modifier.clickable {
-                                    val defaults = if (exercise.type == ExerciseType.WEIGHT) {
-                                        WorkoutExerciseEntry(
-                                            exerciseId = exercise.id,
-                                            exerciseName = exercise.displayName(),
-                                            exerciseType = exercise.type,
-                                            targetSets = 3,
-                                            targetReps = 8,
-                                            targetWeightKg = 20.0
-                                        )
-                                    } else if (exercise.cardioFixedDimension != null) {
-                                        // New-style cardio: sets only, fixed dimension on exercise
-                                        WorkoutExerciseEntry(
-                                            exerciseId = exercise.id,
-                                            exerciseName = exercise.displayName(),
-                                            exerciseType = exercise.type,
-                                            cardioFixedDimension = exercise.cardioFixedDimension,
-                                            targetSets = 1,
-                                            targetReps = null
-                                        )
-                                    } else {
-                                        // Legacy cardio
-                                        WorkoutExerciseEntry(
-                                            exerciseId = exercise.id,
-                                            exerciseName = exercise.displayName(),
-                                            exerciseType = exercise.type,
-                                            targetSets = 1,
-                                            targetReps = null,
-                                            targetDistanceM = 2000,
-                                            targetDurationSec = 600
-                                        )
-                                    }
-                                    exerciseEntries.add(defaults)
-                                    showExercisePicker = false
-                                }
-                            )
-                        }
-                    }
-                }
+        ExercisePickerDialog(
+            title = stringResource(R.string.edit_workout_pick_title),
+            excludeIds = exerciseEntries.map { it.exerciseId }.toSet(),
+            onPick = { exercise ->
+                exerciseEntries.add(defaultEntryFor(exercise))
+                showExercisePicker = false
             },
-            confirmButton = {
-                TextButton(onClick = { showExercisePicker = false }) { Text("Cancel") }
-            }
+            onDismiss = { showExercisePicker = false }
         )
+    }
+}
+
+/** What a newly picked exercise starts with in a plan. */
+private fun defaultEntryFor(exercise: Exercise): WorkoutExerciseEntry {
+    val entry = WorkoutExerciseEntry(
+        exerciseId = exercise.id,
+        exerciseName = exercise.displayName(),
+        exerciseType = exercise.type
+    )
+    return when {
+        exercise.type == ExerciseType.WEIGHT -> entry.copy(targetSets = 3, targetReps = 8, targetWeightKg = 20.0)
+        exercise.type == ExerciseType.TIMED ->
+            entry.copy(targetSets = 3, targetReps = null, targetDurationSec = DEFAULT_HOLD_SECONDS)
+        // New-style cardio: sets only, fixed dimension on exercise
+        exercise.cardioFixedDimension != null ->
+            entry.copy(cardioFixedDimension = exercise.cardioFixedDimension, targetSets = 1, targetReps = null)
+        // Legacy cardio
+        else -> entry.copy(targetSets = 1, targetReps = null, targetDistanceM = 2000, targetDurationSec = 600)
     }
 }
 
 @Composable
 private fun ExerciseEntryCard(
     entry: WorkoutExerciseEntry,
+    defaultRestSeconds: Int,
     onUpdate: (WorkoutExerciseEntry) -> Unit,
-    onRemove: () -> Unit
+    onRemove: () -> Unit,
+    /** Null when it's already first. */
+    onMoveUp: (() -> Unit)?,
+    /** Null when it's already last. */
+    onMoveDown: (() -> Unit)?
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(entry.exerciseName, style = MaterialTheme.typography.titleSmall)
-                IconButton(onClick = onRemove, modifier = Modifier.size(24.dp)) {
-                    Icon(
-                        Icons.Default.Delete,
-                        contentDescription = "Remove",
-                        modifier = Modifier.size(18.dp)
-                    )
+                Text(
+                    entry.exerciseName,
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = { onMoveUp?.invoke() }, enabled = onMoveUp != null) {
+                    Icon(Icons.Default.ArrowUpward, contentDescription = stringResource(R.string.edit_workout_move_up))
+                }
+                IconButton(onClick = { onMoveDown?.invoke() }, enabled = onMoveDown != null) {
+                    Icon(Icons.Default.ArrowDownward, contentDescription = stringResource(R.string.edit_workout_move_down))
+                }
+                IconButton(onClick = onRemove) {
+                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.edit_workout_remove))
                 }
             }
             Spacer(modifier = Modifier.height(8.dp))
@@ -288,7 +306,7 @@ private fun ExerciseEntryCard(
                         onValueChange = {
                             onUpdate(entry.copy(targetSets = it.toIntOrNull() ?: entry.targetSets))
                         },
-                        label = { Text("Sets") },
+                        label = { Text(stringResource(R.string.field_sets)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f),
                         singleLine = true
@@ -296,7 +314,7 @@ private fun ExerciseEntryCard(
                     OutlinedTextField(
                         value = entry.targetReps?.toString() ?: "",
                         onValueChange = { onUpdate(entry.copy(targetReps = it.toIntOrNull())) },
-                        label = { Text("Reps") },
+                        label = { Text(stringResource(R.string.field_reps)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f),
                         singleLine = true
@@ -306,8 +324,31 @@ private fun ExerciseEntryCard(
                             if (it == it.toLong().toDouble()) it.toLong().toString() else it.toString()
                         } ?: "",
                         onValueChange = { onUpdate(entry.copy(targetWeightKg = it.toDoubleOrNull())) },
-                        label = { Text("kg") },
+                        label = { Text(stringResource(R.string.field_kg)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.weight(1f),
+                        singleLine = true
+                    )
+                }
+            } else if (entry.exerciseType == ExerciseType.TIMED) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = entry.targetSets.toString(),
+                        onValueChange = {
+                            onUpdate(entry.copy(targetSets = it.toIntOrNull() ?: entry.targetSets))
+                        },
+                        label = { Text(stringResource(R.string.field_sets)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.weight(1f),
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = entry.targetDurationSec?.toString() ?: "",
+                        onValueChange = {
+                            onUpdate(entry.copy(targetDurationSec = it.toIntOrNull()?.takeIf { s -> s > 0 }))
+                        },
+                        label = { Text(stringResource(R.string.field_hold_seconds)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f),
                         singleLine = true
                     )
@@ -319,7 +360,7 @@ private fun ExerciseEntryCard(
                     onValueChange = {
                         onUpdate(entry.copy(targetSets = it.toIntOrNull() ?: entry.targetSets))
                     },
-                    label = { Text("Sets") },
+                    label = { Text(stringResource(R.string.field_sets)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
@@ -332,7 +373,7 @@ private fun ExerciseEntryCard(
                         onValueChange = {
                             onUpdate(entry.copy(targetDistanceM = it.toIntOrNull()))
                         },
-                        label = { Text("Meters") },
+                        label = { Text(stringResource(R.string.field_meters)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f),
                         singleLine = true
@@ -342,13 +383,25 @@ private fun ExerciseEntryCard(
                         onValueChange = {
                             onUpdate(entry.copy(targetDurationSec = it.toIntOrNull()))
                         },
-                        label = { Text("Seconds") },
+                        label = { Text(stringResource(R.string.field_seconds)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f),
                         singleLine = true
                     )
                 }
             }
+
+            // Rest after each set of this exercise; empty means the Settings default.
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedTextField(
+                value = entry.restSeconds?.toString() ?: "",
+                onValueChange = { onUpdate(entry.copy(restSeconds = parseExerciseRest(it))) },
+                label = { Text(stringResource(R.string.field_rest_seconds)) },
+                placeholder = { Text(stringResource(R.string.field_rest_default, formatMMSS(defaultRestSeconds))) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
         }
     }
 }

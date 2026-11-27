@@ -1,1 +1,0 @@
-Simple offline workout tracker. No accounts, no cloud, no tracking

@@ -20,8 +20,10 @@ fun suggestWeight(
 
     val hasAnyFailed = completedSets.any { it.status == SetStatus.FAILED }
     val hasAnyPartial = completedSets.any { it.status == SetStatus.PARTIAL }
-    val hasAnyHard = completedSets.any { it.status == SetStatus.HARD }
-    val hardCount = completedSets.count { it.status == SetStatus.HARD }
+    // A set counts as hard when marked 吃力 or rated RPE 9 or more (one rep or none left).
+    val isHard = { s: ExerciseSet -> s.status == SetStatus.HARD || (s.rpe ?: 0.0) >= 9.0 }
+    val hasAnyHard = completedSets.any(isHard)
+    val hardCount = completedSets.count(isHard)
 
     val multiplier = if (isStale) {
         when {

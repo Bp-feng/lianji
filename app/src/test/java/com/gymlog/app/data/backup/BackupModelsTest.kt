@@ -17,17 +17,18 @@ import java.time.LocalDate
 /** Every field type populated, including nulls and non-ASCII names. Shared with BackupCodecTest. */
 fun sampleBackupData() = BackupData(
     exercises = listOf(
-        Exercise(id = 1, name = "Farmer's walk", type = ExerciseType.WEIGHT, weightIncrementKg = 5.0),
+        Exercise(id = 1, name = "Farmer's walk", type = ExerciseType.WEIGHT, weightIncrementKg = 5.0, libraryId = "farmers-walk"),
         Exercise(
             id = 2, name = "Rower \"Zercher\" Élévation 🏋️", type = ExerciseType.CARDIO,
             cardioFixedDimension = CardioFixedDimension.DISTANCE, fixedValue = 2000, level = 7,
             distanceDisplayKm = true,
         ),
         Exercise(id = 3, name = "Plank", type = ExerciseType.CARDIO, cardioFixedDimension = CardioFixedDimension.TIME, fixedValue = 60),
+        Exercise(id = 4, name = "平板支撑", type = ExerciseType.TIMED, libraryId = "plank"),
     ),
     workouts = listOf(Workout(id = 10, name = "Push")),
     workoutExercises = listOf(
-        WorkoutExercise(id = 20, workoutId = 10, exerciseId = 1, targetSets = 5, targetReps = 8, targetWeightKg = 42.5, sortOrder = 0),
+        WorkoutExercise(id = 20, workoutId = 10, exerciseId = 1, targetSets = 5, targetReps = 8, targetWeightKg = 42.5, sortOrder = 0, restSeconds = 180),
         WorkoutExercise(id = 21, workoutId = 10, exerciseId = 2, targetSets = 1, targetDistanceM = 2000, targetDurationSec = 480, sortOrder = 1),
     ),
     sessions = listOf(

@@ -8,6 +8,14 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.gymlog.app.data.backup.BackupDao
+import com.gymlog.app.data.sync.SyncDao
+import com.gymlog.app.data.sync.SyncId
+import com.gymlog.app.data.sync.SyncSchema
+import com.gymlog.app.data.sync.SyncState
+import com.gymlog.app.data.sync.SyncTombstone
+
+/** Bump together with a new entry in [GymLogDatabase.ALL_MIGRATIONS]. */
+const val DATABASE_VERSION = 12
 
 @Database(
     entities = [
@@ -15,10 +23,13 @@ import com.gymlog.app.data.backup.BackupDao
         Workout::class,
         WorkoutExercise::class,
         WorkoutSession::class,
-        ExerciseSet::class
+        ExerciseSet::class,
+        SyncId::class,
+        SyncTombstone::class,
+        SyncState::class
     ],
-    version = 7,
-    exportSchema = false
+    version = DATABASE_VERSION,
+    exportSchema = true
 )
 @TypeConverters(Converters::class)
 abstract class GymLogDatabase : RoomDatabase() {
@@ -26,6 +37,7 @@ abstract class GymLogDatabase : RoomDatabase() {
     abstract fun workoutDao(): WorkoutDao
     abstract fun workoutSessionDao(): WorkoutSessionDao
     abstract fun backupDao(): BackupDao
+    abstract fun syncDao(): SyncDao
 
     companion object {
         @Volatile
@@ -52,6 +64,47 @@ abstract class GymLogDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE workout_exercises ADD COLUMN restSeconds INTEGER")
+            }
+        }
+
+        private val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE exercises ADD COLUMN libraryId TEXT")
+            }
+        }
+
+        // Cardio details per set, and cardio targets in plans.
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE exercise_sets ADD COLUMN speedKmh REAL")
+                db.execSQL("ALTER TABLE exercise_sets ADD COLUMN inclinePct REAL")
+                db.execSQL("ALTER TABLE exercise_sets ADD COLUMN avgHr INTEGER")
+                db.execSQL("ALTER TABLE exercise_sets ADD COLUMN kcal INTEGER")
+                db.execSQL("ALTER TABLE workout_exercises ADD COLUMN targetSpeedKmh REAL")
+                db.execSQL("ALTER TABLE workout_exercises ADD COLUMN targetInclinePct REAL")
+            }
+        }
+
+        // Cloud sync: ids and change tracking beside the existing tables (see SyncSchema).
+        private val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                SyncSchema.migration10to11.forEach(db::execSQL)
+            }
+        }
+
+        // Per-set RPE and a session's notes and RPE, all shared with 练迹.
+        private val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE exercise_sets ADD COLUMN rpe REAL")
+                db.execSQL("ALTER TABLE workout_sessions ADD COLUMN notes TEXT")
+                db.execSQL("ALTER TABLE workout_sessions ADD COLUMN rpe REAL")
+                SyncSchema.refetchSessionsAndSets.forEach(db::execSQL)
+            }
+        }
+
         private val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 // Rename tables
@@ -72,13 +125,25 @@ abstract class GymLogDatabase : RoomDatabase() {
             }
         }
 
+        // Every version bump needs its own Migration here. There is deliberately no
+        // fallbackToDestructiveMigration: a missing migration must crash (and be fixed in an
+        // update) rather than silently wipe the user's whole training history.
+        internal val ALL_MIGRATIONS = arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
+
         fun getDatabase(context: Context): GymLogDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     GymLogDatabase::class.java,
                     "gymlog_database"
-                ).addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).fallbackToDestructiveMigration(dropAllTables = true).build()
+                ).addMigrations(*ALL_MIGRATIONS)
+                    // Room doesn't create triggers: make sure the change-tracking ones exist (fresh installs too).
+                    .addCallback(object : Callback() {
+                        override fun onOpen(db: SupportSQLiteDatabase) {
+                            SyncSchema.onOpen.forEach(db::execSQL)
+                        }
+                    })
+                    .build()
                 INSTANCE = instance
                 instance
             }

@@ -139,4 +139,48 @@ class ActiveWorkoutStateTest {
         assertEquals("Squat", exercises[0].name)
         assertEquals("Rowing", exercises[1].name)
     }
+
+    private val press = Exercise(id = 3L, name = "Leg press", type = ExerciseType.WEIGHT)
+
+    @Test
+    fun `swapping an exercise with nothing done takes its place`() {
+        val pressSets = listOf(weightSet(1L, 3L, 1, 100.0, 10), weightSet(2L, 3L, 2, 100.0, 10))
+
+        state.replacePending(squat.id, press, pressSets)
+
+        assertEquals(listOf("Leg press", "Rowing"), state.exercises.map { it.name })
+        assertEquals(pressSets, state.getExerciseSets(press.id)!!.toList())
+        assertEquals(null, state.getExerciseSets(squat.id))
+    }
+
+    @Test
+    fun `swapping keeps the finished sets and goes right after them`() {
+        val done = state.getExerciseSets(squat.id)!![0].copy(status = SetStatus.EASY)
+        state.updateSet(squat.id, 0, done)
+
+        state.replacePending(squat.id, press, listOf(weightSet(2L, 3L, 1, 100.0, 10)))
+
+        assertEquals(listOf("Squat", "Leg press", "Rowing"), state.exercises.map { it.name })
+        assertEquals(listOf(done), state.getExerciseSets(squat.id)!!.toList())
+        assertEquals(1, state.getExerciseSets(press.id)!!.size)
+    }
+
+    @Test
+    fun `removing an exercise with nothing done takes it out of the workout`() {
+        state.removePending(squat.id)
+
+        assertEquals(listOf("Rowing"), state.exercises.map { it.name })
+        assertEquals(null, state.getExerciseSets(squat.id))
+    }
+
+    @Test
+    fun `removing keeps an exercise with finished sets, without the rest`() {
+        val done = state.getExerciseSets(squat.id)!![0].copy(status = SetStatus.HARD)
+        state.updateSet(squat.id, 0, done)
+
+        state.removePending(squat.id)
+
+        assertEquals(listOf("Squat", "Rowing"), state.exercises.map { it.name })
+        assertEquals(listOf(done), state.getExerciseSets(squat.id)!!.toList())
+    }
 }

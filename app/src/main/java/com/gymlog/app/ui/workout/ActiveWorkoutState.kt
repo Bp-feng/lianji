@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseSet
+import com.gymlog.app.data.SetStatus
 
 class ActiveWorkoutState {
     private val exerciseList = mutableStateListOf<Exercise>()
@@ -54,5 +55,38 @@ class ActiveWorkoutState {
             sets.add(set)
             version++
         }
+    }
+
+    /**
+     * Swaps what's left to do of [oldExerciseId] for [newSets] of [exercise], in the same place:
+     * right after the old exercise if it has finished sets to keep, otherwise instead of it.
+     */
+    fun replacePending(oldExerciseId: Long, exercise: Exercise, newSets: List<ExerciseSet>) {
+        val position = exerciseList.indexOfFirst { it.id == oldExerciseId }
+        if (position < 0) return
+        val stateList = mutableStateListOf<ExerciseSet>()
+        stateList.addAll(newSets)
+        setsByExercise[exercise.id] = stateList
+
+        val oldSets = setsByExercise.getValue(oldExerciseId)
+        oldSets.removeAll { it.status == SetStatus.PENDING }
+        if (oldSets.isEmpty()) {
+            exerciseList[position] = exercise
+            setsByExercise.remove(oldExerciseId)
+        } else {
+            exerciseList.add(position + 1, exercise)
+        }
+        version++
+    }
+
+    /** Drops what's left to do of an exercise. With nothing finished either, it leaves the workout. */
+    fun removePending(exerciseId: Long) {
+        val sets = setsByExercise[exerciseId] ?: return
+        sets.removeAll { it.status == SetStatus.PENDING }
+        if (sets.isEmpty()) {
+            exerciseList.removeAll { it.id == exerciseId }
+            setsByExercise.remove(exerciseId)
+        }
+        version++
     }
 }

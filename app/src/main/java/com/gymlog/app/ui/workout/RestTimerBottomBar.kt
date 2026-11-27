@@ -19,20 +19,21 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.gymlog.app.R
+import com.gymlog.app.ui.common.formatMMSS
 
 @Composable
 fun RestTimerBottomBar(
     remainingSeconds: Int,
     totalSeconds: Int,
+    extendSeconds: Int,
     onExtend: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val minutes = remainingSeconds / 60
-    val seconds = remainingSeconds % 60
-    val timeText = "%d:%02d".format(minutes, seconds)
     val progress = if (totalSeconds > 0) remainingSeconds.toFloat() / totalSeconds else 0f
 
     Surface(
@@ -57,18 +58,18 @@ fun RestTimerBottomBar(
             ) {
                 if (remainingSeconds > 0) {
                     Text(
-                        text = timeText,
+                        text = formatMMSS(remainingSeconds),
                         style = MaterialTheme.typography.displayMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Spacer(modifier = Modifier.width(16.dp))
                     TextButton(onClick = onExtend) {
-                        Text("+1:30")
+                        Text("+${formatMMSS(extendSeconds)}")
                     }
                 } else {
                     Text(
-                        text = "Rest Complete",
+                        text = stringResource(R.string.timer_complete),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -78,7 +79,7 @@ fun RestTimerBottomBar(
                 IconButton(onClick = onDismiss) {
                     Icon(
                         Icons.Default.Close,
-                        contentDescription = "Dismiss timer",
+                        contentDescription = stringResource(R.string.timer_dismiss),
                         tint = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }

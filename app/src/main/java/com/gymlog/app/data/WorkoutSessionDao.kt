@@ -75,6 +75,16 @@ interface WorkoutSessionDao {
     """)
     suspend fun getLastSessionForExercise(exerciseId: Long): WorkoutSession?
 
+    /** Like [getLastSessionForExercise], ignoring the workout in progress, which may already have done sets. */
+    @Query("""
+        SELECT ws.* FROM workout_sessions ws
+        INNER JOIN exercise_sets es ON es.sessionId = ws.id
+        WHERE es.exerciseId = :exerciseId AND es.status != 'PENDING' AND ws.id != :currentSessionId
+        ORDER BY ws.date DESC, ws.id DESC
+        LIMIT 1
+    """)
+    suspend fun getPreviousSessionForExercise(exerciseId: Long, currentSessionId: Long): WorkoutSession?
+
     @Query("""
         SELECT MAX(es.weightKg) as maxWeight, ws.date
         FROM exercise_sets es
@@ -114,4 +124,15 @@ interface WorkoutSessionDao {
         ORDER BY ws.date ASC
     """)
     suspend fun getDistanceProgressForExercise(exerciseId: Long): List<DistanceProgressEntry>
+
+    // A hold cut short (PARTIAL) still records how long it actually lasted, so it counts too.
+    @Query("""
+        SELECT MAX(es.durationSec) as maxDuration, ws.date
+        FROM exercise_sets es
+        INNER JOIN workout_sessions ws ON es.sessionId = ws.id
+        WHERE es.exerciseId = :exerciseId AND es.status IN ('EASY', 'HARD', 'PARTIAL') AND es.durationSec IS NOT NULL
+        GROUP BY ws.date
+        ORDER BY ws.date ASC
+    """)
+    suspend fun getHoldProgressForExercise(exerciseId: Long): List<HoldProgressEntry>
 }

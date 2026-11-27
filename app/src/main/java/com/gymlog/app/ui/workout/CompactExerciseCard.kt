@@ -1,6 +1,7 @@
 package com.gymlog.app.ui.workout
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -15,10 +16,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.filled.Whatshot
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,52 +42,209 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.gymlog.app.R
 import com.gymlog.app.data.CardioFixedDimension
 import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseSet
 import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.SetStatus
 import com.gymlog.app.data.displayName
+import com.gymlog.app.ui.calendar.rememberDateFormatter
+import com.gymlog.app.ui.common.HOLD_STEP_SECONDS
+import com.gymlog.app.ui.common.MIN_HOLD_SECONDS
+import com.gymlog.app.ui.common.formatKg
 import com.gymlog.app.ui.common.formatMMSS
+import com.gymlog.app.ui.common.holdText
 import com.gymlog.app.ui.common.parseMMSS
+import com.gymlog.app.ui.common.stepHold
+import com.gymlog.app.ui.common.stepWeight
+import com.gymlog.app.ui.workouts.DEFAULT_HOLD_SECONDS
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CompactExerciseCard(
     exercise: Exercise,
     sets: List<ExerciseSet>,
     onSetTapped: (Int, ExerciseSet) -> Unit,
-    onWeightChangedForAll: (Double) -> Unit,
+    onWeightChangedForRemaining: (Double) -> Unit,
     onSetUpdated: (Int, ExerciseSet) -> Unit,
-    onAddSet: () -> Unit
+    onAddSet: () -> Unit,
+    /** Opens the how-to guide; null when the exercise has none. */
+    onShowGuide: (() -> Unit)? = null,
+    /** Timed exercises: new hold time for the sets still to do. */
+    onDurationChangedForRemaining: (Int) -> Unit = {},
+    /** The exercise's previous session, if any. */
+    lastPerformance: LastPerformance? = null,
+    /** Swap what's left to do of this exercise for another one. */
+    onSwap: () -> Unit = {},
+    /** Drop what's left to do of this exercise. */
+    onRemove: () -> Unit = {},
+    /** From Settings, for cardio kcal estimates. */
+    bodyWeightKg: Double? = null
 ) {
+    val header: @Composable (String?) -> Unit = { summary ->
+        ExerciseHeader(exercise, sets, summary, lastPerformance, onShowGuide, onSwap, onRemove)
+    }
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
-            if (exercise.type == ExerciseType.WEIGHT) {
+            if (exercise.type == ExerciseType.TIMED) {
+                TimedExerciseContent(
+                    exercise = exercise,
+                    sets = sets,
+                    onSetTapped = onSetTapped,
+                    onDurationChangedForRemaining = onDurationChangedForRemaining,
+                    onAddSet = onAddSet,
+                    header = header
+                )
+            } else if (exercise.type == ExerciseType.WEIGHT) {
                 WeightExerciseContent(
                     exercise = exercise,
                     sets = sets,
                     onSetTapped = onSetTapped,
-                    onWeightChangedForAll = onWeightChangedForAll,
-                    onAddSet = onAddSet
+                    onWeightChangedForRemaining = onWeightChangedForRemaining,
+                    onAddSet = onAddSet,
+                    header = header
                 )
             } else if (exercise.cardioFixedDimension != null) {
                 NewCardioExerciseContent(
                     exercise = exercise,
                     sets = sets,
                     fixedDimension = exercise.cardioFixedDimension,
+                    weightKg = bodyWeightKg,
                     onSetUpdated = onSetUpdated,
-                    onAddSet = onAddSet
+                    onAddSet = onAddSet,
+                    header = header
                 )
             } else {
                 LegacyCardioExerciseContent(
                     exercise = exercise,
                     sets = sets,
+                    weightKg = bodyWeightKg,
                     onSetUpdated = onSetUpdated,
-                    onAddSet = onAddSet
+                    onAddSet = onAddSet,
+                    header = header
+                )
+            }
+        }
+    }
+}
+
+/** The top of every exercise card: name, optional summary, menu, and how it went last time. */
+@Composable
+private fun ExerciseHeader(
+    exercise: Exercise,
+    sets: List<ExerciseSet>,
+    summary: String?,
+    lastPerformance: LastPerformance?,
+    onShowGuide: (() -> Unit)?,
+    onSwap: () -> Unit,
+    onRemove: () -> Unit
+) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        ExerciseTitle(exercise, onShowGuide, Modifier.weight(1f))
+        if (summary != null) {
+            Text(
+                summary,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        // Finished sets are the record of what was done, so only what's still to do can change.
+        if (sets.any { it.status == SetStatus.PENDING }) {
+            ExerciseMenu(hasFinishedSets = sets.any { it.status != SetStatus.PENDING }, onSwap, onRemove)
+        }
+    }
+    if (lastPerformance != null) {
+        LastPerformanceLine(exercise, lastPerformance)
+    }
+}
+
+@Composable
+private fun ExerciseMenu(hasFinishedSets: Boolean, onSwap: () -> Unit, onRemove: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.size(32.dp)) {
+            Icon(
+                Icons.Default.MoreVert,
+                contentDescription = stringResource(R.string.card_menu),
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.card_swap)) },
+                onClick = {
+                    open = false
+                    onSwap()
+                }
+            )
+            DropdownMenuItem(
+                text = {
+                    Text(stringResource(if (hasFinishedSets) R.string.card_remove_rest else R.string.card_remove))
+                },
+                onClick = {
+                    open = false
+                    onRemove()
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun LastPerformanceLine(exercise: Exercise, last: LastPerformance) {
+    val runs = lastPerformanceRuns(last.sets)
+    if (runs.isEmpty()) return
+    val date = last.date.format(rememberDateFormatter(R.string.pattern_short_date))
+    val parts = runs.map { setRunText(exercise, it) }
+    Text(
+        stringResource(R.string.last_time, date, parts.joinToString(stringResource(R.string.last_separator))),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+/** e.g. "60 kg × 8 × 3组", "45秒 × 3组", "25:30". */
+@Composable
+private fun setRunText(exercise: Exercise, run: SetRun): String {
+    val distance = run.distanceM?.let { stringResource(R.string.distance_m, it.toString()) } ?: "-"
+    val what = when {
+        exercise.type == ExerciseType.TIMED -> holdText(run.durationSec)
+        exercise.type == ExerciseType.WEIGHT -> {
+            val reps = run.reps ?: 0
+            // No weight: a bodyweight exercise, where the reps are what counts.
+            if ((run.weightKg ?: 0.0) > 0.0) {
+                "${stringResource(R.string.weight_kg, formatKg(run.weightKg ?: 0.0))} × $reps"
+            } else {
+                stringResource(R.string.last_reps_only, reps)
+            }
+        }
+        exercise.cardioFixedDimension == CardioFixedDimension.DISTANCE -> formatMMSS(run.durationSec)
+        exercise.cardioFixedDimension == CardioFixedDimension.TIME -> distance
+        else -> "$distance · ${formatMMSS(run.durationSec)}"
+    }
+    return if (run.count > 1) "$what × ${stringResource(R.string.last_set_count, run.count)}" else what
+}
+
+@Composable
+private fun ExerciseTitle(exercise: Exercise, onShowGuide: (() -> Unit)?, modifier: Modifier = Modifier) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            exercise.displayName(),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.weight(1f, fill = false)
+        )
+        if (onShowGuide != null) {
+            IconButton(onClick = onShowGuide, modifier = Modifier.size(32.dp)) {
+                Icon(
+                    Icons.Outlined.Info,
+                    contentDescription = stringResource(R.string.guide_title),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
@@ -95,65 +257,60 @@ private fun WeightExerciseContent(
     exercise: Exercise,
     sets: List<ExerciseSet>,
     onSetTapped: (Int, ExerciseSet) -> Unit,
-    onWeightChangedForAll: (Double) -> Unit,
-    onAddSet: () -> Unit
+    onWeightChangedForRemaining: (Double) -> Unit,
+    onAddSet: () -> Unit,
+    header: @Composable (summary: String?) -> Unit
 ) {
-    val currentWeight = sets.firstOrNull()?.weightKg ?: 0.0
-    val targetReps = sets.firstOrNull()?.repsCompleted ?: 0
-    val displayWeight = if (currentWeight == currentWeight.toLong().toDouble()) {
-        currentWeight.toLong().toString()
-    } else {
-        currentWeight.toString()
-    }
+    // The +/- buttons move the sets still to do; show the weight of the next one.
+    val hasPending = sets.any { it.status == SetStatus.PENDING }
+    val reference = sets.firstOrNull { it.status == SetStatus.PENDING } ?: sets.lastOrNull()
+    val currentWeight = reference?.weightKg ?: 0.0
+    val targetReps = reference?.repsCompleted ?: 0
+    // Once sets differ (pyramid, drop set), label every circle with its own weight.
+    val weightsDiffer = sets.map { it.weightKg ?: 0.0 }.distinct().size > 1
 
     // Row 1: exercise name + summary
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            exercise.displayName(),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            "${sets.size}x$targetReps ${displayWeight}kg",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
+    header("${sets.size}×$targetReps · ${stringResource(R.string.weight_kg, formatKg(currentWeight))}")
 
     Spacer(modifier = Modifier.height(4.dp))
 
-    // Row 2: weight adjustment
+    // Row 2: weight adjustment for the remaining sets
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.End,
         modifier = Modifier.fillMaxWidth()
     ) {
+        Text(
+            stringResource(R.string.card_remaining_sets),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         IconButton(
-            onClick = {
-                val newWeight = (currentWeight - exercise.weightIncrementKg).coerceAtLeast(0.0)
-                onWeightChangedForAll(newWeight)
-            },
+            onClick = { onWeightChangedForRemaining(stepWeight(currentWeight, -exercise.weightIncrementKg)) },
+            enabled = hasPending && currentWeight > 0.0,
             modifier = Modifier.size(36.dp)
         ) {
-            Icon(Icons.Default.Remove, contentDescription = "Decrease weight", modifier = Modifier.size(20.dp))
+            Icon(
+                Icons.Default.Remove,
+                contentDescription = stringResource(R.string.card_decrease_weight),
+                modifier = Modifier.size(20.dp)
+            )
         }
         Text(
-            "${displayWeight}kg",
+            stringResource(R.string.weight_kg, formatKg(currentWeight)),
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Bold
         )
         IconButton(
-            onClick = {
-                val newWeight = currentWeight + exercise.weightIncrementKg
-                onWeightChangedForAll(newWeight)
-            },
+            onClick = { onWeightChangedForRemaining(stepWeight(currentWeight, exercise.weightIncrementKg)) },
+            enabled = hasPending,
             modifier = Modifier.size(36.dp)
         ) {
-            Icon(Icons.Default.Add, contentDescription = "Increase weight", modifier = Modifier.size(20.dp))
+            Icon(
+                Icons.Default.Add,
+                contentDescription = stringResource(R.string.card_increase_weight),
+                modifier = Modifier.size(20.dp)
+            )
         }
     }
 
@@ -171,18 +328,122 @@ private fun WeightExerciseContent(
             modifier = Modifier.weight(1f)
         ) {
             sets.forEachIndexed { index, set ->
-                SetCircleIndicator(
-                    setNumber = index + 1,
-                    status = set.status,
-                    repsCompleted = set.repsCompleted,
-                    onClick = { onSetTapped(index, set) }
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    SetCircleIndicator(
+                        setNumber = index + 1,
+                        status = set.status,
+                        repsCompleted = set.repsCompleted,
+                        onClick = { onSetTapped(index, set) }
+                    )
+                    if (weightsDiffer) {
+                        Text(
+                            formatKg(set.weightKg ?: 0.0),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
         }
         TextButton(onClick = onAddSet) {
             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(4.dp))
-            Text("Add Set")
+            Text(stringResource(R.string.card_add_set))
+        }
+    }
+}
+
+/** Like the weight card, but each set is a hold of some seconds instead of reps at a weight. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TimedExerciseContent(
+    exercise: Exercise,
+    sets: List<ExerciseSet>,
+    onSetTapped: (Int, ExerciseSet) -> Unit,
+    onDurationChangedForRemaining: (Int) -> Unit,
+    onAddSet: () -> Unit,
+    header: @Composable (summary: String?) -> Unit
+) {
+    val hasPending = sets.any { it.status == SetStatus.PENDING }
+    val reference = sets.firstOrNull { it.status == SetStatus.PENDING } ?: sets.lastOrNull()
+    val currentSeconds = reference?.durationSec ?: DEFAULT_HOLD_SECONDS
+    val durationsDiffer = sets.map { it.durationSec }.distinct().size > 1
+
+    header("${sets.size}×${holdText(currentSeconds)}")
+
+    Spacer(modifier = Modifier.height(4.dp))
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.End,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            stringResource(R.string.card_remaining_sets),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        IconButton(
+            onClick = { onDurationChangedForRemaining(stepHold(currentSeconds, -HOLD_STEP_SECONDS)) },
+            enabled = hasPending && currentSeconds > MIN_HOLD_SECONDS,
+            modifier = Modifier.size(36.dp)
+        ) {
+            Icon(
+                Icons.Default.Remove,
+                contentDescription = stringResource(R.string.card_decrease_duration),
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        Text(holdText(currentSeconds), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+        IconButton(
+            onClick = { onDurationChangedForRemaining(stepHold(currentSeconds, HOLD_STEP_SECONDS)) },
+            enabled = hasPending,
+            modifier = Modifier.size(36.dp)
+        ) {
+            Icon(
+                Icons.Default.Add,
+                contentDescription = stringResource(R.string.card_increase_duration),
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.weight(1f)
+        ) {
+            sets.forEachIndexed { index, set ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    // A finished set shows the seconds it was held, as a weight set shows its reps.
+                    SetCircleIndicator(
+                        setNumber = index + 1,
+                        status = set.status,
+                        repsCompleted = set.durationSec,
+                        onClick = { onSetTapped(index, set) }
+                    )
+                    // Finished circles already show their seconds.
+                    if (durationsDiffer && set.status == SetStatus.PENDING) {
+                        Text(
+                            holdText(set.durationSec),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+        TextButton(onClick = onAddSet) {
+            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(stringResource(R.string.card_add_set))
         }
     }
 }
@@ -192,14 +453,12 @@ private fun NewCardioExerciseContent(
     exercise: Exercise,
     sets: List<ExerciseSet>,
     fixedDimension: CardioFixedDimension,
+    weightKg: Double?,
     onSetUpdated: (Int, ExerciseSet) -> Unit,
-    onAddSet: () -> Unit
+    onAddSet: () -> Unit,
+    header: @Composable (summary: String?) -> Unit
 ) {
-    Text(
-        exercise.displayName(),
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold
-    )
+    header(cardioSummary(exercise, sets, weightKg))
     Spacer(modifier = Modifier.height(8.dp))
 
     sets.forEachIndexed { index, set ->
@@ -209,6 +468,7 @@ private fun NewCardioExerciseContent(
             fixedDimension = fixedDimension,
             onUpdate = { updated -> onSetUpdated(index, updated) }
         )
+        CardioExtrasLine(exercise, set, weightKg) { updated -> onSetUpdated(index, updated) }
         if (index < sets.size - 1) {
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
         }
@@ -217,7 +477,7 @@ private fun NewCardioExerciseContent(
     TextButton(onClick = onAddSet) {
         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
         Spacer(modifier = Modifier.width(4.dp))
-        Text("Add Set")
+        Text(stringResource(R.string.card_add_set))
     }
 }
 
@@ -225,14 +485,12 @@ private fun NewCardioExerciseContent(
 private fun LegacyCardioExerciseContent(
     exercise: Exercise,
     sets: List<ExerciseSet>,
+    weightKg: Double?,
     onSetUpdated: (Int, ExerciseSet) -> Unit,
-    onAddSet: () -> Unit
+    onAddSet: () -> Unit,
+    header: @Composable (summary: String?) -> Unit
 ) {
-    Text(
-        exercise.displayName(),
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold
-    )
+    header(cardioSummary(exercise, sets, weightKg))
     Spacer(modifier = Modifier.height(8.dp))
 
     sets.forEachIndexed { index, set ->
@@ -241,6 +499,7 @@ private fun LegacyCardioExerciseContent(
             setIndex = index + 1,
             onUpdate = { updated -> onSetUpdated(index, updated) }
         )
+        CardioExtrasLine(exercise, set, weightKg) { updated -> onSetUpdated(index, updated) }
         if (index < sets.size - 1) {
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
         }
@@ -249,7 +508,7 @@ private fun LegacyCardioExerciseContent(
     TextButton(onClick = onAddSet) {
         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
         Spacer(modifier = Modifier.width(4.dp))
-        Text("Add Set")
+        Text(stringResource(R.string.card_add_set))
     }
 }
 
@@ -293,7 +552,7 @@ private fun NewCardioSetRow(
                             onUpdate(set.copy(durationSec = parsed))
                         }
                     },
-                    label = { Text("MM:SS") },
+                    label = { Text(stringResource(R.string.unit_mmss)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f)
                 )
@@ -308,7 +567,7 @@ private fun NewCardioSetRow(
                             onUpdate(set.copy(distanceM = parsed))
                         }
                     },
-                    label = { Text("m") },
+                    label = { Text(stringResource(R.string.unit_m)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.weight(1f)
@@ -334,14 +593,14 @@ private fun LegacyCardioSetRow(
         modifier = Modifier.fillMaxWidth()
     ) {
         Text(
-            "Set $setIndex",
+            stringResource(R.string.card_set_n, setIndex),
             style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.width(40.dp)
+            modifier = Modifier.width(48.dp)
         )
         OutlinedTextField(
             value = set.distanceM?.toString() ?: "",
             onValueChange = { onUpdate(set.copy(distanceM = it.toIntOrNull())) },
-            label = { Text("m") },
+            label = { Text(stringResource(R.string.unit_m)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.weight(1f),
             singleLine = true
@@ -349,7 +608,7 @@ private fun LegacyCardioSetRow(
         OutlinedTextField(
             value = set.durationSec?.toString() ?: "",
             onValueChange = { onUpdate(set.copy(durationSec = it.toIntOrNull())) },
-            label = { Text("sec") },
+            label = { Text(stringResource(R.string.unit_sec)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.weight(1f),
             singleLine = true
@@ -368,7 +627,7 @@ private fun CardioStatusButtons(status: SetStatus, onStatusChange: (SetStatus) -
             selected = status == SetStatus.EASY,
             onClick = { onStatusChange(SetStatus.EASY) },
             icon = Icons.Default.ThumbUp,
-            label = "Easy",
+            label = stringResource(R.string.status_easy),
             selectedColor = MaterialTheme.colorScheme.primary,
             selectedContentColor = MaterialTheme.colorScheme.onPrimary
         )
@@ -376,7 +635,7 @@ private fun CardioStatusButtons(status: SetStatus, onStatusChange: (SetStatus) -
             selected = status == SetStatus.HARD,
             onClick = { onStatusChange(SetStatus.HARD) },
             icon = Icons.Default.Whatshot,
-            label = "Hard",
+            label = stringResource(R.string.status_hard),
             selectedColor = MaterialTheme.colorScheme.tertiary,
             selectedContentColor = MaterialTheme.colorScheme.onTertiary
         )
@@ -384,7 +643,7 @@ private fun CardioStatusButtons(status: SetStatus, onStatusChange: (SetStatus) -
             selected = status == SetStatus.FAILED,
             onClick = { onStatusChange(SetStatus.FAILED) },
             icon = Icons.Default.Close,
-            label = "Fail",
+            label = stringResource(R.string.status_fail),
             selectedColor = MaterialTheme.colorScheme.error,
             selectedContentColor = MaterialTheme.colorScheme.onError
         )
