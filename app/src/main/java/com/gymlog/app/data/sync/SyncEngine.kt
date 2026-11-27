@@ -3,12 +3,16 @@ package com.gymlog.app.data.sync
 import androidx.room.withTransaction
 import com.gymlog.app.data.GymLogDatabase
 import com.gymlog.app.data.SessionStatus
+import com.gymlog.app.data.lianji.BodyLog
 import kotlinx.serialization.json.JsonObject
-import java.time.LocalDate
 import java.time.OffsetDateTime
 
 /** Bump when sessions or sets start keeping more of the server's columns (12: notes and RPE). */
 const val COLUMNS_VERSION = 12
+
+/** The server tables whose rows carry no id: one row per (user, day), and one per user. */
+const val BODY_LOGS = "body_logs"
+const val PROFILES = "profiles"
 
 class NotSignedIn : Exception("not signed in")
 
@@ -19,12 +23,14 @@ data class SyncReport(val pulled: Int, val pushed: Int, val rejected: Int)
  * Pulling first lets last-writer-wins settle conflicts before anything is sent; the server
  * also refuses a write older than what it has (supabase/migrations). Blocking network calls:
  * run on Dispatchers.IO, one sync at a time ([SyncManager]).
+ *
+ * Most tables sync through `sync_ids` ([SyncTable]). 练迹's body log and the profile have no row
+ * id on the server, so their rows keep their own state and sync separately, by the same rules.
  */
 class SyncEngine(
     private val db: GymLogDatabase,
     private val api: SupabaseApi,
     private val store: SyncStore,
-    private val bodyWeight: BodyWeightStore? = null,
 ) {
     private val dao = db.syncDao()
     private var pulled = 0
@@ -33,7 +39,7 @@ class SyncEngine(
         val session = store.session ?: throw NotSignedIn()
         if (store.syncedUserId != session.userId) {
             // Another account's cursors and upload marks mean nothing here: start over.
-            dao.markAllForUpload()
+            dao.markEverythingForUpload()
             dao.clearAllTombstones()
             store.resetSyncState()
             store.syncedUserId = session.userId
@@ -44,27 +50,15 @@ class SyncEngine(
             store.clearCursor(SyncTable.SETS.server)
         }
         pulled = 0
-        for (t in SyncTable.entries) pull(t)
-        val (pushed, rejected) = push()
+        for (t in SyncTable.entries) pullRows(t.server, "id") { applyRow(t, it) }
+        pullRows(BODY_LOGS, "date", ::applyBodyLog)
+        pullProfile()
+        var (pushed, rejected) = push()
+        pushBodyLogs(session.userId).let { pushed += it.first; rejected += it.second }
+        pushProfile(session.userId).let { pushed += it.first; rejected += it.second }
         store.firstSyncDone = true
         store.columnsVersion = COLUMNS_VERSION
-        // The weight is a nicety for kcal estimates: a failure here must not fail the sync.
-        bodyWeight?.let { runCatching { syncBodyWeight(it, session.userId) } }
         return SyncReport(pulled, pushed, rejected)
-    }
-
-    private fun syncBodyWeight(local: BodyWeightStore, userId: String) {
-        val remote = authed { api.latestBodyWeight(it) }
-        val localKg = local.bodyWeightKg
-        when (bodyWeightAction(localKg, local.bodyWeightModifiedAt, local.bodyWeightSyncedAt, remote)) {
-            WeightAction.PUSH -> {
-                val at = local.bodyWeightModifiedAt
-                authed { api.putBodyWeight(userId, LocalDate.now().toString(), localKg!!, at, it) }
-                local.markBodyWeightSynced(at)
-            }
-            WeightAction.PULL -> local.applyCloudBodyWeight(remote!!.kg, remote.modifiedAt)
-            WeightAction.NOTHING -> Unit
-        }
     }
 
     // --- tokens ---
@@ -92,41 +86,46 @@ class SyncEngine(
 
     // --- pull ---
 
-    private suspend fun pull(t: SyncTable) {
-        val saved = store.cursor(t.server)
+    /**
+     * Pages through [server]'s rows changed since the saved cursor, oldest first, applying each
+     * with [applyOne] (false: its parent isn't here yet, try again next sync). [key] breaks ties
+     * between rows with the same server time.
+     */
+    private suspend fun pullRows(server: String, key: String, applyOne: suspend (JsonObject) -> Boolean) {
+        val saved = store.cursor(server)
         // Start a little before the cursor: a write that committed late can carry an earlier
         // server time. Re-applying a row is harmless.
         var since = saved?.first?.let { overlap(it) } ?: EPOCH
-        var afterId: String? = null
+        var afterKey: String? = null
         var stuck = false
         while (true) {
-            val rows = authed { api.changedSince(t.server, since, afterId, PAGE, it) }
+            val rows = authed { api.changedSince(server, since, afterKey, PAGE, it, key) }
             if (rows.isEmpty()) break
             var lastGood: Pair<String, String>? = null
             db.withTransaction {
                 dao.setApplying(true)
                 try {
                     for (row in rows) {
-                        if (!apply(t, row)) stuck = true
+                        if (!applyOne(row)) stuck = true
                         val ts = SyncRows.serverUpdatedAt(row)
-                        val id = SyncRows.uid(row)
+                        val k = SyncRows.ref(row, key)
                         // The cursor stops before the first row that couldn't be applied yet.
-                        if (!stuck && ts != null && id != null) lastGood = ts to id
+                        if (!stuck && ts != null && k != null) lastGood = ts to k
                     }
                 } finally {
                     dao.setApplying(false)
                 }
             }
-            lastGood?.let { store.setCursor(t.server, it.first, it.second) }
+            lastGood?.let { store.setCursor(server, it.first, it.second) }
             if (rows.size < PAGE) break
             val last = rows.last()
             since = SyncRows.serverUpdatedAt(last) ?: break
-            afterId = SyncRows.uid(last)
+            afterKey = SyncRows.ref(last, key)
         }
     }
 
     /** False when the row's parent isn't here yet; it is tried again next sync. */
-    private suspend fun apply(t: SyncTable, row: JsonObject): Boolean {
+    private suspend fun applyRow(t: SyncTable, row: JsonObject): Boolean {
         val uid = SyncRows.uid(row) ?: return true
         val remoteAt = SyncRows.modifiedAt(row)
         val deleted = SyncRows.deleted(row)
@@ -142,6 +141,41 @@ class SyncEngine(
             }
             PullAction.UPDATE_LOCAL -> writeLocal(t, row, local!!.localId, uid, remoteAt)
             PullAction.INSERT_LOCAL -> writeLocal(t, row, null, uid, remoteAt)
+        }
+    }
+
+    /** One day of the body log, newer wins (a deletion included). */
+    private suspend fun applyBodyLog(row: JsonObject): Boolean {
+        val remote = SyncRows.toBodyLog(row) ?: return true
+        val local = dao.bodyLog(remote.date)
+        when (pullAction(local?.dirty, local?.modifiedAt ?: 0L, remote.modifiedAt, SyncRows.deleted(row))) {
+            PullAction.NOTHING, PullAction.KEEP_LOCAL -> Unit
+            PullAction.DELETE_LOCAL -> {
+                dao.deleteBodyLog(remote.date)
+                pulled++
+            }
+            PullAction.UPDATE_LOCAL, PullAction.INSERT_LOCAL -> {
+                dao.putBodyLog(remote)
+                pulled++
+            }
+        }
+        return true
+    }
+
+    /** The one profiles row, read whole every sync (it is tiny). */
+    private suspend fun pullProfile() {
+        val row = authed { api.select(PROFILES, "select=*&limit=1", it) }.firstOrNull() ?: return
+        val local = dao.profile()
+        when (pullAction(local?.dirty, local?.modifiedAt ?: 0L, SyncRows.modifiedAt(row), SyncRows.deleted(row))) {
+            PullAction.NOTHING, PullAction.KEEP_LOCAL -> Unit
+            PullAction.DELETE_LOCAL -> {
+                dao.deleteProfile()
+                pulled++
+            }
+            PullAction.UPDATE_LOCAL, PullAction.INSERT_LOCAL -> {
+                dao.putProfile(SyncRows.toProfile(row))
+                pulled++
+            }
         }
     }
 
@@ -201,6 +235,14 @@ class SyncEngine(
                 val s = SyncRows.toSet(row, localId ?: 0, session, ex)
                 if (localId == null) dao.insertSet(s) else localId.also { dao.updateSet(s) }
             }
+            SyncTable.MEALS -> {
+                val m = SyncRows.toMeal(row, localId ?: 0) ?: return true
+                if (localId == null) dao.insertMeal(m) else localId.also { dao.updateMeal(m) }
+            }
+            SyncTable.COACH_NOTES -> {
+                val n = SyncRows.toCoachNote(row, localId ?: 0) ?: return true
+                if (localId == null) dao.insertCoachNote(n) else localId.also { dao.updateCoachNote(n) }
+            }
         }
         dao.putId(SyncId(t.local, id, uid, remoteAt, dirty = false, remote = true))
         pulled++
@@ -216,6 +258,8 @@ class SyncEngine(
             if (dao.session(localId)?.status != SessionStatus.IN_PROGRESS) dao.deleteSession(localId) else Unit
         }
         SyncTable.SETS -> dao.deleteSet(localId)
+        SyncTable.MEALS -> dao.deleteMeal(localId)
+        SyncTable.COACH_NOTES -> dao.deleteCoachNote(localId)
     }
 
     // --- push ---
@@ -230,7 +274,9 @@ class SyncEngine(
             val rows = mutableListOf<Pair<SyncId, JsonObject>>()
             for (chunk in due.chunked(CHUNK)) rows += buildRows(t, chunk)
             for (batch in rows.chunked(BATCH)) {
-                val (ok, bad) = upload(t, batch)
+                val (ok, bad) = upload(batch, { authed { token -> api.upsert(t.server, it, token) } }, { it.second }) { (s, _) ->
+                    dao.markPushed(s.tbl, s.localId, s.modifiedAt)
+                }
                 pushed += ok
                 rejected += bad
             }
@@ -245,6 +291,28 @@ class SyncEngine(
             }
         }
         return pushed to rejected
+    }
+
+    /** Changed days, deletions included (sent as the row with deleted set, as the web page does). */
+    private suspend fun pushBodyLogs(userId: String): Pair<Int, Int> {
+        var pushed = 0
+        var rejected = 0
+        for (batch in dao.dirtyBodyLogs().chunked(BATCH)) {
+            val (ok, bad) = upload(batch, { authed { token -> api.upsert(BODY_LOGS, it, token, "user_id,date") } },
+                { SyncRows.bodyLog(it, userId) }) { b: BodyLog ->
+                if (b.deleted) dao.dropPushedBodyLogDeletion(b.date, b.modifiedAt) else dao.markBodyLogPushed(b.date, b.modifiedAt)
+            }
+            pushed += ok
+            rejected += bad
+        }
+        return pushed to rejected
+    }
+
+    private suspend fun pushProfile(userId: String): Pair<Int, Int> {
+        val p = dao.profile()?.takeIf { it.dirty } ?: return 0 to 0
+        return upload(listOf(p), { authed { token -> api.upsert(PROFILES, it, token, "user_id") } }, { SyncRows.profile(it, userId) }) {
+            dao.markProfilePushed(it.modifiedAt)
+        }
     }
 
     /** Parents are pushed first; a row whose parent the server doesn't have yet waits for the next sync. */
@@ -298,25 +366,42 @@ class SyncEngine(
                     out += s to SyncRows.set(es, s.uid, sess, e, s.modifiedAt)
                 }
             }
+            SyncTable.MEALS -> dao.meals(keys).forEach { m ->
+                val s = byLocal.getValue(m.id)
+                out += s to SyncRows.meal(m, s.uid, s.modifiedAt)
+            }
+            SyncTable.COACH_NOTES -> dao.coachNotes(keys).forEach { n ->
+                val s = byLocal.getValue(n.id)
+                out += s to SyncRows.coachNote(n, s.uid, s.modifiedAt)
+            }
         }
         return out
     }
 
-    private suspend fun upload(t: SyncTable, batch: List<Pair<SyncId, JsonObject>>): Pair<Int, Int> {
+    /**
+     * Sends [items] in one request; if the server refuses the batch, one by one, so one bad row
+     * can't hold up the rest. [done] runs for each item the server took. (sent, refused)
+     */
+    private suspend fun <T> upload(
+        items: List<T>,
+        send: (List<JsonObject>) -> Unit,
+        row: (T) -> JsonObject,
+        done: suspend (T) -> Unit,
+    ): Pair<Int, Int> {
+        if (items.isEmpty()) return 0 to 0
         try {
-            authed { api.upsert(t.server, batch.map { it.second }, it) }
-            batch.forEach { (s, _) -> dao.markPushed(s.tbl, s.localId, s.modifiedAt) }
-            return batch.size to 0
+            send(items.map(row))
+            items.forEach { done(it) }
+            return items.size to 0
         } catch (e: SyncError.Server) {
             if (e.code >= 500) throw e
         }
-        // The server refused the batch: send rows one by one so one bad row can't hold up the rest.
         var ok = 0
         var bad = 0
-        for ((s, row) in batch) {
+        for (item in items) {
             try {
-                authed { api.upsert(t.server, listOf(row), it) }
-                dao.markPushed(s.tbl, s.localId, s.modifiedAt)
+                send(listOf(row(item)))
+                done(item)
                 ok++
             } catch (e: SyncError.Server) {
                 if (e.code >= 500) throw e

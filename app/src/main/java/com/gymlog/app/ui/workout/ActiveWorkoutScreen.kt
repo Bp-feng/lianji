@@ -59,6 +59,7 @@ import com.gymlog.app.data.SessionStatus
 import com.gymlog.app.data.SetStatus
 import com.gymlog.app.data.WorkoutSession
 import com.gymlog.app.data.displayName
+import com.gymlog.app.data.lianji.BodyWeights
 import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.data.library.LibraryEntry
 import com.gymlog.app.data.restSecondsFor
@@ -91,7 +92,7 @@ fun ActiveWorkoutScreen(
     val exerciseDao = db.exerciseDao()
     val scope = rememberCoroutineScope()
     val settings = remember { AppSettings(context) }
-    val bodyWeightKg = remember { settings.bodyWeightKg }
+    val bodyWeightKg = produceState<Double?>(null) { value = BodyWeights.latestKg(context) }.value
     val defaultRestSeconds = remember { settings.defaultRestSeconds }
     val keepScreenOn = remember { settings.keepScreenOn }
 

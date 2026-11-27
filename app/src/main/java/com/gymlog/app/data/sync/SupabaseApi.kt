@@ -7,7 +7,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
@@ -155,18 +154,34 @@ class SupabaseApi(
         if (r.code !in 200..299) throw SyncError.Server(r.code, r.body)
     }
 
-    /** Insert or update by id. Only the columns in [rows] are written; all rows must have the same columns. */
-    fun upsert(table: String, rows: List<JsonObject>, token: String) {
+    /**
+     * Insert or update by [onConflict] (the id; body_logs use "user_id,date", profiles "user_id").
+     * Only the columns in [rows] are written; all rows must have the same columns.
+     */
+    fun upsert(table: String, rows: List<JsonObject>, token: String, onConflict: String = "id") {
         if (rows.isEmpty()) return
-        check(request("POST", "/rest/v1/$table?on_conflict=id", JsonArray(rows).toString(), token, "resolution=merge-duplicates,return=minimal"))
+        check(
+            request(
+                "POST", "/rest/v1/$table?on_conflict=$onConflict", JsonArray(rows).toString(), token,
+                "resolution=merge-duplicates,return=minimal",
+            ),
+        )
+    }
+
+    /** A plain read, e.g. the one profiles row. Row level security returns only the user's own rows. */
+    fun select(table: String, query: String, token: String): List<JsonObject> {
+        val r = request("GET", "/rest/v1/$table?$query", token = token)
+        check(r)
+        return json.parseToJsonElement(r.body).let { it as? JsonArray ?: JsonArray(emptyList()) }.map { it.jsonObject }
     }
 
     /**
-     * Rows changed after (updatedAt, id), oldest first. Paging on the pair, not the time alone,
-     * because one upload gives a whole batch the same server time.
+     * Rows changed after (updatedAt, [key]), oldest first. Paging on the pair, not the time alone,
+     * because one upload gives a whole batch the same server time. [key] is the row's id, or the
+     * date for body_logs, which have none.
      */
-    fun changedSince(table: String, updatedAt: String, afterId: String?, limit: Int, token: String): List<JsonObject> {
-        val r = request("GET", "/rest/v1/$table?" + changedSinceQuery(updatedAt, afterId, limit), token = token)
+    fun changedSince(table: String, updatedAt: String, afterKey: String?, limit: Int, token: String, key: String = "id"): List<JsonObject> {
+        val r = request("GET", "/rest/v1/$table?" + changedSinceQuery(updatedAt, afterKey, limit, key), token = token)
         check(r)
         return json.parseToJsonElement(r.body).let { it as? JsonArray ?: JsonArray(emptyList()) }.map { it.jsonObject }
     }
@@ -181,38 +196,6 @@ class SupabaseApi(
         check(request("POST", "/rest/v1/rpc/mark_deleted", body, token, "return=minimal"))
     }
 
-    /** The weight of the latest day in 练迹's body log that has one, or null. */
-    fun latestBodyWeight(token: String): CloudWeight? {
-        val r = request(
-            "GET",
-            "/rest/v1/body_logs?select=date,weight_kg,client_modified_at&weight_kg=not.is.null&deleted=is.false&order=date.desc&limit=1",
-            token = token,
-        )
-        check(r)
-        val row = (json.parseToJsonElement(r.body) as? JsonArray)?.firstOrNull()?.jsonObject ?: return null
-        fun prim(k: String) = row[k] as? JsonPrimitive
-        val kg = prim("weight_kg")?.doubleOrNull ?: return null
-        val date = prim("date")?.contentOrNull ?: return null
-        return CloudWeight(kg, date, prim("client_modified_at")?.longOrNull ?: 0L)
-    }
-
-    /** [date]'s body log gets this weight; its other fields (body fat, waist, steps) are left as they are. */
-    fun putBodyWeight(userId: String, date: String, kg: Double, modifiedAt: Long, token: String) {
-        val row = buildJsonObject {
-            put("user_id", userId)
-            put("date", date)
-            put("weight_kg", kg)
-            put("client_modified_at", modifiedAt)
-            put("deleted", false)
-        }
-        check(
-            request(
-                "POST", "/rest/v1/body_logs?on_conflict=user_id,date", JsonArray(listOf(row)).toString(), token,
-                "resolution=merge-duplicates,return=minimal",
-            ),
-        )
-    }
-
     fun deleteMyAccount(token: String) {
         check(request("POST", "/rest/v1/rpc/delete_my_account", "{}", token, "return=minimal"))
     }
@@ -220,15 +203,15 @@ class SupabaseApi(
     companion object {
         private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 
-        fun changedSinceQuery(updatedAt: String, afterId: String?, limit: Int): String {
-            val filter = if (afterId == null) {
+        fun changedSinceQuery(updatedAt: String, afterKey: String?, limit: Int, key: String = "id"): String {
+            val filter = if (afterKey == null) {
                 "server_updated_at=gt.${enc(updatedAt)}"
             } else {
                 // Inside or=(...) a value with '.' or ':' must be double-quoted.
                 val ts = "\"$updatedAt\""
-                "or=" + enc("(server_updated_at.gt.$ts,and(server_updated_at.eq.$ts,id.gt.$afterId))")
+                "or=" + enc("(server_updated_at.gt.$ts,and(server_updated_at.eq.$ts,$key.gt.$afterKey))")
             }
-            return "select=*&$filter&order=server_updated_at.asc,id.asc&limit=$limit"
+            return "select=*&$filter&order=server_updated_at.asc,$key.asc&limit=$limit"
         }
     }
 }

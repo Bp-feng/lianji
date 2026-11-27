@@ -73,6 +73,7 @@ class SyncStore(context: Context) {
     /** Cursors and merge state start over: a different account, or its cloud data was deleted. */
     fun resetSyncState() = prefs.edit {
         SyncTable.entries.forEach { remove("cursor_${it.server}") }
+        remove("cursor_$BODY_LOGS")
         remove(K_FIRST_DONE); remove(K_LAST_SYNC); remove(K_LAST_ERROR)
     }
 

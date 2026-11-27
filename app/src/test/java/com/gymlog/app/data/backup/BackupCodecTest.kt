@@ -29,7 +29,7 @@ class BackupCodecTest {
     fun `encoded file is readable pretty JSON with a format version`() {
         val json = BackupCodec.encode(sampleBackupData(), exportedAt, "1.5")
         assertTrue(json.contains("\n"))
-        assertTrue(json.contains("\"formatVersion\": 1"))
+        assertTrue(json.contains("\"formatVersion\": 2"))
         assertTrue(json.contains("\"appVersion\": \"1.5\""))
         assertTrue(json.contains("Farmer's walk"))
     }
@@ -67,9 +67,9 @@ class BackupCodecTest {
             Case("not JSON", "hello, this is a text file", { it is BackupException.NotABackup }),
             Case("JSON array", "[1, 2, 3]", { it is BackupException.NotABackup }),
             Case("JSON object without formatVersion", "{\"name\": \"x\"}", { it is BackupException.NotABackup }),
-            Case("formatVersion zero", good.replace("\"formatVersion\": 1", "\"formatVersion\": 0"), { it is BackupException.NotABackup }),
+            Case("formatVersion zero", good.replace("\"formatVersion\": 2", "\"formatVersion\": 0"), { it is BackupException.NotABackup }),
             Case(
-                "newer formatVersion", good.replace("\"formatVersion\": 1", "\"formatVersion\": 99"),
+                "newer formatVersion", good.replace("\"formatVersion\": 2", "\"formatVersion\": 99"),
                 { it is BackupException.NewerVersion && it.version == 99 },
             ),
             Case("missing required field", "{\"formatVersion\": 1}", { it is BackupException.Corrupt }),

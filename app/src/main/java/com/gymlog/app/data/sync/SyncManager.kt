@@ -3,9 +3,10 @@ package com.gymlog.app.data.sync
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
+import android.util.Log
 import androidx.room.InvalidationTracker
-import com.gymlog.app.data.AppSettings
 import com.gymlog.app.data.GymLogDatabase
+import com.gymlog.app.data.lianji.BodyWeights
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -58,7 +59,7 @@ object SyncManager {
     @Volatile private var initialized = false
     private lateinit var db: GymLogDatabase
     private lateinit var store: SyncStore
-    private lateinit var settings: AppSettings
+    private lateinit var app: Context
     private val api = SupabaseApi()
     private var delayed: Job? = null
 
@@ -66,13 +67,15 @@ object SyncManager {
         if (initialized) return
         synchronized(this) {
             if (initialized) return
-            val app = context.applicationContext
+            app = context.applicationContext
             db = GymLogDatabase.getDatabase(app)
             store = SyncStore(app)
-            settings = AppSettings(app)
             initialized = true
             db.invalidationTracker.addObserver(object : InvalidationTracker.Observer(
-                arrayOf("exercises", "workouts", "workout_exercises", "workout_sessions", "exercise_sets"),
+                arrayOf(
+                    "exercises", "workouts", "workout_exercises", "workout_sessions", "exercise_sets",
+                    "meal_items", "coach_notes", "body_logs", "profile",
+                ),
             ) {
                 override fun onInvalidated(tables: Set<String>) {
                     scope.launch {
@@ -110,10 +113,16 @@ object SyncManager {
     private suspend fun runSync() = mutex.withLock {
         if (store.session == null) return@withLock
         _status.update { it.copy(running = true) }
-        val outcome = runCatching { SyncEngine(db, api, store, settings).sync() }
+        val outcome = runCatching {
+            // A weight typed in Settings before version 13 and never synced: into the body log first.
+            BodyWeights.moveLegacyOnce(app)
+            SyncEngine(db, api, store).sync()
+        }
         outcome.onSuccess {
             store.lastSyncAt = System.currentTimeMillis()
             store.lastError = null
+            val counts = runCatching { db.lianjiDao().counts() }.getOrDefault("?")
+            Log.i("LianjiSync", "pulled ${it.pulled}, pushed ${it.pushed}, rejected ${it.rejected}; $counts")
         }
         outcome.onFailure { store.lastError = it.message }
         refreshStatus(running = false, error = outcome.exceptionOrNull(), rejected = outcome.getOrNull()?.rejected ?: 0)
@@ -206,7 +215,7 @@ object SyncManager {
             store.session = null
             store.resetSyncState()
             store.syncedUserId = null
-            db.syncDao().markAllForUpload()
+            db.syncDao().markEverythingForUpload()
             db.syncDao().clearAllTombstones()
         }
         refreshStatus(error = null, rejected = 0)

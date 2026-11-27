@@ -72,20 +72,6 @@ class SyncRowsTest {
     }
 
     @Test
-    fun `for body weight the newer side wins and a phone edit goes up once`() {
-        val cloud = CloudWeight(80.0, "2026-11-24", modifiedAt = 1_000)
-        assertEquals(WeightAction.PUSH, bodyWeightAction(81.0, localAt = 2_000, syncedAt = 0, remote = cloud))
-        assertEquals(WeightAction.PUSH, bodyWeightAction(81.0, localAt = 2_000, syncedAt = 0, remote = null))
-        assertEquals(WeightAction.NOTHING, bodyWeightAction(81.0, localAt = 2_000, syncedAt = 2_000, remote = cloud))
-        assertEquals(WeightAction.PULL, bodyWeightAction(81.0, localAt = 500, syncedAt = 500, remote = cloud))
-        // Never typed on this phone: the log's weight comes down.
-        assertEquals(WeightAction.PULL, bodyWeightAction(null, localAt = 0, syncedAt = 0, remote = cloud))
-        assertEquals(WeightAction.NOTHING, bodyWeightAction(null, localAt = 0, syncedAt = 0, remote = null))
-        // A weight set long ago but never sent (before this version) does not override a newer log entry.
-        assertEquals(WeightAction.PULL, bodyWeightAction(75.0, localAt = 0, syncedAt = 0, remote = cloud))
-    }
-
-    @Test
     fun `a workout in progress is not sent, a finished one carries its length`() {
         val s = WorkoutSession(
             id = 1, workoutId = 2, date = LocalDate.parse("2026-11-25"), status = SessionStatus.IN_PROGRESS,

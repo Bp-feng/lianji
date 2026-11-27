@@ -45,7 +45,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.gymlog.app.R
-import com.gymlog.app.data.AppSettings
+import com.gymlog.app.data.lianji.BodyWeights
 import com.gymlog.app.ui.workout.CardioExtrasDetail
 import com.gymlog.app.data.CardioFixedDimension
 import com.gymlog.app.data.Exercise
@@ -75,7 +75,7 @@ fun WorkoutDetailScreen(
     onReopen: (Long) -> Unit = {}
 ) {
     val context = LocalContext.current
-    val bodyWeightKg = androidx.compose.runtime.remember { AppSettings(context).bodyWeightKg }
+    val bodyWeightKg = androidx.compose.runtime.produceState<Double?>(null) { value = BodyWeights.latestKg(context) }.value
     val db = remember { GymLogDatabase.getDatabase(context) }
     val sessionDao = db.workoutSessionDao()
     val exerciseDao = db.exerciseDao()

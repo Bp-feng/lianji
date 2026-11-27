@@ -9,6 +9,11 @@ import com.gymlog.app.data.SetStatus
 import com.gymlog.app.data.Workout
 import com.gymlog.app.data.WorkoutExercise
 import com.gymlog.app.data.WorkoutSession
+import com.gymlog.app.data.lianji.BodyLog
+import com.gymlog.app.data.lianji.CoachNote
+import com.gymlog.app.data.lianji.MEALS
+import com.gymlog.app.data.lianji.MealItem
+import com.gymlog.app.data.lianji.Profile
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -114,6 +119,64 @@ object SyncRows {
             put("deleted", false)
         }
 
+    // 练迹's tables (database version 13). Same limits as the web page's cloud.js.
+
+    private fun text(s: String?, max: Int) = s?.trim()?.takeIf { it.isNotEmpty() }?.take(max)
+    private fun meal(m: String?) = m?.takeIf { it in MEALS } ?: "加餐"
+
+    fun meal(m: MealItem, uid: String, modifiedAt: Long): JsonObject = buildJsonObject {
+        put("id", uid)
+        put("date", m.date.toString())
+        put("meal", meal(m.meal))
+        put("name", name(m.name, "食物"))
+        put("unit", text(m.unit, 80))
+        put("qty", m.qty.within(0.01, 100.0) ?: 1.0)
+        put("kcal", m.kcal.within(0.0, 20000.0) ?: 0.0)
+        put("protein_g", m.proteinG.within(0.0, 1000.0))
+        put("carbs_g", m.carbsG.within(0.0, 2000.0))
+        put("fat_g", m.fatG.within(0.0, 1000.0))
+        put("src", text(m.src, 20))
+        put("client_modified_at", modifiedAt)
+        put("deleted", false)
+    }
+
+    fun coachNote(n: CoachNote, uid: String, modifiedAt: Long): JsonObject = buildJsonObject {
+        put("id", uid)
+        put("text", n.text.take(20000))
+        put("created_at", n.createdAt.toString())
+        put("client_modified_at", modifiedAt)
+        put("deleted", false)
+    }
+
+    /** Keyed by (user, day) on the server. A deletion goes up as the row with deleted set. */
+    fun bodyLog(b: BodyLog, userId: String): JsonObject = buildJsonObject {
+        put("user_id", userId)
+        put("date", b.date.toString())
+        put("weight_kg", b.weightKg.within(20.0, 400.0))
+        put("body_fat_pct", b.bodyFatPct.within(1.0, 75.0))
+        put("waist_cm", b.waistCm.within(30.0, 250.0))
+        put("steps", b.steps.within(0, 200000))
+        put("notes", text(b.notes, 500))
+        put("client_modified_at", b.modifiedAt)
+        put("deleted", b.deleted)
+    }
+
+    fun profile(p: Profile, userId: String): JsonObject = buildJsonObject {
+        put("user_id", userId)
+        put("sex", p.sex?.takeIf { it == "男" || it == "女" })
+        put("age", p.age.within(10, 100))
+        put("height_cm", p.heightCm.within(100.0, 250.0))
+        put("goal", text(p.goal, 10_000))
+        put("level", text(p.level, 10_000))
+        put("days_per_week", p.daysPerWeek.within(1, 7))
+        put("activity", text(p.activity, 10_000))
+        put("equipment", text(p.equipment, 10_000))
+        put("injuries", text(p.injuries, 10_000))
+        put("notes", text(p.notes, 10_000))
+        put("client_modified_at", p.modifiedAt)
+        put("deleted", false)
+    }
+
     // --- server -> local ---
 
     private fun JsonObject.str(k: String) = (this[k] as? JsonPrimitive)?.contentOrNull
@@ -206,6 +269,61 @@ object SyncRows {
         )
     }
 
+    private fun date(row: JsonObject) = row.str("date")?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+
+    fun toMeal(row: JsonObject, localId: Long): MealItem? {
+        return MealItem(
+            id = localId,
+            date = date(row) ?: return null,
+            meal = meal(row.str("meal")),
+            name = row.str("name")?.takeIf { it.isNotBlank() } ?: return null,
+            unit = row.str("unit")?.takeIf { it.isNotBlank() },
+            qty = row.dbl("qty")?.takeIf { it > 0.0 } ?: 1.0,
+            kcal = row.dbl("kcal")?.takeIf { it >= 0.0 } ?: 0.0,
+            proteinG = row.dbl("protein_g"),
+            carbsG = row.dbl("carbs_g"),
+            fatG = row.dbl("fat_g"),
+            src = row.str("src"),
+        )
+    }
+
+    fun toCoachNote(row: JsonObject, localId: Long): CoachNote? {
+        return CoachNote(
+            id = localId,
+            text = row.str("text") ?: return null,
+            createdAt = instant(row.str("created_at")) ?: Instant.ofEpochMilli(modifiedAt(row)),
+        )
+    }
+
+    /** A pulled day: clean, as the server has it. */
+    fun toBodyLog(row: JsonObject): BodyLog? {
+        return BodyLog(
+            date = date(row) ?: return null,
+            weightKg = row.dbl("weight_kg"),
+            bodyFatPct = row.dbl("body_fat_pct"),
+            waistCm = row.dbl("waist_cm"),
+            steps = row.int("steps"),
+            notes = row.str("notes")?.takeIf { it.isNotBlank() },
+            modifiedAt = modifiedAt(row),
+            dirty = false,
+        )
+    }
+
+    fun toProfile(row: JsonObject): Profile = Profile(
+        sex = row.str("sex"),
+        age = row.int("age"),
+        heightCm = row.dbl("height_cm"),
+        goal = row.str("goal"),
+        level = row.str("level"),
+        daysPerWeek = row.int("days_per_week"),
+        activity = row.str("activity"),
+        equipment = row.str("equipment"),
+        injuries = row.str("injuries"),
+        notes = row.str("notes"),
+        modifiedAt = modifiedAt(row),
+        dirty = false,
+    )
+
     /** 练迹 counts a set with no RPE but marked 吃力 as RPE 9; the other way round, RPE 9+ is 吃力. */
     fun statusForRpe(rpe: Double?): SetStatus = if (rpe != null && rpe >= 9.0) SetStatus.HARD else SetStatus.EASY
 }
@@ -217,11 +335,15 @@ enum class PullAction { KEEP_LOCAL, UPDATE_LOCAL, DELETE_LOCAL, INSERT_LOCAL, NO
  * Last writer wins, by the time each device recorded the change. A local edit that hasn't been
  * pushed yet and is newer than the server's version stays; it goes up on the next push.
  */
-fun pullAction(local: SyncId?, remoteModifiedAt: Long, remoteDeleted: Boolean): PullAction = when {
-    local == null -> if (remoteDeleted) PullAction.NOTHING else PullAction.INSERT_LOCAL
-    local.dirty && local.modifiedAt >= remoteModifiedAt -> PullAction.KEEP_LOCAL
+fun pullAction(local: SyncId?, remoteModifiedAt: Long, remoteDeleted: Boolean): PullAction =
+    pullAction(local?.dirty, local?.modifiedAt ?: 0L, remoteModifiedAt, remoteDeleted)
+
+/** The same for rows that carry their own sync state (body logs, the profile). [localDirty] is null when there is no local row. */
+fun pullAction(localDirty: Boolean?, localModifiedAt: Long, remoteModifiedAt: Long, remoteDeleted: Boolean): PullAction = when {
+    localDirty == null -> if (remoteDeleted) PullAction.NOTHING else PullAction.INSERT_LOCAL
+    localDirty && localModifiedAt >= remoteModifiedAt -> PullAction.KEEP_LOCAL
     // Our own push coming back, or a version already applied.
-    !local.dirty && local.modifiedAt == remoteModifiedAt && !remoteDeleted -> PullAction.NOTHING
+    !localDirty && localModifiedAt == remoteModifiedAt && !remoteDeleted -> PullAction.NOTHING
     remoteDeleted -> PullAction.DELETE_LOCAL
     else -> PullAction.UPDATE_LOCAL
 }

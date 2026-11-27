@@ -70,6 +70,7 @@ import com.gymlog.app.data.REST_STEP_SECONDS
 import com.gymlog.app.data.backup.BackupService
 import com.gymlog.app.data.backup.DataReplaced
 import com.gymlog.app.data.backup.ImportPreview
+import com.gymlog.app.data.lianji.BodyWeights
 import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.service.RestTimerService
 import com.gymlog.app.service.playAlertSound
@@ -104,7 +105,12 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit) {
     var previewSound by remember { mutableStateOf<Ringtone?>(null) }
     DisposableEffect(Unit) { onDispose { previewSound?.stop() } }
     var keepScreenOn by remember { mutableStateOf(settings.keepScreenOn) }
-    var weightText by remember { mutableStateOf(settings.bodyWeightKg?.let(::formatDecimal) ?: "") }
+    var weightText by remember { mutableStateOf("") }
+    var weightTyped by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        val kg = BodyWeights.latestKg(context)
+        if (!weightTyped) weightText = kg?.let(::formatDecimal) ?: ""
+    }
 
     val appVersion = remember {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: ""
@@ -285,8 +291,10 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit) {
                 onValueChange = { v ->
                     if (v.length <= 5 && v.all { it.isDigit() || it == '.' || it == ',' }) {
                         weightText = v
-                        settings.bodyWeightKg = parseDecimal(v)
-                        // Becomes today's weight in 练迹's body log once typing stops.
+                        weightTyped = true
+                        val kg = parseDecimal(v)
+                        // Today's weight in the body log (练迹's 身体数据); uploaded once typing stops.
+                        if (v.isBlank() || BodyWeights.valid(kg)) scope.launch { BodyWeights.setToday(context, kg) }
                         com.gymlog.app.data.sync.SyncManager.requestSync(20_000)
                     }
                 },

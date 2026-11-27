@@ -38,10 +38,17 @@ enum class SyncTable(val local: String, val server: String) {
     PLANS("workouts", "plans"),
     PLAN_ITEMS("workout_exercises", "plan_items"),
     SESSIONS("workout_sessions", "sessions"),
-    SETS("exercise_sets", "sets");
+    SETS("exercise_sets", "sets"),
+
+    // 练迹's food and weekly reviews, since database version 13.
+    MEALS("meal_items", "meal_items"),
+    COACH_NOTES("coach_notes", "coach_notes");
 
     companion object {
         fun ofLocal(name: String): SyncTable? = entries.firstOrNull { it.local == name }
+
+        /** The tables database version 11 started tracking. Later ones get their triggers in their own migration. */
+        val V11 = listOf(EXERCISES, PLANS, PLAN_ITEMS, SESSIONS, SETS)
     }
 }
 
@@ -75,7 +82,7 @@ object SyncSchema {
     )
 
     /** Every existing row gets an id and is due for upload. */
-    val backfill: List<String> = SyncTable.entries.map { t ->
+    fun backfillFor(tables: List<SyncTable>): List<String> = tables.map { t ->
         "INSERT OR IGNORE INTO sync_ids (tbl, localId, uid, modifiedAt, dirty, remote) " +
             "SELECT '${t.local}', id, $NEW_UUID, $NOW_MS, 1, 0 FROM `${t.local}`"
     }
@@ -83,7 +90,7 @@ object SyncSchema {
     // No OR IGNORE / OR REPLACE in the bodies: when a trigger runs for a foreign key action
     // (ON DELETE SET NULL / CASCADE), SQLite applies the action's own conflict policy instead,
     // so those clauses don't hold there. Each body checks before it writes.
-    val triggers: List<String> = SyncTable.entries.flatMap { t ->
+    fun triggersFor(tables: List<SyncTable>): List<String> = tables.flatMap { t ->
         val n = t.local
         val mine = "tbl = '$n' AND localId"
         listOf(
@@ -106,7 +113,10 @@ object SyncSchema {
         )
     }
 
-    val migration10to11: List<String> get() = createTables + seedState + backfill + triggers
+    val triggers: List<String> get() = triggersFor(SyncTable.entries)
+
+    // Version 11's tables only: a phone upgrading from 10 runs this before the later tables exist.
+    val migration10to11: List<String> get() = createTables + seedState + backfillFor(SyncTable.V11) + triggersFor(SyncTable.V11)
 
     /**
      * Sessions and sets pulled before this device kept their notes / RPE: forget which version it

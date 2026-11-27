@@ -134,9 +134,11 @@ class SyncSchemaTest {
     @Test
     fun `the open hook can run every time and clears a stuck applying flag`() {
         exec("UPDATE sync_state SET applying = 1")
+        // The hook runs on the current schema: by then the later migrations have added their tables.
+        com.gymlog.app.data.lianji.LianjiSchema.createTables.forEach(::exec)
         repeat(2) { SyncSchema.onOpen.forEach(::exec) }
         assertEquals(0, long("SELECT applying FROM sync_state WHERE id = 1"))
-        assertEquals(15, long("SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'sync_%'"))
+        assertEquals(3L * SyncTable.entries.size, long("SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'sync_%'"))
     }
 
     @Test

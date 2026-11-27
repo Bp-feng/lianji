@@ -8,6 +8,12 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.gymlog.app.data.backup.BackupDao
+import com.gymlog.app.data.lianji.BodyLog
+import com.gymlog.app.data.lianji.CoachNote
+import com.gymlog.app.data.lianji.LianjiDao
+import com.gymlog.app.data.lianji.LianjiSchema
+import com.gymlog.app.data.lianji.MealItem
+import com.gymlog.app.data.lianji.Profile
 import com.gymlog.app.data.sync.SyncDao
 import com.gymlog.app.data.sync.SyncId
 import com.gymlog.app.data.sync.SyncSchema
@@ -15,7 +21,7 @@ import com.gymlog.app.data.sync.SyncState
 import com.gymlog.app.data.sync.SyncTombstone
 
 /** Bump together with a new entry in [GymLogDatabase.ALL_MIGRATIONS]. */
-const val DATABASE_VERSION = 12
+const val DATABASE_VERSION = 13
 
 @Database(
     entities = [
@@ -26,7 +32,11 @@ const val DATABASE_VERSION = 12
         ExerciseSet::class,
         SyncId::class,
         SyncTombstone::class,
-        SyncState::class
+        SyncState::class,
+        MealItem::class,
+        CoachNote::class,
+        BodyLog::class,
+        Profile::class,
     ],
     version = DATABASE_VERSION,
     exportSchema = true
@@ -38,6 +48,7 @@ abstract class GymLogDatabase : RoomDatabase() {
     abstract fun workoutSessionDao(): WorkoutSessionDao
     abstract fun backupDao(): BackupDao
     abstract fun syncDao(): SyncDao
+    abstract fun lianjiDao(): LianjiDao
 
     companion object {
         @Volatile
@@ -105,6 +116,13 @@ abstract class GymLogDatabase : RoomDatabase() {
             }
         }
 
+        // 练迹's food, body log, profile and weekly reviews, synced to the phone (see LianjiSchema).
+        private val MIGRATION_12_13 = object : Migration(12, 13) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                LianjiSchema.migration12to13.forEach(db::execSQL)
+            }
+        }
+
         private val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 // Rename tables
@@ -128,7 +146,7 @@ abstract class GymLogDatabase : RoomDatabase() {
         // Every version bump needs its own Migration here. There is deliberately no
         // fallbackToDestructiveMigration: a missing migration must crash (and be fixed in an
         // update) rather than silently wipe the user's whole training history.
-        internal val ALL_MIGRATIONS = arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
+        internal val ALL_MIGRATIONS = arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
 
         fun getDatabase(context: Context): GymLogDatabase {
             return INSTANCE ?: synchronized(this) {

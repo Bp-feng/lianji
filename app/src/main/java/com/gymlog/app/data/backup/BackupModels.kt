@@ -9,11 +9,16 @@ import com.gymlog.app.data.SetStatus
 import com.gymlog.app.data.Workout
 import com.gymlog.app.data.WorkoutExercise
 import com.gymlog.app.data.WorkoutSession
+import com.gymlog.app.data.lianji.BodyLog
+import com.gymlog.app.data.lianji.CoachNote
+import com.gymlog.app.data.lianji.MealItem
+import com.gymlog.app.data.lianji.Profile
 import kotlinx.serialization.Serializable
 import java.time.Instant
 import java.time.LocalDate
 
-const val BACKUP_FORMAT_VERSION = 1
+/** 2 (database version 13): 练迹's food, body log, profile and weekly reviews as well. */
+const val BACKUP_FORMAT_VERSION = 2
 
 /** Everything GymLog stores, as Room entities. */
 data class BackupData(
@@ -22,6 +27,20 @@ data class BackupData(
     val workoutExercises: List<WorkoutExercise>,
     val sessions: List<WorkoutSession>,
     val sets: List<ExerciseSet>,
+    /** Null for a version 1 file, which has none of it: an import then leaves that data as it is. */
+    val lianji: LianjiBackup? = null,
+)
+
+/**
+ * 练迹's data. Body logs and the profile come out of a file as the user's changes (modifiedAt 0,
+ * dirty), and the import stamps them with the current time. A file without a profile leaves the
+ * phone's as it is.
+ */
+data class LianjiBackup(
+    val meals: List<MealItem>,
+    val bodyLogs: List<BodyLog>,
+    val profile: Profile?,
+    val coachNotes: List<CoachNote>,
 )
 
 // The file format. Deliberately separate from the Room entities so a schema change can't
@@ -37,7 +56,54 @@ data class BackupFile(
     val workoutExercises: List<WorkoutExerciseDto>,
     val sessions: List<SessionDto>,
     val sets: List<SetDto>,
+    // Version 2; a version 1 file has none of these.
+    val meals: List<MealDto>? = null,
+    val bodyLogs: List<BodyLogDto>? = null,
+    val profile: ProfileDto? = null,
+    val coachNotes: List<CoachNoteDto>? = null,
 )
+
+@Serializable
+data class MealDto(
+    val id: Long,
+    val date: String,
+    val meal: String,
+    val name: String,
+    val unit: String? = null,
+    val qty: Double = 1.0,
+    val kcal: Double = 0.0,
+    val proteinG: Double? = null,
+    val carbsG: Double? = null,
+    val fatG: Double? = null,
+    val src: String? = null,
+)
+
+@Serializable
+data class BodyLogDto(
+    val date: String,
+    val weightKg: Double? = null,
+    val bodyFatPct: Double? = null,
+    val waistCm: Double? = null,
+    val steps: Int? = null,
+    val notes: String? = null,
+)
+
+@Serializable
+data class ProfileDto(
+    val sex: String? = null,
+    val age: Int? = null,
+    val heightCm: Double? = null,
+    val goal: String? = null,
+    val level: String? = null,
+    val daysPerWeek: Int? = null,
+    val activity: String? = null,
+    val equipment: String? = null,
+    val injuries: String? = null,
+    val notes: String? = null,
+)
+
+@Serializable
+data class CoachNoteDto(val id: Long, val text: String, val createdAt: String)
 
 @Serializable
 data class ExerciseDto(
@@ -136,6 +202,14 @@ fun BackupData.toFile(exportedAt: Instant, appVersion: String) = BackupFile(
             it.speedKmh, it.inclinePct, it.avgHr, it.kcal, it.rpe,
         )
     },
+    meals = lianji?.meals?.map {
+        MealDto(it.id, it.date.toString(), it.meal, it.name, it.unit, it.qty, it.kcal, it.proteinG, it.carbsG, it.fatG, it.src)
+    },
+    bodyLogs = lianji?.bodyLogs?.map { BodyLogDto(it.date.toString(), it.weightKg, it.bodyFatPct, it.waistCm, it.steps, it.notes) },
+    profile = lianji?.profile?.let {
+        ProfileDto(it.sex, it.age, it.heightCm, it.goal, it.level, it.daysPerWeek, it.activity, it.equipment, it.injuries, it.notes)
+    },
+    coachNotes = lianji?.coachNotes?.map { CoachNoteDto(it.id, it.text, it.createdAt.toString()) },
 )
 
 /** Throws [java.time.DateTimeException] if a date or instant string is malformed. */
@@ -166,4 +240,17 @@ fun BackupFile.toData() = BackupData(
             it.speedKmh, it.inclinePct, it.avgHr, it.kcal, it.rpe,
         )
     },
+    lianji = if (meals == null && bodyLogs == null && profile == null && coachNotes == null) null else LianjiBackup(
+        meals = meals.orEmpty().map {
+            MealItem(it.id, LocalDate.parse(it.date), it.meal, it.name, it.unit, it.qty, it.kcal, it.proteinG, it.carbsG, it.fatG, it.src)
+        },
+        bodyLogs = bodyLogs.orEmpty().map {
+            BodyLog(LocalDate.parse(it.date), it.weightKg, it.bodyFatPct, it.waistCm, it.steps, it.notes, modifiedAt = 0, dirty = true)
+        },
+        profile = profile?.let {
+            Profile(1, it.sex, it.age, it.heightCm, it.goal, it.level, it.daysPerWeek, it.activity, it.equipment, it.injuries, it.notes,
+                modifiedAt = 0, dirty = true)
+        },
+        coachNotes = coachNotes.orEmpty().map { CoachNote(it.id, it.text, Instant.parse(it.createdAt)) },
+    ),
 )

@@ -56,6 +56,11 @@ object BackupCodec {
         unique("workoutExercises", d.workoutExercises.map { it.id })
         unique("sessions", d.sessions.map { it.id })
         unique("sets", d.sets.map { it.id })
+        d.lianji?.let { l ->
+            unique("meals", l.meals.map { it.id })
+            unique("coachNotes", l.coachNotes.map { it.id })
+            if (l.bodyLogs.size != l.bodyLogs.map { it.date }.toSet().size) throw BackupException.Corrupt("two body logs for one day")
+        }
 
         val exercises = d.exercises.map { it.id }.toSet()
         val workouts = d.workouts.map { it.id }.toSet()
