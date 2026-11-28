@@ -122,13 +122,9 @@
     <string name="timer_dismiss">关闭计时</string>
     <string name="notif_channel_name">训练计时</string>
     <string name="notif_channel_desc">组间休息和计时动作的倒计时</string>
-    <string name="notif_title">休息中</string>
-    <string name="notif_text">组间休息</string>
     <string name="notif_done_title">休息结束</string>
     <string name="notif_done_text">该做下一组了</string>
-    <string name="notif_left">休息 %1$s</string>
-    <string name="notif_text_until">组间休息，%1$s 结束</string>
-    <string name="notif_hold_left">%1$s %2$s</string>
+    <string name="notif_text_until">%1$s 结束</string>
     <string name="notif_done_channel_name">休息结束提醒</string>
     <string name="notif_done_channel_desc">休息或计时结束时弹出的提醒，在别的应用里也能看到</string>
     <string name="alerts_title">休息结束提醒</string>
@@ -142,7 +138,7 @@
     <string name="alerts_battery_off">受电池优化限制：系统可能在后台暂停计时</string>
     <string name="alerts_fix">去开启</string>
     <string name="alerts_allow">允许</string>
-    <string name="alerts_oem_hint">OPPO、一加：在练迹的通知设置里打开「流体云显示实时活动」，勾选「锁屏」和「横幅」；再到练迹的「应用详情 → 耗电管理」选「完全允许后台行为」，否则切走几秒后计时会被系统暂停，流体云里的秒数也会停住。小米、华为、vivo 等手机，可能还要允许「自启动」或「后台运行」。</string>
+    <string name="alerts_oem_hint">OPPO、一加：在练迹的通知设置里打开「流体云显示实时活动」，勾选「锁屏」和「横幅」；再到练迹的「应用详情 → 耗电管理」选「完全允许后台行为」，这样切到别的应用时，练迹不会被系统暂停。小米、华为、vivo 等手机，可能还要允许「自启动」或「后台运行」。</string>
     <string name="alerts_test">测试：%1$d 秒后提醒</string>
 
     <!-- Settings -->
@@ -152,6 +148,13 @@
     <string name="settings_default_rest_hint">训练计划里没有单独设休息时长的动作，用这个时长。</string>
     <string name="settings_rest_shorter">缩短休息</string>
     <string name="settings_rest_longer">延长休息</string>
+    <string name="settings_rest_extend">加时长度</string>
+    <string name="settings_rest_extend_hint">休息时点一次「+」加多少时间。</string>
+    <string name="active_reorder">调整动作顺序</string>
+    <string name="reorder_title">动作顺序</string>
+    <string name="add_targets_hint">按上次的填好了。休息不填就用默认时长。</string>
+    <string name="notif_rest_title">组间休息</string>
+    <string name="notif_hold_until">计时中，%1$s 结束</string>
     <string name="settings_sound">倒计时结束时响铃</string>
     <string name="settings_sound_hint">组间休息和计时动作都算。</string>
     <string name="settings_keep_screen_on">训练时屏幕常亮</string>
@@ -256,6 +259,7 @@
     <string name="detail_title">训练详情</string>
     <string name="detail_workout_fallback">训练</string>
     <string name="detail_reopen">重新打开这次训练</string>
+    <string name="detail_change_date">修改日期</string>
     <string name="detail_reopen_blocked_title">还有一个训练正在进行</string>
     <string name="detail_reopen_blocked_text">请先完成或删除正在进行的训练，再重新打开这一次。</string>
     <string name="col_weight">重量</string>
@@ -310,7 +314,6 @@
     <string name="timer_skip_hint">自己计过时了？直接选结果就行。</string>
     <string name="status_could_not_hold">没坚持住</string>
     <string name="field_hold_seconds">每组秒数</string>
-    <string name="notif_hold_text">计时中</string>
     <string name="notif_hold_done_text">%1$s：记录一下这组的结果</string>
     <!-- 训练卡片：上次成绩、换动作、移除 -->
     <string name="last_time">上次（%1$s）：%2$s</string>

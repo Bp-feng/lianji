@@ -16,6 +16,11 @@ class AppSettings(context: Context) {
         get() = clampRestSeconds(prefs.getInt(KEY_DEFAULT_REST, DEFAULT_REST_SECONDS))
         set(value) = prefs.edit { putInt(KEY_DEFAULT_REST, clampRestSeconds(value)) }
 
+    /** What the "+" on the rest bar adds to the rest still to go. */
+    var restExtendSeconds: Int
+        get() = clampRestExtendSeconds(prefs.getInt(KEY_REST_EXTEND, DEFAULT_REST_EXTEND_SECONDS))
+        set(value) = prefs.edit { putInt(KEY_REST_EXTEND, clampRestExtendSeconds(value)) }
+
     /** Play a sound (as well as vibrating) when a countdown ends. */
     var restSound: Boolean
         get() = prefs.getBoolean(KEY_REST_SOUND, true)
@@ -39,6 +44,7 @@ class AppSettings(context: Context) {
     private companion object {
         const val PREFS_NAME = "fit_settings"
         const val KEY_DEFAULT_REST = "default_rest_seconds"
+        const val KEY_REST_EXTEND = "rest_extend_seconds"
         const val KEY_REST_SOUND = "rest_sound"
         const val KEY_ALERT_SOUND = "alert_sound"
         const val KEY_SOUND_IN_SILENT_MODE = "sound_in_silent_mode"

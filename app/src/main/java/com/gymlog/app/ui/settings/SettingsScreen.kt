@@ -64,7 +64,9 @@ import com.gymlog.app.R
 import com.gymlog.app.data.AlertSound
 import com.gymlog.app.data.AppSettings
 import com.gymlog.app.data.GymLogDatabase
+import com.gymlog.app.data.MAX_REST_EXTEND_SECONDS
 import com.gymlog.app.data.MAX_REST_SECONDS
+import com.gymlog.app.data.MIN_REST_EXTEND_SECONDS
 import com.gymlog.app.data.MIN_REST_SECONDS
 import com.gymlog.app.data.REST_STEP_SECONDS
 import com.gymlog.app.data.backup.BackupService
@@ -98,6 +100,7 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit) {
     }
     val settings = remember { AppSettings(context) }
     var defaultRest by remember { mutableIntStateOf(settings.defaultRestSeconds) }
+    var restExtend by remember { mutableIntStateOf(settings.restExtendSeconds) }
     var restSound by remember { mutableStateOf(settings.restSound) }
     var alertSound by remember { mutableStateOf(settings.alertSound) }
     var soundInSilentMode by remember { mutableStateOf(settings.soundInSilentMode) }
@@ -212,31 +215,20 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit) {
         ) {
             // Rest timer
             Text(stringResource(R.string.settings_rest_section), style = MaterialTheme.typography.titleMedium)
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.settings_default_rest), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(R.string.settings_default_rest_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                IconButton(
-                    onClick = {
-                        defaultRest = (defaultRest - REST_STEP_SECONDS).coerceAtLeast(MIN_REST_SECONDS)
-                        settings.defaultRestSeconds = defaultRest
-                    },
-                    enabled = defaultRest > MIN_REST_SECONDS,
-                ) { Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.settings_rest_shorter)) }
-                Text(formatMMSS(defaultRest), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                IconButton(
-                    onClick = {
-                        defaultRest = (defaultRest + REST_STEP_SECONDS).coerceAtMost(MAX_REST_SECONDS)
-                        settings.defaultRestSeconds = defaultRest
-                    },
-                    enabled = defaultRest < MAX_REST_SECONDS,
-                ) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.settings_rest_longer)) }
-            }
+            SecondsStepper(
+                title = stringResource(R.string.settings_default_rest),
+                hint = stringResource(R.string.settings_default_rest_hint),
+                seconds = defaultRest,
+                range = MIN_REST_SECONDS..MAX_REST_SECONDS,
+                onChange = { defaultRest = it; settings.defaultRestSeconds = it },
+            )
+            SecondsStepper(
+                title = stringResource(R.string.settings_rest_extend),
+                hint = stringResource(R.string.settings_rest_extend_hint),
+                seconds = restExtend,
+                range = MIN_REST_EXTEND_SECONDS..MAX_REST_EXTEND_SECONDS,
+                onChange = { restExtend = it; settings.restExtendSeconds = it },
+            )
             SettingSwitch(
                 title = stringResource(R.string.settings_sound),
                 hint = stringResource(R.string.settings_sound_hint),
@@ -433,5 +425,25 @@ private fun SettingSwitch(title: String, hint: String?, checked: Boolean, onChec
             }
         }
         Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+/** A time in [range], changed with − and + in [REST_STEP_SECONDS] steps. */
+@Composable
+private fun SecondsStepper(title: String, hint: String, seconds: Int, range: IntRange, onChange: (Int) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        IconButton(
+            onClick = { onChange((seconds - REST_STEP_SECONDS).coerceAtLeast(range.first)) },
+            enabled = seconds > range.first,
+        ) { Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.settings_rest_shorter)) }
+        Text(formatMMSS(seconds), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        IconButton(
+            onClick = { onChange((seconds + REST_STEP_SECONDS).coerceAtMost(range.last)) },
+            enabled = seconds < range.last,
+        ) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.settings_rest_longer)) }
     }
 }

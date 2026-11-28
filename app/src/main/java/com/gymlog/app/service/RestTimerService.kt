@@ -1,6 +1,5 @@
 package com.gymlog.app.service
 
-import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -26,6 +25,10 @@ data class TimerState(
     /** Set while this is the hold of a timed exercise rather than rest; the exercise's name. */
     val holdName: String? = null
 )
+
+/** Whole seconds left until [endTimeMs], rounded up so it reads 1 until the very end. */
+internal fun secondsLeft(endTimeMs: Long, nowMs: Long): Int =
+    ((endTimeMs - nowMs + 999) / 1000).coerceAtLeast(0).toInt()
 
 /**
  * The workout's one countdown, kept in a foreground service so it still ends on time, with its
@@ -158,7 +161,7 @@ class RestTimerService : Service() {
             holdName = holdName
         )
 
-        runCountdown(durationSeconds)
+        runCountdown(endTimeMs)
     }
 
     private fun extendTimer(additionalSeconds: Int) {
@@ -168,9 +171,9 @@ class RestTimerService : Service() {
         countDownTimer?.cancel()
         cancelAutoDismiss()
 
-        val newRemaining = current.remainingSeconds + additionalSeconds
-        val newTotal = current.totalSeconds + additionalSeconds
-        val endTimeMs = System.currentTimeMillis() + newRemaining * 1000L
+        // From the end time itself, not the last tick: the tick may be stale if the app was paused.
+        val now = System.currentTimeMillis()
+        val endTimeMs = maxOf(current.endTimeMs, now) + additionalSeconds * 1000L
 
         val notification = RestTimerNotification.buildNotification(this, endTimeMs, current.sessionId)
         // Started with startForegroundService: answer with startForeground (it also updates the notification).
@@ -178,20 +181,25 @@ class RestTimerService : Service() {
         RestAlarm.schedule(this, endTimeMs)
 
         _timerState.value = current.copy(
-            remainingSeconds = newRemaining,
-            totalSeconds = newTotal,
+            remainingSeconds = secondsLeft(endTimeMs, now),
+            totalSeconds = current.totalSeconds + additionalSeconds,
             endTimeMs = endTimeMs
         )
 
-        runCountdown(newRemaining)
+        runCountdown(endTimeMs)
     }
 
-    private fun runCountdown(seconds: Int) {
-        countDownTimer = object : CountDownTimer(seconds * 1000L, 1000L) {
+    /**
+     * Ticks the time left for the screen, worked out from the end time each time, so after the
+     * system has paused the app it is right again at the next tick. The notification counts down
+     * on its own and the alarm ends the rest on time either way.
+     */
+    private fun runCountdown(endTimeMs: Long) {
+        val untilMs = (endTimeMs - System.currentTimeMillis()).coerceAtLeast(0)
+        countDownTimer = object : CountDownTimer(untilMs, 1000L) {
             override fun onTick(millisUntilFinished: Long) {
-                val remaining = ((millisUntilFinished + 500) / 1000).toInt()
+                val remaining = secondsLeft(_timerState.value.endTimeMs, System.currentTimeMillis())
                 _timerState.value = _timerState.value.copy(remainingSeconds = remaining)
-                postTimeLeft()
             }
 
             override fun onFinish() = onRestFinished()
@@ -251,21 +259,6 @@ class RestTimerService : Service() {
             ringtone = playAlertSound(this, settings.alertSound, settings.soundInSilentMode)
         }
         RestTimerNotification.showDone(this, holdName, sessionId)
-    }
-
-    /** The countdown notification again with the new time left in its title (the island shows the title). */
-    private fun postTimeLeft() {
-        val s = _timerState.value
-        if (!s.isRunning) return
-        val n = if (s.holdName != null) {
-            RestTimerNotification.buildHoldNotification(this, s.endTimeMs, s.holdName)
-        } else {
-            RestTimerNotification.buildNotification(this, s.endTimeMs, s.sessionId)
-        }
-        try {
-            getSystemService(NotificationManager::class.java).notify(RestTimerNotification.NOTIFICATION_ID, n)
-        } catch (_: SecurityException) {
-        }
     }
 
     private fun startForegroundCompat(notification: android.app.Notification) {

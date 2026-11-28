@@ -183,4 +183,22 @@ class ActiveWorkoutStateTest {
         assertEquals(listOf("Squat", "Rowing"), state.exercises.map { it.name })
         assertEquals(listOf(done), state.getExerciseSets(squat.id)!!.toList())
     }
+
+    @Test
+    fun `exercises move up and down, sets going with them`() {
+        state = ActiveWorkoutState()
+        val bench = Exercise(id = 3L, name = "Bench", type = ExerciseType.WEIGHT)
+        state.addExercise(squat, listOf(weightSet(1, squat.id, 1, 100.0, 5)))
+        state.addExercise(rowing, listOf(cardioSet(2, rowing.id, 1, 5000)))
+        state.addExercise(bench, listOf(weightSet(3, bench.id, 1, 80.0, 8)))
+
+        state.move(2, 0)
+        assertEquals(listOf("Bench", "Squat", "Rowing"), state.exercises.map { it.name })
+        assertEquals(80.0, state.getExerciseSets(bench.id)!!.single().weightKg)
+        state.move(0, 1)
+        assertEquals(listOf("Squat", "Bench", "Rowing"), state.exercises.map { it.name })
+        state.move(0, 5) // out of range: nothing
+        state.move(-1, 0)
+        assertEquals(listOf("Squat", "Bench", "Rowing"), state.exercises.map { it.name })
+    }
 }

@@ -108,14 +108,15 @@ object RestTimerNotification {
         )
     }
 
-    // The title carries the time left ("休息 1:23"), because island capsules (Fluid Cloud) show the
-    // title; RestTimerService posts it again every second. The text has the end time, which stays
-    // right even if the system pauses the app for a moment, and the chronometer counts on its own.
+    // Posted once per countdown (and again only when it is extended). The title stays the same, so
+    // the island capsule (Fluid Cloud shows the title) sits still instead of ticking every second.
+    // Opened up, the notification counts down by itself (the chronometer, run by the system, so it
+    // stays right even while the app is paused) and says when rest ends.
     fun buildNotification(context: Context, endTimeMs: Long, sessionId: Long? = null): Notification =
         running(
             context,
             endTimeMs,
-            context.getString(R.string.notif_left, timeLeft(endTimeMs)),
+            context.getString(R.string.notif_rest_title),
             context.getString(R.string.notif_text_until, endClock(endTimeMs)),
             sessionId
         )
@@ -126,16 +127,10 @@ object RestTimerNotification {
         running(
             context,
             endTimeMs,
-            context.getString(R.string.notif_hold_left, exerciseName, timeLeft(endTimeMs)),
-            context.getString(R.string.notif_hold_text),
+            exerciseName,
+            context.getString(R.string.notif_hold_until, endClock(endTimeMs)),
             null
         )
-
-    /** Time left until [endTimeMs] as m:ss, rounded up so it reads 0:01 until the very end. */
-    internal fun timeLeft(endTimeMs: Long, nowMs: Long = System.currentTimeMillis()): String {
-        val s = ((endTimeMs - nowMs + 999) / 1000).coerceAtLeast(0)
-        return "%d:%02d".format(s / 60, s % 60)
-    }
 
     fun buildCompletedNotification(context: Context, sessionId: Long? = null): Notification =
         done(
@@ -178,6 +173,8 @@ object RestTimerNotification {
             // the lock screen; phones whose island shows live updates show it there.
             // No setShortCriticalText: ColorOS stops showing the notification in Fluid Cloud when it
             // has one (checked on a Find N3, ColorOS 16). The capsule shows the title instead.
+            // Re-posting the title every second to show the time left made the capsule jump: the
+            // system pauses the app now and then, the number stopped, and then rest "suddenly" ended.
             .setRequestPromotedOngoing(true)
             .setContentIntent(tapIntent(context, sessionId))
             .build()

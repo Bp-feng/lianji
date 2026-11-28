@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -55,7 +56,9 @@ import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseSet
 import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.GymLogDatabase
+import com.gymlog.app.data.SessionExtras
 import com.gymlog.app.data.SessionStatus
+import com.gymlog.app.data.orderedExerciseIds
 import com.gymlog.app.data.SetStatus
 import com.gymlog.app.data.WorkoutSession
 import com.gymlog.app.data.displayName
@@ -72,8 +75,11 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 
-/** "+1:30" on the rest bar. */
-private const val REST_EXTEND_SECONDS = 90
+/** An exercise picked to add, waiting for its sets, reps and rest. */
+private data class PendingAdd(val exercise: Exercise, val targets: SetTargets)
+
+/** No workout yet (a free workout before its first exercise): no session to leave out of "last time". */
+private const val NO_SESSION = 0L
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,7 +100,9 @@ fun ActiveWorkoutScreen(
     val settings = remember { AppSettings(context) }
     val bodyWeightKg = produceState<Double?>(null) { value = BodyWeights.latestKg(context) }.value
     val defaultRestSeconds = remember { settings.defaultRestSeconds }
+    val restExtendSeconds = remember { settings.restExtendSeconds }
     val keepScreenOn = remember { settings.keepScreenOn }
+    val extras = remember { SessionExtras(context) }
 
     var sessionId by remember { mutableStateOf<Long?>(null) }
     val workoutState = remember { ActiveWorkoutState() }
@@ -109,6 +117,8 @@ fun ActiveWorkoutScreen(
     // How each exercise went in its previous session.
     var lastByExercise by remember { mutableStateOf<Map<Long, LastPerformance>>(emptyMap()) }
     var showAddPicker by remember { mutableStateOf(false) }
+    var pendingAdd by remember { mutableStateOf<PendingAdd?>(null) }
+    var showReorder by remember { mutableStateOf(false) }
     var swappingExerciseId by remember { mutableStateOf<Long?>(null) }
 
     // Rest timer state from service
@@ -161,7 +171,20 @@ fun ActiveWorkoutScreen(
         )
     }
 
-    fun addExercise(exercise: Exercise) {
+    /** Remembers the exercises' order, so moving them (or a reload after a change) keeps it. */
+    fun saveOrder() {
+        sessionId?.let { sid -> extras.setOrder(sid, workoutState.exercises.map { it.id }) }
+    }
+
+    /** Picked from the list: work out what it starts from, then ask for sets, reps and rest. */
+    fun pickToAdd(exercise: Exercise) {
+        scope.launch {
+            val last = loadLastTime(exercise, sessionId ?: NO_SESSION)
+            pendingAdd = PendingAdd(exercise, targetsWithoutPlan(exercise, last?.sets.orEmpty(), suggestedWeight(exercise, last)))
+        }
+    }
+
+    fun addExercise(exercise: Exercise, targets: SetTargets, restSeconds: Int?) {
         scope.launch {
             val sid = sessionId ?: sessionDao.insert(
                 WorkoutSession(
@@ -171,9 +194,20 @@ fun ActiveWorkoutScreen(
                     startedAt = Instant.now()
                 )
             ).also { sessionId = it }
-            val sets = setsWithoutPlan(exercise, sid).map { it.copy(id = sessionDao.insertSet(it)) }
+            val sets = newSets(exercise, sid, targets, sessionDao.getLastCompletedSet(exercise.id))
+                .map { it.copy(id = sessionDao.insertSet(it)) }
             workoutState.addExercise(exercise, sets)
+            if (restSeconds != null) {
+                restByExercise = restByExercise + (exercise.id to restSeconds)
+                extras.setRest(sid, exercise.id, restSeconds)
+            }
+            saveOrder()
         }
+    }
+
+    fun moveExercise(from: Int, to: Int) {
+        workoutState.move(from, to)
+        saveOrder()
     }
 
     // The sets still to do become the new exercise's by reusing their rows. A session's exercises
@@ -187,6 +221,7 @@ fun ActiveWorkoutScreen(
                 .zip(pending) { new, old -> new.copy(id = old.id) }
             sets.forEach { sessionDao.updateSet(it) }
             workoutState.replacePending(oldExerciseId, exercise, sets)
+            saveOrder()
         }
     }
 
@@ -198,8 +233,13 @@ fun ActiveWorkoutScreen(
             workoutState.removePending(exerciseId)
             // Nothing left: don't keep an empty workout around to be resumed on the next launch.
             if (workoutState.exercises.isEmpty()) {
-                sessionId?.let { sessionDao.deleteById(it) }
+                sessionId?.let {
+                    sessionDao.deleteById(it)
+                    extras.clear(it)
+                }
                 sessionId = null
+            } else {
+                saveOrder()
             }
         }
     }
@@ -209,11 +249,11 @@ fun ActiveWorkoutScreen(
         // A session whose sets are already in the database.
         suspend fun loadExisting(session: WorkoutSession) {
             sessionId = session.id
-            restByExercise = session.workoutId
+            restByExercise = (session.workoutId
                 ?.let { restTimesFor(workoutDao.getExercisesForWorkout(it)) }
-                ?: emptyMap()
+                ?: emptyMap()) + extras.rests(session.id)
             val sets = sessionDao.getSetsForSession(session.id)
-            for (eid in sets.map { it.exerciseId }.distinct()) {
+            for (eid in orderedExerciseIds(sets.map { it.exerciseId }.distinct(), extras.order(session.id))) {
                 val exercise = exerciseDao.getById(eid) ?: continue
                 workoutState.addExercise(exercise, sets.filter { it.exerciseId == eid })
                 loadLastTime(exercise, session.id)
@@ -330,7 +370,10 @@ fun ActiveWorkoutScreen(
                     showDeleteDialog = false
                     RestTimerService.stop(context)
                     scope.launch {
-                        sessionId?.let { sessionDao.deleteById(it) }
+                        sessionId?.let {
+                            sessionDao.deleteById(it)
+                            extras.clear(it)
+                        }
                         onDelete()
                     }
                 }) { Text(stringResource(R.string.action_delete)) }
@@ -348,6 +391,11 @@ fun ActiveWorkoutScreen(
                 TopAppBar(
                     title = { Text(stringResource(R.string.active_title)) },
                     actions = {
+                        if (workoutState.exercises.size > 1) {
+                            IconButton(onClick = { showReorder = true }) {
+                                Icon(Icons.Default.SwapVert, contentDescription = stringResource(R.string.active_reorder))
+                            }
+                        }
                         if (sessionId != null) {
                             IconButton(onClick = { showDeleteDialog = true }) {
                                 Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.active_delete))
@@ -362,9 +410,9 @@ fun ActiveWorkoutScreen(
                         RestTimerBottomBar(
                             remainingSeconds = timerState.remainingSeconds,
                             totalSeconds = timerState.totalSeconds,
-                            extendSeconds = REST_EXTEND_SECONDS,
+                            extendSeconds = restExtendSeconds,
                             onExtend = {
-                                RestTimerService.extend(context, REST_EXTEND_SECONDS)
+                                RestTimerService.extend(context, restExtendSeconds)
                             },
                             onDismiss = {
                                 RestTimerService.stop(context)
@@ -532,9 +580,33 @@ fun ActiveWorkoutScreen(
                 excludeIds = workoutState.exercises.map { it.id }.toSet(),
                 onPick = { exercise ->
                     showAddPicker = false
-                    addExercise(exercise)
+                    pickToAdd(exercise)
                 },
                 onDismiss = { showAddPicker = false }
+            )
+        }
+        pendingAdd?.let { add ->
+            AddExerciseTargetsDialog(
+                exercise = add.exercise,
+                initial = add.targets,
+                initialRestSeconds = restByExercise[add.exercise.id],
+                defaultRestSeconds = defaultRestSeconds,
+                onConfirm = { targets, rest ->
+                    pendingAdd = null
+                    addExercise(add.exercise, targets, rest)
+                },
+                onDismiss = { pendingAdd = null }
+            )
+        }
+        if (showReorder) {
+            ReorderExercisesDialog(
+                exercises = workoutState.exercises,
+                progress = workoutState.exercises.associate { e ->
+                    val sets = workoutState.getExerciseSetsCopy(e.id)
+                    e.id to "${sets.count { it.status != SetStatus.PENDING }}/${sets.size}"
+                },
+                onMove = ::moveExercise,
+                onDismiss = { showReorder = false }
             )
         }
         swappingExerciseId?.let { oldExerciseId ->

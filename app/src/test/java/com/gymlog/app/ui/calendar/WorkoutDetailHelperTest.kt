@@ -1,7 +1,12 @@
 package com.gymlog.app.ui.calendar
 
 import com.gymlog.app.data.ExerciseSet
+import com.gymlog.app.data.SessionStatus
 import com.gymlog.app.data.SetStatus
+import com.gymlog.app.data.WorkoutSession
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -102,5 +107,26 @@ class WorkoutDetailHelperTest {
         assertEquals(2, grouped[0].second.size)
         assertEquals(1L, grouped[1].first)
         assertEquals(1, grouped[1].second.size)
+    }
+
+    @Test
+    fun `moving a workout to another day keeps its clock times and duration`() {
+        val rome = ZoneId.of("Europe/Rome")
+        val s = WorkoutSession(
+            id = 7, workoutId = null, date = LocalDate.parse("2026-11-26"), status = SessionStatus.COMPLETED,
+            startedAt = Instant.parse("2026-11-26T22:40:00Z"), // 23:40 in Rome
+            completedAt = Instant.parse("2026-11-27T00:05:00Z")
+        )
+        val m = movedToDate(s, LocalDate.parse("2026-11-27"), rome)
+        assertEquals(LocalDate.parse("2026-11-27"), m.date)
+        assertEquals(Instant.parse("2026-11-27T22:40:00Z"), m.startedAt)
+        assertEquals(Instant.parse("2026-11-28T00:05:00Z"), m.completedAt)
+        assertEquals(s, movedToDate(s, s.date, rome))
+
+        // Across the change to summer time the clock time stays (09:00 before and after).
+        val winter = s.copy(date = LocalDate.parse("2026-03-28"), startedAt = Instant.parse("2026-03-28T08:00:00Z"), completedAt = null)
+        val summer = movedToDate(winter, LocalDate.parse("2026-03-30"), rome)
+        assertEquals(Instant.parse("2026-03-30T07:00:00Z"), summer.startedAt)
+        assertEquals(null, summer.completedAt)
     }
 }

@@ -79,6 +79,13 @@ class ActiveWorkoutState {
         version++
     }
 
+    /** Moves the exercise at [from] to [to] (indexes into [exercises]); out of range does nothing. */
+    fun move(from: Int, to: Int) {
+        if (from == to || from !in exerciseList.indices || to !in exerciseList.indices) return
+        exerciseList.add(to, exerciseList.removeAt(from))
+        version++
+    }
+
     /** Drops what's left to do of an exercise. With nothing finished either, it leaves the workout. */
     fun removePending(exerciseId: Long) {
         val sets = setsByExercise[exerciseId] ?: return

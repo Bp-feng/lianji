@@ -1,0 +1,67 @@
+package com.gymlog.app.data
+
+import android.content.Context
+import androidx.core.content.edit
+
+/**
+ * What the user changed about a workout that its sets don't record, kept on this phone:
+ * - the order of its exercises, once moved during the workout (otherwise an exercise's place is
+ *   its lowest set id, i.e. the order of the plan or of adding);
+ * - the rest time of exercises added during the workout, which have no plan entry to hold one.
+ *
+ * Neither is synced or backed up: the web app orders a workout's exercises by when their sets
+ * were logged, which follows the new order anyway once it is done that way.
+ */
+class SessionExtras(context: Context) {
+    private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    /** The exercise ids in the order the user put them, or null if they never moved any. */
+    fun order(sessionId: Long): List<Long>? =
+        prefs.getString(orderKey(sessionId), null)?.let(::parseIds)?.takeIf { it.isNotEmpty() }
+
+    fun setOrder(sessionId: Long, exerciseIds: List<Long>) =
+        prefs.edit { putString(orderKey(sessionId), exerciseIds.joinToString(",")) }
+
+    /** Rest times given to exercises added during the workout. */
+    fun rests(sessionId: Long): Map<Long, Int> =
+        prefs.getString(restKey(sessionId), null)?.let(::parseRests) ?: emptyMap()
+
+    fun setRest(sessionId: Long, exerciseId: Long, seconds: Int?) {
+        val rests = rests(sessionId).toMutableMap()
+        if (seconds != null && seconds > 0) rests[exerciseId] = seconds else rests.remove(exerciseId)
+        prefs.edit { putString(restKey(sessionId), rests.entries.joinToString(",") { "${it.key}:${it.value}" }) }
+    }
+
+    /** The workout was deleted. */
+    fun clear(sessionId: Long) = prefs.edit {
+        remove(orderKey(sessionId))
+        remove(restKey(sessionId))
+    }
+
+    private fun orderKey(sessionId: Long) = "order_$sessionId"
+    private fun restKey(sessionId: Long) = "rest_$sessionId"
+
+    private companion object {
+        const val PREFS_NAME = "session_extras"
+    }
+}
+
+internal fun parseIds(text: String): List<Long> = text.split(',').mapNotNull { it.trim().toLongOrNull() }
+
+internal fun parseRests(text: String): Map<Long, Int> = text.split(',').mapNotNull { pair ->
+    val (id, seconds) = pair.split(':').takeIf { it.size == 2 } ?: return@mapNotNull null
+    val e = id.trim().toLongOrNull() ?: return@mapNotNull null
+    val s = seconds.trim().toIntOrNull()?.takeIf { it > 0 } ?: return@mapNotNull null
+    e to s
+}.toMap()
+
+/**
+ * [natural] (the order the sets give) rearranged as the user [saved] it. Exercises the saved order
+ * doesn't know (added somewhere else since) keep their natural order after the known ones; ids
+ * no longer in the workout are ignored.
+ */
+fun orderedExerciseIds(natural: List<Long>, saved: List<Long>?): List<Long> {
+    if (saved == null) return natural
+    val known = saved.distinct().filter { it in natural }
+    return known + natural.filter { it !in known }
+}

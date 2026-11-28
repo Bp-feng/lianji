@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.calendar
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,21 +18,26 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,7 +58,9 @@ import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseSet
 import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.GymLogDatabase
+import com.gymlog.app.data.SessionExtras
 import com.gymlog.app.data.SessionStatus
+import com.gymlog.app.data.orderedExerciseIds
 import com.gymlog.app.data.SetStatus
 import com.gymlog.app.data.WorkoutSession
 import com.gymlog.app.data.displayName
@@ -65,6 +73,10 @@ import androidx.compose.material3.OutlinedTextField
 import com.gymlog.app.ui.common.formatMMSS
 import com.gymlog.app.ui.common.holdText
 import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,6 +100,7 @@ fun WorkoutDetailScreen(
         mutableStateOf<List<Pair<Exercise, List<ExerciseSet>>>>(emptyList())
     }
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showDatePicker by remember { mutableStateOf(false) }
     var showReopenBlockedDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(sessionId) {
@@ -96,8 +109,10 @@ fun WorkoutDetailScreen(
         workoutName = s.workoutId?.let { workoutDao.getById(it)?.name }
 
         val sets = sessionDao.getSetsForSession(sessionId)
-        val grouped = groupSetsByExercise(sets)
-        exerciseGroups = grouped.mapNotNull { (exerciseId, exerciseSets) ->
+        // In the order the exercises were put in during the workout, if they were moved.
+        val grouped = groupSetsByExercise(sets).toMap()
+        val order = orderedExerciseIds(grouped.keys.toList(), SessionExtras(context).order(sessionId))
+        exerciseGroups = order.map { it to grouped.getValue(it) }.mapNotNull { (exerciseId, exerciseSets) ->
             val exercise = exerciseDao.getById(exerciseId)
             exercise?.let { it to exerciseSets }
         }
@@ -112,6 +127,43 @@ fun WorkoutDetailScreen(
                 TextButton(onClick = { showReopenBlockedDialog = false }) { Text(stringResource(R.string.action_ok)) }
             }
         )
+    }
+
+    val datedSession = session
+    if (showDatePicker && datedSession != null) {
+        // The picker works in UTC midnights; a workout can't be later than today.
+        val today = LocalDate.now()
+        val pickerState = rememberDatePickerState(
+            initialSelectedDateMillis = datedSession.date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long) =
+                    Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate() <= today
+                override fun isSelectableYear(year: Int) = year <= today.year
+            }
+        )
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDatePicker = false
+                    val picked = pickerState.selectedDateMillis
+                        ?.let { Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() }
+                    if (picked != null && picked != datedSession.date) {
+                        scope.launch {
+                            val s = sessionDao.getById(sessionId) ?: return@launch
+                            val moved = movedToDate(s, picked, ZoneId.systemDefault())
+                            sessionDao.update(moved)
+                            session = moved
+                        }
+                    }
+                }) { Text(stringResource(R.string.action_ok)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) { Text(stringResource(R.string.action_cancel)) }
+            }
+        ) {
+            DatePicker(state = pickerState)
+        }
     }
 
     if (showDeleteDialog) {
@@ -191,12 +243,27 @@ fun WorkoutDetailScreen(
                         style = MaterialTheme.typography.headlineSmall
                     )
                     Spacer(modifier = Modifier.height(4.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Text(
-                            text = currentSession.date.format(dayFormatter),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        // Tap to move the workout to another day (logged late, or on the wrong day).
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.clickable(onClickLabel = stringResource(R.string.detail_change_date)) {
+                                showDatePicker = true
+                            }
+                        ) {
+                            Text(
+                                text = currentSession.date.format(dayFormatter),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Icon(
+                                Icons.Default.EditCalendar,
+                                contentDescription = stringResource(R.string.detail_change_date),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
                         Text(
                             text = currentSession.status.label(),
                             style = MaterialTheme.typography.bodyMedium,

@@ -128,13 +128,9 @@
     <string name="timer_dismiss">Dismiss timer</string>
     <string name="notif_channel_name">Workout timers</string>
     <string name="notif_channel_desc">Countdowns for rest between sets and timed exercises</string>
-    <string name="notif_title">Rest Timer</string>
-    <string name="notif_text">Rest between sets</string>
     <string name="notif_done_title">Rest Complete</string>
     <string name="notif_done_text">Time to start your next set</string>
-    <string name="notif_left">Rest %1$s</string>
-    <string name="notif_text_until">Rest between sets, ends at %1$s</string>
-    <string name="notif_hold_left">%1$s %2$s</string>
+    <string name="notif_text_until">Ends at %1$s</string>
     <string name="notif_done_channel_name">Rest over</string>
     <string name="notif_done_channel_desc">Pops up when rest or a timed hold ends, also over other apps</string>
     <string name="alerts_title">End-of-rest alerts</string>
@@ -148,7 +144,7 @@
     <string name="alerts_battery_off">Battery optimised: the system may pause the timer in the background</string>
     <string name="alerts_fix">Turn on</string>
     <string name="alerts_allow">Allow</string>
-    <string name="alerts_oem_hint">OPPO and OnePlus: in the 练迹 notification settings turn on live activities in Fluid Cloud, tick lock screen and banners; then in App info, Battery usage, choose to fully allow background activity, or the system pauses the timer (and the seconds in Fluid Cloud) a few seconds after you leave. On Xiaomi, Huawei, vivo and similar phones, also allow auto-start or background running.</string>
+    <string name="alerts_oem_hint">OPPO and OnePlus: in the 练迹 notification settings turn on live activities in Fluid Cloud, tick lock screen and banners; then in App info, Battery usage, choose to fully allow background activity, so the system does not pause 练迹 when you switch to another app. On Xiaomi, Huawei, vivo and similar phones, also allow auto-start or background running.</string>
     <string name="alerts_test">Test: alert in %1$d seconds</string>
 
     <!-- Settings -->
@@ -158,6 +154,13 @@
     <string name="settings_default_rest_hint">Used for exercises that have no rest time of their own in the workout.</string>
     <string name="settings_rest_shorter">Shorter rest</string>
     <string name="settings_rest_longer">Longer rest</string>
+    <string name="settings_rest_extend">Rest bar "+"</string>
+    <string name="settings_rest_extend_hint">How much one tap on + adds to the rest still to go.</string>
+    <string name="active_reorder">Reorder exercises</string>
+    <string name="reorder_title">Exercise order</string>
+    <string name="add_targets_hint">Starts from last time. Blank rest means the default.</string>
+    <string name="notif_rest_title">Resting</string>
+    <string name="notif_hold_until">Holding, ends at %1$s</string>
     <string name="settings_sound">Sound when a countdown ends</string>
     <string name="settings_sound_hint">Rest and timed exercises.</string>
     <string name="settings_keep_screen_on">Keep screen on during a workout</string>
@@ -263,6 +266,7 @@
     <string name="detail_title">Workout Details</string>
     <string name="detail_workout_fallback">Workout</string>
     <string name="detail_reopen">Reopen workout</string>
+    <string name="detail_change_date">Change date</string>
     <string name="detail_reopen_blocked_title">Another workout is in progress</string>
     <string name="detail_reopen_blocked_text">Finish or delete the active workout before reopening this one.</string>
     <string name="col_weight">Weight</string>
@@ -317,7 +321,6 @@
     <string name="timer_skip_hint">Timed it yourself? Just pick how it went.</string>
     <string name="status_could_not_hold">Could not hold it</string>
     <string name="field_hold_seconds">Seconds per set</string>
-    <string name="notif_hold_text">Holding</string>
     <string name="notif_hold_done_text">%1$s: record how this set went</string>
     <!-- Workout card: last time, swapping and removing -->
     <string name="last_time">Last (%1$s): %2$s</string>
