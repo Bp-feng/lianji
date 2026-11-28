@@ -13,6 +13,7 @@ import com.gymlog.app.data.ai.foodEstimate
 import com.gymlog.app.data.core.CoreSource
 import com.gymlog.app.data.core.FoodLibrary
 import com.gymlog.app.data.core.FrequentFood
+import com.gymlog.app.data.core.LianjiNames
 import com.gymlog.app.data.core.LibraryFood
 import com.gymlog.app.data.core.coreSource
 import com.gymlog.app.data.core.frequentFoods
@@ -71,7 +72,7 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Everything the rules read, loaded again whenever a table they read changes. */
     private val source: StateFlow<CoreSource?> = combine(tablesChanged(), shown) { _, _ -> }
-        .mapLatest { withContext(Dispatchers.IO) { dao.coreSource() } }
+        .mapLatest { withContext(Dispatchers.IO) { dao.coreSource(LianjiNames.load(app)) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val summary: StateFlow<DietSummary?> = combine(source, _day) { src, d -> src?.let { dietSummary(it, d) } }
@@ -112,6 +113,11 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
         val today = LocalDate.now()
         if (_day.value == lastToday && today != lastToday) _day.value = today
         lastToday = today
+        // Opened from the 总览 for a particular day.
+        requested.value?.let {
+            requested.value = null
+            showDay(it)
+        }
         shown.value++
     }
 
@@ -234,9 +240,16 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private companion object {
+    companion object {
+        private val requested = MutableStateFlow<LocalDate?>(null)
+
+        /** The next time the 饮食 page is shown, it shows [day]. */
+        fun requestDay(day: LocalDate) {
+            requested.value = day
+        }
+
         /** The tables 练迹's rules read (sync_ids: the order food was logged in). */
-        val WATCHED = arrayOf(
+        private val WATCHED = arrayOf(
             "meal_items", "body_logs", "profile", "workout_sessions", "exercise_sets", "exercises", "sync_ids",
         )
     }

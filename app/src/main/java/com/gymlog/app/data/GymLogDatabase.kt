@@ -21,7 +21,7 @@ import com.gymlog.app.data.sync.SyncState
 import com.gymlog.app.data.sync.SyncTombstone
 
 /** Bump together with a new entry in [GymLogDatabase.ALL_MIGRATIONS]. */
-const val DATABASE_VERSION = 13
+const val DATABASE_VERSION = 14
 
 @Database(
     entities = [
@@ -123,6 +123,13 @@ abstract class GymLogDatabase : RoomDatabase() {
             }
         }
 
+        // A session's 练迹 title and where it was logged (app or web), pulled again from the cloud.
+        private val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                SyncSchema.migration13to14.forEach(db::execSQL)
+            }
+        }
+
         private val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 // Rename tables
@@ -146,7 +153,7 @@ abstract class GymLogDatabase : RoomDatabase() {
         // Every version bump needs its own Migration here. There is deliberately no
         // fallbackToDestructiveMigration: a missing migration must crash (and be fixed in an
         // update) rather than silently wipe the user's whole training history.
-        internal val ALL_MIGRATIONS = arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
+        internal val ALL_MIGRATIONS = arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
 
         fun getDatabase(context: Context): GymLogDatabase {
             return INSTANCE ?: synchronized(this) {

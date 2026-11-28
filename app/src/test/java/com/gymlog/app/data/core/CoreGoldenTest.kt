@@ -34,6 +34,7 @@ import kotlin.math.max
 class CoreGoldenTest {
     private val golden = Json.parseToJsonElement(File("src/test/resources/golden/expected.json").readText()).jsonObject
     private val zone = ZoneId.of(golden.getValue("timezone").jsonPrimitive.content)
+    private val names = LianjiNames.parse(File("src/main/assets/lianji-names.json").readText())
 
     // ---------------------------------------------------------------- fixture -> page data
 
@@ -50,12 +51,13 @@ class CoreGoldenTest {
                     date = date(w.s("date")),
                     title = w.s("title"),
                     exercises = w.list("exercises").map { e ->
-                        CoreExercise(e.s("name") ?: "", e.s("group"), e.list("sets").map { CoreSet(it.d("w"), it.d("r"), it.d("rpe")) })
+                        CoreExercise(e.s("name") ?: "", e.s("group"), e.list("sets").map { CoreSet(it.d("w"), it.d("r"), it.d("rpe"), it.s("fs")) })
                     },
                     cardio = w.list("cardio").map { CoreCardio(it.s("type"), it.d("min"), it.d("speed"), it.d("km"), it.d("incline"), it.d("hr"), it.d("kcal")) },
                     duration = w.d("duration"),
                     rpe = w.d("rpe"),
                     createdAt = (w["createdAt"] as? JsonPrimitive)?.longOrNull,
+                    notes = w.s("notes"),
                 )
             },
             body = fx.list("body").map { CoreBody(date(it.s("date")), it.d("weight"), it.d("bodyFat"), it.d("waist"), it.d("steps")) },
@@ -67,6 +69,7 @@ class CoreGoldenTest {
             profile = CoreProfile(p.s("sex"), p.d("age"), p.d("height"), p.s("goal"), p.s("level"), p.d("days"), p.s("activity")),
             today = date(fx.s("today")),
             zone = zone,
+            names = names,
         )
     }
 
@@ -194,6 +197,81 @@ class CoreGoldenTest {
             }), errors)
         }
         check(errors)
+    }
+
+    private fun json(s: CoreSet) = buildJsonObject {
+        s.w?.let { put("w", it) }
+        s.r?.let { put("r", it) }
+        s.rpe?.let { put("rpe", it) }
+        s.fs?.let { put("fs", it) }
+    }
+
+    private fun json(p: LiftPoint) = buildJsonObject {
+        put("date", p.date.toString()); put("age", p.age); put("e1", p.e1); put("set", json(p.set)); put("topW", p.topW)
+    }
+
+    private fun json(m: Map<String, Int>) = buildJsonObject { m.forEach { (k, v) -> put(k, v) } }
+
+    @Test
+    fun `the overview's weeks, groups, lifts and tips match the web page for every fixture`() {
+        val errors = mutableListOf<String>()
+        for (g in fixtures) {
+            val name = g.getValue("name").jsonPrimitive.content
+            val out = g.getValue("output").jsonObject
+            val src = source(g.getValue("input").jsonObject)
+
+            same("$name.weekly", out.getValue("weekly"), JsonArray(src.weekly(12).map { w ->
+                buildJsonObject {
+                    put("start", w.start.toString()); put("key", w.start.toString()); put("vol", w.vol); put("sessions", w.sessions)
+                    put("cardio", w.cardio); put("sets", json(w.sets)); put("current", w.current)
+                }
+            }), errors)
+            // Groups in the order first met, as the page's object has them (the tips list them in that order).
+            val gs = src.groupSets(7)
+            same("$name.groupSets7", out.getValue("groupSets7"), json(gs), errors)
+            if (out.getValue("groupSets7").jsonObject.keys.toList() != gs.keys.toList()) errors += "$name.groupSets7 order: ${gs.keys}"
+            same("$name.sumVol", out.getValue("sumVol"), buildJsonObject { put("last7", src.sumVol(0, 6)); put("prev7", src.sumVol(7, 13)) }, errors)
+            same("$name.lifts", out.getValue("lifts"), JsonArray(src.liftData().map { l ->
+                val sm = liftSummary(l)
+                buildJsonObject {
+                    put("name", l.name)
+                    put("ss", JsonArray(l.ss.map { json(it) }))
+                    put("summary", buildJsonObject {
+                        put("cur", json(sm.cur)); put("prev", sm.prev); put("delta", sm.delta); put("last", json(sm.last))
+                    })
+                }
+            }), errors)
+            same("$name.workoutLines", out.getValue("workoutLines"), JsonArray(src.workouts.map { JsonPrimitive(src.workoutLine(it)) }), errors)
+            same("$name.tips", out.getValue("tips"), JsonArray(src.computeTips().map { t ->
+                buildJsonObject { put("lv", t.lv); put("t", t.t); put("d", t.d); t.href?.let { put("href", it) } }
+            }), errors)
+        }
+        check(errors)
+    }
+
+    @Test
+    fun `names, groups, 1RM and set lines match the page's helpers`() {
+        cases.getValue("canonName").jsonArray.forEach { c ->
+            val (input, want) = c.jsonArray
+            assertEquals(c.toString(), want.jsonPrimitive.content, names.canon(input.jsonPrimitive.content))
+        }
+        cases.getValue("guessGroup").jsonArray.forEach { c ->
+            val (input, want) = c.jsonArray
+            assertEquals(c.toString(), (want as? JsonPrimitive)?.contentOrNull, names.guessGroup(input.jsonPrimitive.content))
+        }
+        cases.getValue("e1rm").jsonArray.forEach { c ->
+            val (w, r, want) = c.jsonArray.map { it.jsonPrimitive.doubleOrNull!! }
+            assertEquals(c.toString(), want, e1rm(w, r), 1e-9)
+        }
+        fun set(o: JsonObject) = CoreSet(o.d("w"), o.d("r"), o.d("rpe"), o.s("fs"))
+        cases.getValue("setE1").jsonArray.forEach { c ->
+            val (input, want) = c.jsonArray
+            assertEquals(c.toString(), want.jsonPrimitive.doubleOrNull!!, setE1(set(input.jsonObject)), 1e-9)
+        }
+        cases.getValue("fmtSets").jsonArray.forEach { c ->
+            val (input, want) = c.jsonArray
+            assertEquals(c.toString(), want.jsonPrimitive.content, fmtSets(input.jsonArray.map { set(it.jsonObject) }))
+        }
     }
 
     private val cases get() = golden.getValue("cases").jsonObject

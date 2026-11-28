@@ -1,0 +1,445 @@
+package com.gymlog.app.data.core
+
+import com.gymlog.app.data.core.CoreFormat.fmt
+import com.gymlog.app.data.core.CoreFormat.fmtInt
+import com.gymlog.app.data.core.CoreFormat.jsRound
+import com.gymlog.app.data.core.CoreFormat.r10
+import java.time.LocalDate
+import kotlin.math.abs
+
+// The 总览's numbers and tips, ported from the CORE block (analytics: sumVol, groupSets, weekly,
+// liftData, liftSummary, computeTips, and the helpers they use). Checked by CoreGoldenTest against
+// what the page's own code computed for the fixtures.
+
+private fun pos(v: Double?) = v?.takeIf { it.isFinite() } ?: 0.0
+
+/** A number as JavaScript prints it in a template: 5, 7.5. */
+internal fun jsNum(d: Double?): String = when {
+    d == null -> ""
+    d == Math.rint(d) && abs(d) < 1e15 -> d.toLong().toString()
+    else -> d.toString()
+}
+
+/** "+1.5", "−0.3" (a real minus sign), "±0" (sign). */
+fun sign(n: Double, d: Int = 1): String = (if (n > 0) "+" else if (n < 0) "−" else "±") + fmt(abs(n), d)
+
+/** 1.2k for thousands, otherwise a whole number (fmtK). */
+fun fmtK(n: Double): String = if (n >= 1000) fmt(n / 1000, 1) + "k" else jsRound(n).toLong().toString()
+
+/** "M/D" (md2). */
+fun md2(d: LocalDate) = "${d.monthValue}/${d.dayOfMonth}"
+
+/** The Monday of [d]'s week (mondayOf). */
+fun mondayOf(d: LocalDate): LocalDate = d.minusDays((d.dayOfWeek.value - 1).toLong())
+
+/** kg lifted: weight × reps over the sets with reps (wVol). */
+fun wVol(w: CoreWorkout): Double = w.exercises.sumOf { e -> validSets(e).sumOf { pos(it.w) * pos(it.r) } }
+
+fun cardioMin(w: CoreWorkout): Double = w.cardio.sumOf { pos(it.min) }
+
+/** Estimated 1RM (Epley); nothing above 12 reps. */
+fun e1rm(w: Double?, r: Double?): Double {
+    val ww = w ?: Double.NaN
+    val rr = r ?: Double.NaN
+    if (!(ww > 0) || !(rr > 0) || rr > 12) return 0.0
+    return if (rr == 1.0) ww else ww * (1 + rr / 30)
+}
+
+/** A set's RPE when it is one (5–10). */
+fun setRpe(s: CoreSet): Double? = s.rpe?.takeIf { it in 5.0..10.0 }
+
+/** 1RM counting the reps left in reserve (RIR = 10 − RPE). */
+fun setE1(s: CoreSet): Double = e1rm(s.w, pos(s.r) + (setRpe(s)?.let { 10 - it } ?: 0.0))
+
+/** Hard enough to count: RPE 7 or more, or no RPE at all. */
+fun isHard(s: CoreSet): Boolean = setRpe(s)?.let { it >= 7 } ?: true
+
+/** Advanced trainee, by the profile's level (isAdv). */
+fun isAdv(p: CoreProfile): Boolean = Regex("进阶|高水平").containsMatchIn(p.level ?: "")
+
+/** "100 kg · 5×5", "60×10, 80×8", "自重 · 12/10", with RPE when the sets have it (fmtSets). */
+fun fmtSets(sets: List<CoreSet>): String {
+    val ss = sets.filter { pos(it.r) > 0 }
+    if (ss.isEmpty()) return ""
+    fun wv(s: CoreSet) = if (pos(s.w) > 0) fmt(s.w) else "自重"
+    val first = ss[0]
+    val kg = if (pos(first.w) > 0) " kg" else ""
+    val sameW = ss.all { pos(it.w) == pos(first.w) }
+    val sameR = ss.all { it.r == first.r }
+    if (ss.any { setRpe(it) != null }) {
+        if (sameW && sameR) {
+            return "${wv(first)}$kg · ${ss.size}×${jsNum(first.r)} · RPE ${ss.joinToString("/") { s -> setRpe(s)?.let { fmt(it) } ?: "–" }}"
+        }
+        return ss.joinToString(", ") { s -> "${wv(s)}×${jsNum(s.r)}" + (setRpe(s)?.let { "@" + fmt(it) } ?: "") }
+    }
+    if (sameW && sameR) return "${wv(first)}$kg · ${ss.size}×${jsNum(first.r)}"
+    if (sameW) return "${wv(first)}$kg · ${ss.joinToString("/") { jsNum(it.r) }}"
+    return ss.joinToString(", ") { "${wv(it)}×${jsNum(it.r)}" }
+}
+
+/** Volume of the workouts from [from] to [to] days ago (sumVol). */
+fun CoreSource.sumVol(from: Int, to: Int): Double =
+    workouts.filter { daysBetween(it.date, today) in from.toLong()..to.toLong() }.sumOf { wVol(it) }
+
+/** Sets per muscle group over the last [days] days, groups in the order first met (groupSets). */
+fun CoreSource.groupSets(days: Int): LinkedHashMap<String, Int> {
+    val g = LinkedHashMap<String, Int>()
+    for (w in workouts) {
+        val a = daysBetween(w.date, today)
+        if (a < 0 || a >= days) continue
+        for (e in w.exercises) {
+            val k = names.group(e)
+            g[k] = (g[k] ?: 0) + validSets(e).size
+        }
+    }
+    return g
+}
+
+data class WeekStats(
+    val start: LocalDate,
+    val vol: Double,
+    val sessions: Int,
+    val cardio: Double,
+    val sets: LinkedHashMap<String, Int>,
+    val current: Boolean,
+)
+
+/** The last [n] weeks, Monday to Sunday, oldest first; the last is this week (weekly). */
+fun CoreSource.weekly(n: Int): List<WeekStats> {
+    val thisMon = mondayOf(today)
+    val starts = (n - 1 downTo 0).map { thisMon.minusWeeks(it.toLong()) }
+    val vol = DoubleArray(n)
+    val sessions = IntArray(n)
+    val cardio = DoubleArray(n)
+    val sets = List(n) { LinkedHashMap<String, Int>() }
+    val idx = starts.withIndex().associate { (i, s) -> s to i }
+    for (w in workouts) {
+        val i = idx[mondayOf(w.date)] ?: continue
+        vol[i] += wVol(w)
+        sessions[i]++
+        cardio[i] += cardioMin(w)
+        for (e in w.exercises) {
+            val g = names.group(e)
+            sets[i][g] = (sets[i][g] ?: 0) + validSets(e).size
+        }
+    }
+    return starts.indices.map { i -> WeekStats(starts[i], vol[i], sessions[i], cardio[i], sets[i], i == n - 1) }
+}
+
+/** One workout's best set of a lift: its estimated 1RM, that set and the heaviest weight that day. */
+data class LiftPoint(val date: LocalDate, val age: Long, val e1: Double, val set: CoreSet, val topW: Double)
+
+/** One lift over the last 12 weeks, oldest workout first. */
+data class Lift(val name: String, val ss: List<LiftPoint>)
+
+data class LiftSummary(val cur: LiftPoint, val prev: Double?, val delta: Double?, val last: LiftPoint)
+
+/** Every lift with a 1RM in the last 84 days: the main lifts first, then by how often (liftData). */
+fun CoreSource.liftData(): List<Lift> {
+    val map = LinkedHashMap<String, MutableList<LiftPoint>>()
+    for (w in workouts) {
+        val age = daysBetween(w.date, today)
+        if (age < 0 || age > 84) continue
+        for (e in w.exercises) {
+            var best = 0.0
+            var bs: CoreSet? = null
+            var topW = 0.0
+            for (s in validSets(e)) {
+                val v = setE1(s)
+                if (v > best) {
+                    best = v
+                    bs = s
+                }
+                val sw = s.w
+                if (sw != null && sw > topW) topW = sw
+            }
+            val nm = names.canon(e.name)
+            if (best > 0) map.getOrPut(nm) { mutableListOf() } += LiftPoint(w.date, age, best, bs!!, topW)
+        }
+    }
+    val main = names.main
+    return map.entries.map { (name, ss) -> Lift(name, ss.reversed()) }.sortedWith { a, b ->
+        val ma = main.indexOf(a.name)
+        val mb = main.indexOf(b.name)
+        if (ma >= 0 || mb >= 0) (if (ma < 0) 99 else ma) - (if (mb < 0) 99 else mb) else b.ss.size - a.ss.size
+    }
+}
+
+/** The best of the last 4 weeks against the best of the 4 before (liftSummary). */
+fun liftSummary(l: Lift): LiftSummary {
+    val recent = l.ss.filter { it.age <= 28 }
+    val older = l.ss.filter { it.age in 29L..56L }
+    val pool = recent.ifEmpty { listOf(l.ss.last()) }
+    val cur = pool.fold(pool[0]) { a, s -> if (s.e1 > a.e1) s else a }
+    val prev = older.maxOfOrNull { it.e1 }
+    return LiftSummary(cur, prev, prev?.let { cur.e1 - it }, l.ss.last())
+}
+
+/** One tip: [lv] good, warn, bad or info; [href] where to fix it ("#me": the profile). */
+data class Tip(val lv: String, val t: String, val d: String, val href: String? = null)
+
+/** What the 总览 points out, most urgent first: at most 6, or 8 for an advanced trainee (computeTips). */
+fun CoreSource.computeTips(): List<Tip> {
+    val tips = mutableListOf<Tip>()
+    val ws = workouts
+    val t = today
+    val p = profile
+    val adv = isAdv(p)
+    fun inDays(w: CoreWorkout, a0: Int, a1: Int) = daysBetween(w.date, t) in a0.toLong()..a1.toLong()
+
+    if (ws.isEmpty()) {
+        tips += Tip("info", "先记录第一次训练", "记下几次训练后，这里会根据你的数据提示训练量、恢复和进步情况。")
+    } else {
+        val gap = daysBetween(ws[0].date, t)
+        if (gap >= 5) tips += Tip("warn", "已经 $gap 天没练了", "中断一周以上力量会开始回落。今天哪怕练 30 分钟全身也好，重量比上次轻 10% 左右。")
+        val mon = mondayOf(t)
+        val n = ws.count { it.date >= mon && it.date <= t }
+        val target = p.days?.takeIf { it != 0.0 }?.toInt() ?: 3
+        val left = 7 - (t.dayOfWeek.value - 1)
+        if (n >= target) {
+            tips += Tip("good", "本周已完成 $n 次训练", "达到每周 $target 次的目标。剩下几天把睡眠和蛋白质照顾好，让身体恢复。")
+        } else if (target - n > left) {
+            tips += Tip("warn", "本周还差 ${target - n} 次", "这周只剩 $left 天（含今天），可以合并成一次全身训练，别硬塞导致恢复不足。")
+        }
+        val v7 = sumVol(0, 6)
+        val prev = (1..4).map { k -> sumVol(7 * k, 7 * k + 6) }.filter { it > 0 }
+        if (prev.size >= 2) {
+            val r = v7 / (prev.sum() / prev.size)
+            if (r > 1.3) {
+                tips += Tip("warn", "近 7 天训练量比之前高 ${jsRound((r - 1) * 100).toLong()}%", "单周训练量增幅最好控制在 10–20%。如果关节酸痛或睡不好，下周先回到平均水平。")
+            } else if (r < 0.5 && gap < 5) {
+                tips += Tip("info", "近 7 天训练量明显偏低", "如果是计划内的减载周没问题；否则看看是不是每个动作的组数太少。")
+            }
+        }
+        val g = groupSets(7)
+        val tot = g.values.sum()
+        if (tot >= 12) {
+            val miss = listOf("胸部", "背部", "腿部").filter { (g[it] ?: 0) <= 0 }
+            if (miss.isNotEmpty()) tips += Tip("warn", "最近 7 天没有练${miss.joinToString("、")}", "大肌群每周至少练 1–2 次，下次训练优先安排。")
+            val chest = g["胸部"] ?: 0
+            val back = g["背部"] ?: 0
+            if (chest >= 6 && chest >= 1.6 * back) {
+                tips += Tip("warn", "推多拉少", "胸部 $chest 组、背部 $back 组。长期推多拉少容易圆肩，加几组划船、引体或面拉。")
+            }
+            if (!adv) {
+                val over = g.filter { (k, v) -> k != "其他" && v > 22 }.keys
+                if (over.isNotEmpty()) tips += Tip("info", "${over.joinToString("、")}一周超过 22 组", "每个肌群每周 10–20 组对大多数人足够，再多收益变小、恢复变差。")
+            }
+        }
+        if (adv) {
+            // A ceiling per session instead of a weekly cap.
+            var worst: Triple<String, Int, CoreWorkout>? = null
+            ws.filter { inDays(it, 0, 6) }.forEach { w ->
+                val gs = LinkedHashMap<String, Int>()
+                w.exercises.forEach { e ->
+                    val k = names.group(e)
+                    if (k == "核心" || k == "其他" || k == "全身") return@forEach
+                    gs[k] = (gs[k] ?: 0) + validSets(e).count(::isHard)
+                }
+                gs.forEach { (k, c) -> if (c > 12 && (worst == null || c > worst!!.second)) worst = Triple(k, c, w) }
+            }
+            worst?.let { (k, c, w) ->
+                tips += Tip(
+                    "warn", "${md2(w.date)} 一次课练$k $c 组",
+                    "同一肌群一次课做到 10–12 个接近力竭的组以后，再加组带来的刺激很少，疲劳和恢复成本却照样涨，减脂期更明显。保留刺激最好的 2–3 个动作，多出来的组挪到这周另一次课，或者直接砍掉同类的重复动作。",
+                )
+            }
+            // Flat sets with no RPE: no telling which sets counted.
+            val ex14 = mutableListOf<List<CoreSet>>()
+            ws.filter { inDays(it, 0, 13) }.forEach { w -> w.exercises.forEach { e -> validSets(e).takeIf { it.size >= 3 }?.let { ex14 += it } } }
+            val flat = ex14.count { ss ->
+                ss.all { setRpe(it) == null && it.fs.isNullOrEmpty() } && ss.all { pos(it.w) == pos(ss[0].w) && pos(it.r) == pos(ss[0].r) }
+            }
+            if (ex14.size >= 6 && flat.toDouble() / ex14.size >= 0.6) {
+                tips += Tip(
+                    "info", "${jsRound(flat.toDouble() / ex14.size * 100).toLong()}% 的动作每组重量和次数都一样",
+                    "而且没记 RPE，看不出每组离力竭还剩几次。如果第一组就留了 3 次以上，这些组大多不算有效组。每个动作至少给最后一组填 RPE（剩 2 次就填 8），页面和 AI 才能判断该加重量还是该减量。",
+                )
+            }
+            // The posterior chain.
+            val w14 = ws.filter { inDays(it, 0, 13) }
+            if (w14.size >= 5 && w14.any { w -> w.exercises.any { names.group(it) == "腿部" } }) {
+                val nm = w14.flatMap { w -> w.exercises.map { it.name } }
+                if (nm.none { n -> names.hinge.any { n.contains(it) } }) {
+                    tips += Tip(
+                        "warn", "近两周没有硬拉类动作",
+                        "后链（腘绳肌、臀、竖脊肌）只靠${if (nm.any { it.contains("腿弯举") }) "几组腿弯举" else "臀桥之类的孤立动作"}。想保住整体力量，每周至少安排一次硬拉或罗马尼亚硬拉，减脂期 3–5 组、RPE 7–8 就够，和重深蹲隔开 48 小时以上。",
+                    )
+                }
+            }
+            // Running and leg strength.
+            var km = 0.0
+            ws.filter { inDays(it, 0, 6) }.forEach { w ->
+                w.cardio.forEach { c -> if (c.type in EnergyTables.RUN) km += pos(c.km).takeIf { it != 0.0 } ?: (pos(c.min) / 6) }
+            }
+            if (km >= 15 && (g["腿部"] ?: 0) > 0) {
+                tips += Tip(
+                    "info", "近 7 天跑了约 ${fmt(km, 1)} km",
+                    "跑步的冲击和离心负荷对下肢力量和肌肉的干扰，比单车和坡度走大得多。想保住深蹲，把一部分跑量换成单车或爬坡；跑步别排在重腿日前 24 小时内，同一天练就先力量后有氧，最好隔开几个小时。",
+                )
+            }
+        }
+        val rp = ws.take(3).mapNotNull { it.rpe }.filter { it > 0 }
+        if (rp.size == 3 && rp.all { it >= 8.5 }) {
+            tips += Tip("warn", "最近 3 次训练都很吃力", "RPE 连续 ≥ 8.5。高强度练了 4–6 周后安排一周减载（重量或组数减 40%），之后更容易继续进步。")
+        }
+        var pc = 0
+        for (l in liftData()) {
+            if (pc >= 2) break
+            val sm = liftSummary(l)
+            val delta = sm.delta ?: continue
+            val n21 = l.ss.count { it.age <= 21 }
+            val cut = adv && p.goal == "减脂"
+            val pctD = if (sm.prev != null && sm.prev != 0.0) delta / sm.prev * 100 else 0.0
+            if (cut && pctD <= -5 && n21 >= 2) {
+                tips += Tip(
+                    "warn", "${l.name}预估 1RM 掉了 ${fmt(-pctD, 1)}%",
+                    "近 4 周最好 ${fmt(sm.cur.e1)} kg，4–8 周前 ${fmt(sm.prev)} kg。减脂期掉超过 5% 通常是恢复或能量跟不上：先把训练日碳水加上去、砍掉辅助动作的低效组，主项保留 85% 以上的顶组；还在掉就把热量缺口收小。",
+                )
+                pc++
+            } else if (delta >= 2.5) {
+                tips += Tip("good", "${l.name}预估 1RM 涨了 ${fmt(delta)} kg", "近 4 周最好的一组是 ${fmt(sm.cur.set.w)} kg × ${jsNum(sm.cur.set.r)}，保持现在的节奏。")
+                pc++
+            } else if (cut && n21 >= 2) {
+                tips += Tip(
+                    "good", "减脂期${l.name}力量保住了",
+                    "预估 1RM ${fmt(sm.cur.e1)} kg，和 4–8 周前的 ${fmt(sm.prev)} kg 基本持平。减脂期这就是目标：主项继续保持高强度，容量可以再低一点。",
+                )
+                pc++
+            } else if (delta <= 0 && n21 >= 2) {
+                tips += Tip("info", "${l.name}最近没有进步", "可以换个次数区间（比如 5 次组换成 8 次组）、多加一组，或者检查睡眠和热量够不够。")
+                pc++
+            }
+        }
+    }
+
+    val bs = body.filter { pos(it.weight) > 0 && daysBetween(it.date, t) <= 28 }.map { it.date to it.weight!! }
+    if (bs.size >= 4 && dayFraction(bs.first().first, bs.last().first) >= 10) {
+        val sl = weightSlope(bs)
+        val pct = sl / bs.last().second * 100
+        val goal = p.goal ?: ""
+        val s = "近 4 周平均每周 ${sign(sl, 2)} kg（${sign(pct, 1)}%）。"
+        when (goal) {
+            "减脂" -> tips += when {
+                pct > 0.1 -> Tip("warn", "减脂期体重在上升", s + "每天少吃 200–300 千卡，或多走 3000–5000 步。")
+                pct < -1.2 -> Tip("warn", "体重掉得有点快", s + "太快容易掉肌肉，适当多吃点碳水，蛋白质保持每公斤体重 1.6–2.2 g。")
+                pct <= -0.3 -> Tip("good", "减脂节奏合适", s + "在推荐的每周 0.5–1% 附近。")
+                else -> Tip("info", "体重基本持平", s + "想继续减脂，可以每天少吃 200–300 千卡。")
+            }
+            "增肌" -> tips += when {
+                pct > 0.6 -> Tip("warn", "增重偏快", s + "每周超过体重的 0.5%，多出来的大多是脂肪，热量可以少一点。")
+                pct >= 0.1 -> Tip("good", "增肌节奏合适", s + "继续保持热量和蛋白质。")
+                else -> Tip("info", "增肌期体重没涨", s + "每周涨 0.25–0.5% 比较理想，每天多吃 200–300 千卡试试。")
+            }
+            else -> tips += Tip("info", "体重每周 ${sign(sl, 2)} kg", "在「我的」里设置训练目标后，会判断这个速度合不合适。")
+        }
+    } else if (ws.isNotEmpty() && body.none { pos(it.weight) > 0 }) {
+        tips += Tip("info", "还没有记录体重", "在「记录 → 身体数据」里每周称几次，就能看到体重趋势。")
+    } else if (bs.isNotEmpty() && (p.goal == "减脂" || p.goal == "增肌")) {
+        tips += Tip(
+            "info", "近 4 周只有 ${bs.size} 次体重记录",
+            if (adv) "公式估算在你这种训练量下误差可能有 ±400–500 千卡，判断真实缺口要看体重趋势。每天早上空腹称一次、看 7 天平均；连续记 2–3 周后，页面会用饮食和体重反推出你的真实消耗。"
+            else "每天或隔天早上空腹称一次，2 周后就能看出体重趋势，判断吃得合不合适。",
+        )
+    }
+
+    val dDays = (1..7).map { t.minusDays(it.toLong()) }.map { it to dayIntake(it) }.filter { it.second.kcal >= 500 }
+    if (dDays.size >= 3) {
+        val kgR = body.lastOrNull { pos(it.weight) > 0 }
+        val avgP = dDays.sumOf { it.second.p } / dDays.size
+        val avgIn = dDays.sumOf { it.second.kcal } / dDays.size
+        if (adv && kgR != null) {
+            val avgC = dDays.sumOf { it.second.c } / dDays.size
+            val avgF = dDays.sumOf { it.second.f } / dDays.size
+            val kg = kgR.weight!!
+            val n7 = ws.count { inDays(it, 1, 7) && wSetN(it) > 0 }
+            val cpk = avgC / kg
+            val fpct = if (avgIn > 0) avgF * 9 / avgIn * 100 else 0.0
+            if (n7 >= 4 && cpk < 3) {
+                tips += Tip(
+                    "warn", "碳水只有每公斤 ${fmt(cpk, 1)} g",
+                    "最近 ${dDays.size} 天平均碳水 ${jsRound(avgC).toLong()} g、脂肪 ${jsRound(avgF).toLong()} g（占热量 ${jsRound(fpct).toLong()}%），而这 7 天练了 $n7 次力量。大重量和高容量训练主要靠糖原供能，碳水太低时顶组和后半段的组质量会先掉。热量不变也能调：脂肪降到每公斤 0.7–0.8 g（约 ${jsRound(kg * 0.75).toLong()} g），省下的热量换成碳水，集中放在训练前 2–3 小时和训练后。",
+                )
+            }
+            val bp = dDays.map { (ds, _) -> dayItems(ds).filter { it.meal == "早餐" } }.filter { it.isNotEmpty() }.map { sumItems(it).p }
+            if (bp.size >= 3) {
+                val avgB = bp.sum() / bp.size
+                val per = jsRound(kg * 0.4)
+                if (avgB < per * 0.7) {
+                    tips += Tip(
+                        "info", "早餐蛋白质平均只有 ${jsRound(avgB).toLong()} g",
+                        "全天总量够，但分配不均。每餐约每公斤 0.4 g（你大约 ${per.toLong()} g）、一天 4 餐，比集中在两顿大餐更有利于全天的肌肉蛋白合成。早餐加 3 个鸡蛋，或者一份希腊酸奶加一勺蛋白粉。",
+                    )
+                }
+            }
+        }
+        if (kgR != null && avgP > 0 && avgP < 1.4 * kgR.weight!!) {
+            tips += Tip(
+                "warn", "蛋白质吃得偏少",
+                "最近 ${dDays.size} 天平均每天 ${jsRound(avgP).toLong()} g，约每公斤体重 ${fmt(avgP / kgR.weight, 1)} g。训练的人建议 1.6–2.2 g，每餐加一份蛋、肉、鱼、豆腐或奶就够了。",
+            )
+        }
+        val es = dDays.map { dayEnergy(it.first) }.filter { it.missing.isEmpty() }
+        if (es.isNotEmpty()) {
+            val fo = es.sumOf { it.total } / es.size
+            val ad = adaptiveTDEE()
+            val avgOut = if (ad != null && abs(ad.tdee - fo) / fo <= 0.3) ad.tdee else fo
+            if (p.goal == "减脂" && avgIn > avgOut - 150) {
+                tips += Tip(
+                    "warn", "减脂期热量缺口不够",
+                    "最近平均每天吃 ${fmtInt(r10(avgIn))} 千卡，消耗估算约 ${fmtInt(r10(avgOut))}。每天再少吃 300 千卡左右，比如减半碗米饭、换掉含糖饮料。",
+                )
+            } else if (p.goal == "增肌" && avgIn < avgOut) {
+                tips += Tip(
+                    "warn", "增肌期吃得不够",
+                    "最近平均每天吃 ${fmtInt(r10(avgIn))} 千卡，比消耗估算 ${fmtInt(r10(avgOut))} 还少，肌肉很难长起来。每天加 300 千卡左右，比如一杯牛奶加一根香蕉。",
+                )
+            }
+        }
+    }
+    if (p.goal.isNullOrEmpty()) tips += Tip("info", "完善个人资料", "填写目标、经验和每周训练天数后，提示和 AI 建议会更有针对性。", href = "#me")
+    val order = mapOf("bad" to 0, "warn" to 1, "good" to 2, "info" to 3)
+    return tips.sortedBy { order.getValue(it.lv) }.take(if (adv) 8 else 6)
+}
+
+
+/** 周一 … 周日 (the page's WD, by day of the week). */
+fun weekdayName(d: LocalDate): String = listOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")[d.dayOfWeek.value - 1]
+
+private val FS_LABEL = mapOf("EASY" to "轻松", "HARD" to "吃力", "PARTIAL" to "没做完", "FAILED" to "失败")
+
+/**
+ * "跑步机 30 分钟 · 9 km/h · 约 330 千卡": a cardio item in words, the kcal estimated for [ds]'s
+ * weight when none was typed (fmtCardio).
+ */
+fun CoreSource.fmtCardio(c: CoreCardio, withType: Boolean = true, ds: LocalDate? = null): String {
+    val p = mutableListOf<String>()
+    if (pos(c.min) > 0) p += "${fmt(c.min)} 分钟"
+    if (pos(c.speed) > 0) p += "${fmt(c.speed, 1)} km/h"
+    if (pos(c.km) > 0) p += "${fmt(c.km, 2)} km"
+    if (pos(c.incline) > 0) p += "坡度 ${fmt(c.incline)}%"
+    if (pos(c.hr) > 0) p += "心率 ${jsRound(c.hr!!).toLong()}"
+    if (pos(c.kcal) > 0) {
+        p += "${jsRound(c.kcal!!).toLong()} 千卡"
+    } else if (ds != null) {
+        cardioKcal(c, weightOn(ds))?.let { p += "约 ${fmtInt(CoreFormat.r5(it.gross))} 千卡" }
+    }
+    return ((if (withType) (c.type ?: "") + " " else "") + p.joinToString(" · ")).trim()
+}
+
+/** One workout as a line, the way the AI reads it (workoutLine). */
+fun CoreSource.workoutLine(w: CoreWorkout): String {
+    val ex = w.exercises.joinToString("；") { e ->
+        "${e.name}(${names.group(e)}) " + validSets(e).joinToString(", ") { s ->
+            (if (pos(s.w) > 0) fmt(s.w) + "kg" else "自重") + "×" + jsNum(s.r) +
+                (setRpe(s)?.let { "@RPE" + fmt(it) } ?: "") + (FS_LABEL[s.fs]?.let { "（$it）" } ?: "")
+        }
+    }
+    val ca = w.cardio.joinToString("；") { fmtCardio(it, true, w.date) }
+    return "- ${w.date} ${weekdayName(w.date)}" + (if (!w.title.isNullOrEmpty()) " 「${w.title}」" else "") + "：" +
+        ex.ifEmpty { "无力量训练" } +
+        (if (ca.isNotEmpty()) " ｜有氧：$ca" else "") +
+        (if (pos(w.duration) > 0) " ｜时长 ${jsNum(w.duration)} 分钟" else "") +
+        (if (pos(w.rpe) > 0) " ｜RPE ${jsNum(w.rpe)}" else "") +
+        (if (!w.notes.isNullOrEmpty()) " ｜备注：${w.notes}" else "")
+}

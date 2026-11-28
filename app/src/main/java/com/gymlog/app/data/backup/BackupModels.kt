@@ -151,6 +151,8 @@ data class SessionDto(
     // Added later; older files lack them.
     val notes: String? = null,
     val rpe: Double? = null,
+    val title: String? = null,
+    val source: String? = null,
 )
 
 @Serializable
@@ -193,7 +195,7 @@ fun BackupData.toFile(exportedAt: Instant, appVersion: String) = BackupFile(
     sessions = sessions.map {
         SessionDto(
             it.id, it.workoutId, it.date.toString(), it.status, it.startedAt.toString(), it.completedAt?.toString(),
-            it.notes, it.rpe,
+            it.notes, it.rpe, it.title, it.source,
         )
     },
     sets = sets.map {
@@ -231,7 +233,7 @@ fun BackupFile.toData() = BackupData(
     sessions = sessions.map {
         WorkoutSession(
             it.id, it.workoutId, LocalDate.parse(it.date), it.status,
-            Instant.parse(it.startedAt), it.completedAt?.let(Instant::parse), it.notes, it.rpe,
+            Instant.parse(it.startedAt), it.completedAt?.let(Instant::parse), it.notes, it.rpe, it.title, it.source,
         )
     },
     sets = sets.map {

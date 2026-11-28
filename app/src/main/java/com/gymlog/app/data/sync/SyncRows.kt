@@ -93,7 +93,7 @@ object SyncRows {
             put("duration_min", minutes.within(0, 1440))
             put("notes", s.notes?.trim()?.takeIf { it.isNotEmpty() }?.take(2000))
             put("rpe", s.rpe.within(1.0, 10.0))
-            put("source", "fit")
+            put("source", s.source ?: "fit")
             put("client_modified_at", modifiedAt)
             put("deleted", false)
         }
@@ -245,6 +245,8 @@ object SyncRows {
             completedAt = instant(row.str("completed_at")),
             notes = row.str("notes")?.takeIf { it.isNotBlank() },
             rpe = row.dbl("rpe").within(1.0, 10.0),
+            title = row.str("title")?.takeIf { it.isNotBlank() },
+            source = row.str("source"),
         )
     }
 

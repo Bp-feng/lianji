@@ -10,6 +10,7 @@ import com.gymlog.app.data.lianji.BodyLog
 import com.gymlog.app.data.lianji.LianjiDao
 import com.gymlog.app.data.lianji.MealItem
 import com.gymlog.app.data.lianji.Profile
+import com.gymlog.app.data.lianji.TimedSet
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -36,15 +37,25 @@ val FIT_CARDIO = mapOf(
 private fun round1(v: Double) = CoreFormat.jsRound(v * 10) / 10
 
 /**
- * A finished workout: strength exercises with their done sets that have reps, one cardio entry per
- * done cardio set. Timed holds count for nothing here (on the web they only go into the notes).
- * Strength names are the phone's own; nothing that reads names uses this yet (the 总览 will).
+ * A finished workout, as the web's rowsToDocs makes it: exercises in the order their sets were
+ * logged, strength ones under 练迹's names with their muscle group and their done sets that have
+ * reps (with the App's set mark on workouts logged in the App), one cardio entry per done cardio
+ * set. Timed holds count for nothing here (on the web they only go into the notes). [sets] come
+ * with when each last changed; [planName] is the name of the workout's plan, if it has one.
  */
-fun coreWorkout(session: WorkoutSession, sets: List<ExerciseSet>, exercises: Map<Long, Exercise>): CoreWorkout {
-    val done = sets.filter { it.status != SetStatus.PENDING }
+fun coreWorkout(
+    session: WorkoutSession,
+    sets: List<TimedSet>,
+    exercises: Map<Long, Exercise>,
+    names: LianjiNames = LianjiNames.NONE,
+    planName: String? = null,
+): CoreWorkout {
+    val fromFit = session.source != "web"
+    val done = sets.filter { it.set.status != SetStatus.PENDING }
+        .sortedWith(compareBy<TimedSet> { it.changedAt ?: 0L }.thenBy { it.set.setNumber })
     val strength = mutableListOf<CoreExercise>()
     val cardio = mutableListOf<CoreCardio>()
-    for ((exerciseId, list) in done.groupBy { it.exerciseId }) {
+    for ((exerciseId, list) in done.map { it.set }.groupBy { it.exerciseId }) {
         val e = exercises[exerciseId] ?: continue
         val inOrder = list.sortedBy { it.setNumber }
         when (e.type) {
@@ -63,9 +74,11 @@ fun coreWorkout(session: WorkoutSession, sets: List<ExerciseSet>, exercises: Map
             }
             ExerciseType.TIMED -> Unit
             ExerciseType.WEIGHT -> {
-                val out = inOrder.filter { (it.repsCompleted ?: 0) > 0 }
-                    .map { CoreSet(w = it.weightKg ?: 0.0, r = it.repsCompleted!!.toDouble(), rpe = it.rpe) }
-                if (out.isNotEmpty()) strength += CoreExercise(e.name, sets = out)
+                val name = e.libraryId?.let(names.libName::get) ?: e.name
+                val out = inOrder.filter { (it.repsCompleted ?: 0) > 0 }.map {
+                    CoreSet(w = it.weightKg ?: 0.0, r = it.repsCompleted!!.toDouble(), rpe = it.rpe, fs = if (fromFit) it.status.name else null)
+                }
+                if (out.isNotEmpty()) strength += CoreExercise(name, names.libMap[name] ?: names.guessGroup(name) ?: "其他", out)
             }
         }
     }
@@ -73,11 +86,14 @@ fun coreWorkout(session: WorkoutSession, sets: List<ExerciseSet>, exercises: Map
     val minutes = session.completedAt?.let { (it.toEpochMilli() - started) / 60_000 }?.toDouble()
     return CoreWorkout(
         date = session.date,
+        title = session.title ?: planName ?: "",
         exercises = strength,
         cardio = cardio,
         duration = minutes,
         rpe = session.rpe,
         createdAt = started,
+        src = if (fromFit) "fit" else null,
+        sessionId = session.id,
     )
 }
 
@@ -100,15 +116,21 @@ fun coreMealDays(meals: List<MealItem>): List<CoreMealDay> =
     meals.groupBy { it.date }.toSortedMap().map { (date, items) -> CoreMealDay(date, items.map(::coreFood)) }
 
 /** Everything on the phone, ready for the rules. */
-suspend fun LianjiDao.coreSource(today: LocalDate = LocalDate.now(), zone: ZoneId = ZoneId.systemDefault()): CoreSource {
+suspend fun LianjiDao.coreSource(
+    names: LianjiNames,
+    today: LocalDate = LocalDate.now(),
+    zone: ZoneId = ZoneId.systemDefault(),
+): CoreSource {
     val exercises = exercises().associateBy { it.id }
-    val setsBySession = doneSets().groupBy { it.sessionId }
+    val plans = plans().associate { it.id to it.name }
+    val setsBySession = doneSets().groupBy { it.set.sessionId }
     return CoreSource(
-        workouts = finishedSessions().map { coreWorkout(it, setsBySession[it.id].orEmpty(), exercises) },
+        workouts = finishedSessions().map { coreWorkout(it, setsBySession[it.id].orEmpty(), exercises, names, it.workoutId?.let(plans::get)) },
         body = bodyLogs().map(::coreBody),
         meals = coreMealDays(allMeals()),
         profile = coreProfile(profile()),
         today = today,
         zone = zone,
+        names = names,
     )
 }

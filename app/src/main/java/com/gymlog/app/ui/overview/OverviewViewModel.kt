@@ -1,0 +1,188 @@
+package com.gymlog.app.ui.overview
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.room.InvalidationTracker
+import com.gymlog.app.data.GymLogDatabase
+import com.gymlog.app.data.ai.CoachApi
+import com.gymlog.app.data.ai.CoachTasks
+import com.gymlog.app.data.core.CoreSource
+import com.gymlog.app.data.core.LianjiNames
+import com.gymlog.app.data.core.Tip
+import com.gymlog.app.data.core.coreSource
+import com.gymlog.app.data.lianji.BodyLog
+import com.gymlog.app.data.lianji.CoachNote
+import com.gymlog.app.data.lianji.bodyDelete
+import com.gymlog.app.data.lianji.bodyFormSave
+import com.gymlog.app.data.sync.SyncManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+/** Everything the 总览 shows, worked out once per change of the data (OverviewRules). */
+data class OverviewUi(
+    val header: String,
+    val stats: List<Stat>,
+    val energy: EnergyCard,
+    val tips: List<Tip>,
+    val volume: List<VolumeBar>?,
+    val weight: WeightChart?,
+    val lifts: List<LiftRow>?,
+    val groups: Pair<List<GroupBar>, Int>?,
+    val recent: List<RecentRow>,
+    val advice: CoachNote?,
+)
+
+/** The weekly review being written: the words so far, or why it stopped. */
+sealed interface Review {
+    data object Idle : Review
+    data class Writing(val text: String) : Review
+    data class Failed(val message: String) : Review
+}
+
+/**
+ * The native 总览: the same numbers as the web page's, from everything on the phone, worked out
+ * again whenever a table they come from changes (also when the sync brings changes from the web).
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class OverviewViewModel(app: Application) : AndroidViewModel(app) {
+    private val db = GymLogDatabase.getDatabase(app)
+    private val dao = db.lianjiDao()
+    private val coach = CoachApi()
+    private val zone = ZoneId.systemDefault()
+
+    /** Bumped when the page is shown again, so "today" is today. */
+    private val shown = MutableStateFlow(0)
+
+    /** The day the energy card shows; null is today. */
+    private val _energyDay = MutableStateFlow<LocalDate?>(null)
+
+    private val loaded: StateFlow<Pair<CoreSource, CoachNote?>?> = combine(tablesChanged(), shown) { _, _ -> }
+        .mapLatest { withContext(Dispatchers.IO) { dao.coreSource(LianjiNames.load(app)) to dao.latestCoachNote() } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val ui: StateFlow<OverviewUi?> = combine(loaded, _energyDay) { l, day ->
+        l?.let { (src, note) ->
+            OverviewUi(
+                header = headerDate(src.today),
+                stats = stats(src),
+                energy = energyCard(src, day?.takeIf { it <= src.today && it > src.today.minusDays(7) } ?: src.today),
+                tips = tips(src),
+                volume = volumeChart(src),
+                weight = weightChart(src),
+                lifts = liftRows(src),
+                groups = groupBars(src),
+                recent = recentRows(src),
+                advice = note,
+            )
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val _review = MutableStateFlow<Review>(Review.Idle)
+    val review: StateFlow<Review> = _review.asStateFlow()
+    private var writing: Job? = null
+
+    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    val messages: SharedFlow<String> = _messages
+
+    private fun tablesChanged() = callbackFlow {
+        val observer = object : InvalidationTracker.Observer(arrayOf(*WATCHED)) {
+            override fun onInvalidated(tables: Set<String>) {
+                trySend(Unit)
+            }
+        }
+        db.invalidationTracker.addObserver(observer)
+        awaitClose { db.invalidationTracker.removeObserver(observer) }
+    }.onStart { emit(Unit) }
+
+    fun onShown() {
+        shown.value++
+    }
+
+    /** A bar of the energy card tapped: that day's breakdown. */
+    fun showEnergyDay(day: LocalDate) {
+        _energyDay.value = day
+    }
+
+    fun zone(): ZoneId = zone
+
+    /** Asks the AI for this week's review; the answer streams in and is kept as the latest review. */
+    fun writeReview() {
+        if (_review.value is Review.Writing) return
+        _review.value = Review.Writing("")
+        writing = viewModelScope.launch {
+            val job = coroutineContext[Job]
+            _review.value = try {
+                val text = withContext(Dispatchers.IO) {
+                    val token = SyncManager.freshSession()?.accessToken ?: throw CoachApi.CoachError("signed_out")
+                    coach.ask(
+                        CoachTasks.review(LocalDate.now()), emptyList(), token,
+                        onText = { _review.value = Review.Writing(it) },
+                        cancelled = { job?.isActive != true },
+                    )
+                }
+                if (!isActive) return@launch
+                if (text.isNotBlank()) dao.insertCoachNote(CoachNote(text = text, createdAt = Instant.now()))
+                Review.Idle
+            } catch (e: CoachApi.CoachError) {
+                Review.Failed(if (e.code == "signed_out") "登录后才能用 AI：在设置里登录账号。" else CoachApi.message(e.code))
+            }
+        }
+    }
+
+    fun stopReview() {
+        writing?.cancel()
+        _review.value = Review.Idle
+    }
+
+    suspend fun bodyLog(date: LocalDate): BodyLog? = withContext(Dispatchers.IO) { dao.bodyLog(date)?.takeUnless { it.deleted } }
+
+    /** Saves the 记身体数据 form; false (and a message) if none of the four was given. */
+    fun saveBody(date: LocalDate, weight: Double?, fat: Double?, waist: Double?, steps: Double?, notes: String, done: () -> Unit) {
+        viewModelScope.launch {
+            val row = bodyFormSave(dao.bodyLog(date), date, weight, fat, waist, steps, notes, System.currentTimeMillis())
+            if (row == null) {
+                _messages.tryEmit("体重、体脂率、腰围、步数至少填一项")
+                return@launch
+            }
+            dao.putBodyLog(row)
+            _messages.tryEmit("身体数据已保存")
+            done()
+        }
+    }
+
+    fun deleteBody(date: LocalDate, done: () -> Unit) {
+        viewModelScope.launch {
+            bodyDelete(dao.bodyLog(date), System.currentTimeMillis())?.let {
+                dao.putBodyLog(it)
+                _messages.tryEmit("已删除 ${date.monthValue}/${date.dayOfMonth} 的身体数据")
+            }
+            done()
+        }
+    }
+
+    private companion object {
+        val WATCHED = arrayOf(
+            "meal_items", "body_logs", "profile", "workout_sessions", "exercise_sets", "exercises", "workouts", "coach_notes",
+        )
+    }
+}

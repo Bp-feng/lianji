@@ -72,6 +72,22 @@ class SyncRowsTest {
     }
 
     @Test
+    fun `a session keeps 练迹's title and where it was logged`() {
+        val down = SyncRows.toSession(
+            Json.parseToJsonElement(
+                """{"id":"u","date":"2026-11-25","status":"COMPLETED","started_at":"2026-11-25T09:00:00+00:00",
+                   "title":"背部","source":"web"}""",
+            ).jsonObject, 0, null,
+        )!!
+        assertEquals("背部", down.title)
+        assertEquals("web", down.source)
+        // Edited here, it still goes back as logged on the web; one made here goes as the app's.
+        assertEquals(JsonPrimitive("web"), SyncRows.session(down, "u", null, 1)!!["source"])
+        assertEquals(JsonPrimitive("fit"), SyncRows.session(down.copy(source = null), "u", null, 1)!!["source"])
+        assertNull(SyncRows.session(down, "u", null, 1)!!["title"])
+    }
+
+    @Test
     fun `a workout in progress is not sent, a finished one carries its length`() {
         val s = WorkoutSession(
             id = 1, workoutId = 2, date = LocalDate.parse("2026-11-25"), status = SessionStatus.IN_PROGRESS,

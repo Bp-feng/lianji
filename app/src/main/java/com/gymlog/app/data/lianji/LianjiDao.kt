@@ -8,7 +8,9 @@ import androidx.room.Transaction
 import androidx.room.Update
 import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseSet
+import com.gymlog.app.data.Workout
 import com.gymlog.app.data.WorkoutSession
+import androidx.room.Embedded
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
@@ -77,11 +79,22 @@ abstract class LianjiDao {
     @Query("SELECT * FROM workout_sessions WHERE status = 'COMPLETED'")
     abstract suspend fun finishedSessions(): List<WorkoutSession>
 
-    @Query("SELECT * FROM exercise_sets WHERE status != 'PENDING'")
-    abstract suspend fun doneSets(): List<ExerciseSet>
+    /** Done sets with when each last changed (its sync_ids time), the order the web lists exercises in. */
+    @Query(
+        "SELECT es.*, s.modifiedAt AS changedAt FROM exercise_sets es " +
+            "LEFT JOIN sync_ids s ON s.tbl = 'exercise_sets' AND s.localId = es.id WHERE es.status != 'PENDING'",
+    )
+    abstract suspend fun doneSets(): List<TimedSet>
+
+    @Query("SELECT * FROM workouts")
+    abstract suspend fun plans(): List<Workout>
 
     @Query("SELECT * FROM exercises")
     abstract suspend fun exercises(): List<Exercise>
+
+    /** A new weekly review; it syncs like the food (sync_ids), so the web page shows it too. */
+    @Insert
+    abstract suspend fun insertCoachNote(note: CoachNote): Long
 
     @Query("SELECT * FROM coach_notes ORDER BY createdAt DESC LIMIT 1")
     abstract suspend fun latestCoachNote(): CoachNote?
@@ -96,3 +109,6 @@ abstract class LianjiDao {
     )
     abstract suspend fun counts(): String
 }
+
+/** A set and when it last changed on this phone or the server (null if never tracked). */
+data class TimedSet(@Embedded val set: ExerciseSet, val changedAt: Long?)

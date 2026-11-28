@@ -1,0 +1,63 @@
+package com.gymlog.app.data.core
+
+import android.content.Context
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/**
+ * Exercise names as 练迹 knows them, from the CORE block (written to assets/lianji-names.json by
+ * 运动/core-tests/golden.mjs): the library's name for each id, every name (and other name) it knows,
+ * the muscle group of each, and the keyword rules for names it doesn't know.
+ */
+@Serializable
+data class LianjiNames(
+    /** Library id -> its name (the CORE block's LIB_NAME, also FIT2LJ). */
+    val libName: Map<String, String> = emptyMap(),
+    /** A name or another name for it -> library id (LIB_ID). */
+    val libId: Map<String, String> = emptyMap(),
+    /** A name -> its muscle group (LIBMAP). */
+    val libMap: Map<String, String> = emptyMap(),
+    /** [keyword, group], first match wins (GROUP_KEYS). */
+    val groupKeys: List<List<String>> = emptyList(),
+    val groups: List<String> = emptyList(),
+    /** The four main lifts, in this order (MAIN). */
+    val main: List<String> = emptyList(),
+    val barbell: List<String> = emptyList(),
+    /** Hinge movements, by part of the name (HINGE). */
+    val hinge: List<String> = emptyList(),
+) {
+    private val barbellSet by lazy { barbell.toSet() }
+
+    /** The library's name for anything it knows by another name (卧推 -> 杠铃卧推); others stay (canonName). */
+    fun canon(n: String?): String {
+        val s = (n ?: "").trim()
+        return libId[s]?.let { libName.getValue(it) } ?: s
+    }
+
+    /** The muscle group of a name: the library's, else by a keyword in it, else null (guessGroup). */
+    fun guessGroup(n: String?): String? {
+        val s = (n ?: "").trim()
+        if (s.isEmpty()) return null
+        libMap[s]?.let { return it }
+        return groupKeys.firstOrNull { s.contains(it[0]) }?.get(1)
+    }
+
+    /** An exercise's group: the one it was logged with if it's one of 练迹's, else guessed, else 其他 (exGroup). */
+    fun group(e: CoreExercise): String = e.group?.takeIf { it in groups } ?: guessGroup(e.name) ?: "其他"
+
+    fun isBarbell(name: String) = name in barbellSet
+
+    companion object {
+        /** No names: nothing is renamed or grouped. Only for rules that don't look at exercises. */
+        val NONE = LianjiNames()
+
+        private val json = Json { ignoreUnknownKeys = true }
+        @Volatile private var cached: LianjiNames? = null
+
+        fun parse(text: String): LianjiNames = json.decodeFromString(serializer(), text)
+
+        fun load(context: Context): LianjiNames = cached ?: synchronized(this) {
+            cached ?: context.assets.open("lianji-names.json").bufferedReader(Charsets.UTF_8).use { parse(it.readText()) }.also { cached = it }
+        }
+    }
+}

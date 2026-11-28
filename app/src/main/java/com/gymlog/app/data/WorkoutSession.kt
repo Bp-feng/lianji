@@ -29,5 +29,9 @@ data class WorkoutSession(
     /** Free text about the session; shared with 练迹. */
     val notes: String? = null,
     /** How hard the whole session felt, 1–10 (session RPE); optional, shared with 练迹. */
-    val rpe: Double? = null
+    val rpe: Double? = null,
+    /** The title 练迹 gave a workout logged on the web; workouts from this app go by their plan's name. */
+    val title: String? = null,
+    /** Where it was logged: "fit" (this app) or "web" (练迹); null for one made here. Sent back as it is. */
+    val source: String? = null,
 )

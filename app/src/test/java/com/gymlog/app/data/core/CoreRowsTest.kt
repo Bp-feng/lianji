@@ -8,6 +8,7 @@ import com.gymlog.app.data.SessionStatus
 import com.gymlog.app.data.SetStatus
 import com.gymlog.app.data.WorkoutSession
 import com.gymlog.app.data.lianji.MealItem
+import com.gymlog.app.data.lianji.TimedSet
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -18,6 +19,7 @@ import java.time.LocalDate
 /** The phone's rows as the rules read them: the same conversion as the web's rowsToDocs. */
 class CoreRowsTest {
     private val day = LocalDate.parse("2026-11-26")
+    private val names = LianjiNames.parse(File("src/main/assets/lianji-names.json").readText())
 
     @Test
     fun `the cardio names are the CORE block's`() {
@@ -29,7 +31,7 @@ class CoreRowsTest {
 
     @Test
     fun `a finished workout becomes the page's document`() {
-        val bench = Exercise(id = 1, name = "上斜哑铃卧推", type = ExerciseType.WEIGHT, libraryId = "incline-dumbbell-press")
+        val bench = Exercise(id = 1, name = "Incline DB press", type = ExerciseType.WEIGHT, libraryId = "incline-dumbbell-press")
         val run = Exercise(
             id = 2, name = "Treadmill", type = ExerciseType.CARDIO, libraryId = "treadmill-run",
             cardioFixedDimension = CardioFixedDimension.TIME, fixedValue = 1200,
@@ -59,19 +61,42 @@ class CoreRowsTest {
             set(6, 3, 1, sec = 545),
             set(7, 4, 1, sec = 60),
         )
-        val w = coreWorkout(session, sets, listOf(bench, run, row, plank).associateBy { it.id })
+        // Logged in this order: the row, then the bench sets, the run, the plank.
+        val at = mapOf(6L to 1L, 2L to 2L, 1L to 3L, 3L to 3L, 4L to 3L, 5L to 4L, 7L to 5L)
+        val w = coreWorkout(session, sets.map { TimedSet(it, at[it.id]) }, listOf(bench, run, row, plank).associateBy { it.id }, names, "推")
 
         assertEquals(day, w.date)
         assertEquals(89.0, w.duration!!, 0.0) // whole minutes, as the app sends duration_min
         assertEquals(8.0, w.rpe!!, 0.0)
         assertEquals(Instant.parse("2026-11-26T17:00:00Z").toEpochMilli(), w.createdAt)
+        assertEquals("推", w.title) // the plan's name, as the web shows a workout from the App
+        assertEquals("fit", w.src)
+        assertEquals(9L, w.sessionId)
         val ex = w.exercises.single()
-        assertEquals(listOf(CoreSet(0.0, 12.0), CoreSet(37.5, 10.0, 8.5)), ex.sets) // by set number; no weight is 0
+        assertEquals("上斜哑铃卧推", ex.name) // 练迹's name for the library id
+        assertEquals("胸部", ex.group)
+        // By set number; no weight is 0; the App's own marks.
+        assertEquals(listOf(CoreSet(0.0, 12.0, fs = "HARD"), CoreSet(37.5, 10.0, 8.5, fs = "EASY")), ex.sets)
         assertEquals(2, w.cardio.size)
+        // The row came first: its own name; 545 s is 9.08 min; the fixed 2000 m.
+        assertEquals(CoreCardio("我的划船", min = 9.1, km = 2.0), w.cardio[0])
         // The machine's 练迹 name, its fixed 20 minutes.
-        assertEquals(CoreCardio("跑步机", min = 20.0, speed = 9.0, km = null, incline = 1.0, hr = 150.0, kcal = 210.0), w.cardio[0])
-        // Its own name; 545 s is 9.08 min; the fixed 2000 m.
-        assertEquals(CoreCardio("我的划船", min = 9.1, km = 2.0), w.cardio[1])
+        assertEquals(CoreCardio("跑步机", min = 20.0, speed = 9.0, km = null, incline = 1.0, hr = 150.0, kcal = 210.0), w.cardio[1])
+    }
+
+    @Test
+    fun `a workout logged on the web keeps its title and has no App marks`() {
+        val bench = Exercise(id = 1, name = "卧推", type = ExerciseType.WEIGHT)
+        val s = WorkoutSession(
+            id = 3, workoutId = null, date = day, status = SessionStatus.COMPLETED, startedAt = Instant.EPOCH,
+            title = "胸", source = "web",
+        )
+        val set = ExerciseSet(id = 1, sessionId = 3, exerciseId = 1, setNumber = 1, weightKg = 80.0, repsCompleted = 5, status = SetStatus.HARD)
+        val w = coreWorkout(s, listOf(TimedSet(set, 1)), mapOf(1L to bench), names, "计划名")
+        assertEquals("胸", w.title)
+        assertNull(w.src)
+        assertNull(w.exercises.single().sets.single().fs)
+        assertEquals("胸部", w.exercises.single().group) // a name the library knows by another name
     }
 
     @Test

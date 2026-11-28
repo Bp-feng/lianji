@@ -128,6 +128,13 @@ object SyncSchema {
             "AND remote = 1 AND dirty = 0",
     )
 
+    /** Sessions gain 练迹's title and source; pull them again so the ones already here get them too. */
+    val migration13to14 = listOf(
+        "ALTER TABLE workout_sessions ADD COLUMN title TEXT",
+        "ALTER TABLE workout_sessions ADD COLUMN source TEXT",
+        "UPDATE sync_ids SET modifiedAt = 0 WHERE tbl = '${SyncTable.SESSIONS.local}' AND remote = 1 AND dirty = 0",
+    )
+
     /** Safe to run on every open: creates whatever is missing (triggers on a fresh install). */
     val onOpen: List<String> get() = seedState + triggers
 }

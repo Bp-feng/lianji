@@ -17,7 +17,8 @@ import kotlin.math.floor
 // which the page's own code produced (运动/core-tests/golden.mjs), so the phone and the web page
 // can't compute different numbers. Keep the JavaScript's quirks: they are what the web shows.
 
-data class CoreSet(val w: Double?, val r: Double?, val rpe: Double? = null)
+/** [fs]: the App's own mark for the set (EASY, HARD, PARTIAL, FAILED), on workouts logged in the App. */
+data class CoreSet(val w: Double?, val r: Double?, val rpe: Double? = null, val fs: String? = null)
 
 data class CoreExercise(val name: String, val group: String? = null, val sets: List<CoreSet>)
 
@@ -39,6 +40,11 @@ data class CoreWorkout(
     val duration: Double? = null,
     val rpe: Double? = null,
     val createdAt: Long? = null,
+    /** "fit" for a workout logged in the App. */
+    val src: String? = null,
+    val notes: String? = null,
+    /** The phone's own id, so the 总览 can open it; null for workouts that aren't on the phone. */
+    val sessionId: Long? = null,
 )
 
 data class CoreBody(
@@ -85,6 +91,8 @@ class CoreSource(
     val profile: CoreProfile,
     val today: LocalDate,
     val zone: ZoneId = ZoneId.systemDefault(),
+    /** Exercise names and groups; the rules that look at exercises need the real ones (LianjiNames.load). */
+    val names: LianjiNames = LianjiNames.NONE,
 ) {
     /** Newest first; the same day by creation time, newest first (the page's W()). */
     val workouts: List<CoreWorkout> =

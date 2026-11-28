@@ -8,7 +8,7 @@ import kotlinx.serialization.json.JsonObject
 import java.time.OffsetDateTime
 
 /** Bump when sessions or sets start keeping more of the server's columns (12: notes and RPE). */
-const val COLUMNS_VERSION = 12
+const val COLUMNS_VERSION = 14
 
 /** The server tables whose rows carry no id: one row per (user, day), and one per user. */
 const val BODY_LOGS = "body_logs"
@@ -45,7 +45,8 @@ class SyncEngine(
             store.syncedUserId = session.userId
         }
         if (store.columnsVersion < COLUMNS_VERSION) {
-            // Sessions and sets now keep notes and RPE: pull them again (see SyncSchema.refetchSessionsAndSets).
+            // Columns added since this phone last pulled (12: notes and RPE; 14: a session's title and
+            // source): pull sessions and sets again (see SyncSchema.refetchSessionsAndSets, migration13to14).
             store.clearCursor(SyncTable.SESSIONS.server)
             store.clearCursor(SyncTable.SETS.server)
         }

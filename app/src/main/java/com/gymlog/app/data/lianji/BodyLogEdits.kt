@@ -20,4 +20,30 @@ fun weightIfMissing(old: BodyLog?, date: LocalDate, kg: Double, modifiedAt: Long
     return (day ?: BodyLog(date, modifiedAt = 0, dirty = true)).copy(weightKg = kg, modifiedAt = newer(old, modifiedAt), dirty = true)
 }
 
+/**
+ * The body data form saved for [date], as the web page's saveBody: a blank field keeps what that day
+ * already had, steps are rounded, notes are at most 200 characters. Null if none of the four
+ * measurements is given (the form needs at least one).
+ */
+fun bodyFormSave(
+    old: BodyLog?, date: LocalDate, weight: Double?, bodyFat: Double?, waist: Double?, steps: Double?, notes: String, now: Long,
+): BodyLog? {
+    if (weight == null && bodyFat == null && waist == null && steps == null) return null
+    val prev = old?.takeUnless { it.deleted }
+    return BodyLog(
+        date = date,
+        weightKg = weight ?: prev?.weightKg,
+        bodyFatPct = bodyFat ?: prev?.bodyFatPct,
+        waistCm = waist ?: prev?.waistCm,
+        steps = steps?.let { Math.round(it).toInt() } ?: prev?.steps,
+        notes = notes.trim().take(200).ifEmpty { prev?.notes.orEmpty() }.ifEmpty { null },
+        modifiedAt = newer(old, now),
+        dirty = true,
+    )
+}
+
+/** [date] taken out of the body log; kept as a deletion until the server has it. */
+fun bodyDelete(old: BodyLog?, now: Long): BodyLog? =
+    old?.takeUnless { it.deleted }?.copy(deleted = true, dirty = true, modifiedAt = newer(old, now))
+
 private fun newer(old: BodyLog?, at: Long) = if (old == null) at else maxOf(at, old.modifiedAt + 1)
