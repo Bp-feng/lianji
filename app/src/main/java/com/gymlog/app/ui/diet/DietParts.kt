@@ -67,6 +67,8 @@ import com.gymlog.app.data.core.CoreFormat.num
 import com.gymlog.app.data.core.FoodLibrary
 import com.gymlog.app.data.lianji.MEALS
 import com.gymlog.app.data.lianji.MealItem
+import com.gymlog.app.ui.common.CompactField
+import androidx.compose.ui.text.style.TextOverflow
 
 /** A number as a form shows it: 12 rather than 12.0. */
 private fun numText(v: Double?): String = when {
@@ -269,23 +271,26 @@ fun AiEstimateCard(vm: DietViewModel) {
                 placeholder = { Text("午饭：一碗牛肉面，加一个卤蛋，一瓶无糖可乐") },
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = {
-                    val uri = ImagePrep.newPhotoUri(context)
-                    pendingPhoto = uri
-                    runCatching { camera.launch(uri) }
-                }) { Icon(Icons.Default.PhotoCamera, contentDescription = "拍饭菜照片") }
-                IconButton(onClick = {
-                    runCatching { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-                }) { Icon(Icons.Default.PhotoLibrary, contentDescription = "从相册选照片") }
-                if (photo != null) {
-                    AssistChip(
-                        onClick = { photo = null },
-                        label = { Text("照片已选好") },
-                        trailingIcon = { Icon(Icons.Default.Close, contentDescription = "不用这张照片", modifier = Modifier.size(16.dp)) },
-                    )
+                // The photo buttons and chip take what the 估算 button leaves; the chip shrinks first.
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    IconButton(onClick = {
+                        val uri = ImagePrep.newPhotoUri(context)
+                        pendingPhoto = uri
+                        runCatching { camera.launch(uri) }
+                    }) { Icon(Icons.Default.PhotoCamera, contentDescription = "拍饭菜照片") }
+                    IconButton(onClick = {
+                        runCatching { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+                    }) { Icon(Icons.Default.PhotoLibrary, contentDescription = "从相册选照片") }
+                    if (photo != null) {
+                        AssistChip(
+                            onClick = { photo = null },
+                            label = { Text("已选照片", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            trailingIcon = { Icon(Icons.Default.Close, contentDescription = "不用这张照片", modifier = Modifier.size(16.dp)) },
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                    }
                 }
-                Spacer(Modifier.weight(1f))
-                Button(onClick = { vm.estimate(text, photo) }, enabled = !running) { Text("估算") }
+                Button(onClick = { vm.estimate(text, photo) }, enabled = !running) { Text("估算", maxLines = 1, softWrap = false) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 MEALS.forEach { m -> FilterChip(selected = m == meal, onClick = { vm.pickAiMeal(m) }, label = { Text(m) }) }
@@ -324,13 +329,12 @@ private fun EstimatePreview(p: Estimate.Preview, meal: String, vm: DietViewModel
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    OutlinedTextField(
+                    CompactField(
                         kcalText,
                         { kcalText = it; vm.editDraftKcal(i, num(it.trim())?.coerceAtLeast(0.0) ?: 0.0) },
-                        singleLine = true, modifier = Modifier.width(88.dp),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(textAlign = TextAlign.End),
-                        suffix = { Text("千卡") },
+                        modifier = Modifier.width(96.dp),
+                        suffix = "千卡",
+                        textAlign = TextAlign.End,
                     )
                     IconButton(onClick = { vm.removeDraft(i) }) { Icon(Icons.Default.Close, contentDescription = "去掉 ${d.food.name}") }
                 }

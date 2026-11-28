@@ -27,12 +27,14 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.gymlog.app.R
+import com.gymlog.app.ui.common.CompactField
 import com.gymlog.app.data.CardioFixedDimension
 import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseSet
@@ -543,7 +546,7 @@ private fun NewCardioSetRow(
         )
         when (fixedDimension) {
             CardioFixedDimension.DISTANCE -> {
-                OutlinedTextField(
+                CompactField(
                     value = timeText,
                     onValueChange = { newValue ->
                         timeText = newValue
@@ -552,13 +555,14 @@ private fun NewCardioSetRow(
                             onUpdate(set.copy(durationSec = parsed))
                         }
                     },
-                    label = { Text(stringResource(R.string.unit_mmss)) },
-                    singleLine = true,
+                    label = stringResource(R.string.unit_mmss),
+                    style = MaterialTheme.typography.bodyMedium,
+                    keyboardType = KeyboardType.Text,
                     modifier = Modifier.weight(1f)
                 )
             }
             CardioFixedDimension.TIME -> {
-                OutlinedTextField(
+                CompactField(
                     value = distanceText,
                     onValueChange = { newValue ->
                         distanceText = newValue
@@ -567,9 +571,8 @@ private fun NewCardioSetRow(
                             onUpdate(set.copy(distanceM = parsed))
                         }
                     },
-                    label = { Text(stringResource(R.string.unit_m)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
+                    label = stringResource(R.string.unit_m),
+                    style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -592,26 +595,25 @@ private fun LegacyCardioSetRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
+        // Just the number, as on the newer cardio rows: the two fields need the room.
         Text(
-            stringResource(R.string.card_set_n, setIndex),
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.width(48.dp)
+            "$setIndex",
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.width(24.dp)
         )
-        OutlinedTextField(
+        CompactField(
             value = set.distanceM?.toString() ?: "",
             onValueChange = { onUpdate(set.copy(distanceM = it.toIntOrNull())) },
-            label = { Text(stringResource(R.string.unit_m)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.weight(1f),
-            singleLine = true
+            label = stringResource(R.string.unit_m),
+                    style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f)
         )
-        OutlinedTextField(
+        CompactField(
             value = set.durationSec?.toString() ?: "",
             onValueChange = { onUpdate(set.copy(durationSec = it.toIntOrNull())) },
-            label = { Text(stringResource(R.string.unit_sec)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.weight(1f),
-            singleLine = true
+            label = stringResource(R.string.unit_sec),
+                    style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f)
         )
         CardioStatusButtons(
             status = set.status,
@@ -622,6 +624,15 @@ private fun LegacyCardioSetRow(
 
 @Composable
 private fun CardioStatusButtons(status: SetStatus, onStatusChange: (SetStatus) -> Unit) {
+    // 40 dp touch targets instead of 48: three of them otherwise leave the fields beside them too
+    // narrow to show a distance like 2250 (seen on a Find N3's outer screen).
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 40.dp) {
+        CardioStatusChips(status, onStatusChange)
+    }
+}
+
+@Composable
+private fun CardioStatusChips(status: SetStatus, onStatusChange: (SetStatus) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         CardioStatusChip(
             selected = status == SetStatus.EASY,

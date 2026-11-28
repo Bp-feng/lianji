@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.gymlog.app.R
+import com.gymlog.app.ui.common.CompactField
 import com.gymlog.app.data.CardioEnergy
 import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseSet
@@ -188,14 +189,13 @@ private fun NumberField(
     decimal: Boolean,
     modifier: Modifier,
 ) {
-    OutlinedTextField(
+    CompactField(
         value = value,
         onValueChange = { v ->
             if (v.length <= 6 && v.all { it.isDigit() || (decimal && (it == '.' || it == ',')) }) onChange(v)
         },
-        label = { Text(stringResource(label)) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number),
+        label = stringResource(label),
+        decimal = decimal,
         modifier = modifier,
     )
 }
