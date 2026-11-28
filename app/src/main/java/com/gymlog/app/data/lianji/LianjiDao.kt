@@ -5,6 +5,11 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
+import androidx.room.Update
+import com.gymlog.app.data.Exercise
+import com.gymlog.app.data.ExerciseSet
+import com.gymlog.app.data.WorkoutSession
+import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
 /** What the app reads and writes of 练迹's data. The sync's own access is in SyncDao. */
@@ -38,6 +43,45 @@ abstract class LianjiDao {
             "WHERE m.date = :date ORDER BY s.modifiedAt, m.id",
     )
     abstract suspend fun mealsOn(date: LocalDate): List<MealItem>
+
+    /** [mealsOn], kept up to date: it emits again whenever the food (or its sync order) changes. */
+    @Query(
+        "SELECT m.* FROM meal_items m LEFT JOIN sync_ids s ON s.tbl = 'meal_items' AND s.localId = m.id " +
+            "WHERE m.date = :date ORDER BY s.modifiedAt, m.id",
+    )
+    abstract fun mealsOnFlow(date: LocalDate): Flow<List<MealItem>>
+
+    /** All food, by day and within a day in the order logged: what 练迹's rules read. */
+    @Query(
+        "SELECT m.* FROM meal_items m LEFT JOIN sync_ids s ON s.tbl = 'meal_items' AND s.localId = m.id " +
+            "ORDER BY m.date, s.modifiedAt, m.id",
+    )
+    abstract suspend fun allMeals(): List<MealItem>
+
+    @Query("SELECT * FROM meal_items WHERE id = :id")
+    abstract suspend fun meal(id: Long): MealItem?
+
+    @Insert
+    abstract suspend fun insertMeals(items: List<MealItem>): List<Long>
+
+    @Update
+    abstract suspend fun updateMeal(item: MealItem)
+
+    @Query("DELETE FROM meal_items WHERE id = :id")
+    abstract suspend fun deleteMeal(id: Long)
+
+    @Query("SELECT * FROM body_logs WHERE deleted = 0 ORDER BY date")
+    abstract suspend fun bodyLogs(): List<BodyLog>
+
+    // The workouts as 练迹's rules see them (CoreRows): finished ones, their done sets, the exercises.
+    @Query("SELECT * FROM workout_sessions WHERE status = 'COMPLETED'")
+    abstract suspend fun finishedSessions(): List<WorkoutSession>
+
+    @Query("SELECT * FROM exercise_sets WHERE status != 'PENDING'")
+    abstract suspend fun doneSets(): List<ExerciseSet>
+
+    @Query("SELECT * FROM exercises")
+    abstract suspend fun exercises(): List<Exercise>
 
     @Query("SELECT * FROM coach_notes ORDER BY createdAt DESC LIMIT 1")
     abstract suspend fun latestCoachNote(): CoachNote?

@@ -132,7 +132,8 @@ class SyncEngine(
         var local = dao.byUid(uid)
         if (local != null && local.tbl != t.local) return true
         if (local == null && !deleted && !store.firstSyncDone) local = adoptMatching(t, row, uid)
-        return when (pullAction(local, remoteAt, deleted)) {
+        val deletedHereAt = if (local == null) dao.tombstoneAt(t.local, uid) else null
+        return when (pullAction(local, remoteAt, deleted, deletedHereAt)) {
             PullAction.NOTHING, PullAction.KEEP_LOCAL -> true
             PullAction.DELETE_LOCAL -> {
                 deleteLocal(t, local!!.localId)
@@ -140,7 +141,11 @@ class SyncEngine(
                 true
             }
             PullAction.UPDATE_LOCAL -> writeLocal(t, row, local!!.localId, uid, remoteAt)
-            PullAction.INSERT_LOCAL -> writeLocal(t, row, null, uid, remoteAt)
+            PullAction.INSERT_LOCAL -> {
+                // Changed elsewhere after this phone deleted it: it stays, so don't send the deletion.
+                if (deletedHereAt != null) dao.clearTombstones(t.local, listOf(uid))
+                writeLocal(t, row, null, uid, remoteAt)
+            }
         }
     }
 

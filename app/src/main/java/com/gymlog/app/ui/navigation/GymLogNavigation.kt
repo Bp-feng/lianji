@@ -41,6 +41,7 @@ import androidx.navigation.navArgument
 import com.gymlog.app.R
 import com.gymlog.app.data.backup.DataReplaced
 import com.gymlog.app.ui.calendar.CalendarScreen
+import com.gymlog.app.ui.diet.DietScreen
 import com.gymlog.app.ui.calendar.WorkoutDetailScreen
 import com.gymlog.app.ui.exercises.ExerciseListScreen
 import com.gymlog.app.ui.library.LibraryDetailScreen
@@ -57,7 +58,13 @@ import com.gymlog.app.ui.web.rememberLianjiWebController
 
 data class BottomNavItem(val screen: Screen, @StringRes val label: Int, val icon: ImageVector)
 
-private val webScreens = listOf(Screen.Overview, Screen.Diet, Screen.Coach, Screen.Profile)
+/**
+ * 饮食 is native (ui/diet) since phase 1 of the native rewrite. false puts the web page back,
+ * should the native one ever need to be switched off: the web page's code is still all there.
+ */
+private const val NATIVE_DIET = true
+
+private val webScreens = listOfNotNull(Screen.Overview, Screen.Diet.takeUnless { NATIVE_DIET }, Screen.Coach, Screen.Profile)
 
 /** Switches bottom tabs the way the bar does: one copy of each, its back stack kept. */
 private fun NavController.openTab(route: String) = navigate(route) {
@@ -96,7 +103,7 @@ fun GymLogNavigation(
         importsHandled = importsDone
     }
 
-    // Training is native; 总览, 饮食 and 教练 are pages of the 练迹 web app (see LianjiWebHost).
+    // Training and 饮食 are native; 总览 and 教练 are pages of the 练迹 web app (see LianjiWebHost).
     val bottomNavItems = listOf(
         BottomNavItem(Screen.Calendar, R.string.nav_calendar, Icons.Default.DateRange),
         BottomNavItem(Screen.Workouts, R.string.nav_workouts, Icons.AutoMirrored.Filled.List),
@@ -151,6 +158,7 @@ fun GymLogNavigation(
             ) {
                 // Empty: LianjiWebHost, underneath, shows these pages.
                 webScreens.forEach { screen -> composable(screen.route) {} }
+                if (NATIVE_DIET) composable(Screen.Diet.route) { DietScreen() }
                 composable(Screen.Calendar.route) {
                     CalendarScreen(
                         onNewWorkoutClick = {

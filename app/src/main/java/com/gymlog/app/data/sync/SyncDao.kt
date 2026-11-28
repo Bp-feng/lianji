@@ -44,6 +44,10 @@ abstract class SyncDao {
     @Query("SELECT * FROM sync_tombstones ORDER BY deletedAt")
     abstract suspend fun tombstones(): List<SyncTombstone>
 
+    /** When this phone deleted that row, if the deletion hasn't been sent yet. */
+    @Query("SELECT deletedAt FROM sync_tombstones WHERE tbl = :tbl AND uid = :uid")
+    abstract suspend fun tombstoneAt(tbl: String, uid: String): Long?
+
     @Query("DELETE FROM sync_tombstones WHERE tbl = :tbl AND uid IN (:uids)")
     abstract suspend fun clearTombstones(tbl: String, uids: List<String>)
 

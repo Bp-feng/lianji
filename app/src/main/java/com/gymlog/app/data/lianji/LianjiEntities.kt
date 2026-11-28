@@ -8,8 +8,8 @@ import java.time.LocalDate
 
 // What 练迹 (the web app) keeps besides workouts, now on the phone too: food, body measurements,
 // the profile and the weekly reviews. Each mirrors its cloud table (supabase/migrations) and syncs
-// with it. Nothing on the phone edits them yet except the body weight in Settings; the native
-// 饮食 / 总览 / 教练 pages will.
+// with it. The native 饮食 page (ui/diet) edits the food and Settings the body weight; the native
+// 总览 / 教练 / profile pages will edit the rest.
 
 /** The four meals 练迹 files food under. Anything else (夜宵, 下午茶) counts as 加餐. */
 val MEALS = listOf("早餐", "午餐", "晚餐", "加餐")

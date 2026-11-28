@@ -101,6 +101,18 @@ class LianjiSyncTest {
     }
 
     @Test
+    fun `a row deleted here and not sent yet doesn't come back`() {
+        val none: com.gymlog.app.data.sync.SyncId? = null
+        // Sent at 5, deleted here at 7, the pull (before the push) brings back the copy from 5: stays deleted.
+        assertEquals(PullAction.NOTHING, pullAction(none, 5L, false, deletedHereAt = 7L))
+        assertEquals(PullAction.NOTHING, pullAction(none, 5L, true, deletedHereAt = 7L))
+        // Changed elsewhere after the deletion: that change wins.
+        assertEquals(PullAction.INSERT_LOCAL, pullAction(none, 9L, false, deletedHereAt = 7L))
+        // Never deleted here: a new row from elsewhere, as before.
+        assertEquals(PullAction.INSERT_LOCAL, pullAction(none, 5L, false))
+    }
+
+    @Test
     fun `the body log pages on server time and date`() {
         assertEquals(
             "select=*&or=%28server_updated_at.gt.%222026-11-25T16%3A57%3A01%2B00%3A00%22%2Cand%28server_updated_at.eq." +

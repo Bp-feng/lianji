@@ -335,8 +335,14 @@ enum class PullAction { KEEP_LOCAL, UPDATE_LOCAL, DELETE_LOCAL, INSERT_LOCAL, NO
  * Last writer wins, by the time each device recorded the change. A local edit that hasn't been
  * pushed yet and is newer than the server's version stays; it goes up on the next push.
  */
-fun pullAction(local: SyncId?, remoteModifiedAt: Long, remoteDeleted: Boolean): PullAction =
-    pullAction(local?.dirty, local?.modifiedAt ?: 0L, remoteModifiedAt, remoteDeleted)
+fun pullAction(local: SyncId?, remoteModifiedAt: Long, remoteDeleted: Boolean, deletedHereAt: Long? = null): PullAction = when {
+    // Deleted on this phone, the deletion not sent yet (the pull runs before the push): the server's copy
+    // may still come back, for instance one this phone sent just before deleting it. The deletion wins
+    // unless the server's copy was changed after it, somewhere else.
+    local == null && deletedHereAt != null ->
+        if (!remoteDeleted && remoteModifiedAt > deletedHereAt) PullAction.INSERT_LOCAL else PullAction.NOTHING
+    else -> pullAction(local?.dirty, local?.modifiedAt ?: 0L, remoteModifiedAt, remoteDeleted)
+}
 
 /** The same for rows that carry their own sync state (body logs, the profile). [localDirty] is null when there is no local row. */
 fun pullAction(localDirty: Boolean?, localModifiedAt: Long, remoteModifiedAt: Long, remoteDeleted: Boolean): PullAction = when {
