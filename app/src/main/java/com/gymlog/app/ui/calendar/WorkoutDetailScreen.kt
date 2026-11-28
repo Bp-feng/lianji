@@ -60,6 +60,7 @@ import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.GymLogDatabase
 import com.gymlog.app.data.SessionExtras
 import com.gymlog.app.data.SessionStatus
+import com.gymlog.app.data.loggedOrder
 import com.gymlog.app.data.orderedExerciseIds
 import com.gymlog.app.data.SetStatus
 import com.gymlog.app.data.WorkoutSession
@@ -106,12 +107,16 @@ fun WorkoutDetailScreen(
     LaunchedEffect(sessionId) {
         val s = sessionDao.getById(sessionId) ?: return@LaunchedEffect
         session = s
-        workoutName = s.workoutId?.let { workoutDao.getById(it)?.name }
+        // The title 练迹 gave a workout logged on the web, else its plan's name.
+        workoutName = s.title ?: s.workoutId?.let { workoutDao.getById(it)?.name }
 
         val sets = sessionDao.getSetsForSession(sessionId)
         // In the order the exercises were put in during the workout, if they were moved.
         val grouped = groupSetsByExercise(sets).toMap()
-        val order = orderedExerciseIds(grouped.keys.toList(), SessionExtras(context).order(sessionId))
+        // As moved during the workout; a workout logged on the web, as the web lists it.
+        val saved = SessionExtras(context).order(sessionId)
+            ?: if (s.source == "web") loggedOrder(db.lianjiDao().timedSetsOf(sessionId)) else null
+        val order = orderedExerciseIds(grouped.keys.toList(), saved)
         exerciseGroups = order.map { it to grouped.getValue(it) }.mapNotNull { (exerciseId, exerciseSets) ->
             val exercise = exerciseDao.getById(exerciseId)
             exercise?.let { it to exerciseSets }

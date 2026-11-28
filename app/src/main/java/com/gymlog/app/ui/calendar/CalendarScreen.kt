@@ -232,7 +232,7 @@ fun CalendarScreen(
                                                 val sessions =
                                                     sessionDao.getSessionsForDate(date)
                                                 selectedDaySessions = sessions.map { session ->
-                                                    val workoutName =
+                                                    val workoutName = session.title ?:
                                                         session.workoutId?.let {
                                                             workoutDao.getById(it)?.name
                                                         }

@@ -2,6 +2,7 @@ package com.gymlog.app.data
 
 import android.content.Context
 import androidx.core.content.edit
+import com.gymlog.app.data.lianji.TimedSet
 
 /**
  * What the user changed about a workout that its sets don't record, kept on this phone:
@@ -65,3 +66,11 @@ fun orderedExerciseIds(natural: List<Long>, saved: List<Long>?): List<Long> {
     val known = saved.distinct().filter { it in natural }
     return known + natural.filter { it !in known }
 }
+
+/**
+ * The exercises of a workout in the order their sets were logged (when each last changed; ties by
+ * set number), as the web page lists them (rowsToDocs). Used for workouts logged on the web, whose
+ * local ids say nothing about their order.
+ */
+fun loggedOrder(sets: List<TimedSet>): List<Long> =
+    sets.sortedWith(compareBy<TimedSet> { it.changedAt ?: 0L }.thenBy { it.set.setNumber }).map { it.set.exerciseId }.distinct()

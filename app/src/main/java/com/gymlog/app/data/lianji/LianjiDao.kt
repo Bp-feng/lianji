@@ -89,6 +89,13 @@ abstract class LianjiDao {
     @Query("SELECT * FROM workouts")
     abstract suspend fun plans(): List<Workout>
 
+    /** One workout's sets with when each last changed. */
+    @Query(
+        "SELECT es.*, s.modifiedAt AS changedAt FROM exercise_sets es " +
+            "LEFT JOIN sync_ids s ON s.tbl = 'exercise_sets' AND s.localId = es.id WHERE es.sessionId = :sessionId",
+    )
+    abstract suspend fun timedSetsOf(sessionId: Long): List<TimedSet>
+
     @Query("SELECT * FROM exercises")
     abstract suspend fun exercises(): List<Exercise>
 

@@ -58,6 +58,7 @@ import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.GymLogDatabase
 import com.gymlog.app.data.SessionExtras
 import com.gymlog.app.data.SessionStatus
+import com.gymlog.app.data.loggedOrder
 import com.gymlog.app.data.orderedExerciseIds
 import com.gymlog.app.data.SetStatus
 import com.gymlog.app.data.WorkoutSession
@@ -253,7 +254,9 @@ fun ActiveWorkoutScreen(
                 ?.let { restTimesFor(workoutDao.getExercisesForWorkout(it)) }
                 ?: emptyMap()) + extras.rests(session.id)
             val sets = sessionDao.getSetsForSession(session.id)
-            for (eid in orderedExerciseIds(sets.map { it.exerciseId }.distinct(), extras.order(session.id))) {
+            val saved = extras.order(session.id)
+                ?: if (session.source == "web") loggedOrder(db.lianjiDao().timedSetsOf(session.id)) else null
+            for (eid in orderedExerciseIds(sets.map { it.exerciseId }.distinct(), saved)) {
                 val exercise = exerciseDao.getById(eid) ?: continue
                 workoutState.addExercise(exercise, sets.filter { it.exerciseId == eid })
                 loadLastTime(exercise, session.id)

@@ -17,6 +17,16 @@ class SessionExtrasTest {
     }
 
     @Test
+    fun `a web workout lists its exercises in the order logged`() {
+        fun s(id: Long, ex: Long, n: Int, at: Long?) =
+            com.gymlog.app.data.lianji.TimedSet(ExerciseSet(id = id, sessionId = 1, exerciseId = ex, setNumber = n, status = SetStatus.EASY), at)
+        // Local ids say 30, 10, 20; the times say 10, 20, 30.
+        assertEquals(listOf(10L, 20L, 30L), loggedOrder(listOf(s(1, 30, 1, 300), s(2, 10, 1, 100), s(3, 10, 2, 101), s(4, 20, 1, 200))))
+        // Same time: by set number, then as listed (the web's sort is stable too).
+        assertEquals(listOf(20L, 10L), loggedOrder(listOf(s(1, 10, 2, 5), s(2, 20, 1, 5), s(3, 10, 1, 6))))
+    }
+
+    @Test
     fun `stored ids and rest times read back, junk skipped`() {
         assertEquals(listOf(3L, 1L, 2L), parseIds("3,1,2"))
         assertEquals(listOf(3L, 2L), parseIds("3,x,2,"))
