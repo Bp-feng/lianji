@@ -325,4 +325,54 @@ class CoreGoldenTest {
         }
         check(errors)
     }
+
+    private fun json(e: PlanLift) = buildJsonObject {
+        put("name", e.name); put("sets", e.sets); put("reps", e.reps); put("weightKg", e.weightKg)
+        put("durationSec", e.durationSec); put("restSeconds", e.restSeconds); put("note", e.note)
+    }
+
+    private fun json(d: PlanDay) = buildJsonObject {
+        put("name", d.name)
+        put("exercises", JsonArray(d.exercises.map { json(it) }))
+        put("cardio", JsonArray(d.cardio.map { c -> buildJsonObject { put("name", c.name); put("min", c.min); put("speed", c.speed); put("incline", c.incline) } }))
+        put("cardioNote", d.cardioNote)
+    }
+
+    private fun json(i: PlanItem) = buildJsonObject {
+        put("name", i.name); put("libraryId", i.libraryId); put("sets", i.sets); put("reps", i.reps); put("weightKg", i.weightKg)
+        put("durationSec", i.durationSec); put("restSeconds", i.restSeconds)
+        if (i.cardioMin != null) { put("cardioMin", i.cardioMin); put("speedKmh", i.speedKmh); put("inclinePct", i.inclinePct) }
+    }
+
+    @Test
+    fun `the AI's plans are cleaned up and saved for the App like on the page`() {
+        val errors = mutableListOf<String>()
+        val answers = cases.getValue("normFitPlans").jsonArray.map { it.jsonArray[0] }
+        cases.getValue("normFitPlans").jsonArray.forEachIndexed { i, c ->
+            same("normFitPlans[$i]", c.jsonArray[1], JsonArray(normFitPlans(c.jsonArray[0]).map { json(it) }), errors)
+        }
+        cases.getValue("fitPlanFile").jsonArray.forEachIndexed { i, want ->
+            val got = fitPlanFile(normFitPlans(answers[i]), names)
+            same("fitPlanFile[$i]", want, JsonArray(got.map { p -> buildJsonObject { put("name", p.name); put("exercises", JsonArray(p.items.map { json(it) })) } }), errors)
+        }
+        check(errors)
+        // In the page's order: 动感单车 is the bike's name for two machines, and the first one counts.
+        val cardio = cases.getValue("lj2fitCardio").jsonArray.map { it.jsonArray[0].jsonPrimitive.content to it.jsonArray[1].jsonPrimitive.content }
+        assertEquals(cardio, LJ2FIT_CARDIO.toList())
+    }
+
+    @Test
+    fun `a chat is cut to what is sent like on the page`() {
+        cases.getValue("chatTurns").jsonArray.forEach { c ->
+            val (input, want) = c.jsonArray
+            val history = (input as? JsonArray)?.mapNotNull { m ->
+                val o = m as? JsonObject ?: return@mapNotNull null
+                val role = (o["role"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return@mapNotNull null
+                val content = (o["content"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return@mapNotNull null
+                com.gymlog.app.data.ai.ChatMessage(role, content, (o["note"] as? JsonPrimitive)?.contentOrNull)
+            } ?: emptyList()
+            val wanted = want.jsonArray.map { it.jsonObject.s("role")!! to it.jsonObject.s("content")!! }
+            assertEquals(c.toString(), wanted, com.gymlog.app.data.ai.chatTurns(history))
+        }
+    }
 }

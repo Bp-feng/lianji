@@ -133,6 +133,7 @@ class OverviewViewModel(app: Application) : AndroidViewModel(app) {
             val job = coroutineContext[Job]
             _review.value = try {
                 val text = withContext(Dispatchers.IO) {
+                    SyncManager.pushPending()
                     val token = SyncManager.freshSession()?.accessToken ?: throw CoachApi.CoachError("signed_out")
                     coach.ask(
                         CoachTasks.review(LocalDate.now()), emptyList(), token,

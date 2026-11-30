@@ -41,6 +41,7 @@ import androidx.navigation.navArgument
 import com.gymlog.app.R
 import com.gymlog.app.data.backup.DataReplaced
 import com.gymlog.app.ui.calendar.CalendarScreen
+import com.gymlog.app.ui.coach.CoachScreen
 import com.gymlog.app.ui.diet.DietScreen
 import com.gymlog.app.ui.diet.DietViewModel
 import com.gymlog.app.ui.overview.OverviewScreen
@@ -69,8 +70,12 @@ private const val NATIVE_DIET = true
 /** 总览 is native (ui/overview) since phase 2; false puts the web page back, the same way. */
 private const val NATIVE_OVERVIEW = true
 
+/** 教练 is native (ui/coach) since phase 3; false puts the web page back, the same way. */
+private const val NATIVE_COACH = true
+
 private val webScreens = listOfNotNull(
-    Screen.Overview.takeUnless { NATIVE_OVERVIEW }, Screen.Diet.takeUnless { NATIVE_DIET }, Screen.Coach, Screen.Profile,
+    Screen.Overview.takeUnless { NATIVE_OVERVIEW }, Screen.Diet.takeUnless { NATIVE_DIET },
+    Screen.Coach.takeUnless { NATIVE_COACH }, Screen.Profile,
 )
 
 /** Switches bottom tabs the way the bar does: one copy of each, its back stack kept. */
@@ -110,7 +115,8 @@ fun GymLogNavigation(
         importsHandled = importsDone
     }
 
-    // Training, 总览 and 饮食 are native; 教练 is a page of the 练迹 web app (see LianjiWebHost).
+    // All five tabs are native; only the profile (Settings → 个人资料与目标) is still a page of the
+    // 练迹 web app (see LianjiWebHost).
     val bottomNavItems = listOf(
         BottomNavItem(Screen.Calendar, R.string.nav_calendar, Icons.Default.DateRange),
         BottomNavItem(Screen.Workouts, R.string.nav_workouts, Icons.AutoMirrored.Filled.List),
@@ -166,6 +172,12 @@ fun GymLogNavigation(
                 // Empty: LianjiWebHost, underneath, shows these pages.
                 webScreens.forEach { screen -> composable(screen.route) {} }
                 if (NATIVE_DIET) composable(Screen.Diet.route) { DietScreen() }
+                if (NATIVE_COACH) composable(Screen.Coach.route) {
+                    CoachScreen(
+                        onOpenProfile = { navController.navigate(Screen.Profile.route) },
+                        onOpenPlans = { navController.openTab(Screen.Workouts.route) },
+                    )
+                }
                 if (NATIVE_OVERVIEW) composable(Screen.Overview.route) {
                     OverviewScreen(
                         onLogWorkout = { navController.navigate(Screen.WorkoutPicker.route) },

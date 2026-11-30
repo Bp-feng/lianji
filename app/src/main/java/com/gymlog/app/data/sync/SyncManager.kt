@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** What the settings screen shows about the account and sync. */
 data class SyncStatus(
@@ -108,6 +109,17 @@ object SyncManager {
                 scope.launch { runSync() }
             }
         }
+    }
+
+    /**
+     * Before an AI request, which reads the cloud: sends the changes still waiting (they would
+     * otherwise go [CHANGE_DELAY_MS] after they were made), so the coach sees the latest. Waits at
+     * most [timeoutMs]; the sync itself goes on if it takes longer. Never fails.
+     */
+    suspend fun pushPending(timeoutMs: Long = 8_000) {
+        if (!initialized || store.session == null || _status.value.pending == 0) return
+        val job = scope.launch { runSync() }
+        withTimeoutOrNull(timeoutMs) { job.join() }
     }
 
     private suspend fun runSync() = mutex.withLock {

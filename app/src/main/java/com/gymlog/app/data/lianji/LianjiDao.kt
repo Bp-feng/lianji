@@ -9,7 +9,13 @@ import androidx.room.Update
 import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseSet
 import com.gymlog.app.data.Workout
+import com.gymlog.app.data.WorkoutExercise
 import com.gymlog.app.data.WorkoutSession
+import com.gymlog.app.data.core.LianjiNames
+import com.gymlog.app.data.core.PlanSpec
+import com.gymlog.app.data.plan.ExerciseRef
+import com.gymlog.app.data.plan.ResolvedSave
+import com.gymlog.app.data.plan.resolvePlans
 import androidx.room.Embedded
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
@@ -99,6 +105,62 @@ abstract class LianjiDao {
     @Query("SELECT * FROM exercises")
     abstract suspend fun exercises(): List<Exercise>
 
+    // The AI's plans, written straight into the plans (see data/plan/PlanSave.kt).
+    @Query("SELECT * FROM exercises ORDER BY id")
+    abstract suspend fun exercisesById(): List<Exercise>
+
+    @Query("SELECT * FROM workouts ORDER BY id")
+    abstract suspend fun plansById(): List<Workout>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM workout_sessions WHERE status = 'IN_PROGRESS')")
+    abstract suspend fun workoutInProgress(): Boolean
+
+    @Insert
+    abstract suspend fun insertExercise(exercise: Exercise): Long
+
+    @Insert
+    abstract suspend fun insertPlan(plan: Workout): Long
+
+    @Insert
+    abstract suspend fun insertPlanEntries(entries: List<WorkoutExercise>)
+
+    @Query("DELETE FROM workout_exercises WHERE workoutId = :planId")
+    abstract suspend fun deletePlanEntries(planId: Long)
+
+    /**
+     * Saves the AI's [plans] as the web page would (resolvePlans), in one transaction: same-named
+     * plans get the new entries, the rest are added, missing exercises are created. Sessions and
+     * sets are never touched. Refused while a workout is in progress, so its plan can't change
+     * underneath it.
+     */
+    @Transaction
+    open suspend fun savePlans(plans: List<PlanSpec>, names: LianjiNames): ResolvedSave {
+        if (workoutInProgress()) throw PlanSaveBlocked()
+        val r = resolvePlans(plans, exercisesById(), plansById(), names)
+        val newIds = r.newExercises.map { insertExercise(it) }
+        for (p in r.plans) {
+            val planId = p.existingId?.also { deletePlanEntries(it) } ?: insertPlan(Workout(name = p.name))
+            insertPlanEntries(p.rows.mapIndexed { i, row ->
+                WorkoutExercise(
+                    workoutId = planId,
+                    exerciseId = when (val ref = row.exercise) {
+                        is ExerciseRef.Existing -> ref.id
+                        is ExerciseRef.New -> newIds[ref.index]
+                    },
+                    targetSets = row.sets,
+                    targetReps = row.reps,
+                    targetWeightKg = row.weightKg,
+                    targetDurationSec = row.durationSec,
+                    sortOrder = i,
+                    restSeconds = row.restSeconds,
+                    targetSpeedKmh = row.speedKmh,
+                    targetInclinePct = row.inclinePct,
+                )
+            })
+        }
+        return r
+    }
+
     /** A new weekly review; it syncs like the food (sync_ids), so the web page shows it too. */
     @Insert
     abstract suspend fun insertCoachNote(note: CoachNote): Long
@@ -116,6 +178,9 @@ abstract class LianjiDao {
     )
     abstract suspend fun counts(): String
 }
+
+/** A workout is in progress: the plans wait until it is finished. */
+class PlanSaveBlocked : Exception("a workout is in progress")
 
 /** A set and when it last changed on this phone or the server (null if never tracked). */
 data class TimedSet(@Embedded val set: ExerciseSet, val changedAt: Long?)

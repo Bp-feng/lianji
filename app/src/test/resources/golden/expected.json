@@ -9611,6 +9611,756 @@
       "cardioNote": "休息"
      }
     ]
+   ],
+   [
+    {
+     "plans": [
+      {
+       "name": "  周一 胸和三头（中等强度训练日）很长的名字",
+       "cardio": "晚上慢跑 20 分钟",
+       "exercises": [
+        {
+         "name": "卧推",
+         "sets": "4",
+         "reps": "8",
+         "weightKg": "72,6",
+         "restSeconds": "150",
+         "note": "  最后一组到力竭，注意保护，这句话写得非常非常长，超过四十个字符的备注用来测试截断是否正确处理  "
+        },
+        {
+         "name": "绳索下压",
+         "sets": 0,
+         "reps": 12
+        },
+        {
+         "name": "哑铃飞鸟",
+         "sets": 3,
+         "reps": 0
+        },
+        null,
+        5,
+        {
+         "name": "平板支撑",
+         "sets": 25,
+         "durationSec": 2,
+         "reps": 10,
+         "weightKg": 20,
+         "restSeconds": -3
+        },
+        {
+         "name": "双杠臂屈伸",
+         "sets": 3,
+         "reps": 150,
+         "weightKg": 1200,
+         "restSeconds": 1000
+        },
+        {
+         "name": "高位下拉",
+         "sets": 3.6,
+         "reps": 4.5,
+         "weightKg": 100.13,
+         "restSeconds": 89.5
+        },
+        {
+         "name": "高位下拉",
+         "sets": 18,
+         "reps": 10,
+         "weightKg": 0,
+         "note": "慢放"
+        },
+        {
+         "name": "俯卧撑",
+         "sets": 3,
+         "reps": 12,
+         "weightKg": -5
+        }
+       ]
+      },
+      {
+       "name": "周一 胸和三头（中等强度训练日）很长的名字",
+       "exercises": [],
+       "cardio": [
+        {
+         "name": "跑步机",
+         "min": 2,
+         "speed": 30,
+         "incline": -6
+        },
+        {
+         "name": "",
+         "min": 20
+        },
+        {
+         "name": "爬坡",
+         "min": "25",
+         "speed": "4.46",
+         "incline": 12.3
+        },
+        {
+         "name": "划船机",
+         "min": 0
+        },
+        {
+         "name": "椭圆机",
+         "min": 20,
+         "incline": null
+        }
+       ]
+      },
+      {
+       "name": "周一 胸和三头（中等强度训练日）很长的名字",
+       "exercises": [
+        {
+         "name": "杠铃划船",
+         "sets": 4,
+         "reps": 8,
+         "weightKg": 70
+        }
+       ],
+       "cardioNote": "  和力量隔开  "
+      },
+      {
+       "name": ""
+      },
+      null,
+      {
+       "name": 12,
+       "exercises": [
+        {
+         "name": "深蹲",
+         "sets": 3,
+         "reps": 5,
+         "weightKg": 100
+        }
+       ],
+       "cardio": [
+        {
+         "name": "登山机",
+         "min": 15,
+         "speed": null,
+         "incline": 0
+        }
+       ]
+      },
+      {
+       "name": "周日 休息",
+       "exercises": "none",
+       "cardio": null
+      },
+      {
+       "name": "周一 多出来的第八天",
+       "exercises": [
+        {
+         "name": "深蹲",
+         "sets": 3,
+         "reps": 5
+        }
+       ]
+      }
+     ]
+    },
+    [
+     {
+      "name": "周一 胸和三头（中等强度训练日）",
+      "exercises": [
+       {
+        "name": "卧推",
+        "sets": 4,
+        "reps": 8,
+        "weightKg": 72.5,
+        "durationSec": null,
+        "restSeconds": 150,
+        "note": "最后一组到力竭，注意保护，这句话写得非常非常长，超过四十个字符的备注用来测试截断"
+       },
+       {
+        "name": "平板支撑",
+        "sets": 20,
+        "reps": null,
+        "weightKg": null,
+        "durationSec": 5,
+        "restSeconds": null,
+        "note": ""
+       },
+       {
+        "name": "双杠臂屈伸",
+        "sets": 3,
+        "reps": 100,
+        "weightKg": null,
+        "durationSec": null,
+        "restSeconds": 900,
+        "note": ""
+       },
+       {
+        "name": "高位下拉",
+        "sets": 20,
+        "reps": 5,
+        "weightKg": 100.25,
+        "durationSec": null,
+        "restSeconds": 90,
+        "note": "慢放"
+       },
+       {
+        "name": "俯卧撑",
+        "sets": 3,
+        "reps": 12,
+        "weightKg": null,
+        "durationSec": null,
+        "restSeconds": null,
+        "note": ""
+       }
+      ],
+      "cardio": [],
+      "cardioNote": "晚上慢跑 20 分钟"
+     },
+     {
+      "name": "周一 胸和三头（中等强度训 2",
+      "exercises": [],
+      "cardio": [
+       {
+        "name": "跑步机",
+        "min": 5,
+        "speed": null,
+        "incline": null
+       },
+       {
+        "name": "爬坡",
+        "min": 25,
+        "speed": 4.5,
+        "incline": 12.5
+       }
+      ],
+      "cardioNote": ""
+     },
+     {
+      "name": "周一 胸和三头（中等强度训 3",
+      "exercises": [
+       {
+        "name": "杠铃划船",
+        "sets": 4,
+        "reps": 8,
+        "weightKg": 70,
+        "durationSec": null,
+        "restSeconds": null,
+        "note": ""
+       }
+      ],
+      "cardio": [],
+      "cardioNote": "和力量隔开"
+     },
+     {
+      "name": "12",
+      "exercises": [
+       {
+        "name": "深蹲",
+        "sets": 3,
+        "reps": 5,
+        "weightKg": 100,
+        "durationSec": null,
+        "restSeconds": null,
+        "note": ""
+       }
+      ],
+      "cardio": [
+       {
+        "name": "登山机",
+        "min": 15,
+        "speed": null,
+        "incline": 0
+       }
+      ],
+      "cardioNote": ""
+     },
+     {
+      "name": "周日 休息",
+      "exercises": [],
+      "cardio": [],
+      "cardioNote": ""
+     }
+    ]
+   ],
+   [
+    {
+     "plans": "none"
+    },
+    []
+   ],
+   [
+    null,
+    []
+   ]
+  ],
+  "fitPlanFile": [
+   [
+    {
+     "name": "周六 腿（重）",
+     "exercises": [
+      {
+       "name": "杠铃深蹲",
+       "libraryId": "squat",
+       "sets": 6,
+       "reps": 3,
+       "weightKg": 131.25,
+       "durationSec": null,
+       "restSeconds": 240
+      },
+      {
+       "name": "平板支撑",
+       "libraryId": "plank",
+       "sets": 3,
+       "reps": null,
+       "weightKg": null,
+       "durationSec": 60,
+       "restSeconds": null
+      },
+      {
+       "name": "爬坡",
+       "libraryId": "treadmill-incline-walk",
+       "sets": 1,
+       "reps": null,
+       "weightKg": null,
+       "durationSec": null,
+       "restSeconds": null,
+       "cardioMin": 30,
+       "speedKmh": 4.5,
+       "inclinePct": 13
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "name": "周一 胸和三头（中等强度训练日）",
+     "exercises": [
+      {
+       "name": "卧推",
+       "libraryId": "bench-press",
+       "sets": 4,
+       "reps": 8,
+       "weightKg": 72.5,
+       "durationSec": null,
+       "restSeconds": 150
+      },
+      {
+       "name": "平板支撑",
+       "libraryId": "plank",
+       "sets": 20,
+       "reps": null,
+       "weightKg": null,
+       "durationSec": 5,
+       "restSeconds": null
+      },
+      {
+       "name": "双杠臂屈伸",
+       "libraryId": "dips",
+       "sets": 3,
+       "reps": 100,
+       "weightKg": null,
+       "durationSec": null,
+       "restSeconds": 900
+      },
+      {
+       "name": "高位下拉",
+       "libraryId": "lat-pulldown",
+       "sets": 20,
+       "reps": 5,
+       "weightKg": 100.25,
+       "durationSec": null,
+       "restSeconds": 90
+      },
+      {
+       "name": "俯卧撑",
+       "libraryId": "push-up",
+       "sets": 3,
+       "reps": 12,
+       "weightKg": null,
+       "durationSec": null,
+       "restSeconds": null
+      }
+     ]
+    },
+    {
+     "name": "周一 胸和三头（中等强度训 2",
+     "exercises": [
+      {
+       "name": "跑步机",
+       "libraryId": "treadmill-run",
+       "sets": 1,
+       "reps": null,
+       "weightKg": null,
+       "durationSec": null,
+       "restSeconds": null,
+       "cardioMin": 5,
+       "speedKmh": null,
+       "inclinePct": null
+      },
+      {
+       "name": "爬坡",
+       "libraryId": "treadmill-incline-walk",
+       "sets": 1,
+       "reps": null,
+       "weightKg": null,
+       "durationSec": null,
+       "restSeconds": null,
+       "cardioMin": 25,
+       "speedKmh": 4.5,
+       "inclinePct": 12.5
+      }
+     ]
+    },
+    {
+     "name": "周一 胸和三头（中等强度训 3",
+     "exercises": [
+      {
+       "name": "杠铃划船",
+       "libraryId": "bent-over-row",
+       "sets": 4,
+       "reps": 8,
+       "weightKg": 70,
+       "durationSec": null,
+       "restSeconds": null
+      }
+     ]
+    },
+    {
+     "name": "12",
+     "exercises": [
+      {
+       "name": "深蹲",
+       "libraryId": "squat",
+       "sets": 3,
+       "reps": 5,
+       "weightKg": 100,
+       "durationSec": null,
+       "restSeconds": null
+      },
+      {
+       "name": "登山机",
+       "libraryId": "stair-climber",
+       "sets": 1,
+       "reps": null,
+       "weightKg": null,
+       "durationSec": null,
+       "restSeconds": null,
+       "cardioMin": 15,
+       "speedKmh": null,
+       "inclinePct": 0
+      }
+     ]
+    }
+   ],
+   [],
+   []
+  ],
+  "lj2fitCardio": [
+   [
+    "跑步机",
+    "treadmill-run"
+   ],
+   [
+    "爬坡",
+    "treadmill-incline-walk"
+   ],
+   [
+    "椭圆机",
+    "elliptical"
+   ],
+   [
+    "动感单车",
+    "stationary-bike"
+   ],
+   [
+    "划船机",
+    "rowing-machine"
+   ],
+   [
+    "登山机",
+    "stair-climber"
+   ],
+   [
+    "跳绳",
+    "jump-rope"
+   ]
+  ],
+  "chatTurns": [
+   [
+    [],
+    []
+   ],
+   [
+    "nothing",
+    []
+   ],
+   [
+    [
+     {
+      "role": "assistant",
+      "content": "你好"
+     },
+     {
+      "role": "user",
+      "content": "问题一"
+     },
+     {
+      "role": "assistant",
+      "content": ""
+     },
+     {
+      "role": "system",
+      "content": "x"
+     },
+     {
+      "role": "user",
+      "content": 5
+     },
+     null,
+     {
+      "role": "assistant",
+      "content": "回答一",
+      "note": "已停止"
+     },
+     {
+      "role": "user",
+      "content": "问题二"
+     }
+    ],
+    [
+     {
+      "role": "user",
+      "content": "问题一"
+     },
+     {
+      "role": "assistant",
+      "content": "回答一"
+     },
+     {
+      "role": "user",
+      "content": "问题二"
+     }
+    ]
+   ],
+   [
+    [
+     {
+      "role": "assistant",
+      "content": "第 0 条"
+     },
+     {
+      "role": "user",
+      "content": "第 1 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 2 条"
+     },
+     {
+      "role": "user",
+      "content": "第 3 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 4 条"
+     },
+     {
+      "role": "user",
+      "content": "第 5 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 6 条"
+     },
+     {
+      "role": "user",
+      "content": "第 7 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 8 条"
+     },
+     {
+      "role": "user",
+      "content": "第 9 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 10 条"
+     },
+     {
+      "role": "user",
+      "content": "第 11 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 12 条"
+     },
+     {
+      "role": "user",
+      "content": "第 13 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 14 条"
+     }
+    ],
+    [
+     {
+      "role": "user",
+      "content": "第 3 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 4 条"
+     },
+     {
+      "role": "user",
+      "content": "第 5 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 6 条"
+     },
+     {
+      "role": "user",
+      "content": "第 7 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 8 条"
+     },
+     {
+      "role": "user",
+      "content": "第 9 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 10 条"
+     },
+     {
+      "role": "user",
+      "content": "第 11 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 12 条"
+     },
+     {
+      "role": "user",
+      "content": "第 13 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 14 条"
+     }
+    ]
+   ],
+   [
+    [
+     {
+      "role": "user",
+      "content": "第 0 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 1 条"
+     },
+     {
+      "role": "user",
+      "content": "第 2 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 3 条"
+     },
+     {
+      "role": "user",
+      "content": "第 4 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 5 条"
+     },
+     {
+      "role": "user",
+      "content": "第 6 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 7 条"
+     },
+     {
+      "role": "user",
+      "content": "第 8 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 9 条"
+     },
+     {
+      "role": "user",
+      "content": "第 10 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 11 条"
+     },
+     {
+      "role": "user",
+      "content": "第 12 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 13 条"
+     }
+    ],
+    [
+     {
+      "role": "user",
+      "content": "第 2 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 3 条"
+     },
+     {
+      "role": "user",
+      "content": "第 4 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 5 条"
+     },
+     {
+      "role": "user",
+      "content": "第 6 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 7 条"
+     },
+     {
+      "role": "user",
+      "content": "第 8 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 9 条"
+     },
+     {
+      "role": "user",
+      "content": "第 10 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 11 条"
+     },
+     {
+      "role": "user",
+      "content": "第 12 条"
+     },
+     {
+      "role": "assistant",
+      "content": "第 13 条"
+     }
+    ]
    ]
   ]
  }

@@ -36,8 +36,29 @@ class CoachApi(
     class CoachError(val code: String, message: String? = null) : Exception(message ?: code)
 
     /**
+     * Stops a request from another thread: closes its connection, so a read still waiting for the
+     * first words ends at once (and the function stops writing the answer) instead of at the next chunk.
+     */
+    class Abort {
+        @Volatile var aborted = false
+            private set
+        @Volatile private var conn: HttpURLConnection? = null
+
+        internal fun attach(c: HttpURLConnection) {
+            conn = c
+            if (aborted) c.disconnect()
+        }
+
+        fun abort() {
+            aborted = true
+            conn?.disconnect()
+        }
+    }
+
+    /**
      * Sends [body] (see [CoachTasks]) with [images] (base64 JPEG) and returns the whole answer.
-     * [onText] sees the answer so far as it arrives; [cancelled] is checked between chunks.
+     * [onText] sees the answer so far as it arrives; [cancelled] is checked between chunks, and
+     * [abort] can stop it at any moment. Stopped either way, it throws CoachError("cancelled").
      */
     fun ask(
         body: JsonObject,
@@ -45,10 +66,15 @@ class CoachApi(
         token: String,
         onText: (String) -> Unit = {},
         cancelled: () -> Boolean = { false },
+        abort: Abort? = null,
     ): String {
+        val stopped = { cancelled() || abort?.aborted == true }
+        fun failed(e: IOException) = if (stopped()) CoachError("cancelled") else CoachError("network", e.message)
+        if (stopped()) throw CoachError("cancelled")
         val payload = JsonObject(body + ("images" to buildJsonArray { images.forEach { add(buildJsonObject { put("data", it) }) } }))
         val conn = try {
             (URL(url).openConnection() as HttpURLConnection).apply {
+                abort?.attach(this)
                 requestMethod = "POST"
                 connectTimeout = 15_000
                 readTimeout = 120_000 // deep thinking can take a while before the first words
@@ -59,13 +85,13 @@ class CoachApi(
                 outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
             }
         } catch (e: IOException) {
-            throw CoachError("network", e.message)
+            throw failed(e)
         }
         try {
             val code = try {
                 conn.responseCode
             } catch (e: IOException) {
-                throw CoachError("network", e.message)
+                throw failed(e)
             }
             if (code !in 200..299) {
                 val text = conn.errorStream?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
@@ -75,7 +101,7 @@ class CoachApi(
             try {
                 InputStreamReader(conn.inputStream, Charsets.UTF_8).use { r ->
                     val buf = CharArray(1024)
-                    while (!cancelled()) {
+                    while (!stopped()) {
                         val n = r.read(buf)
                         if (n < 0) break
                         out.append(buf, 0, n)
@@ -83,9 +109,9 @@ class CoachApi(
                     }
                 }
             } catch (e: IOException) {
-                throw CoachError("network", e.message)
+                throw failed(e)
             }
-            if (cancelled()) throw CoachError("cancelled")
+            if (stopped()) throw CoachError("cancelled")
             if (out.isBlank()) throw CoachError("empty_completion")
             return out.toString()
         } finally {
@@ -121,6 +147,9 @@ class CoachApi(
 
         /** What to tell the user, in the web page's words (its aiErr). */
         fun message(code: String?): String = MESSAGES[code] ?: "连接中断了，请再试一次。"
+
+        /** For a request that couldn't start because nobody is signed in. */
+        const val SIGNED_OUT_MESSAGE = "登录后才能用 AI：在设置里登录账号。"
 
         private val MESSAGES = mapOf(
             "not_declared" to "AI 功能当前不可用。",

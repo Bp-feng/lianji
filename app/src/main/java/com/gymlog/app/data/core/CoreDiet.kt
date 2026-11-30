@@ -115,7 +115,7 @@ fun normFood(name: Any?, unit: Any?, kcal: Any?, p: Any?, c: Any?, f: Any?, meal
 }
 
 /** String(v) for the JSON values the AI sends; empty for nothing, as `x||''` would give. */
-private fun jsString(v: Any): String = when (v) {
+internal fun jsString(v: Any): String = when (v) {
     is String -> v
     is Double -> if (v == 0.0) "" else fmtJsNumber(v)
     is Number -> if (v.toDouble() == 0.0) "" else fmtJsNumber(v.toDouble())
