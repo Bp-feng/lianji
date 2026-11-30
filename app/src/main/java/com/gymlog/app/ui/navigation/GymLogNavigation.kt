@@ -2,7 +2,12 @@ package com.gymlog.app.ui.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -14,6 +19,8 @@ import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +32,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -105,6 +113,11 @@ fun GymLogNavigation(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val showBottomBar = currentRoute in bottomNavItems.map { it.screen.route }
+    // A short screen (a phone on its side): the tabs go down the left edge instead, or the bar
+    // would take a quarter of the height and leave the pages a strip.
+    val sideRail = LocalConfiguration.current.screenHeightDp < SIDE_RAIL_BELOW_DP
+    val currentDestination = navBackStackEntry?.destination
+    fun isOpen(item: BottomNavItem) = currentDestination?.hierarchy?.any { it.route == item.screen.route } == true
 
     Scaffold(
         // Each screen's own Scaffold/TopAppBar handles the status bar (the app is edge-to-edge
@@ -112,14 +125,13 @@ fun GymLogNavigation(
         // second status-bar height.
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
-            if (showBottomBar) {
+            if (showBottomBar && !sideRail) {
                 NavigationBar {
-                    val currentDestination = navBackStackEntry?.destination
                     bottomNavItems.forEach { item ->
                         NavigationBarItem(
                             icon = { Icon(item.icon, contentDescription = stringResource(item.label)) },
                             label = { Text(stringResource(item.label)) },
-                            selected = currentDestination?.hierarchy?.any { it.route == item.screen.route } == true,
+                            selected = isOpen(item),
                             onClick = { navController.openTab(item.screen.route) }
                         )
                     }
@@ -127,182 +139,205 @@ fun GymLogNavigation(
             }
         }
     ) { innerPadding ->
-        // Tell the screens the bottom bar already covers the navigation-bar inset.
-        Box(Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)) {
-            NavHost(
-                navController = navController,
-                startDestination = Screen.Calendar.route,
+        Row(Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)) {
+            if (showBottomBar && sideRail) {
+                NavigationRail {
+                    Spacer(Modifier.weight(1f))
+                    bottomNavItems.forEach { item ->
+                        NavigationRailItem(
+                            icon = { Icon(item.icon, contentDescription = stringResource(item.label)) },
+                            label = { Text(stringResource(item.label)) },
+                            selected = isOpen(item),
+                            onClick = { navController.openTab(item.screen.route) },
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                }
+            }
+            // Tell the screens the bar (or the rail) already covers the navigation-bar inset.
+            Box(
+                Modifier.weight(1f).then(
+                    if (showBottomBar && sideRail) Modifier.consumeWindowInsets(WindowInsets.systemBars.only(WindowInsetsSides.Start)) else Modifier,
+                ),
             ) {
-                composable(Screen.Diet.route) { DietScreen() }
-                composable(Screen.Coach.route) {
-                    CoachScreen(
-                        onOpenProfile = { navController.navigate(Screen.Profile.route) },
-                        onOpenPlans = { navController.openTab(Screen.Workouts.route) },
-                    )
-                }
-                composable(Screen.Overview.route) {
-                    OverviewScreen(
-                        onLogWorkout = { navController.navigate(Screen.WorkoutPicker.route) },
-                        onOpenWorkout = { id -> navController.navigate(Screen.WorkoutDetail.createRoute(id)) },
-                        onOpenDiet = { day ->
-                            DietViewModel.requestDay(day)
-                            navController.openTab(Screen.Diet.route)
-                        },
-                        onOpenProfile = { navController.navigate(Screen.Profile.route) },
-                        onOpenCoach = { navController.openTab(Screen.Coach.route) },
-                        onOpenHistory = { navController.openTab(Screen.Calendar.route) },
-                    )
-                }
-                composable(Screen.Calendar.route) {
-                    CalendarScreen(
-                        onNewWorkoutClick = {
-                            navController.navigate(Screen.WorkoutPicker.route)
-                        },
-                        onResumeWorkout = { sessionId ->
-                            navController.navigate(Screen.ResumeWorkout.createRoute(sessionId))
-                        },
-                        onWorkoutClick = { sessionId ->
-                            navController.navigate(Screen.WorkoutDetail.createRoute(sessionId))
-                        },
-                        onSettingsClick = {
-                            navController.navigate(Screen.Settings.route)
-                        }
-                    )
-                }
-                composable(Screen.Profile.route) {
-                    ProfileScreen(onNavigateBack = { navController.popBackStack() })
-                }
-                composable(Screen.Settings.route) {
-                    SettingsScreen(
-                        onNavigateBack = { navController.popBackStack() },
-                        onOpenProfile = { navController.navigate(Screen.Profile.route) },
-                    )
-                }
-                composable(Screen.Workouts.route) {
-                    WorkoutListScreen(
-                        onWorkoutClick = { workoutId ->
-                            navController.navigate(Screen.EditWorkout.createRoute(workoutId))
-                        },
-                        onCreateClick = {
-                            navController.navigate(Screen.CreateWorkout.route)
-                        },
-                        onExercisesClick = { navController.navigate(Screen.Exercises.route) },
-                    )
-                }
-                composable(Screen.CreateWorkout.route) {
-                    EditWorkoutScreen(
-                        workoutId = null,
-                        onNavigateBack = { navController.popBackStack() }
-                    )
-                }
-                composable(Screen.EditWorkout.route) { backStackEntry ->
-                    val workoutId = backStackEntry.arguments?.getString("workoutId")?.toLongOrNull()
-                    EditWorkoutScreen(
-                        workoutId = workoutId,
-                        onNavigateBack = { navController.popBackStack() }
-                    )
-                }
-                composable(Screen.WorkoutPicker.route) {
-                    WorkoutPickerScreen(
-                        onWorkoutPicked = { workoutId ->
-                            navController.navigate(Screen.NewWorkout.createRoute(workoutId))
-                        },
-                        onFreeWorkout = { navController.navigate(Screen.FreeWorkout.route) },
-                        onNavigateBack = { navController.popBackStack() }
-                    )
-                }
-                composable(Screen.FreeWorkout.route) {
-                    ActiveWorkoutScreen(
-                        freeWorkout = true,
-                        onFinish = {
-                            navController.popBackStack(Screen.Calendar.route, inclusive = false)
-                        }
-                    )
-                }
-                composable(
-                    route = Screen.NewWorkout.route,
-                    arguments = listOf(navArgument("workoutId") { type = NavType.StringType })
-                ) { backStackEntry ->
-                    val workoutId = backStackEntry.arguments?.getString("workoutId")?.toLongOrNull()
-                        ?: return@composable
-                    ActiveWorkoutScreen(
-                        workoutId = workoutId,
-                        onFinish = {
-                            navController.popBackStack(Screen.Calendar.route, inclusive = false)
-                        }
-                    )
-                }
-                composable(
-                    route = Screen.ResumeWorkout.route,
-                    arguments = listOf(navArgument("sessionId") { type = NavType.StringType })
-                ) { backStackEntry ->
-                    val sessionId = backStackEntry.arguments?.getString("sessionId")?.toLongOrNull()
-                        ?: return@composable
-                    ActiveWorkoutScreen(
-                        resumeSessionId = sessionId,
-                        onFinish = {
-                            navController.popBackStack(Screen.Calendar.route, inclusive = false)
-                        }
-                    )
-                }
-                composable(
-                    route = Screen.WorkoutDetail.route,
-                    arguments = listOf(navArgument("sessionId") { type = NavType.StringType })
-                ) { backStackEntry ->
-                    val sessionId = backStackEntry.arguments?.getString("sessionId")?.toLongOrNull()
-                        ?: return@composable
-                    WorkoutDetailScreen(
-                        sessionId = sessionId,
-                        onNavigateBack = { navController.popBackStack() },
-                        onReopen = { sid ->
-                            navController.navigate(Screen.ResumeWorkout.createRoute(sid)) {
-                                popUpTo(Screen.Calendar.route)
+                NavHost(
+                    navController = navController,
+                    startDestination = Screen.Calendar.route,
+                ) {
+                    composable(Screen.Diet.route) { DietScreen() }
+                    composable(Screen.Coach.route) {
+                        CoachScreen(
+                            onOpenProfile = { navController.navigate(Screen.Profile.route) },
+                            onOpenPlans = { navController.openTab(Screen.Workouts.route) },
+                        )
+                    }
+                    composable(Screen.Overview.route) {
+                        OverviewScreen(
+                            onLogWorkout = { navController.navigate(Screen.WorkoutPicker.route) },
+                            onOpenWorkout = { id -> navController.navigate(Screen.WorkoutDetail.createRoute(id)) },
+                            onOpenDiet = { day ->
+                                DietViewModel.requestDay(day)
+                                navController.openTab(Screen.Diet.route)
+                            },
+                            onOpenProfile = { navController.navigate(Screen.Profile.route) },
+                            onOpenCoach = { navController.openTab(Screen.Coach.route) },
+                            onOpenHistory = { navController.openTab(Screen.Calendar.route) },
+                        )
+                    }
+                    composable(Screen.Calendar.route) {
+                        CalendarScreen(
+                            onNewWorkoutClick = {
+                                navController.navigate(Screen.WorkoutPicker.route)
+                            },
+                            onResumeWorkout = { sessionId ->
+                                navController.navigate(Screen.ResumeWorkout.createRoute(sessionId))
+                            },
+                            onWorkoutClick = { sessionId ->
+                                navController.navigate(Screen.WorkoutDetail.createRoute(sessionId))
+                            },
+                            onSettingsClick = {
+                                navController.navigate(Screen.Settings.route)
                             }
-                        }
-                    )
-                }
-                composable(Screen.Exercises.route) {
-                    ExerciseListScreen(
-                        onExerciseClick = { exerciseId ->
-                            navController.navigate(Screen.ExerciseProgress.createRoute(exerciseId))
-                        },
-                        onLibraryClick = { navController.navigate(Screen.Library.route) },
-                        onNavigateBack = { navController.popBackStack() },
-                    )
-                }
-                composable(Screen.Library.route) {
-                    LibraryScreen(
-                        onEntryClick = { libraryId ->
-                            navController.navigate(Screen.LibraryDetail.createRoute(libraryId))
-                        },
-                        onNavigateBack = { navController.popBackStack() }
-                    )
-                }
-                composable(
-                    route = Screen.LibraryDetail.route,
-                    arguments = listOf(navArgument("libraryId") { type = NavType.StringType })
-                ) { backStackEntry ->
-                    val libraryId = backStackEntry.arguments?.getString("libraryId") ?: return@composable
-                    LibraryDetailScreen(
-                        libraryId = libraryId,
-                        onNavigateBack = { navController.popBackStack() }
-                    )
-                }
-                composable(
-                    route = Screen.ExerciseProgress.route,
-                    arguments = listOf(navArgument("exerciseId") { type = NavType.StringType })
-                ) { backStackEntry ->
-                    val exerciseId = backStackEntry.arguments?.getString("exerciseId")?.toLongOrNull()
-                        ?: return@composable
-                    ExerciseProgressScreen(
-                        exerciseId = exerciseId,
-                        onNavigateBack = { navController.popBackStack() },
-                        onOpenGuide = { libraryId ->
-                            navController.navigate(Screen.LibraryDetail.createRoute(libraryId))
-                        }
-                    )
+                        )
+                    }
+                    composable(Screen.Profile.route) {
+                        ProfileScreen(onNavigateBack = { navController.popBackStack() })
+                    }
+                    composable(Screen.Settings.route) {
+                        SettingsScreen(
+                            onNavigateBack = { navController.popBackStack() },
+                            onOpenProfile = { navController.navigate(Screen.Profile.route) },
+                        )
+                    }
+                    composable(Screen.Workouts.route) {
+                        WorkoutListScreen(
+                            onWorkoutClick = { workoutId ->
+                                navController.navigate(Screen.EditWorkout.createRoute(workoutId))
+                            },
+                            onCreateClick = {
+                                navController.navigate(Screen.CreateWorkout.route)
+                            },
+                            onExercisesClick = { navController.navigate(Screen.Exercises.route) },
+                        )
+                    }
+                    composable(Screen.CreateWorkout.route) {
+                        EditWorkoutScreen(
+                            workoutId = null,
+                            onNavigateBack = { navController.popBackStack() }
+                        )
+                    }
+                    composable(Screen.EditWorkout.route) { backStackEntry ->
+                        val workoutId = backStackEntry.arguments?.getString("workoutId")?.toLongOrNull()
+                        EditWorkoutScreen(
+                            workoutId = workoutId,
+                            onNavigateBack = { navController.popBackStack() }
+                        )
+                    }
+                    composable(Screen.WorkoutPicker.route) {
+                        WorkoutPickerScreen(
+                            onWorkoutPicked = { workoutId ->
+                                navController.navigate(Screen.NewWorkout.createRoute(workoutId))
+                            },
+                            onFreeWorkout = { navController.navigate(Screen.FreeWorkout.route) },
+                            onNavigateBack = { navController.popBackStack() }
+                        )
+                    }
+                    composable(Screen.FreeWorkout.route) {
+                        ActiveWorkoutScreen(
+                            freeWorkout = true,
+                            onFinish = {
+                                navController.popBackStack(Screen.Calendar.route, inclusive = false)
+                            }
+                        )
+                    }
+                    composable(
+                        route = Screen.NewWorkout.route,
+                        arguments = listOf(navArgument("workoutId") { type = NavType.StringType })
+                    ) { backStackEntry ->
+                        val workoutId = backStackEntry.arguments?.getString("workoutId")?.toLongOrNull()
+                            ?: return@composable
+                        ActiveWorkoutScreen(
+                            workoutId = workoutId,
+                            onFinish = {
+                                navController.popBackStack(Screen.Calendar.route, inclusive = false)
+                            }
+                        )
+                    }
+                    composable(
+                        route = Screen.ResumeWorkout.route,
+                        arguments = listOf(navArgument("sessionId") { type = NavType.StringType })
+                    ) { backStackEntry ->
+                        val sessionId = backStackEntry.arguments?.getString("sessionId")?.toLongOrNull()
+                            ?: return@composable
+                        ActiveWorkoutScreen(
+                            resumeSessionId = sessionId,
+                            onFinish = {
+                                navController.popBackStack(Screen.Calendar.route, inclusive = false)
+                            }
+                        )
+                    }
+                    composable(
+                        route = Screen.WorkoutDetail.route,
+                        arguments = listOf(navArgument("sessionId") { type = NavType.StringType })
+                    ) { backStackEntry ->
+                        val sessionId = backStackEntry.arguments?.getString("sessionId")?.toLongOrNull()
+                            ?: return@composable
+                        WorkoutDetailScreen(
+                            sessionId = sessionId,
+                            onNavigateBack = { navController.popBackStack() },
+                            onReopen = { sid ->
+                                navController.navigate(Screen.ResumeWorkout.createRoute(sid)) {
+                                    popUpTo(Screen.Calendar.route)
+                                }
+                            }
+                        )
+                    }
+                    composable(Screen.Exercises.route) {
+                        ExerciseListScreen(
+                            onExerciseClick = { exerciseId ->
+                                navController.navigate(Screen.ExerciseProgress.createRoute(exerciseId))
+                            },
+                            onLibraryClick = { navController.navigate(Screen.Library.route) },
+                            onNavigateBack = { navController.popBackStack() },
+                        )
+                    }
+                    composable(Screen.Library.route) {
+                        LibraryScreen(
+                            onEntryClick = { libraryId ->
+                                navController.navigate(Screen.LibraryDetail.createRoute(libraryId))
+                            },
+                            onNavigateBack = { navController.popBackStack() }
+                        )
+                    }
+                    composable(
+                        route = Screen.LibraryDetail.route,
+                        arguments = listOf(navArgument("libraryId") { type = NavType.StringType })
+                    ) { backStackEntry ->
+                        val libraryId = backStackEntry.arguments?.getString("libraryId") ?: return@composable
+                        LibraryDetailScreen(
+                            libraryId = libraryId,
+                            onNavigateBack = { navController.popBackStack() }
+                        )
+                    }
+                    composable(
+                        route = Screen.ExerciseProgress.route,
+                        arguments = listOf(navArgument("exerciseId") { type = NavType.StringType })
+                    ) { backStackEntry ->
+                        val exerciseId = backStackEntry.arguments?.getString("exerciseId")?.toLongOrNull()
+                            ?: return@composable
+                        ExerciseProgressScreen(
+                            exerciseId = exerciseId,
+                            onNavigateBack = { navController.popBackStack() },
+                            onOpenGuide = { libraryId ->
+                                navController.navigate(Screen.LibraryDetail.createRoute(libraryId))
+                            }
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+/** Below this height (dp) the tabs are a rail down the left edge. */
+private const val SIDE_RAIL_BELOW_DP = 480

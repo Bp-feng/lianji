@@ -148,14 +148,13 @@ fun ProfileScreen(onNavigateBack: () -> Unit, vm: ProfileViewModel = viewModel()
                 "这些信息只用来让提示和 AI 建议更贴合你，不会给别人看。",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            // The short ones three to a row; the choices with long words get the whole width.
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ChoiceField("性别", SEXES, f.sex, { edit(f.copy(sex = it)) }, Modifier.weight(1f))
-                ChoiceField("每周计划训练", DAYS, f.days, { edit(f.copy(days = it)) }, Modifier.weight(1f))
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 NumberField("年龄", f.age, "28", { edit(f.copy(age = it)) }, Modifier.weight(1f))
                 NumberField("身高 cm", f.height, "175", { edit(f.copy(height = it)) }, Modifier.weight(1f))
             }
+            ChoiceField("每周计划训练", DAYS, f.days, { edit(f.copy(days = it)) })
             ChoiceField("训练目标", GOALS, f.goal, { edit(f.copy(goal = it)) })
             ChoiceField("训练经验", LEVELS, f.level, { edit(f.copy(level = it)) })
             ChoiceField("日常活动量（不算训练，用来估算每日消耗）", ACTIVITIES, f.activity, { edit(f.copy(activity = it)) })
@@ -237,7 +236,7 @@ private fun ChoiceField(label: String, choices: List<Choice>, value: String, onC
             readOnly = true,
             label = { Text(label) },
             trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
-            singleLine = true,
+            maxLines = 2,
             modifier = Modifier.fillMaxWidth(),
         )
         // Over the field, so a tap anywhere on it opens the list.

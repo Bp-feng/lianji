@@ -63,6 +63,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -93,10 +94,17 @@ fun CoachScreen(
     var seesOpen by remember { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
+    // A short screen (a phone on its side): the quick questions scroll with the chat instead of
+    // sitting above the box, so the chat keeps some room.
+    val compact = LocalConfiguration.current.screenHeightDp < 480
 
     LaunchedEffect(Unit) {
         vm.messages.collect { n ->
-            val r = snackbar.showSnackbar(n.text, actionLabel = if (n.toPlans) "去看看" else null, duration = SnackbarDuration.Short)
+            // Long enough to reach 去看看 (a short one is gone in 4 s).
+            val r = snackbar.showSnackbar(
+                n.text, actionLabel = if (n.toPlans) "去看看" else null,
+                duration = if (n.toPlans) SnackbarDuration.Long else SnackbarDuration.Short,
+            )
             if (r == SnackbarResult.ActionPerformed) onOpenPlans()
         }
     }
@@ -131,6 +139,9 @@ fun CoachScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Bottom),
             ) {
+                if (compact) {
+                    item(key = "chips") { QuickChips(enabled = signedIn && !busy, onAsk = ::ask, padding = PaddingValues(0.dp)) }
+                }
                 if (chat.isEmpty()) {
                     item(key = "hello") { Hello() }
                 }
@@ -148,6 +159,7 @@ fun CoachScreen(
                 onInput = { input = it },
                 busy = busy,
                 enabled = signedIn,
+                showChips = !compact,
                 tier = tier,
                 onTier = vm::setTier,
                 onAsk = ::ask,
@@ -240,6 +252,7 @@ private fun Composer(
     onInput: (String) -> Unit,
     busy: Boolean,
     enabled: Boolean,
+    showChips: Boolean,
     tier: String,
     onTier: (String) -> Unit,
     onAsk: (String) -> Unit,
@@ -248,11 +261,7 @@ private fun Composer(
 ) {
     Surface(tonalElevation = 2.dp) {
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(QUICK_QUESTIONS) { (label, q) ->
-                    AssistChip(onClick = { onAsk(q) }, label = { Text(label) }, enabled = enabled && !busy)
-                }
-            }
+            if (showChips) QuickChips(enabled = enabled && !busy, onAsk = onAsk, padding = PaddingValues(horizontal = 12.dp))
             Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.Bottom) {
                 OutlinedTextField(
                     value = input,
@@ -273,6 +282,15 @@ private fun Composer(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun QuickChips(enabled: Boolean, onAsk: (String) -> Unit, padding: PaddingValues) {
+    LazyRow(contentPadding = padding, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        items(QUICK_QUESTIONS) { (label, q) ->
+            AssistChip(onClick = { onAsk(q) }, label = { Text(label) }, enabled = enabled)
         }
     }
 }
