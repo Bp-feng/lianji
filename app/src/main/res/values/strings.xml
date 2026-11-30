@@ -187,13 +187,6 @@
     <string name="settings_lianji_text">Height, age, training goal, level and injuries, which the AI coach, the diet estimates and the overview use. On a computer, open the 练迹 web app in a browser and sign in with the same account to see the same data.</string>
     <string name="settings_open_web">Open the web app in a browser</string>
     <string name="settings_profile_open">Edit profile and goals</string>
-    <string name="web_profile_title">Profile and goals</string>
-    <string name="web_offline_title">The web pages need a connection</string>
-    <string name="web_offline_text">Overview, diet and the AI coach keep their data in the cloud, so try again when online. Workouts record as usual.</string>
-    <string name="web_retry">Retry</string>
-    <string name="web_photo_title">Add a picture</string>
-    <string name="web_photo_camera">Take a photo</string>
-    <string name="web_photo_gallery">Choose from gallery</string>
     <string name="action_import">Import</string>
     <!-- Account and sync -->
     <string name="sync_title">Account &amp; sync</string>

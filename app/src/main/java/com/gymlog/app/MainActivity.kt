@@ -13,7 +13,6 @@ import com.gymlog.app.data.GymLogDatabase
 import com.gymlog.app.notification.RestTimerNotification
 import com.gymlog.app.ui.navigation.GymLogNavigation
 import com.gymlog.app.ui.theme.GymLogTheme
-import com.gymlog.app.ui.web.LianjiWeb
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -25,7 +24,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         RestTimerNotification.createChannel(this)
         SyncManager.init(this)
-        LianjiWeb.handleDebugIntent(this, intent)
         handleTimerIntent(intent)
         routeToInProgressSessionIfAny()
         setContent {
@@ -46,7 +44,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        LianjiWeb.handleDebugIntent(this, intent)
         handleTimerIntent(intent)
     }
 

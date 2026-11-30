@@ -180,13 +180,6 @@
     <string name="settings_lianji_text">身高、年龄、训练目标、训练水平和伤病情况，AI 教练、饮食估算和总览都会用到。电脑上用浏览器打开练迹网页版，登录同一个账号就能看到同样的数据。</string>
     <string name="settings_open_web">在浏览器打开网页版</string>
     <string name="settings_profile_open">编辑个人资料与目标</string>
-    <string name="web_profile_title">个人资料与目标</string>
-    <string name="web_offline_title">网页版需要联网</string>
-    <string name="web_offline_text">总览、饮食和 AI 教练的数据在云端，联网后再试。训练照常记，不受影响。</string>
-    <string name="web_retry">重试</string>
-    <string name="web_photo_title">添加图片</string>
-    <string name="web_photo_camera">拍照</string>
-    <string name="web_photo_gallery">从相册选</string>
     <string name="action_import">导入</string>
     <!-- Account and sync -->
     <string name="sync_title">账号与同步</string>

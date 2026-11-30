@@ -1,7 +1,5 @@
 package com.gymlog.app.ui.navigation
 
-import android.app.Activity
-import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -27,7 +25,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -50,33 +47,14 @@ import com.gymlog.app.ui.exercises.ExerciseListScreen
 import com.gymlog.app.ui.library.LibraryDetailScreen
 import com.gymlog.app.ui.library.LibraryScreen
 import com.gymlog.app.ui.progress.ExerciseProgressScreen
+import com.gymlog.app.ui.settings.ProfileScreen
 import com.gymlog.app.ui.settings.SettingsScreen
 import com.gymlog.app.ui.workout.ActiveWorkoutScreen
 import com.gymlog.app.ui.workout.WorkoutPickerScreen
 import com.gymlog.app.ui.workouts.EditWorkoutScreen
 import com.gymlog.app.ui.workouts.WorkoutListScreen
-import com.gymlog.app.ui.web.LianjiWebActions
-import com.gymlog.app.ui.web.LianjiWebHost
-import com.gymlog.app.ui.web.rememberLianjiWebController
 
 data class BottomNavItem(val screen: Screen, @StringRes val label: Int, val icon: ImageVector)
-
-/**
- * 饮食 is native (ui/diet) since phase 1 of the native rewrite. false puts the web page back,
- * should the native one ever need to be switched off: the web page's code is still all there.
- */
-private const val NATIVE_DIET = true
-
-/** 总览 is native (ui/overview) since phase 2; false puts the web page back, the same way. */
-private const val NATIVE_OVERVIEW = true
-
-/** 教练 is native (ui/coach) since phase 3; false puts the web page back, the same way. */
-private const val NATIVE_COACH = true
-
-private val webScreens = listOfNotNull(
-    Screen.Overview.takeUnless { NATIVE_OVERVIEW }, Screen.Diet.takeUnless { NATIVE_DIET },
-    Screen.Coach.takeUnless { NATIVE_COACH }, Screen.Profile,
-)
 
 /** Switches bottom tabs the way the bar does: one copy of each, its back stack kept. */
 private fun NavController.openTab(route: String) = navigate(route) {
@@ -115,8 +93,7 @@ fun GymLogNavigation(
         importsHandled = importsDone
     }
 
-    // All five tabs are native; only the profile (Settings → 个人资料与目标) is still a page of the
-    // 练迹 web app (see LianjiWebHost).
+    // Every page is the app's own (the 练迹 web app is for the computer; both read the same cloud data).
     val bottomNavItems = listOf(
         BottomNavItem(Screen.Calendar, R.string.nav_calendar, Icons.Default.DateRange),
         BottomNavItem(Screen.Workouts, R.string.nav_workouts, Icons.AutoMirrored.Filled.List),
@@ -128,18 +105,6 @@ fun GymLogNavigation(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val showBottomBar = currentRoute in bottomNavItems.map { it.screen.route }
-    val webView = webScreens.firstOrNull { it.route == currentRoute }?.view
-
-    val activity = LocalContext.current as? Activity
-    val goBack: () -> Unit = { if (!navController.popBackStack()) activity?.finish() }
-    val web = rememberLianjiWebController()
-    web.actions = LianjiWebActions(
-        openSettings = { navController.navigate(Screen.Settings.route) },
-        openNative = { target ->
-            navController.openTab(Screen.Calendar.route)
-            if (target == "log") navController.navigate(Screen.WorkoutPicker.route)
-        },
-    )
 
     Scaffold(
         // Each screen's own Scaffold/TopAppBar handles the status bar (the app is edge-to-edge
@@ -164,21 +129,18 @@ fun GymLogNavigation(
     ) { innerPadding ->
         // Tell the screens the bottom bar already covers the navigation-bar inset.
         Box(Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)) {
-            LianjiWebHost(web, view = webView, onBack = goBack)
             NavHost(
                 navController = navController,
                 startDestination = Screen.Calendar.route,
             ) {
-                // Empty: LianjiWebHost, underneath, shows these pages.
-                webScreens.forEach { screen -> composable(screen.route) {} }
-                if (NATIVE_DIET) composable(Screen.Diet.route) { DietScreen() }
-                if (NATIVE_COACH) composable(Screen.Coach.route) {
+                composable(Screen.Diet.route) { DietScreen() }
+                composable(Screen.Coach.route) {
                     CoachScreen(
                         onOpenProfile = { navController.navigate(Screen.Profile.route) },
                         onOpenPlans = { navController.openTab(Screen.Workouts.route) },
                     )
                 }
-                if (NATIVE_OVERVIEW) composable(Screen.Overview.route) {
+                composable(Screen.Overview.route) {
                     OverviewScreen(
                         onLogWorkout = { navController.navigate(Screen.WorkoutPicker.route) },
                         onOpenWorkout = { id -> navController.navigate(Screen.WorkoutDetail.createRoute(id)) },
@@ -206,6 +168,9 @@ fun GymLogNavigation(
                             navController.navigate(Screen.Settings.route)
                         }
                     )
+                }
+                composable(Screen.Profile.route) {
+                    ProfileScreen(onNavigateBack = { navController.popBackStack() })
                 }
                 composable(Screen.Settings.route) {
                     SettingsScreen(
@@ -338,8 +303,6 @@ fun GymLogNavigation(
                     )
                 }
             }
-            // After the NavHost, so it comes first: the page closes its own dialogs before the app goes back.
-            BackHandler(enabled = webView != null) { web.back(goBack) }
         }
     }
 }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Photos taken for the web pages (LianjiWebController.newPhotoUri); cleared after a day. -->
+<!-- Photos taken for the 饮食 page's AI estimate (ImagePrep.newPhotoUri); cleared after a day. -->
 <paths>
     <cache-path name="photos" path="photos/" />
 </paths>

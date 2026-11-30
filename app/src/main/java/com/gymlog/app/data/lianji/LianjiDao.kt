@@ -171,6 +171,13 @@ abstract class LianjiDao {
     @Query("SELECT * FROM profile WHERE id = 1")
     abstract suspend fun profile(): Profile?
 
+    /** [profile], kept up to date (also when the sync brings one from the web). */
+    @Query("SELECT * FROM profile WHERE id = 1")
+    abstract fun profileFlow(): Flow<Profile?>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun putProfile(row: Profile)
+
     /** Row counts, for the sync log: compare with the cloud after a sync. */
     @Query(
         "SELECT 'meals ' || (SELECT COUNT(*) FROM meal_items) || ', body logs ' || (SELECT COUNT(*) FROM body_logs WHERE deleted = 0) || " +

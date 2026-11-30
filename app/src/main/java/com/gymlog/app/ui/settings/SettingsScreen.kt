@@ -77,7 +77,6 @@ import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.service.RestTimerService
 import com.gymlog.app.service.playAlertSound
 import com.gymlog.app.ui.common.formatMMSS
-import com.gymlog.app.ui.web.LianjiWeb
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -316,7 +315,7 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit) {
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
-            // The web app's 我的 page (profile and goals), shown in the app; the same site works in a browser.
+            // Profile and goals (ProfileScreen); the 练迹 web app shows the same data on a computer.
             Text(stringResource(R.string.settings_lianji), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.settings_lianji_text), style = MaterialTheme.typography.bodyMedium)
             Button(onClick = onOpenProfile, modifier = Modifier.fillMaxWidth()) {
@@ -325,7 +324,7 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit) {
             TextButton(
                 onClick = {
                     try {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, LianjiWeb.SITE.toUri()))
+                        context.startActivity(Intent(Intent.ACTION_VIEW, LIANJI_SITE.toUri()))
                     } catch (_: ActivityNotFoundException) {
                     }
                 },
@@ -372,6 +371,7 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit) {
 }
 
 /** The 练迹 web app (Cloudflare); sign in there with the same account. */
+private const val LIANJI_SITE = "https://lianji.example.workers.dev"
 
 /** Picking a sound keeps the dialog open and plays it, so they can be compared. */
 @Composable

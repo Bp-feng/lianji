@@ -5,12 +5,10 @@ sealed class Screen(val route: String) {
     data object Workouts : Screen("workouts")
     data object Exercises : Screen("exercises")
 
-    /** A page of the 练迹 web app ([view] is its #view), shown by LianjiWebHost under the NavHost. */
-    sealed class Web(val view: String) : Screen("web/$view")
-    data object Overview : Web("overview")
-    data object Diet : Web("diet")
-    data object Coach : Web("coach")
-    data object Profile : Web("me")
+    data object Overview : Screen("overview")
+    data object Diet : Screen("diet")
+    data object Coach : Screen("coach")
+    data object Profile : Screen("profile")
     data object WorkoutPicker : Screen("workout_picker")
     data object NewWorkout : Screen("new_workout/{workoutId}") {
         fun createRoute(workoutId: Long) = "new_workout/$workoutId"

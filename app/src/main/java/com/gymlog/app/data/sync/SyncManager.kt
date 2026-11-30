@@ -12,9 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -53,9 +51,6 @@ object SyncManager {
     private val mutex = Mutex()
     private val _status = MutableStateFlow(SyncStatus())
     val status: StateFlow<SyncStatus> = _status.asStateFlow()
-    private val _synced = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-    /** Fires after each sync that worked, so the embedded web pages can re-read the cloud. */
-    val synced: SharedFlow<Unit> = _synced
 
     @Volatile private var initialized = false
     private lateinit var db: GymLogDatabase
@@ -138,11 +133,10 @@ object SyncManager {
         }
         outcome.onFailure { store.lastError = it.message }
         refreshStatus(running = false, error = outcome.exceptionOrNull(), rejected = outcome.getOrNull()?.rejected ?: 0)
-        if (outcome.isSuccess) _synced.tryEmit(Unit)
     }
 
     /**
-     * The session for the embedded web pages, with at least two minutes left: refreshed and saved
+     * The session for the AI requests (the coach function), with at least two minutes left: refreshed and saved
      * here when it's about to run out, because a refresh token works only once and the app is
      * its only owner. Null when signed out (or when the refresh says the session is gone).
      */
