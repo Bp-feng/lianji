@@ -29,6 +29,7 @@ val FIT_CARDIO = mapOf(
     "elliptical" to "椭圆机",
     "stationary-bike" to "动感单车",
     "rowing-machine" to "划船机",
+    "ski-machine" to "滑雪机",
     "stair-climber" to "登山机",
     "air-bike" to "动感单车",
     "jump-rope" to "跳绳",

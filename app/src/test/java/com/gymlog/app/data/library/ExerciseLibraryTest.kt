@@ -14,7 +14,7 @@ class ExerciseLibraryTest {
 
     @Test
     fun `shipped library parses with every category used`() {
-        assertTrue("expected about 200 exercises, got ${library.entries.size}", library.entries.size in 150..300)
+        assertTrue("expected about 300 exercises, got ${library.entries.size}", library.entries.size in 250..415)
         val keys = library.categories.map { it.key }.toSet()
         library.entries.forEach { assertTrue("${it.id} has unknown category ${it.category}", it.category in keys) }
         keys.forEach { key -> assertTrue("category $key is empty", library.entries.any { it.category == key }) }

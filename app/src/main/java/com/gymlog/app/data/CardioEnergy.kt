@@ -22,6 +22,7 @@ object CardioEnergy {
         "elliptical" to 5.0,
         "stationary-bike" to 8.5,
         "rowing-machine" to 7.0,
+        "ski-machine" to 6.8,
         "stair-climber" to 9.0,
         "air-bike" to 8.5,
     )
