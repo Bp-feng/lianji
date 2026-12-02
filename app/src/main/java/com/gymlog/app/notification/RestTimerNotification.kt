@@ -9,6 +9,9 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import com.gymlog.app.MainActivity
 import com.gymlog.app.R
+import com.gymlog.app.service.RestTimerService
+import com.gymlog.app.service.secondsLeft
+import com.gymlog.app.ui.common.formatMMSS
 
 object RestTimerNotification {
 
@@ -108,18 +111,36 @@ object RestTimerNotification {
         )
     }
 
-    // Posted once per countdown (and again only when it is extended). The title stays the same, so
-    // the island capsule (Fluid Cloud shows the title) sits still instead of ticking every second.
-    // Opened up, the notification counts down by itself (the chronometer, run by the system, so it
-    // stays right even while the app is paused) and says when rest ends.
-    fun buildNotification(context: Context, endTimeMs: Long, sessionId: Long? = null): Notification =
+    // The title is the time left (「1:29」): Fluid Cloud's capsule shows the title, and the user wants
+    // the countdown there rather than 「组间休息」 (2026-12-02; from 11-28 to then the title was that
+    // fixed word). The service posts it again at each tick, which lands just after each whole second,
+    // silently (setOnlyAlertOnce). Should ColorOS pause the app, the capsule's number waits until it
+    // runs again; opened up, the notification still counts down by itself (the chronometer, run by
+    // the system) and says when rest ends, and the alarm ends the rest on time.
+    fun buildNotification(
+        context: Context,
+        endTimeMs: Long,
+        sessionId: Long? = null,
+        secondsLeft: Int = secondsLeft(endTimeMs, System.currentTimeMillis())
+    ): Notification =
         running(
             context,
             endTimeMs,
-            context.getString(R.string.notif_rest_title),
-            context.getString(R.string.notif_text_until, endClock(endTimeMs)),
-            sessionId
+            formatMMSS(secondsLeft),
+            context.getString(R.string.notif_rest_text, endClock(endTimeMs)),
+            sessionId,
+            skippable = true
         )
+
+    /** The rest countdown with [secondsLeft] in its title, in place of the one showing. */
+    fun updateRest(context: Context, endTimeMs: Long, sessionId: Long?, secondsLeft: Int) {
+        try {
+            context.getSystemService(NotificationManager::class.java)
+                .notify(NOTIFICATION_ID, buildNotification(context, endTimeMs, sessionId, secondsLeft))
+        } catch (_: SecurityException) {
+            // Notifications not allowed: the bar in the app still counts down.
+        }
+    }
 
     // Holds carry no session id: tapping must only bring the app back, because navigating to the
     // session would rebuild the workout screen and throw away the hold timer that's on it.
@@ -153,13 +174,22 @@ object RestTimerNotification {
         endTimeMs: Long,
         title: String,
         text: String,
-        sessionId: Long?
+        sessionId: Long?,
+        /** A rest, which can be ended early from the notification; a hold can't. */
+        skippable: Boolean = false
     ): Notification =
         NotificationCompat.Builder(context, CHANNEL_ID)
+            .apply {
+                if (skippable) addAction(R.drawable.ic_notification, context.getString(R.string.notif_skip_rest), RestTimerService.skipIntent(context))
+            }
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(text)
-            .setWhen(endTimeMs)
+            // The chronometer drops the part of a second left, the title (like the bar in the app)
+            // rounds it up, so the two read 1:18 and 1:19 side by side (seen on the phone). Counting
+            // down to 999 ms past the end makes the chronometer read the same; the countdown is
+            // replaced at the end itself, so its late zero never shows.
+            .setWhen(endTimeMs + 999)
             .setUsesChronometer(true)
             .setChronometerCountDown(true)
             .setShowWhen(true)

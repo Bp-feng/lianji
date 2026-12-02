@@ -128,6 +128,8 @@
     <!-- Rest timer -->
     <string name="timer_complete">Rest Complete</string>
     <string name="timer_dismiss">Dismiss timer</string>
+    <string name="timer_skip">Skip</string>
+    <string name="notif_skip_rest">Skip rest</string>
     <string name="notif_channel_name">Workout timers</string>
     <string name="notif_channel_desc">Countdowns for rest between sets and timed exercises</string>
     <string name="notif_done_title">Rest Complete</string>
@@ -162,6 +164,7 @@
     <string name="reorder_title">Exercise order</string>
     <string name="add_targets_hint">Starts from last time. Blank rest means the default.</string>
     <string name="notif_rest_title">Resting</string>
+    <string name="notif_rest_text">Resting, ends at %1$s</string>
     <string name="notif_hold_until">Holding, ends at %1$s</string>
     <string name="settings_sound">Sound when a countdown ends</string>
     <string name="settings_sound_hint">Rest and timed exercises.</string>

@@ -122,6 +122,8 @@
     <!-- Rest timer -->
     <string name="timer_complete">休息结束</string>
     <string name="timer_dismiss">关闭计时</string>
+    <string name="timer_skip">跳过</string>
+    <string name="notif_skip_rest">跳过休息</string>
     <string name="notif_channel_name">训练计时</string>
     <string name="notif_channel_desc">组间休息和计时动作的倒计时</string>
     <string name="notif_done_title">休息结束</string>
@@ -156,6 +158,7 @@
     <string name="reorder_title">动作顺序</string>
     <string name="add_targets_hint">按上次的填好了。休息不填就用默认时长。</string>
     <string name="notif_rest_title">组间休息</string>
+    <string name="notif_rest_text">组间休息，%1$s 结束</string>
     <string name="notif_hold_until">计时中，%1$s 结束</string>
     <string name="settings_sound">倒计时结束时响铃</string>
     <string name="settings_sound_hint">组间休息和计时动作都算。</string>

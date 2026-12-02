@@ -1,12 +1,12 @@
 package com.gymlog.app.service
 
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.Ringtone
 import android.os.Build
-import android.os.CountDownTimer
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -29,6 +29,21 @@ data class TimerState(
 /** Whole seconds left until [endTimeMs], rounded up so it reads 1 until the very end. */
 internal fun secondsLeft(endTimeMs: Long, nowMs: Long): Int =
     ((endTimeMs - nowMs + 999) / 1000).coerceAtLeast(0).toInt()
+
+/** How long after a whole second the countdown ticks, so a slightly early or late tick still reads right. */
+internal const val TICK_MARGIN_MS = 25L
+
+/**
+ * Milliseconds from [nowMs] to just past the moment [secondsLeft] next drops by one, so each tick
+ * shows the next number. Ticking every 1000 ms from the last tick instead (CountDownTimer) adds up
+ * the few ms each tick comes late, and as the ticks land on whole seconds, a number now and then
+ * got skipped (23, then 21) while the app was busy.
+ */
+internal fun msToNextTick(endTimeMs: Long, nowMs: Long): Long {
+    val left = endTimeMs - nowMs
+    if (left <= 0) return 0
+    return ((left - 1) % 1000) + 1 + TICK_MARGIN_MS
+}
 
 /**
  * The workout's one countdown, kept in a foreground service so it still ends on time, with its
@@ -88,6 +103,17 @@ class RestTimerService : Service() {
             context.startService(intent)
         }
 
+        /**
+         * The rest notification's 「跳过休息」: ends the rest from the lock screen or the shade, as
+         * [stop] does in the app. A plain service start, allowed while the countdown runs in the foreground.
+         */
+        fun skipIntent(context: Context): PendingIntent = PendingIntent.getService(
+            context,
+            0,
+            Intent(context, RestTimerService::class.java).apply { action = ACTION_STOP },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
         /** From [RestAlarmReceiver]: the countdown's end time has come. */
         fun timeUp(context: Context) {
             try {
@@ -101,7 +127,10 @@ class RestTimerService : Service() {
         }
     }
 
-    private var countDownTimer: CountDownTimer? = null
+    /** The countdown's next tick, while one is running. */
+    private var tick: Runnable? = null
+    /** The time left the rest notification's title shows; -1 while it shows none (a hold, or no countdown). */
+    private var postedSeconds = -1
     private val handler = Handler(Looper.getMainLooper())
     private var autoDismissRunnable: Runnable? = null
     private var ringtone: Ringtone? = null
@@ -135,7 +164,7 @@ class RestTimerService : Service() {
     }
 
     private fun startTimer(durationSeconds: Int, sessionId: Long?, holdName: String?) {
-        countDownTimer?.cancel()
+        stopTicking()
         cancelAutoDismiss()
         stopSound()
         RestTimerNotification.cancelDone(this)
@@ -146,8 +175,9 @@ class RestTimerService : Service() {
         val notification = if (holdName != null) {
             RestTimerNotification.buildHoldNotification(this, endTimeMs, holdName)
         } else {
-            RestTimerNotification.buildNotification(this, endTimeMs, sessionId)
+            RestTimerNotification.buildNotification(this, endTimeMs, sessionId, durationSeconds)
         }
+        postedSeconds = if (holdName != null) -1 else durationSeconds
 
         startForegroundCompat(notification)
         RestAlarm.schedule(this, endTimeMs)
@@ -161,56 +191,77 @@ class RestTimerService : Service() {
             holdName = holdName
         )
 
-        runCountdown(endTimeMs)
+        runCountdown()
     }
 
     private fun extendTimer(additionalSeconds: Int) {
         val current = _timerState.value
         if (!current.isRunning) return
 
-        countDownTimer?.cancel()
+        stopTicking()
         cancelAutoDismiss()
 
         // From the end time itself, not the last tick: the tick may be stale if the app was paused.
         val now = System.currentTimeMillis()
         val endTimeMs = maxOf(current.endTimeMs, now) + additionalSeconds * 1000L
 
-        val notification = RestTimerNotification.buildNotification(this, endTimeMs, current.sessionId)
+        val left = secondsLeft(endTimeMs, now)
+        val notification = RestTimerNotification.buildNotification(this, endTimeMs, current.sessionId, left)
+        postedSeconds = left
         // Started with startForegroundService: answer with startForeground (it also updates the notification).
         startForegroundCompat(notification)
         RestAlarm.schedule(this, endTimeMs)
 
         _timerState.value = current.copy(
-            remainingSeconds = secondsLeft(endTimeMs, now),
+            remainingSeconds = left,
             totalSeconds = current.totalSeconds + additionalSeconds,
             endTimeMs = endTimeMs
         )
 
-        runCountdown(endTimeMs)
+        runCountdown()
     }
 
     /**
      * Ticks the time left for the screen, worked out from the end time each time, so after the
-     * system has paused the app it is right again at the next tick. The notification counts down
-     * on its own and the alarm ends the rest on time either way.
+     * system has paused the app it is right again at the next tick. A rest's notification title
+     * (the Fluid Cloud capsule) gets the new number too; its chronometer counts down on its own, and
+     * the alarm ends the rest on time either way.
      */
-    private fun runCountdown(endTimeMs: Long) {
-        val untilMs = (endTimeMs - System.currentTimeMillis()).coerceAtLeast(0)
-        countDownTimer = object : CountDownTimer(untilMs, 1000L) {
-            override fun onTick(millisUntilFinished: Long) {
-                val remaining = secondsLeft(_timerState.value.endTimeMs, System.currentTimeMillis())
-                _timerState.value = _timerState.value.copy(remainingSeconds = remaining)
+    private fun runCountdown() {
+        stopTicking()
+        val next = object : Runnable {
+            override fun run() {
+                // The end time from the state, so an extend made meanwhile is followed.
+                val end = _timerState.value.endTimeMs
+                val now = System.currentTimeMillis()
+                if (now >= end) {
+                    tick = null
+                    onRestFinished()
+                    return
+                }
+                val left = secondsLeft(end, now)
+                val state = _timerState.value.copy(remainingSeconds = left)
+                _timerState.value = state
+                if (state.holdName == null && left != postedSeconds) {
+                    RestTimerNotification.updateRest(this@RestTimerService, end, state.sessionId, left)
+                    postedSeconds = left
+                }
+                handler.postDelayed(this, msToNextTick(end, now))
             }
+        }
+        tick = next
+        next.run()
+    }
 
-            override fun onFinish() = onRestFinished()
-        }.start()
+    private fun stopTicking() {
+        tick?.let { handler.removeCallbacks(it) }
+        tick = null
     }
 
     /** Ends the countdown once, whether the countdown itself or the alarm gets there first. */
     private fun onRestFinished() {
         if (!_timerState.value.isRunning) return
-        countDownTimer?.cancel()
-        countDownTimer = null
+        stopTicking()
         RestAlarm.cancel(this)
         _timerState.value = _timerState.value.copy(isRunning = false, remainingSeconds = 0)
         val finished = _timerState.value
@@ -274,8 +325,7 @@ class RestTimerService : Service() {
     }
 
     private fun stopTimer() {
-        countDownTimer?.cancel()
-        countDownTimer = null
+        stopTicking()
         RestAlarm.cancel(this)
         RestTimerNotification.cancelDone(this)
         cancelAutoDismiss()
@@ -296,8 +346,7 @@ class RestTimerService : Service() {
     }
 
     override fun onDestroy() {
-        countDownTimer?.cancel()
-        countDownTimer = null
+        stopTicking()
         cancelAutoDismiss()
         stopSound()
         _timerState.value = TimerState()
