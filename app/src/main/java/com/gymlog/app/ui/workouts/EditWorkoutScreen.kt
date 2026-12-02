@@ -37,6 +37,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -53,6 +54,7 @@ import com.gymlog.app.data.displayName
 import com.gymlog.app.data.parseExerciseRest
 import com.gymlog.app.ui.common.formatMMSS
 import com.gymlog.app.ui.exercises.ExercisePickerDialog
+import com.gymlog.app.ui.workout.parseDecimal
 import kotlinx.coroutines.launch
 
 data class WorkoutExerciseEntry(
@@ -301,16 +303,7 @@ private fun ExerciseEntryCard(
 
             if (entry.exerciseType == ExerciseType.WEIGHT) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = entry.targetSets.toString(),
-                        onValueChange = {
-                            onUpdate(entry.copy(targetSets = it.toIntOrNull() ?: entry.targetSets))
-                        },
-                        label = { Text(stringResource(R.string.field_sets)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1f),
-                        singleLine = true
-                    )
+                    SetsField(entry, onUpdate, Modifier.weight(1f))
                     OutlinedTextField(
                         value = entry.targetReps?.toString() ?: "",
                         onValueChange = { onUpdate(entry.copy(targetReps = it.toIntOrNull())) },
@@ -319,29 +312,19 @@ private fun ExerciseEntryCard(
                         modifier = Modifier.weight(1f),
                         singleLine = true
                     )
-                    OutlinedTextField(
-                        value = entry.targetWeightKg?.let {
-                            if (it == it.toLong().toDouble()) it.toLong().toString() else it.toString()
-                        } ?: "",
-                        onValueChange = { onUpdate(entry.copy(targetWeightKg = it.toDoubleOrNull())) },
-                        label = { Text(stringResource(R.string.field_kg)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    PlanNumberField(
+                        value = entry.targetWeightKg,
+                        parse = { parseDecimal(it)?.takeIf { kg -> kg >= 0.0 } },
+                        onValue = { onUpdate(entry.copy(targetWeightKg = it)) },
+                        label = stringResource(R.string.field_kg),
                         modifier = Modifier.weight(1f),
-                        singleLine = true
+                        decimal = true,
+                        format = { if (it == it.toLong().toDouble()) it.toLong().toString() else it.toString() }
                     )
                 }
             } else if (entry.exerciseType == ExerciseType.TIMED) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = entry.targetSets.toString(),
-                        onValueChange = {
-                            onUpdate(entry.copy(targetSets = it.toIntOrNull() ?: entry.targetSets))
-                        },
-                        label = { Text(stringResource(R.string.field_sets)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1f),
-                        singleLine = true
-                    )
+                    SetsField(entry, onUpdate, Modifier.weight(1f))
                     OutlinedTextField(
                         value = entry.targetDurationSec?.toString() ?: "",
                         onValueChange = {
@@ -355,16 +338,7 @@ private fun ExerciseEntryCard(
                 }
             } else if (entry.cardioFixedDimension != null) {
                 // New-style cardio: only sets field
-                OutlinedTextField(
-                    value = entry.targetSets.toString(),
-                    onValueChange = {
-                        onUpdate(entry.copy(targetSets = it.toIntOrNull() ?: entry.targetSets))
-                    },
-                    label = { Text(stringResource(R.string.field_sets)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
+                SetsField(entry, onUpdate, Modifier.fillMaxWidth())
             } else {
                 // Legacy cardio
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -404,4 +378,53 @@ private fun ExerciseEntryCard(
             )
         }
     }
+}
+
+/** The plan's sets count. Emptied, it stays empty to type in; left empty, it goes back to the last count. */
+@Composable
+private fun SetsField(entry: WorkoutExerciseEntry, onUpdate: (WorkoutExerciseEntry) -> Unit, modifier: Modifier) {
+    PlanNumberField(
+        value = entry.targetSets,
+        parse = { it.trim().toIntOrNull()?.takeIf { n -> n > 0 } },
+        onValue = { n -> if (n != null) onUpdate(entry.copy(targetSets = n)) },
+        label = stringResource(R.string.field_sets),
+        modifier = modifier
+    )
+}
+
+/**
+ * A number in the plan, edited as text. The text stays as typed, so it can be emptied and a
+ * decimal point isn't dropped while the decimals are still to come (the field used to show the
+ * stored number, so "22." became "22" and an emptied sets count came straight back). [parse] reads
+ * the text, null when it's empty or not a number; [onValue] gets null only for an emptied field,
+ * text that isn't a number leaves the value as it was. [value] replaces the text only when the two
+ * no longer agree, as when a card moves, or when the field is left with text that doesn't give it
+ * (an emptied sets count shows its count again), so what's shown is what gets saved. Nothing is
+ * shown greyed in an emptied field: the user found a grey 3 there confusing.
+ */
+@Composable
+private fun <T : Any> PlanNumberField(
+    value: T?,
+    parse: (String) -> T?,
+    onValue: (T?) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    decimal: Boolean = false,
+    format: (T) -> String = { it.toString() }
+) {
+    val shown = value?.let(format) ?: ""
+    var text by remember { mutableStateOf(shown) }
+    LaunchedEffect(value) { if (parse(text) != value) text = shown }
+    OutlinedTextField(
+        value = text,
+        onValueChange = {
+            text = it
+            val v = parse(it)
+            if (v != null || it.isBlank()) onValue(v)
+        },
+        label = { Text(label) },
+        keyboardOptions = KeyboardOptions(keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number),
+        modifier = modifier.onFocusChanged { if (!it.isFocused && parse(text) != value) text = shown },
+        singleLine = true
+    )
 }
