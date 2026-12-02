@@ -328,6 +328,19 @@ fun ActiveWorkoutScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.dialog_finish_text))
+                    // Sets left unticked count nowhere: name them, so a forgotten tick (a cardio
+                    // row done to the end, say) can still be made before finishing.
+                    val unticked = workoutState.exercises.mapNotNull { e ->
+                        val n = workoutState.getExerciseSetsCopy(e.id).count { it.status == SetStatus.PENDING }
+                        if (n > 0) stringResource(R.string.dialog_finish_unticked_item, e.displayName(), n) else null
+                    }
+                    if (unticked.isNotEmpty()) {
+                        Text(
+                            stringResource(R.string.dialog_finish_unticked, unticked.joinToString("、")),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
                     Text(
                         stringResource(R.string.dialog_finish_rpe),
                         style = MaterialTheme.typography.bodyMedium,
@@ -347,7 +360,9 @@ fun ActiveWorkoutScreen(
                                 sessionDao.update(
                                     session.copy(
                                         status = SessionStatus.COMPLETED,
-                                        completedAt = Instant.now(),
+                                        // A workout reopened to correct it keeps the time it first
+                                        // ended at, so its length isn't stretched to now.
+                                        completedAt = session.completedAt ?: Instant.now(),
                                         rpe = finishRpe ?: session.rpe
                                     )
                                 )

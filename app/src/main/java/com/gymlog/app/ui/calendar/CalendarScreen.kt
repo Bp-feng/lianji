@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.dp
 import com.gymlog.app.R
 import com.gymlog.app.data.GymLogDatabase
 import com.gymlog.app.data.SessionStatus
+import com.gymlog.app.data.durationMin
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -65,9 +67,23 @@ data class SessionSummary(
     val workoutName: String?,
     val exerciseCount: Int,
     val status: SessionStatus,
+    /** Minutes it lasted; null in progress or when it has no end. */
+    val durationMin: Int? = null,
 ) {
     val isInProgress: Boolean get() = status == SessionStatus.IN_PROGRESS
 }
+
+/** A workout's length in words: 「2 小时 24 分」, 「45 分钟」. */
+@Composable
+fun durationText(minutes: Int): String =
+    if (minutes >= 60) stringResource(R.string.duration_h_min, minutes / 60, minutes % 60)
+    else stringResource(R.string.duration_min, minutes)
+
+/** The same, short enough for a calendar day: 「2h24」, 「45m」. */
+@Composable
+private fun shortDurationText(minutes: Int): String =
+    if (minutes >= 60) stringResource(R.string.duration_short_h_min, minutes / 60, minutes % 60)
+    else stringResource(R.string.duration_short_min, minutes)
 
 @Composable
 fun SessionStatus.label(): String = stringResource(
@@ -107,6 +123,13 @@ fun CalendarScreen(
     val lastDay = currentMonth.atEndOfMonth()
     val workoutDates by sessionDao.getWorkoutDatesInRange(firstDay, lastDay)
         .collectAsState(initial = emptyList())
+    // Training time per day, from the finished workouts that have an end (several in a day add up).
+    val minutesByDate by remember(firstDay, lastDay) {
+        sessionDao.getCompletedSessionsInRange(firstDay, lastDay).map { sessions ->
+            sessions.mapNotNull { s -> s.durationMin?.let { s.date to it } }
+                .groupBy({ it.first }, { it.second }).mapValues { (_, m) -> m.sum() }
+        }
+    }.collectAsState(initial = emptyMap())
 
     // Check for in-progress session
     LaunchedEffect(Unit) {
@@ -245,7 +268,10 @@ fun CalendarScreen(
                                                         sessionId = session.id,
                                                         workoutName = workoutName,
                                                         exerciseCount = exerciseCount,
-                                                        status = session.status
+                                                        status = session.status,
+                                                        durationMin = session.durationMin.takeIf {
+                                                            session.status == SessionStatus.COMPLETED
+                                                        }
                                                     )
                                                 }
                                             }
@@ -272,7 +298,15 @@ fun CalendarScreen(
                                         else
                                             MaterialTheme.colorScheme.onSurface
                                     )
-                                    if (hasWorkout) {
+                                    val minutes = minutesByDate[date]
+                                    if (hasWorkout && minutes != null) {
+                                        Text(
+                                            text = shortDurationText(minutes),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            maxLines = 1
+                                        )
+                                    } else if (hasWorkout) {
                                         Box(
                                             modifier = Modifier
                                                 .size(6.dp)
@@ -320,12 +354,13 @@ fun CalendarScreen(
                                     text = summary.workoutName ?: stringResource(R.string.calendar_freestyle),
                                     style = MaterialTheme.typography.bodyLarge
                                 )
+                                val count = pluralStringResource(
+                                    R.plurals.calendar_exercise_count,
+                                    summary.exerciseCount,
+                                    summary.exerciseCount
+                                )
                                 Text(
-                                    text = pluralStringResource(
-                                        R.plurals.calendar_exercise_count,
-                                        summary.exerciseCount,
-                                        summary.exerciseCount
-                                    ),
+                                    text = summary.durationMin?.let { "$count · ${durationText(it)}" } ?: count,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

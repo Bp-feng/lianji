@@ -21,6 +21,10 @@ interface WorkoutSessionDao {
     @Query("SELECT DISTINCT date FROM workout_sessions WHERE date BETWEEN :start AND :end AND status = 'COMPLETED'")
     fun getWorkoutDatesInRange(start: LocalDate, end: LocalDate): Flow<List<LocalDate>>
 
+    /** Finished workouts in a date range, for the calendar's training time per day. */
+    @Query("SELECT * FROM workout_sessions WHERE date BETWEEN :start AND :end AND status = 'COMPLETED'")
+    fun getCompletedSessionsInRange(start: LocalDate, end: LocalDate): Flow<List<WorkoutSession>>
+
     @Insert
     suspend fun insert(session: WorkoutSession): Long
 

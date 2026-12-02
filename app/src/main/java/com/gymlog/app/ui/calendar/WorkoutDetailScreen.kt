@@ -17,8 +17,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EditCalendar
+import androidx.compose.ui.text.input.KeyboardType
+import com.gymlog.app.data.MAX_SESSION_MINUTES
+import com.gymlog.app.data.durationMin
+import com.gymlog.app.data.withDuration
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.ThumbUp
@@ -103,6 +109,9 @@ fun WorkoutDetailScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showReopenBlockedDialog by remember { mutableStateOf(false) }
+    /** A set left unticked in a finished workout, being ticked off afterwards. */
+    var tickingSet by remember { mutableStateOf<ExerciseSet?>(null) }
+    var showDurationDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(sessionId) {
         val s = sessionDao.getById(sessionId) ?: return@LaunchedEffect
@@ -121,6 +130,31 @@ fun WorkoutDetailScreen(
             val exercise = exerciseDao.getById(exerciseId)
             exercise?.let { it to exerciseSets }
         }
+    }
+
+    tickingSet?.let { set ->
+        fun tick(status: SetStatus) {
+            tickingSet = null
+            scope.launch {
+                val ticked = set.copy(status = status)
+                sessionDao.updateSet(ticked)
+                exerciseGroups = exerciseGroups.map { (e, sets) -> e to sets.map { if (it.id == set.id) ticked else it } }
+            }
+        }
+        AlertDialog(
+            onDismissRequest = { tickingSet = null },
+            title = { Text(stringResource(R.string.detail_tick_title)) },
+            text = { Text(stringResource(R.string.detail_tick_text)) },
+            confirmButton = {
+                Row {
+                    TextButton(onClick = { tick(SetStatus.EASY) }) { Text(stringResource(R.string.status_easy)) }
+                    TextButton(onClick = { tick(SetStatus.HARD) }) { Text(stringResource(R.string.status_hard)) }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { tickingSet = null }) { Text(stringResource(R.string.action_cancel)) }
+            }
+        )
     }
 
     if (showReopenBlockedDialog) {
@@ -171,6 +205,42 @@ fun WorkoutDetailScreen(
         }
     }
 
+    // A workout left running (finished late, say) can be set to how long it really lasted: the end
+    // moves, so the overview's training energy and 练迹 follow.
+    if (showDurationDialog && datedSession != null) {
+        var minutesText by remember { mutableStateOf(datedSession.durationMin?.toString() ?: "") }
+        val minutes = minutesText.trim().toIntOrNull()?.takeIf { it in 1..MAX_SESSION_MINUTES }
+        AlertDialog(
+            onDismissRequest = { showDurationDialog = false },
+            title = { Text(stringResource(R.string.detail_duration_title)) },
+            text = {
+                OutlinedTextField(
+                    value = minutesText,
+                    onValueChange = { v -> if (v.length <= 4 && v.all(Char::isDigit)) minutesText = v },
+                    label = { Text(stringResource(R.string.detail_duration_minutes)) },
+                    supportingText = { minutes?.let { Text(durationText(it)) } },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                )
+            },
+            confirmButton = {
+                TextButton(enabled = minutes != null, onClick = {
+                    val m = minutes ?: return@TextButton
+                    showDurationDialog = false
+                    scope.launch {
+                        val s = sessionDao.getById(sessionId) ?: return@launch
+                        val updated = s.withDuration(m)
+                        sessionDao.update(updated)
+                        session = updated
+                    }
+                }) { Text(stringResource(R.string.action_save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDurationDialog = false }) { Text(stringResource(R.string.action_cancel)) }
+            }
+        )
+    }
+
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
@@ -213,9 +283,9 @@ fun WorkoutDetailScreen(
                                     return@launch
                                 }
                                 val s = sessionDao.getById(sessionId) ?: return@launch
-                                sessionDao.update(
-                                    s.copy(status = SessionStatus.IN_PROGRESS, completedAt = null)
-                                )
+                                // Keeps completedAt: finishing again leaves the workout as long as
+                                // it was, instead of running it on to whenever it's corrected.
+                                sessionDao.update(s.copy(status = SessionStatus.IN_PROGRESS))
                                 onReopen(sessionId)
                             }
                         }) {
@@ -275,6 +345,30 @@ fun WorkoutDetailScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                    // How long it lasted; tap to correct it.
+                    if (currentSession.status == SessionStatus.COMPLETED) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.clickable(onClickLabel = stringResource(R.string.detail_duration_edit)) {
+                                showDurationDialog = true
+                            }
+                        ) {
+                            Text(
+                                text = currentSession.durationMin?.let { stringResource(R.string.detail_duration, durationText(it)) }
+                                    ?: stringResource(R.string.detail_duration_unknown),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Icon(
+                                Icons.Default.Edit,
+                                contentDescription = stringResource(R.string.detail_duration_edit),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
                 }
             }
 
@@ -293,8 +387,11 @@ fun WorkoutDetailScreen(
             }
 
             // Exercise cards
+            // In a finished workout a set left unticked can be ticked off here, without reopening it.
+            val onTick: ((ExerciseSet) -> Unit)? =
+                if (currentSession.status == SessionStatus.COMPLETED) { set -> tickingSet = set } else null
             items(exerciseGroups) { (exercise, sets) ->
-                ExerciseDetailCard(exercise = exercise, sets = sets, weightKg = bodyWeightKg)
+                ExerciseDetailCard(exercise = exercise, sets = sets, weightKg = bodyWeightKg, onTick = onTick)
             }
         }
     }
@@ -331,7 +428,12 @@ private fun SessionFeelCard(session: WorkoutSession, onSave: (notes: String?, rp
 }
 
 @Composable
-private fun ExerciseDetailCard(exercise: Exercise, sets: List<ExerciseSet>, weightKg: Double?) {
+private fun ExerciseDetailCard(
+    exercise: Exercise,
+    sets: List<ExerciseSet>,
+    weightKg: Double?,
+    onTick: ((ExerciseSet) -> Unit)? = null
+) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
@@ -451,14 +553,14 @@ private fun ExerciseDetailCard(exercise: Exercise, sets: List<ExerciseSet>, weig
 
             sets.forEach { set ->
                 if (exercise.type == ExerciseType.WEIGHT) {
-                    WeightSetDetailRow(set)
+                    WeightSetDetailRow(set, onTick)
                 } else if (exercise.type == ExerciseType.TIMED) {
-                    TimedSetDetailRow(set)
+                    TimedSetDetailRow(set, onTick)
                 } else if (exercise.cardioFixedDimension != null) {
-                    NewCardioSetDetailRow(set, exercise.cardioFixedDimension)
+                    NewCardioSetDetailRow(set, exercise.cardioFixedDimension, onTick)
                     CardioExtrasDetail(exercise, set, weightKg)
                 } else {
-                    CardioSetDetailRow(set)
+                    CardioSetDetailRow(set, onTick)
                     if (exercise.type == ExerciseType.CARDIO) CardioExtrasDetail(exercise, set, weightKg)
                 }
             }
@@ -467,10 +569,11 @@ private fun ExerciseDetailCard(exercise: Exercise, sets: List<ExerciseSet>, weig
 }
 
 @Composable
-private fun WeightSetDetailRow(set: ExerciseSet) {
+private fun WeightSetDetailRow(set: ExerciseSet, onTick: ((ExerciseSet) -> Unit)?) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .tickOff(set, onTick)
             .padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -503,10 +606,11 @@ private fun WeightSetDetailRow(set: ExerciseSet) {
 }
 
 @Composable
-private fun TimedSetDetailRow(set: ExerciseSet) {
+private fun TimedSetDetailRow(set: ExerciseSet, onTick: ((ExerciseSet) -> Unit)?) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .tickOff(set, onTick)
             .padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -528,10 +632,11 @@ private fun TimedSetDetailRow(set: ExerciseSet) {
 }
 
 @Composable
-private fun NewCardioSetDetailRow(set: ExerciseSet, fixedDimension: CardioFixedDimension) {
+private fun NewCardioSetDetailRow(set: ExerciseSet, fixedDimension: CardioFixedDimension, onTick: ((ExerciseSet) -> Unit)?) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .tickOff(set, onTick)
             .padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -556,10 +661,11 @@ private fun NewCardioSetDetailRow(set: ExerciseSet, fixedDimension: CardioFixedD
 }
 
 @Composable
-private fun CardioSetDetailRow(set: ExerciseSet) {
+private fun CardioSetDetailRow(set: ExerciseSet, onTick: ((ExerciseSet) -> Unit)?) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .tickOff(set, onTick)
             .padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -584,6 +690,13 @@ private fun CardioSetDetailRow(set: ExerciseSet) {
         )
     }
 }
+
+/** A set left unticked can be tapped to tick it off, when [onTick] is given (a finished workout). */
+@Composable
+private fun Modifier.tickOff(set: ExerciseSet, onTick: ((ExerciseSet) -> Unit)?): Modifier =
+    if (onTick != null && set.status == SetStatus.PENDING) {
+        clickable(onClickLabel = stringResource(R.string.detail_tick_set)) { onTick(set) }
+    } else this
 
 @Composable
 private fun SetStatusIcon(status: SetStatus, modifier: Modifier = Modifier) {

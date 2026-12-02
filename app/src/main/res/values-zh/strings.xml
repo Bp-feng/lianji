@@ -96,6 +96,8 @@
     <string name="dialog_finish_title">完成训练？</string>
     <string name="dialog_finish_text">把这次训练标记为已完成。</string>
     <string name="dialog_finish_rpe">整体感觉多累？（整体 RPE，可不填）</string>
+    <string name="dialog_finish_unticked">还有没打勾的组：%1$s。没打勾的组不算进记录；要算的话，先点取消，回去打勾。</string>
+    <string name="dialog_finish_unticked_item">%1$s %2$d 组</string>
     <string name="dialog_delete_title">删除这次训练？</string>
     <string name="dialog_delete_text">这次训练和其中所有组的记录都会被永久删除。</string>
     <string name="card_decrease_weight">减重</string>
@@ -252,6 +254,18 @@
     <string name="detail_title">训练详情</string>
     <string name="detail_workout_fallback">训练</string>
     <string name="detail_reopen">重新打开这次训练</string>
+    <string name="duration_h_min">%1$d 小时 %2$d 分</string>
+    <string name="duration_min">%1$d 分钟</string>
+    <string name="duration_short_h_min">%1$dh%2$02d</string>
+    <string name="duration_short_min">%1$dm</string>
+    <string name="detail_duration">时长 %1$s</string>
+    <string name="detail_duration_unknown">时长 未记录</string>
+    <string name="detail_duration_edit">修改时长</string>
+    <string name="detail_duration_title">这次练了多久？</string>
+    <string name="detail_duration_minutes">从开始到结束，共多少分钟</string>
+    <string name="detail_tick_set">给这组打勾</string>
+    <string name="detail_tick_title">这组做了吗？</string>
+    <string name="detail_tick_text">没打勾的组不算进总览。做了的话，选一下当时的感觉。</string>
     <string name="detail_change_date">修改日期</string>
     <string name="detail_reopen_blocked_title">还有一个训练正在进行</string>
     <string name="detail_reopen_blocked_text">请先完成或删除正在进行的训练，再重新打开这一次。</string>
