@@ -19,6 +19,8 @@ object EnergyTables {
     )
     val WALK = setOf("快走", "徒步", "登山", "爬坡")
     val RUN = setOf("跑步", "跑步机", "越野跑")
+    /** Steps a phone counts per minute of the other cardio done on foot (running is 160, walking 110). */
+    val STEPS_PER_MIN = mapOf("椭圆机" to 120.0, "登山机" to 80.0, "爬楼梯" to 80.0)
 }
 
 /** kcal for one cardio item: [gross] for the whole time (what a watch shows), [net] minus the resting kcal the day already counts. */
@@ -170,6 +172,17 @@ fun CoreSource.workoutEnergy(w: CoreWorkout, kg: Double): WorkoutEnergy {
     return WorkoutEnergy(kcal, parts)
 }
 
+/** About how many steps the phone counted during one cardio item; none for a bike, a swim and the like (CORE's cardioSteps). */
+private fun cardioSteps(c: CoreCardio): Double {
+    val t = (c.type ?: "").trim()
+    val perMin = when (t) {
+        in EnergyTables.RUN -> 160.0
+        in EnergyTables.WALK -> 110.0
+        else -> EnergyTables.STEPS_PER_MIN[t] ?: 0.0
+    }
+    return pos(c.min) * perMin
+}
+
 fun CoreSource.dayEnergy(ds: LocalDate): DayEnergy {
     val p = profile
     val bs = body
@@ -202,12 +215,9 @@ fun CoreSource.dayEnergy(ds: LocalDate): DayEnergy {
     val neatNote: String
     if (st != null) {
         var steps = st.steps!!
-        ws.forEach { w ->
-            w.cardio.forEach { c ->
-                val t = (c.type ?: "").trim()
-                if (t in EnergyTables.RUN) steps -= pos(c.min) * 160 else if (t in EnergyTables.WALK) steps -= pos(c.min) * 110
-            }
-        }
+        // The day's count includes the steps taken during cardio, which already counts on its own:
+        // they come off so daily activity and cardio stay apart and nothing is counted twice.
+        ws.forEach { w -> w.cardio.forEach { c -> steps -= cardioSteps(c) } }
         neat = bmr * 0.2 + maxOf(0.0, steps - 3000) * kg * 0.0005
         neatNote = "按当天 ${fmtInt(st.steps)} 步"
     } else {

@@ -273,6 +273,9 @@ function workoutEnergy(w,kg){
     kcal+=k;parts.push({name:'力量训练',min,kcal:k});}
   return {kcal,parts};
 }
+// 一条有氧里手机大约计了多少步：跑步每分钟 160，走路 110，椭圆机 120，登山机和爬楼梯 80；单车、游泳这些不计步
+function cardioSteps(c){const t=(c.type||'').trim(),m=+c.min||0;
+  return m*(RUN.has(t)?160:WALK.has(t)?110:t==='椭圆机'?120:t==='登山机'||t==='爬楼梯'?80:0);}
 function dayEnergy(ds){
   const p=P()||{},bs=B(),missing=[];
   const wRec=bs.filter(b=>+b.weight>0&&b.date<=ds).pop()||bs.find(b=>+b.weight>0);
@@ -287,7 +290,8 @@ function dayEnergy(ds){
   ws.forEach(w=>{const r=workoutEnergy(w,kg);ex.kcal+=r.kcal;ex.parts.push(...r.parts);});
   const st=bs.find(b=>b.date===ds&&+b.steps>0);let neat,neatNote;
   if(st){let steps=+st.steps;
-    ws.forEach(w=>(w.cardio||[]).forEach(c=>{const t=(c.type||'').trim();if(RUN.has(t))steps-=(+c.min||0)*160;else if(WALK.has(t))steps-=(+c.min||0)*110;}));
+    // 当天步数里含有氧时走的步，这些已算进有氧消耗，扣掉免得重复算：日常活动和有氧分开
+    ws.forEach(w=>(w.cardio||[]).forEach(c=>{steps-=cardioSteps(c);}));
     neat=bmr*0.2+Math.max(0,steps-3000)*kg*0.0005;neatNote=`按当天 ${fmtInt(st.steps)} 步`;}
   else{const a=ACT[p.activity]?p.activity:'久坐';neat=bmr*(ACT[a]-1);neatNote=`按「${a}」${p.activity?'':'（默认）'}`;}
   return {kg,bmr,neat,ex,total:bmr+neat+ex.kcal,method,neatNote,missing:[]};
