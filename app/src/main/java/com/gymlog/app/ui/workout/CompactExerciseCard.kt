@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.workout
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,6 +76,8 @@ fun CompactExerciseCard(
     onWeightChangedForRemaining: (Double) -> Unit,
     onSetUpdated: (Int, ExerciseSet) -> Unit,
     onAddSet: () -> Unit,
+    /** Weight exercises: new reps for the sets still to do. */
+    onRepsChangedForRemaining: (Int) -> Unit = {},
     /** Opens the how-to guide; null when the exercise has none. */
     onShowGuide: (() -> Unit)? = null,
     /** Timed exercises: new hold time for the sets still to do. */
@@ -86,7 +89,9 @@ fun CompactExerciseCard(
     /** Drop what's left to do of this exercise. */
     onRemove: () -> Unit = {},
     /** From Settings, for cardio kcal estimates. */
-    bodyWeightKg: Double? = null
+    bodyWeightKg: Double? = null,
+    /** Weight exercises: the weight last time's sets suggest, offered when it differs from the one set. */
+    suggestedWeightKg: Double? = null
 ) {
     val header: @Composable (String?) -> Unit = { summary ->
         ExerciseHeader(exercise, sets, summary, lastPerformance, onShowGuide, onSwap, onRemove)
@@ -108,8 +113,10 @@ fun CompactExerciseCard(
                     sets = sets,
                     onSetTapped = onSetTapped,
                     onWeightChangedForRemaining = onWeightChangedForRemaining,
+                    onRepsChangedForRemaining = onRepsChangedForRemaining,
                     onAddSet = onAddSet,
-                    header = header
+                    header = header,
+                    suggestedWeightKg = suggestedWeightKg
                 )
             } else if (exercise.cardioFixedDimension != null) {
                 NewCardioExerciseContent(
@@ -254,6 +261,9 @@ private fun ExerciseTitle(exercise: Exercise, onShowGuide: (() -> Unit)?, modifi
     }
 }
 
+/** Most reps the remaining-sets buttons go up to. */
+private const val MAX_PLANNED_REPS = 100
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WeightExerciseContent(
@@ -261,10 +271,12 @@ private fun WeightExerciseContent(
     sets: List<ExerciseSet>,
     onSetTapped: (Int, ExerciseSet) -> Unit,
     onWeightChangedForRemaining: (Double) -> Unit,
+    onRepsChangedForRemaining: (Int) -> Unit,
     onAddSet: () -> Unit,
-    header: @Composable (summary: String?) -> Unit
+    header: @Composable (summary: String?) -> Unit,
+    suggestedWeightKg: Double?
 ) {
-    // The +/- buttons move the sets still to do; show the weight of the next one.
+    // The +/- buttons move the sets still to do; show the reps and weight of the next one.
     val hasPending = sets.any { it.status == SetStatus.PENDING }
     val reference = sets.firstOrNull { it.status == SetStatus.PENDING } ?: sets.lastOrNull()
     val currentWeight = reference?.weightKg ?: 0.0
@@ -275,9 +287,22 @@ private fun WeightExerciseContent(
     // Row 1: exercise name + summary
     header("${sets.size}×$targetReps · ${stringResource(R.string.weight_kg, formatKg(currentWeight))}")
 
+    // Last time's suggestion (a little more after easy sets, less after failed ones), only offered:
+    // the weight stays as set until this is tapped, and then the offer goes.
+    if (suggestedWeightKg != null && hasPending && suggestedWeightKg != currentWeight) {
+        Text(
+            stringResource(R.string.card_suggest_weight, stringResource(R.string.weight_kg, formatKg(suggestedWeightKg))),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .clickable { onWeightChangedForRemaining(suggestedWeightKg) }
+                .padding(vertical = 4.dp)
+        )
+    }
+
     Spacer(modifier = Modifier.height(4.dp))
 
-    // Row 2: weight adjustment for the remaining sets
+    // Row 2: reps and weight for the remaining sets
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.End,
@@ -288,6 +313,34 @@ private fun WeightExerciseContent(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        IconButton(
+            onClick = { onRepsChangedForRemaining(targetReps - 1) },
+            enabled = hasPending && targetReps > 1,
+            modifier = Modifier.size(36.dp)
+        ) {
+            Icon(
+                Icons.Default.Remove,
+                contentDescription = stringResource(R.string.modal_decrease_reps),
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        Text(
+            stringResource(R.string.card_reps, targetReps),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Bold
+        )
+        IconButton(
+            onClick = { onRepsChangedForRemaining(targetReps + 1) },
+            enabled = hasPending && targetReps < MAX_PLANNED_REPS,
+            modifier = Modifier.size(36.dp)
+        ) {
+            Icon(
+                Icons.Default.Add,
+                contentDescription = stringResource(R.string.modal_increase_reps),
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        Spacer(modifier = Modifier.width(4.dp))
         IconButton(
             onClick = { onWeightChangedForRemaining(stepWeight(currentWeight, -exercise.weightIncrementKg)) },
             enabled = hasPending && currentWeight > 0.0,

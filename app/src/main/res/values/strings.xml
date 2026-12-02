@@ -109,6 +109,8 @@
     <string name="card_decrease_weight">Decrease weight</string>
     <string name="card_increase_weight">Increase weight</string>
     <string name="card_remaining_sets">Remaining sets</string>
+    <string name="card_reps">%1$d reps</string>
+    <string name="card_suggest_weight">From last time, try %1$s this time: tap to use it</string>
     <string name="card_add_set">Add Set</string>
     <string name="card_set_n">Set %1$d</string>
     <string name="modal_set_n">Set %1$d</string>

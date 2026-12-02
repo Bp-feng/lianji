@@ -303,8 +303,11 @@ fun ActiveWorkoutScreen(
                 val targets = SetTargets(
                     count = te.targetSets,
                     reps = te.targetReps,
+                    // The weight set in the plan is the user's: it isn't swapped for the suggestion
+                    // from last time (it used to be), which only fills in when the plan has none and
+                    // is otherwise offered on the card.
                     weightKg = if (exercise.type == ExerciseType.WEIGHT) {
-                        suggestedWeight(exercise, last) ?: te.targetWeightKg
+                        te.targetWeightKg ?: suggestedWeight(exercise, last)
                     } else {
                         null
                     },
@@ -481,6 +484,11 @@ fun ActiveWorkoutScreen(
                         exercise = exercise,
                         sets = sets,
                         bodyWeightKg = bodyWeightKg,
+                        suggestedWeightKg = if (exercise.type == ExerciseType.WEIGHT) {
+                            suggestedWeight(exercise, lastByExercise[exercise.id])
+                        } else {
+                            null
+                        },
                         onSetTapped = { setIndex, set ->
                             selectedSetInfo = SelectedSetInfo(
                                 exerciseId = exercise.id,
@@ -497,6 +505,18 @@ fun ActiveWorkoutScreen(
                                 workoutState.getExerciseSetsCopy(exercise.id).forEachIndexed { index, s ->
                                     if (s.status == SetStatus.PENDING && s.durationSec != newSeconds) {
                                         val updated = s.copy(durationSec = newSeconds)
+                                        workoutState.updateSet(exercise.id, index, updated)
+                                        sessionDao.updateSet(updated)
+                                    }
+                                }
+                            }
+                        },
+                        onRepsChangedForRemaining = { newReps ->
+                            // Only sets still to do, as with the weight: done sets keep what was done.
+                            scope.launch {
+                                workoutState.getExerciseSetsCopy(exercise.id).forEachIndexed { index, s ->
+                                    if (s.status == SetStatus.PENDING && s.repsCompleted != newReps) {
+                                        val updated = s.copy(repsCompleted = newReps)
                                         workoutState.updateSet(exercise.id, index, updated)
                                         sessionDao.updateSet(updated)
                                     }
@@ -651,8 +671,9 @@ fun ActiveWorkoutScreen(
             fun finishSet(updatedSet: ExerciseSet) {
                 workoutState.updateSet(info.exerciseId, info.setIndex, updatedSet)
                 scope.launch { sessionDao.updateSet(updatedSet) }
-                // Auto-start rest timer
-                startRest(info.exerciseId)
+                // Rest starts when a set is done, not when a done set is corrected afterwards
+                // (that used to start the rest over).
+                if (info.set.status == SetStatus.PENDING) startRest(info.exerciseId)
                 selectedSetInfo = null
             }
 
