@@ -356,6 +356,10 @@
     <string name="last_set_count">%1$d sets</string>
     <string name="last_reps_only">%1$d reps</string>
     <string name="card_menu">More</string>
+    <string name="superset_join">Superset with the next one</string>
+    <string name="superset_split">Separate from the next one</string>
+    <string name="superset_place">Superset %1$s · %2$d/%3$d</string>
+    <string name="superset_turn">%1$s · your turn</string>
     <string name="card_swap">Swap exercise</string>
     <string name="card_remove">Remove exercise</string>
     <string name="card_remove_rest">Remove remaining sets</string>

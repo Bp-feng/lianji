@@ -8,7 +8,8 @@ import com.gymlog.app.data.lianji.TimedSet
  * What the user changed about a workout that its sets don't record, kept on this phone:
  * - the order of its exercises, once moved during the workout (otherwise an exercise's place is
  *   its lowest set id, i.e. the order of the plan or of adding);
- * - the rest time of exercises added during the workout, which have no plan entry to hold one.
+ * - the rest time of exercises added during the workout, which have no plan entry to hold one;
+ * - its supersets (see Supersets.kt), taken from the plan and changed during the workout.
  *
  * Neither is synced or backed up: the web app orders a workout's exercises by when their sets
  * were logged, which follows the new order anyway once it is done that way.
@@ -33,14 +34,22 @@ class SessionExtras(context: Context) {
         prefs.edit { putString(restKey(sessionId), rests.entries.joinToString(",") { "${it.key}:${it.value}" }) }
     }
 
+    /** Each exercise's superset; null if none were ever set for this workout. */
+    fun groups(sessionId: Long): Map<Long, Int>? = prefs.getString(groupKey(sessionId), null)?.let(::parseRests)
+
+    fun setGroups(sessionId: Long, groupOf: Map<Long, Int>) =
+        prefs.edit { putString(groupKey(sessionId), groupsText(groupOf)) }
+
     /** The workout was deleted. */
     fun clear(sessionId: Long) = prefs.edit {
         remove(orderKey(sessionId))
         remove(restKey(sessionId))
+        remove(groupKey(sessionId))
     }
 
     private fun orderKey(sessionId: Long) = "order_$sessionId"
     private fun restKey(sessionId: Long) = "rest_$sessionId"
+    private fun groupKey(sessionId: Long) = "group_$sessionId"
 
     private companion object {
         const val PREFS_NAME = "session_extras"

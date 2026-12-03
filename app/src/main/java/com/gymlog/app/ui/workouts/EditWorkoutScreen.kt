@@ -48,10 +48,15 @@ import com.gymlog.app.data.CardioFixedDimension
 import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.GymLogDatabase
+import com.gymlog.app.data.PlanSupersets
 import com.gymlog.app.data.Workout
 import com.gymlog.app.data.WorkoutExercise
 import com.gymlog.app.data.displayName
+import com.gymlog.app.data.isJoinedToNext
+import com.gymlog.app.data.joinNext
 import com.gymlog.app.data.parseExerciseRest
+import com.gymlog.app.data.splitAfter
+import com.gymlog.app.data.supersets
 import com.gymlog.app.ui.common.formatMMSS
 import com.gymlog.app.ui.exercises.ExercisePickerDialog
 import com.gymlog.app.ui.workout.parseDecimal
@@ -98,6 +103,8 @@ fun EditWorkoutScreen(workoutId: Long?, onNavigateBack: () -> Unit) {
 
     var workoutName by remember { mutableStateOf("") }
     val exerciseEntries = remember { mutableStateListOf<WorkoutExerciseEntry>() }
+    // Exercises done in turn share a number (Supersets.kt).
+    var groupOf by remember { mutableStateOf<Map<Long, Int>>(emptyMap()) }
     var showExercisePicker by remember { mutableStateOf(false) }
     var isLoaded by remember { mutableStateOf(workoutId == null || workoutId == 0L) }
 
@@ -107,6 +114,7 @@ fun EditWorkoutScreen(workoutId: Long?, onNavigateBack: () -> Unit) {
             val workout = workoutDao.getById(workoutId)
             if (workout != null) {
                 workoutName = workout.name
+                groupOf = PlanSupersets(context).groups(workoutId)
                 val workoutExercises = workoutDao.getExercisesForWorkout(workoutId)
                 exerciseEntries.clear()
                 for (we in workoutExercises) {
@@ -183,6 +191,8 @@ fun EditWorkoutScreen(workoutId: Long?, onNavigateBack: () -> Unit) {
                                         )
                                     )
                                 }
+                                val ids = exerciseEntries.map { it.exerciseId }
+                                PlanSupersets(context).setGroups(id, groupOf.filterKeys { it in ids })
                                 onNavigateBack()
                             }
                         },
@@ -213,6 +223,22 @@ fun EditWorkoutScreen(workoutId: Long?, onNavigateBack: () -> Unit) {
             }
 
             itemsIndexed(exerciseEntries) { index, entry ->
+                val order = exerciseEntries.map { it.exerciseId }
+                val inTurn = supersets(order, groupOf)
+                val group = inTurn.indexOfFirst { entry.exerciseId in it }
+                if (group >= 0) {
+                    Text(
+                        stringResource(
+                            R.string.superset_place,
+                            ('A' + group).toString(),
+                            inTurn[group].indexOf(entry.exerciseId) + 1,
+                            inTurn[group].size
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(start = 12.dp, bottom = 4.dp)
+                    )
+                }
                 ExerciseEntryCard(
                     entry = entry,
                     defaultRestSeconds = defaultRestSeconds,
@@ -225,6 +251,17 @@ fun EditWorkoutScreen(workoutId: Long?, onNavigateBack: () -> Unit) {
                         { exerciseEntries.add(index + 1, exerciseEntries.removeAt(index)) }
                     } else null
                 )
+                if (index < exerciseEntries.lastIndex) {
+                    val joined = isJoinedToNext(order, groupOf, entry.exerciseId)
+                    TextButton(
+                        onClick = {
+                            groupOf = if (joined) splitAfter(order, groupOf, entry.exerciseId) else joinNext(order, groupOf, entry.exerciseId)
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(if (joined) R.string.superset_split else R.string.superset_join))
+                    }
+                }
             }
 
             item {

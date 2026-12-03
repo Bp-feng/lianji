@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.SwapVert
@@ -60,9 +61,17 @@ import com.gymlog.app.data.SessionExtras
 import com.gymlog.app.data.SessionStatus
 import com.gymlog.app.data.loggedOrder
 import com.gymlog.app.data.orderedExerciseIds
+import com.gymlog.app.data.PlanSupersets
 import com.gymlog.app.data.SetStatus
+import com.gymlog.app.data.SupersetProgress
 import com.gymlog.app.data.WorkoutSession
 import com.gymlog.app.data.displayName
+import com.gymlog.app.data.isJoinedToNext
+import com.gymlog.app.data.joinNext
+import com.gymlog.app.data.nextInSuperset
+import com.gymlog.app.data.roundFinished
+import com.gymlog.app.data.splitAfter
+import com.gymlog.app.data.supersets
 import com.gymlog.app.data.lianji.BodyWeights
 import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.data.library.LibraryEntry
@@ -109,6 +118,9 @@ fun ActiveWorkoutScreen(
     val workoutState = remember { ActiveWorkoutState() }
     // Each exercise's own rest time from the workout; missing/null means the Settings default.
     var restByExercise by remember { mutableStateOf<Map<Long, Int?>>(emptyMap()) }
+    // Exercises done in turn share a number (Supersets.kt).
+    var groupOf by remember { mutableStateOf<Map<Long, Int>>(emptyMap()) }
+    val listState = rememberLazyListState()
     var isLoading by remember { mutableStateOf(true) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showFinishDialog by remember { mutableStateOf(false) }
@@ -130,6 +142,42 @@ fun ActiveWorkoutScreen(
     fun startRest(exerciseId: Long) {
         val sid = sessionId ?: return
         RestTimerService.start(context, restSecondsFor(exerciseId, restByExercise, defaultRestSeconds), sid)
+    }
+
+    /** How far each exercise of [group] is. */
+    fun progressOf(group: List<Long>): List<SupersetProgress> = group.map { id ->
+        val sets = workoutState.getExerciseSetsCopy(id)
+        val pending = sets.count { it.status == SetStatus.PENDING }
+        SupersetProgress(id, sets.size - pending, pending)
+    }
+
+    fun currentSupersets(): List<List<Long>> = supersets(workoutState.exercises.map { it.id }, groupOf)
+
+    /**
+     * A set of [exerciseId] was just done. Usually rest starts; in a superset only once the round is
+     * done, and until then the list moves on to the exercise whose turn it is.
+     */
+    fun afterSet(exerciseId: Long) {
+        val group = currentSupersets().firstOrNull { exerciseId in it }
+        if (group == null) {
+            startRest(exerciseId)
+            return
+        }
+        val progress = progressOf(group)
+        if (roundFinished(progress, exerciseId)) {
+            startRest(exerciseId)
+        } else if (timerState.isRunning && timerState.holdName == null) {
+            // The next round was started before the last rest was over.
+            RestTimerService.stop(context)
+        }
+        val next = nextInSuperset(progress) ?: return
+        val index = workoutState.exercises.indexOfFirst { it.id == next }
+        if (index >= 0) scope.launch { listState.animateScrollToItem(index) }
+    }
+
+    fun changeGroups(changed: Map<Long, Int>) {
+        groupOf = changed
+        sessionId?.let { extras.setGroups(it, changed) }
     }
 
     if (keepScreenOn) KeepScreenOn()
@@ -222,6 +270,8 @@ fun ActiveWorkoutScreen(
                 .zip(pending) { new, old -> new.copy(id = old.id) }
             sets.forEach { sessionDao.updateSet(it) }
             workoutState.replacePending(oldExerciseId, exercise, sets)
+            // The new exercise takes the old one's turn in its superset.
+            groupOf[oldExerciseId]?.let { changeGroups(groupOf + (exercise.id to it)) }
             saveOrder()
         }
     }
@@ -253,6 +303,9 @@ fun ActiveWorkoutScreen(
             restByExercise = (session.workoutId
                 ?.let { restTimesFor(workoutDao.getExercisesForWorkout(it)) }
                 ?: emptyMap()) + extras.rests(session.id)
+            groupOf = extras.groups(session.id)
+                ?: session.workoutId?.let { PlanSupersets(context).groups(it) }
+                ?: emptyMap()
             val sets = sessionDao.getSetsForSession(session.id)
             val saved = extras.order(session.id)
                 ?: if (session.source == "web") loggedOrder(db.lianjiDao().timedSetsOf(session.id)) else null
@@ -295,6 +348,7 @@ fun ActiveWorkoutScreen(
                 )
             )
             sessionId = newSessionId
+            changeGroups(PlanSupersets(context).groups(workoutId))
 
             // An exercise can only be in a workout once (older plans could list one twice).
             for (te in workoutExercises.distinctBy { it.exerciseId }) {
@@ -469,7 +523,10 @@ fun ActiveWorkoutScreen(
                 return@Scaffold
             }
 
+            val inTurn = currentSupersets()
+            val order = workoutState.exercises.map { it.id }
             LazyColumn(
+                state = listState,
                 modifier = Modifier.padding(padding),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -480,7 +537,21 @@ fun ActiveWorkoutScreen(
                 ) { exercise ->
                     val sets = workoutState.getExerciseSets(exercise.id)
                         ?: return@items
+                    val group = inTurn.indexOfFirst { exercise.id in it }
+                    val joined = isJoinedToNext(order, groupOf, exercise.id)
                     CompactExerciseCard(
+                        superset = inTurn.getOrNull(group)?.let { members ->
+                            SupersetTag(
+                                letter = 'A' + group,
+                                position = members.indexOf(exercise.id) + 1,
+                                size = members.size,
+                                isNext = nextInSuperset(progressOf(members)) == exercise.id
+                            )
+                        },
+                        joinedToNext = if (exercise.id == order.lastOrNull()) null else joined,
+                        onToggleJoin = {
+                            changeGroups(if (joined) splitAfter(order, groupOf, exercise.id) else joinNext(order, groupOf, exercise.id))
+                        },
                         exercise = exercise,
                         sets = sets,
                         bodyWeightKg = bodyWeightKg,
@@ -541,7 +612,7 @@ fun ActiveWorkoutScreen(
                             scope.launch { sessionDao.updateSet(updatedSet) }
                             // Rest starts when a set is marked done, not on every edit of a done set.
                             if (updatedSet.status != SetStatus.PENDING && updatedSet.status != before?.status) {
-                                startRest(exercise.id)
+                                afterSet(exercise.id)
                             }
                         },
                         onAddSet = {
@@ -673,7 +744,7 @@ fun ActiveWorkoutScreen(
                 scope.launch { sessionDao.updateSet(updatedSet) }
                 // Rest starts when a set is done, not when a done set is corrected afterwards
                 // (that used to start the rest over).
-                if (info.set.status == SetStatus.PENDING) startRest(info.exerciseId)
+                if (info.set.status == SetStatus.PENDING) afterSet(info.exerciseId)
                 selectedSetInfo = null
             }
 

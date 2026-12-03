@@ -349,6 +349,10 @@
     <string name="last_set_count">%1$d组</string>
     <string name="last_reps_only">%1$d次</string>
     <string name="card_menu">更多</string>
+    <string name="superset_join">和下一个组成超级组</string>
+    <string name="superset_split">和下一个分开</string>
+    <string name="superset_place">超级组 %1$s · %2$d/%3$d</string>
+    <string name="superset_turn">%1$s · 轮到这个</string>
     <string name="card_swap">换动作</string>
     <string name="card_remove">移除动作</string>
     <string name="card_remove_rest">移除没做的组</string>

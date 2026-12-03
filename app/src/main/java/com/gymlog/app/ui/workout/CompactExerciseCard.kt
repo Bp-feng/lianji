@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.workout
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -68,6 +69,9 @@ import com.gymlog.app.ui.common.stepHold
 import com.gymlog.app.ui.common.stepWeight
 import com.gymlog.app.ui.workouts.DEFAULT_HOLD_SECONDS
 
+/** An exercise's place in its superset, e.g. the 2nd of 3 in superset A; [isNext] when it's its turn. */
+data class SupersetTag(val letter: Char, val position: Int, val size: Int, val isNext: Boolean)
+
 @Composable
 fun CompactExerciseCard(
     exercise: Exercise,
@@ -91,13 +95,30 @@ fun CompactExerciseCard(
     /** From Settings, for cardio kcal estimates. */
     bodyWeightKg: Double? = null,
     /** Weight exercises: the weight last time's sets suggest, offered when it differs from the one set. */
-    suggestedWeightKg: Double? = null
+    suggestedWeightKg: Double? = null,
+    /** Set when it's done in turn with other exercises. */
+    superset: SupersetTag? = null,
+    /** Whether it's in a superset with the exercise after it; null when there is none after it. */
+    joinedToNext: Boolean? = null,
+    onToggleJoin: () -> Unit = {}
 ) {
     val header: @Composable (String?) -> Unit = { summary ->
-        ExerciseHeader(exercise, sets, summary, lastPerformance, onShowGuide, onSwap, onRemove)
+        ExerciseHeader(exercise, sets, summary, lastPerformance, onShowGuide, onSwap, onRemove, joinedToNext, onToggleJoin)
     }
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        // The one whose turn it is in a superset.
+        border = if (superset?.isNext == true) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null
+    ) {
         Column(modifier = Modifier.padding(12.dp)) {
+            if (superset != null) {
+                val place = stringResource(R.string.superset_place, superset.letter.toString(), superset.position, superset.size)
+                Text(
+                    if (superset.isNext) stringResource(R.string.superset_turn, place) else place,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
             if (exercise.type == ExerciseType.TIMED) {
                 TimedExerciseContent(
                     exercise = exercise,
@@ -151,7 +172,9 @@ private fun ExerciseHeader(
     lastPerformance: LastPerformance?,
     onShowGuide: (() -> Unit)?,
     onSwap: () -> Unit,
-    onRemove: () -> Unit
+    onRemove: () -> Unit,
+    joinedToNext: Boolean?,
+    onToggleJoin: () -> Unit
 ) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         ExerciseTitle(exercise, onShowGuide, Modifier.weight(1f))
@@ -164,7 +187,7 @@ private fun ExerciseHeader(
         }
         // Finished sets are the record of what was done, so only what's still to do can change.
         if (sets.any { it.status == SetStatus.PENDING }) {
-            ExerciseMenu(hasFinishedSets = sets.any { it.status != SetStatus.PENDING }, onSwap, onRemove)
+            ExerciseMenu(hasFinishedSets = sets.any { it.status != SetStatus.PENDING }, onSwap, onRemove, joinedToNext, onToggleJoin)
         }
     }
     if (lastPerformance != null) {
@@ -173,7 +196,13 @@ private fun ExerciseHeader(
 }
 
 @Composable
-private fun ExerciseMenu(hasFinishedSets: Boolean, onSwap: () -> Unit, onRemove: () -> Unit) {
+private fun ExerciseMenu(
+    hasFinishedSets: Boolean,
+    onSwap: () -> Unit,
+    onRemove: () -> Unit,
+    joinedToNext: Boolean?,
+    onToggleJoin: () -> Unit
+) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }, modifier = Modifier.size(32.dp)) {
@@ -184,6 +213,15 @@ private fun ExerciseMenu(hasFinishedSets: Boolean, onSwap: () -> Unit, onRemove:
             )
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            if (joinedToNext != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(if (joinedToNext) R.string.superset_split else R.string.superset_join)) },
+                    onClick = {
+                        open = false
+                        onToggleJoin()
+                    }
+                )
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.card_swap)) },
                 onClick = {
