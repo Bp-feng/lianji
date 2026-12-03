@@ -9,6 +9,7 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import com.gymlog.app.MainActivity
 import com.gymlog.app.R
+import com.gymlog.app.data.AppSettings
 import com.gymlog.app.service.RestTimerService
 import com.gymlog.app.service.secondsLeft
 import com.gymlog.app.ui.common.formatMMSS
@@ -16,6 +17,13 @@ import com.gymlog.app.ui.common.formatMMSS
 object RestTimerNotification {
 
     const val CHANNEL_ID = "rest_timer"
+
+    /**
+     * The countdown while it stays out of the island (Settings, the default): never pops up over
+     * another app, still shown in the shade and on the lock screen. A channel of its own because an
+     * existing channel's importance can't be lowered from the app.
+     */
+    private const val QUIET_CHANNEL_ID = "rest_timer_quiet"
     const val NOTIFICATION_ID = 1
     const val EXTRA_SESSION_ID = "rest_timer_session_id"
 
@@ -53,6 +61,18 @@ object RestTimerNotification {
             setSound(null, null)
         }
         manager.createNotificationChannel(channel)
+        manager.createNotificationChannel(
+            NotificationChannel(
+                QUIET_CHANNEL_ID,
+                context.getString(R.string.notif_quiet_channel_name),
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = context.getString(R.string.notif_quiet_channel_desc)
+                lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
+                setSound(null, null)
+                enableVibration(false)
+            }
+        )
         manager.createNotificationChannel(
             NotificationChannel(
                 DONE_CHANNEL_ID,
@@ -117,20 +137,23 @@ object RestTimerNotification {
     // silently (setOnlyAlertOnce). Should ColorOS pause the app, the capsule's number waits until it
     // runs again; opened up, the notification still counts down by itself (the chronometer, run by
     // the system) and says when rest ends, and the alarm ends the rest on time.
+    // Kept out of the island (Settings), the title is the fixed 「组间休息」 and nothing is re-posted.
     fun buildNotification(
         context: Context,
         endTimeMs: Long,
         sessionId: Long? = null,
         secondsLeft: Int = secondsLeft(endTimeMs, System.currentTimeMillis())
-    ): Notification =
-        running(
+    ): Notification {
+        val inIsland = AppSettings(context).restCapsule
+        return running(
             context,
             endTimeMs,
-            formatMMSS(secondsLeft),
-            context.getString(R.string.notif_rest_text, endClock(endTimeMs)),
+            if (inIsland) formatMMSS(secondsLeft) else context.getString(R.string.notif_rest_title),
+            context.getString(if (inIsland) R.string.notif_rest_text else R.string.notif_text_until, endClock(endTimeMs)),
             sessionId,
             skippable = true
         )
+    }
 
     /** The rest countdown with [secondsLeft] in its title, in place of the one showing. */
     fun updateRest(context: Context, endTimeMs: Long, sessionId: Long?, secondsLeft: Int) {
@@ -177,8 +200,9 @@ object RestTimerNotification {
         sessionId: Long?,
         /** A rest, which can be ended early from the notification; a hold can't. */
         skippable: Boolean = false
-    ): Notification =
-        NotificationCompat.Builder(context, CHANNEL_ID)
+    ): Notification {
+        val inIsland = AppSettings(context).restCapsule
+        return NotificationCompat.Builder(context, if (inIsland) CHANNEL_ID else QUIET_CHANNEL_ID)
             .apply {
                 if (skippable) addAction(R.drawable.ic_notification, context.getString(R.string.notif_skip_rest), RestTimerService.skipIntent(context))
             }
@@ -205,9 +229,12 @@ object RestTimerNotification {
             // has one (checked on a Find N3, ColorOS 16). The capsule shows the title instead.
             // Re-posting the title every second to show the time left made the capsule jump: the
             // system pauses the app now and then, the number stopped, and then rest "suddenly" ended.
-            .setRequestPromotedOngoing(true)
+            // Over a fullscreen app the capsule stays up and forces the status bar back (seen on the
+            // phone 2026-12-03), so it is only asked for when switched on in Settings.
+            .setRequestPromotedOngoing(inIsland)
             .setContentIntent(tapIntent(context, sessionId))
             .build()
+    }
 
     /** The countdown's end as a wall-clock time, e.g. 20:18:30. */
     internal fun endClock(endTimeMs: Long): String =

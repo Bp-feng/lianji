@@ -46,7 +46,10 @@ private fun checks(context: Context): AlertChecks {
 }
 
 @Composable
-fun TimerAlertsSection() {
+fun TimerAlertsSection(
+    /** Live updates only matter with the countdown in the island. */
+    showLiveUpdates: Boolean
+) {
     val context = LocalContext.current
     var refresh by remember { mutableIntStateOf(0) }
     val state = remember(refresh) { checks(context) }
@@ -74,7 +77,7 @@ fun TimerAlertsSection() {
             text = stringResource(if (state.notifications) R.string.alerts_notif_ok else R.string.alerts_notif_off),
             action = stringResource(R.string.alerts_fix),
         ) { open(appNotifications) }
-        when (state.liveUpdates) {
+        if (showLiveUpdates) when (state.liveUpdates) {
             null -> CheckRow(ok = true, text = stringResource(R.string.alerts_live_unsupported), action = null) {}
             else -> CheckRow(
                 ok = state.liveUpdates,

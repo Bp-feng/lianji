@@ -21,6 +21,14 @@ class AppSettings(context: Context) {
         get() = clampRestExtendSeconds(prefs.getInt(KEY_REST_EXTEND, DEFAULT_REST_EXTEND_SECONDS))
         set(value) = prefs.edit { putInt(KEY_REST_EXTEND, clampRestExtendSeconds(value)) }
 
+    /**
+     * Show a countdown in the phone's island (Fluid Cloud). Off by default: over a fullscreen app the
+     * capsule stays up and brings the status bar back with it, and an app can't tell when that is.
+     */
+    var restCapsule: Boolean
+        get() = prefs.getBoolean(KEY_REST_CAPSULE, false)
+        set(value) = prefs.edit { putBoolean(KEY_REST_CAPSULE, value) }
+
     /** Play a sound (as well as vibrating) when a countdown ends. */
     var restSound: Boolean
         get() = prefs.getBoolean(KEY_REST_SOUND, true)
@@ -50,6 +58,7 @@ class AppSettings(context: Context) {
         const val PREFS_NAME = "fit_settings"
         const val KEY_DEFAULT_REST = "default_rest_seconds"
         const val KEY_REST_EXTEND = "rest_extend_seconds"
+        const val KEY_REST_CAPSULE = "rest_capsule"
         const val KEY_REST_SOUND = "rest_sound"
         const val KEY_ALERT_SOUND = "alert_sound"
         const val KEY_SOUND_IN_SILENT_MODE = "sound_in_silent_mode"

@@ -131,6 +131,8 @@ class RestTimerService : Service() {
     private var tick: Runnable? = null
     /** The time left the rest notification's title shows; -1 while it shows none (a hold, or no countdown). */
     private var postedSeconds = -1
+    /** Whether the notification showing was made for the island (the Settings switch may change mid-rest). */
+    private var postedInIsland = false
     private val handler = Handler(Looper.getMainLooper())
     private var autoDismissRunnable: Runnable? = null
     private var ringtone: Ringtone? = null
@@ -178,6 +180,7 @@ class RestTimerService : Service() {
             RestTimerNotification.buildNotification(this, endTimeMs, sessionId, durationSeconds)
         }
         postedSeconds = if (holdName != null) -1 else durationSeconds
+        postedInIsland = AppSettings(this).restCapsule
 
         startForegroundCompat(notification)
         RestAlarm.schedule(this, endTimeMs)
@@ -208,6 +211,7 @@ class RestTimerService : Service() {
         val left = secondsLeft(endTimeMs, now)
         val notification = RestTimerNotification.buildNotification(this, endTimeMs, current.sessionId, left)
         postedSeconds = left
+        postedInIsland = AppSettings(this).restCapsule
         // Started with startForegroundService: answer with startForeground (it also updates the notification).
         startForegroundCompat(notification)
         RestAlarm.schedule(this, endTimeMs)
@@ -242,9 +246,12 @@ class RestTimerService : Service() {
                 val left = secondsLeft(end, now)
                 val state = _timerState.value.copy(remainingSeconds = left)
                 _timerState.value = state
-                if (state.holdName == null && left != postedSeconds) {
+                // Only the island needs the number every second; elsewhere the chronometer shows it.
+                val inIsland = AppSettings(this@RestTimerService).restCapsule
+                if (state.holdName == null && (inIsland != postedInIsland || (inIsland && left != postedSeconds))) {
                     RestTimerNotification.updateRest(this@RestTimerService, end, state.sessionId, left)
                     postedSeconds = left
+                    postedInIsland = inIsland
                 }
                 handler.postDelayed(this, msToNextTick(end, now))
             }

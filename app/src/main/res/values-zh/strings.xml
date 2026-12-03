@@ -126,6 +126,8 @@
     <string name="timer_dismiss">关闭计时</string>
     <string name="timer_skip">跳过</string>
     <string name="notif_skip_rest">跳过休息</string>
+    <string name="notif_quiet_channel_name">训练计时（不进流体云）</string>
+    <string name="notif_quiet_channel_desc">只在下拉通知和锁屏上显示的倒计时，不弹出</string>
     <string name="notif_channel_name">训练计时</string>
     <string name="notif_channel_desc">组间休息和计时动作的倒计时</string>
     <string name="notif_done_title">休息结束</string>
@@ -174,6 +176,8 @@
     <string name="notif_rest_title">组间休息</string>
     <string name="notif_rest_text">组间休息，%1$s 结束</string>
     <string name="notif_hold_until">计时中，%1$s 结束</string>
+    <string name="settings_capsule">流体云显示倒计时</string>
+    <string name="settings_capsule_hint">打开后，全屏看视频、玩游戏时也会显示，还会带出状态栏。关掉时，下拉通知和锁屏上仍有倒计时。</string>
     <string name="settings_sound">倒计时结束时响铃</string>
     <string name="settings_sound_hint">组间休息和计时动作都算。</string>
     <string name="settings_keep_screen_on">训练时屏幕常亮</string>

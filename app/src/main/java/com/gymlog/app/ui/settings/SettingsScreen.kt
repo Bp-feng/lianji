@@ -100,6 +100,7 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit) {
     val settings = remember { AppSettings(context) }
     var defaultRest by remember { mutableIntStateOf(settings.defaultRestSeconds) }
     var restExtend by remember { mutableIntStateOf(settings.restExtendSeconds) }
+    var restCapsule by remember { mutableStateOf(settings.restCapsule) }
     var restSound by remember { mutableStateOf(settings.restSound) }
     var alertSound by remember { mutableStateOf(settings.alertSound) }
     var soundInSilentMode by remember { mutableStateOf(settings.soundInSilentMode) }
@@ -233,6 +234,12 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit) {
                 onChange = { restExtend = it; settings.restExtendSeconds = it },
             )
             SettingSwitch(
+                title = stringResource(R.string.settings_capsule),
+                hint = stringResource(R.string.settings_capsule_hint),
+                checked = restCapsule,
+                onCheckedChange = { restCapsule = it; settings.restCapsule = it },
+            )
+            SettingSwitch(
                 title = stringResource(R.string.settings_sound),
                 hint = stringResource(R.string.settings_sound_hint),
                 checked = restSound,
@@ -271,7 +278,7 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit) {
                 onCheckedChange = { keepScreenOn = it; settings.keepScreenOn = it },
             )
 
-            TimerAlertsSection()
+            TimerAlertsSection(showLiveUpdates = restCapsule)
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
