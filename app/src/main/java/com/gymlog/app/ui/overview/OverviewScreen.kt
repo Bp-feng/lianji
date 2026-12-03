@@ -19,7 +19,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -61,7 +64,6 @@ private val UP = Color(0xFF2E9E4F)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OverviewScreen(
-    onLogWorkout: () -> Unit,
     onOpenWorkout: (Long) -> Unit,
     onOpenDiet: (LocalDate) -> Unit,
     onOpenProfile: () -> Unit,
@@ -92,7 +94,13 @@ fun OverviewScreen(
                     Text(u.header, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("本周概览", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        Button(onClick = onLogWorkout) { Text("记录训练") }
+                        // Where 记录训练 was: the coach has no tab of its own (a workout starts from
+                        // the calendar's +).
+                        Button(onClick = onOpenCoach) {
+                            Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("教练")
+                        }
                     }
                     TextButton(onClick = { bodySheet = true }) { Text("+ 记身体数据（体重、体脂、腰围、步数）") }
                 }
@@ -360,7 +368,7 @@ private fun RecentSection(rows: List<RecentRow>, onOpen: (Long) -> Unit, onHisto
                 Text("最近训练", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 TextButton(onClick = onHistory) { Text("全部历史") }
             }
-            if (rows.isEmpty()) Empty("还没有训练记录", "点「记录训练」开始今天的训练。")
+            if (rows.isEmpty()) Empty("还没有训练记录", "在日历页点右下角的「+」开始今天的训练。")
             rows.forEach { r ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

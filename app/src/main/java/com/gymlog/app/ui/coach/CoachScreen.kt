@@ -24,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.DeleteSweep
@@ -79,6 +80,8 @@ import com.gymlog.app.ui.common.MarkdownText
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CoachScreen(
+    /** Back to where it was opened from (the overview): it is no longer a tab. */
+    onBack: () -> Unit,
     onOpenProfile: () -> Unit,
     onOpenPlans: () -> Unit,
     vm: CoachViewModel = viewModel(),
@@ -120,6 +123,11 @@ fun CoachScreen(
         topBar = {
             TopAppBar(
                 title = { Text("问问教练") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                    }
+                },
                 actions = {
                     TextButton(onClick = vm::writePlan, enabled = signedIn) { Text("排 7 天计划") }
                     IconButton(onClick = { seesOpen = true }) { Icon(Icons.Default.Info, contentDescription = "教练能看到什么") }

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Restaurant
@@ -107,7 +106,7 @@ fun GymLogNavigation(
         BottomNavItem(Screen.Workouts, R.string.nav_workouts, Icons.AutoMirrored.Filled.List),
         BottomNavItem(Screen.Overview, R.string.nav_overview, Icons.Default.Insights),
         BottomNavItem(Screen.Diet, R.string.nav_diet, Icons.Default.Restaurant),
-        BottomNavItem(Screen.Coach, R.string.nav_coach, Icons.Default.AutoAwesome),
+        // No 教练 tab: the user rarely uses it, so it opens from the overview's top button.
     )
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -167,20 +166,20 @@ fun GymLogNavigation(
                     composable(Screen.Diet.route) { DietScreen() }
                     composable(Screen.Coach.route) {
                         CoachScreen(
+                            onBack = { navController.popBackStack() },
                             onOpenProfile = { navController.navigate(Screen.Profile.route) },
                             onOpenPlans = { navController.openTab(Screen.Workouts.route) },
                         )
                     }
                     composable(Screen.Overview.route) {
                         OverviewScreen(
-                            onLogWorkout = { navController.navigate(Screen.WorkoutPicker.route) },
                             onOpenWorkout = { id -> navController.navigate(Screen.WorkoutDetail.createRoute(id)) },
                             onOpenDiet = { day ->
                                 DietViewModel.requestDay(day)
                                 navController.openTab(Screen.Diet.route)
                             },
                             onOpenProfile = { navController.navigate(Screen.Profile.route) },
-                            onOpenCoach = { navController.openTab(Screen.Coach.route) },
+                            onOpenCoach = { navController.navigate(Screen.Coach.route) { launchSingleTop = true } },
                             onOpenHistory = { navController.openTab(Screen.Calendar.route) },
                         )
                     }
