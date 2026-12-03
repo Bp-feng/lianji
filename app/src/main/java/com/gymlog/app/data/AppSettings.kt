@@ -36,6 +36,11 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean(KEY_SOUND_IN_SILENT_MODE, false)
         set(value) = prefs.edit { putBoolean(KEY_SOUND_IN_SILENT_MODE, value) }
 
+    /** The app's colour (an Accent's name); null for 练迹 blue. */
+    var accent: String?
+        get() = prefs.getString(KEY_ACCENT, null)
+        set(value) = prefs.edit { putString(KEY_ACCENT, value) }
+
     /** Keep the screen from turning off while the active workout is open. */
     var keepScreenOn: Boolean
         get() = prefs.getBoolean(KEY_KEEP_SCREEN_ON, true)
@@ -49,5 +54,6 @@ class AppSettings(context: Context) {
         const val KEY_ALERT_SOUND = "alert_sound"
         const val KEY_SOUND_IN_SILENT_MODE = "sound_in_silent_mode"
         const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
+        const val KEY_ACCENT = "accent"
     }
 }

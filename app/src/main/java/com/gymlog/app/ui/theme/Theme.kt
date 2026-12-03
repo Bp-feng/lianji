@@ -3,9 +3,17 @@ package com.gymlog.app.ui.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.delay
+import java.time.LocalDate
 
-private val LianjiColorScheme = lightColorScheme(
+/** 练迹 blue on blue-grey surfaces; [colorSchemeFor] swaps in the colour picked in Settings. */
+internal val LianjiColorScheme = lightColorScheme(
     primary = LianjiBlue,
     onPrimary = Color.White,
     primaryContainer = LianjiBlueSoft,
@@ -37,8 +45,19 @@ private val LianjiColorScheme = lightColorScheme(
 
 @Composable
 fun GymLogTheme(content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val accent by AppAccent.flow(context).collectAsState()
+    // Checked every minute, so the rainbow moves on to the next colour soon after midnight
+    // even with the app left open.
+    val today by produceState(LocalDate.now()) {
+        while (true) {
+            value = LocalDate.now()
+            delay(60_000)
+        }
+    }
+    val scheme = remember(accent, today) { colorSchemeFor((accent ?: Accent.BLUE).paletteOn(today)) }
     MaterialTheme(
-        colorScheme = LianjiColorScheme,
+        colorScheme = scheme,
         content = content
     )
 }

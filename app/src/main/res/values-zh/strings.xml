@@ -149,6 +149,18 @@
 
     <!-- Settings -->
     <string name="settings_title">设置</string>
+    <string name="settings_appearance">外观</string>
+    <string name="settings_accent">主题颜色</string>
+    <string name="settings_accent_hint">按钮、选中的标签和图表的颜色。训练组的轻松、吃力、失败还是绿、橙、红。</string>
+    <string name="accent_blue">蓝</string>
+    <string name="accent_teal">青</string>
+    <string name="accent_green">绿</string>
+    <string name="accent_purple">紫</string>
+    <string name="accent_rose">玫红</string>
+    <string name="accent_orange">橙</string>
+    <string name="accent_graphite">石墨</string>
+    <string name="accent_rainbow">彩虹</string>
+    <string name="settings_rainbow_hint">每天换一种颜色，七天一轮：周一红、周二橙、周三黄、周四绿、周五青、周六蓝、周日紫。</string>
     <string name="settings_rest_section">休息计时</string>
     <string name="settings_default_rest">默认休息时长</string>
     <string name="settings_default_rest_hint">训练计划里没有单独设休息时长的动作，用这个时长。</string>

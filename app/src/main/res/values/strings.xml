@@ -155,6 +155,18 @@
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_accent">Theme colour</string>
+    <string name="settings_accent_hint">For buttons, the selected tab and charts. How a set went keeps its green, orange and red.</string>
+    <string name="accent_blue">Blue</string>
+    <string name="accent_teal">Teal</string>
+    <string name="accent_green">Green</string>
+    <string name="accent_purple">Purple</string>
+    <string name="accent_rose">Rose</string>
+    <string name="accent_orange">Orange</string>
+    <string name="accent_graphite">Graphite</string>
+    <string name="accent_rainbow">Rainbow</string>
+    <string name="settings_rainbow_hint">A new colour each day, round in a week: Monday red, then orange, yellow, green, teal, blue, and purple on Sunday.</string>
     <string name="settings_rest_section">Rest timer</string>
     <string name="settings_default_rest">Default rest</string>
     <string name="settings_default_rest_hint">Used for exercises that have no rest time of their own in the workout.</string>

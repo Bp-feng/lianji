@@ -212,6 +212,10 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit) {
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            AccentSection()
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+
             // Rest timer
             Text(stringResource(R.string.settings_rest_section), style = MaterialTheme.typography.titleMedium)
             SecondsStepper(
