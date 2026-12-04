@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import com.gymlog.app.data.AppSettings
 import com.gymlog.app.notification.RestTimerNotification
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,7 +25,10 @@ data class TimerState(
     val endTimeMs: Long = 0L,
     /** Set while this is the hold of a timed exercise rather than rest; the exercise's name. */
     val holdName: String? = null
-)
+) {
+    /** Whether it is still counting at [nowMs], with its end time yet to come. */
+    fun hasTimeLeft(nowMs: Long): Boolean = isRunning && nowMs < endTimeMs
+}
 
 /** Whole seconds left until [endTimeMs], rounded up so it reads 1 until the very end. */
 internal fun secondsLeft(endTimeMs: Long, nowMs: Long): Int =
@@ -114,8 +118,15 @@ class RestTimerService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        /** From [RestAlarmReceiver]: the countdown's end time has come. */
+        /** From [RestAlarmReceiver]: the countdown's alarm went off, which doesn't have to mean it is over. */
         fun timeUp(context: Context) {
+            val countdown = _timerState.value
+            if (countdown.hasTimeLeft(System.currentTimeMillis())) {
+                // Early: the countdown goes on and ends by itself (see RestAlarm). Ending it here cut
+                // 11 rests short in one workout, some by three minutes (2026-12-04).
+                RestAlarm.schedule(context, countdown.endTimeMs)
+                return
+            }
             try {
                 // An exact alarm may start a foreground service from the background.
                 context.startForegroundService(Intent(context, RestTimerService::class.java).apply { action = ACTION_TIME_UP })
@@ -134,6 +145,15 @@ class RestTimerService : Service() {
     /** Whether the notification showing was made for the island (the Settings switch may change mid-rest). */
     private var postedInIsland = false
     private val handler = Handler(Looper.getMainLooper())
+    /**
+     * Keeps the processor on during a countdown. With the screen off it otherwise sleeps as soon as
+     * nothing else (music, say) needs it, and the ticks, which end the rest on time, stop with it.
+     */
+    private val wakeLock: PowerManager.WakeLock by lazy {
+        getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "lianji:countdown")
+            .apply { setReferenceCounted(false) }
+    }
     private var autoDismissRunnable: Runnable? = null
     private var ringtone: Ringtone? = null
 
@@ -228,11 +248,12 @@ class RestTimerService : Service() {
     /**
      * Ticks the time left for the screen, worked out from the end time each time, so after the
      * system has paused the app it is right again at the next tick. A rest's notification title
-     * (the Fluid Cloud capsule) gets the new number too; its chronometer counts down on its own, and
-     * the alarm ends the rest on time either way.
+     * (the Fluid Cloud capsule) gets the new number too; its chronometer counts down on its own.
      */
     private fun runCountdown() {
         stopTicking()
+        // Until the "rest is over" that follows has been dealt with as well; let go in onDestroy.
+        wakeLock.acquire(_timerState.value.endTimeMs - System.currentTimeMillis() + COMPLETED_DISMISS_MS)
         val next = object : Runnable {
             override fun run() {
                 // The end time from the state, so an extend made meanwhile is followed.
@@ -356,6 +377,7 @@ class RestTimerService : Service() {
         stopTicking()
         cancelAutoDismiss()
         stopSound()
+        if (wakeLock.isHeld) wakeLock.release()
         _timerState.value = TimerState()
         super.onDestroy()
     }

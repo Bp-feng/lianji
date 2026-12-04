@@ -69,6 +69,18 @@ class RestTimerServiceTest {
     }
 
     @Test
+    fun `an alarm that comes early finds the countdown still going`() {
+        // As on the phone on 2026-12-04: a four-minute rest whose alarm came after 37 s.
+        val start = 1_000_000L
+        val rest = TimerState(isRunning = true, remainingSeconds = 240, totalSeconds = 240, sessionId = 7L, endTimeMs = start + 240_000)
+        assertTrue(rest.hasTimeLeft(start + 37_000))
+        assertTrue(rest.hasTimeLeft(start + 239_999))
+        assertFalse("over", rest.hasTimeLeft(start + 240_000))
+        assertFalse("already ended", rest.copy(isRunning = false, remainingSeconds = 0).hasTimeLeft(start + 37_000))
+        assertFalse("nothing running", TimerState().hasTimeLeft(start))
+    }
+
+    @Test
     fun `running state has all fields populated`() {
         val state = TimerState(
             isRunning = true,
