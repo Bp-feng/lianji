@@ -56,6 +56,12 @@
     <string name="workouts_title">训练计划</string>
     <string name="workouts_create">新建训练计划</string>
     <string name="workouts_empty">还没有训练计划，点 + 新建一个。</string>
+    <string name="workout_delete_title">删除计划「%1$s」？</string>
+    <string name="workout_delete_text">只删计划。按它练过的训练记录都会留着，以后显示成「自由训练」。</string>
+    <string name="exercise_delete_title">删除动作「%1$s」？</string>
+    <string name="exercise_delete_sets">它的 %1$d 组训练记录会一起永久删除，云端也会删。</string>
+    <string name="exercise_delete_plans">它会从 %1$d 个计划里去掉。</string>
+    <string name="exercise_delete_unused">它还没有训练记录，也不在任何计划里。</string>
 
     <!-- Edit workout -->
     <string name="edit_workout_title_edit">编辑训练计划</string>

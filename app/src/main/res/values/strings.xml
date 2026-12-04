@@ -59,6 +59,12 @@
     <string name="workouts_title">Workouts</string>
     <string name="workouts_create">Create workout</string>
     <string name="workouts_empty">No workouts yet. Tap + to create one.</string>
+    <string name="workout_delete_title">Delete the workout “%1$s”?</string>
+    <string name="workout_delete_text">Only the plan goes. What you logged with it stays, shown as Freestyle.</string>
+    <string name="exercise_delete_title">Delete the exercise “%1$s”?</string>
+    <string name="exercise_delete_sets">Logged sets that will be deleted for good, in the cloud too: %1$d.</string>
+    <string name="exercise_delete_plans">Workouts it will be taken out of: %1$d.</string>
+    <string name="exercise_delete_unused">It has no logged sets and is in no workout.</string>
 
     <!-- Edit workout -->
     <string name="edit_workout_title_edit">Edit Workout</string>

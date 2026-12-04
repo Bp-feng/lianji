@@ -57,10 +57,12 @@ import com.gymlog.app.R
 import com.gymlog.app.data.CardioFixedDimension
 import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseType
+import com.gymlog.app.data.ExerciseUse
 import com.gymlog.app.data.GymLogDatabase
 import com.gymlog.app.data.displayName
 import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.data.library.LibraryEntry
+import com.gymlog.app.ui.common.DeleteDialog
 import com.gymlog.app.ui.library.LibraryThumbnail
 import com.gymlog.app.ui.workouts.label
 import kotlinx.coroutines.launch
@@ -77,6 +79,7 @@ fun ExerciseListScreen(onExerciseClick: (Long) -> Unit, onLibraryClick: () -> Un
 
     var showAddDialog by remember { mutableStateOf(false) }
     var editingExercise by remember { mutableStateOf<Exercise?>(null) }
+    var deleting by remember { mutableStateOf<Pair<Exercise, ExerciseUse>?>(null) }
 
     Scaffold(
         topBar = {
@@ -140,12 +143,24 @@ fun ExerciseListScreen(onExerciseClick: (Long) -> Unit, onLibraryClick: () -> Un
                             guide = library?.get(exercise.libraryId),
                             onClick = { onExerciseClick(exercise.id) },
                             onEdit = { editingExercise = exercise },
-                            onDelete = { scope.launch { exerciseDao.delete(exercise) } }
+                            onDelete = { scope.launch { deleting = exercise to exerciseDao.useOf(exercise.id) } }
                         )
                     }
                 }
             }
         }
+    }
+
+    deleting?.let { (exercise, use) ->
+        DeleteDialog(
+            title = stringResource(R.string.exercise_delete_title, exercise.displayName()),
+            text = listOfNotNull(
+                if (use.sets > 0) stringResource(R.string.exercise_delete_sets, use.sets) else null,
+                if (use.plans > 0) stringResource(R.string.exercise_delete_plans, use.plans) else null
+            ).joinToString("\n").ifEmpty { stringResource(R.string.exercise_delete_unused) },
+            onDelete = { scope.launch { exerciseDao.delete(exercise) } },
+            onDismiss = { deleting = null }
+        )
     }
 
     if (showAddDialog || editingExercise != null) {

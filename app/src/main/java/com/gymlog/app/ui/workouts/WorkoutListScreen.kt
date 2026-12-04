@@ -22,8 +22,10 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -31,6 +33,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.gymlog.app.R
 import com.gymlog.app.data.GymLogDatabase
+import com.gymlog.app.data.Workout
+import com.gymlog.app.ui.common.DeleteDialog
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -45,6 +49,16 @@ fun WorkoutListScreen(
     val dao = db.workoutDao()
     val workouts by dao.getAll().collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
+    var deleting by remember { mutableStateOf<Workout?>(null) }
+
+    deleting?.let { workout ->
+        DeleteDialog(
+            title = stringResource(R.string.workout_delete_title, workout.name),
+            text = stringResource(R.string.workout_delete_text),
+            onDelete = { scope.launch { dao.delete(workout) } },
+            onDismiss = { deleting = null }
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -83,9 +97,7 @@ fun WorkoutListScreen(
                         headlineContent = { Text(workout.name) },
                         modifier = Modifier.clickable { onWorkoutClick(workout.id) },
                         trailingContent = {
-                            IconButton(onClick = {
-                                scope.launch { dao.delete(workout) }
-                            }) {
+                            IconButton(onClick = { deleting = workout }) {
                                 Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.action_delete))
                             }
                         }
