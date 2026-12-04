@@ -49,3 +49,20 @@ val WorkoutSession.durationMin: Int?
 /** [this] set to have lasted [minutes]: the start stays, the end moves. */
 fun WorkoutSession.withDuration(minutes: Int): WorkoutSession =
     copy(completedAt = startedAt.plusSeconds(minutes.coerceIn(0, MAX_SESSION_MINUTES) * 60L))
+
+/** Whole minutes of cardio done, as entered or fixed by the exercise. */
+fun cardioMinutes(exercises: List<Pair<Exercise, List<ExerciseSet>>>): Int = exercises.sumOf { (exercise, sets) ->
+    if (exercise.type != ExerciseType.CARDIO) return@sumOf 0
+    val fixed = exercise.fixedValue.takeIf { exercise.cardioFixedDimension == CardioFixedDimension.TIME }
+    sets.filter { it.status != SetStatus.PENDING }.sumOf { it.durationSec ?: fixed ?: 0 }
+} / 60
+
+/**
+ * A finished workout made to last at least [minutes]. A run typed in after it was done takes a minute
+ * to log, so it used to show as a workout of 0 minutes. It was over by then: the start moves back.
+ */
+fun WorkoutSession.lastingAtLeast(minutes: Int): WorkoutSession {
+    val end = completedAt ?: return this
+    if ((durationMin ?: 0) >= minutes) return this
+    return copy(startedAt = end.minusSeconds(minutes.coerceAtMost(MAX_SESSION_MINUTES) * 60L))
+}

@@ -65,9 +65,11 @@ import com.gymlog.app.data.PlanSupersets
 import com.gymlog.app.data.SetStatus
 import com.gymlog.app.data.SupersetProgress
 import com.gymlog.app.data.WorkoutSession
+import com.gymlog.app.data.cardioMinutes
 import com.gymlog.app.data.displayName
 import com.gymlog.app.data.isJoinedToNext
 import com.gymlog.app.data.joinNext
+import com.gymlog.app.data.lastingAtLeast
 import com.gymlog.app.data.nextInSuperset
 import com.gymlog.app.data.roundFinished
 import com.gymlog.app.data.splitAfter
@@ -421,6 +423,8 @@ fun ActiveWorkoutScreen(
                                         // ended at, so its length isn't stretched to now.
                                         completedAt = session.completedAt ?: Instant.now(),
                                         rpe = finishRpe ?: session.rpe
+                                    ).lastingAtLeast(
+                                        cardioMinutes(workoutState.exercises.map { it to workoutState.getExerciseSetsCopy(it.id) })
                                     )
                                 )
                             }

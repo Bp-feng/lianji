@@ -23,7 +23,9 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.ui.text.input.KeyboardType
 import com.gymlog.app.data.MAX_SESSION_MINUTES
+import com.gymlog.app.data.cardioMinutes
 import com.gymlog.app.data.durationMin
+import com.gymlog.app.data.lastingAtLeast
 import com.gymlog.app.data.withDuration
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Remove
@@ -138,7 +140,15 @@ fun WorkoutDetailScreen(
             scope.launch {
                 val ticked = set.copy(status = status)
                 sessionDao.updateSet(ticked)
-                exerciseGroups = exerciseGroups.map { (e, sets) -> e to sets.map { if (it.id == set.id) ticked else it } }
+                val groups = exerciseGroups.map { (e, sets) -> e to sets.map { if (it.id == set.id) ticked else it } }
+                exerciseGroups = groups
+                // Cardio ticked off now counts towards the length, as it does when finishing.
+                val s = sessionDao.getById(sessionId) ?: return@launch
+                val longer = s.lastingAtLeast(cardioMinutes(groups))
+                if (longer != s) {
+                    sessionDao.update(longer)
+                    session = longer
+                }
             }
         }
         AlertDialog(
