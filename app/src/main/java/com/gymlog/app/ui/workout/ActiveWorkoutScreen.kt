@@ -48,6 +48,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MaterialTheme
+import com.gymlog.app.data.tr
 import com.gymlog.app.ui.common.RpeChips
 import com.gymlog.app.ui.common.SESSION_RPE_VALUES
 import com.gymlog.app.R
@@ -400,7 +401,7 @@ fun ActiveWorkoutScreen(
                     }
                     if (unticked.isNotEmpty()) {
                         Text(
-                            stringResource(R.string.dialog_finish_unticked, unticked.joinToString("、")),
+                            stringResource(R.string.dialog_finish_unticked, unticked.joinToString(tr("、", ", "))),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.error
                         )

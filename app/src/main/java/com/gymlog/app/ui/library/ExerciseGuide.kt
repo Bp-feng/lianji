@@ -30,9 +30,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.gymlog.app.R
+import com.gymlog.app.data.exerciseTerm
+import com.gymlog.app.data.inEnglish
 import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.data.library.LibraryEntry
 import com.gymlog.app.data.library.LibraryKind
+import com.gymlog.app.data.term
+import com.gymlog.app.data.tr
 
 /** Frames, facts, steps and tips for one library entry. Scrolls on its own. */
 @Composable
@@ -45,12 +49,14 @@ fun ExerciseGuideContent(entry: LibraryEntry, library: ExerciseLibrary, modifier
                 .aspectRatio(4f / 3f)
         )
         Column(Modifier.padding(16.dp)) {
-            Text(entry.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text(
-                entry.nameEn,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Text(exerciseTerm(entry.name), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            if (!inEnglish) {
+                Text(
+                    entry.nameEn,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             Spacer(Modifier.height(12.dp))
 
             val kind = stringResource(
@@ -60,11 +66,12 @@ fun ExerciseGuideContent(entry: LibraryEntry, library: ExerciseLibrary, modifier
                     LibraryKind.CARDIO -> R.string.guide_kind_cardio
                 }
             )
-            Fact(stringResource(R.string.guide_category), "${library.categoryName(entry.category)} · $kind")
-            Fact(stringResource(R.string.guide_equipment), entry.equipment.joinToString("、"))
-            Fact(stringResource(R.string.guide_primary_muscles), entry.primaryMuscles.joinToString("、"))
+            fun list(words: List<String>) = words.joinToString(tr("、", ", ")) { term(it) }
+            Fact(stringResource(R.string.guide_category), "${term(library.categoryName(entry.category))} · $kind")
+            Fact(stringResource(R.string.guide_equipment), list(entry.equipment))
+            Fact(stringResource(R.string.guide_primary_muscles), list(entry.primaryMuscles))
             if (entry.secondaryMuscles.isNotEmpty()) {
-                Fact(stringResource(R.string.guide_secondary_muscles), entry.secondaryMuscles.joinToString("、"))
+                Fact(stringResource(R.string.guide_secondary_muscles), list(entry.secondaryMuscles))
             }
 
             SectionTitle(stringResource(R.string.guide_steps))

@@ -2,6 +2,8 @@ package com.gymlog.app.data.core
 
 import com.gymlog.app.data.core.CoreFormat.fmt
 import com.gymlog.app.data.core.CoreFormat.fmtInt
+import com.gymlog.app.data.term
+import com.gymlog.app.data.tr
 import java.time.LocalDate
 import kotlin.math.abs
 import kotlin.math.sqrt
@@ -201,11 +203,12 @@ fun CoreSource.dayEnergy(ds: LocalDate): DayEnergy {
     val method: String
     if (fRec != null) {
         bmr = 370 + 21.6 * kg * (1 - fRec.bodyFat!! / 100)
-        method = "Katch-McArdle 公式，体脂 ${fmt(fRec.bodyFat)}%"
+        method = tr("Katch-McArdle 公式，体脂 ${fmt(fRec.bodyFat)}%", "Katch-McArdle formula, ${fmt(fRec.bodyFat)}% body fat")
     } else {
         val s = if (p.sex == "男") 5.0 else if (p.sex == "女") -161.0 else -78.0
         bmr = 10 * kg + 6.25 * p.height!! - 5 * p.age!! + s
-        method = "Mifflin-St Jeor 公式" + if (p.sex.isNullOrEmpty()) "，未填性别取男女平均" else ""
+        method = tr("Mifflin-St Jeor 公式", "Mifflin-St Jeor formula") +
+            if (p.sex.isNullOrEmpty()) tr("，未填性别取男女平均", ", halfway between men and women as your sex isn't given") else ""
     }
     val ws = workouts.filter { it.date == ds }
     var exKcal = 0.0
@@ -220,11 +223,11 @@ fun CoreSource.dayEnergy(ds: LocalDate): DayEnergy {
         // they come off so daily activity and cardio stay apart and nothing is counted twice.
         ws.forEach { w -> w.cardio.forEach { c -> steps -= cardioSteps(c) } }
         neat = bmr * 0.2 + maxOf(0.0, steps - 3000) * kg * 0.0005
-        neatNote = "按当天 ${fmtInt(st.steps)} 步"
+        neatNote = tr("按当天 ${fmtInt(st.steps)} 步", "From the day's ${fmtInt(st.steps)} steps")
     } else {
         val a = if (EnergyTables.ACT.containsKey(p.activity)) p.activity!! else "久坐"
         neat = bmr * (EnergyTables.ACT.getValue(a) - 1)
-        neatNote = "按「$a」" + if (p.activity.isNullOrEmpty()) "（默认）" else ""
+        neatNote = tr("按「$a」", "As “${term(a).lowercase()}”") + if (p.activity.isNullOrEmpty()) tr("（默认）", " (the default)") else ""
     }
     return DayEnergy(emptyList(), kg, bmr, neat, WorkoutEnergy(exKcal, exParts), bmr + neat + exKcal, method, neatNote)
 }

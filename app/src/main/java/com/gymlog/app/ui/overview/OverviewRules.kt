@@ -13,6 +13,7 @@ import com.gymlog.app.data.core.cardioMin
 import com.gymlog.app.data.core.computeTips
 import com.gymlog.app.data.core.dayEnergy
 import com.gymlog.app.data.core.dayIntake
+import com.gymlog.app.data.core.dayName
 import com.gymlog.app.data.core.energyWeek
 import com.gymlog.app.data.core.fmtCardio
 import com.gymlog.app.data.core.fmtSets
@@ -28,9 +29,16 @@ import com.gymlog.app.data.core.tdeeBase
 import com.gymlog.app.data.core.wVol
 import com.gymlog.app.data.core.weekdayName
 import com.gymlog.app.data.core.weekly
+import com.gymlog.app.data.exerciseTerm
+import com.gymlog.app.data.inEnglish
+import com.gymlog.app.data.plural
+import com.gymlog.app.data.term
+import com.gymlog.app.data.tr
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -49,8 +57,10 @@ enum class Trend { UP, DOWN }
 
 data class Stat(val k: String, val v: String, val unit: String?, val d: String, val trend: Trend? = null, val pips: Pair<Int, Int>? = null)
 
-/** "2026 年 11 月 28 日 · 周六" */
-fun headerDate(d: LocalDate) = "${d.year} 年 ${d.monthValue} 月 ${d.dayOfMonth} 日 · ${weekdayName(d)}"
+/** "2026 年 11 月 28 日 · 周六", "Saturday, November 28, 2026" */
+fun headerDate(d: LocalDate): String =
+    if (inEnglish) DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy", Locale.ENGLISH).format(d)
+    else "${d.year} 年 ${d.monthValue} 月 ${d.dayOfMonth} 日 · ${weekdayName(d)}"
 
 private fun pos(v: Double?) = v?.takeIf { it.isFinite() } ?: 0.0
 
@@ -73,29 +83,30 @@ fun stats(src: CoreSource): List<Stat> {
     val car = wk.sumOf { cardioMin(it) }
     val lcar = lw.sumOf { cardioMin(it) }
     fun cmp(a: Double, b: Double): Pair<String, Trend?> {
-        if (b == 0.0 && a == 0.0) return "上周同期也没有" to null
-        if (b == 0.0) return "上周同期为 0" to null
+        if (b == 0.0 && a == 0.0) return tr("上周同期也没有", "None last week either") to null
+        if (b == 0.0) return tr("上周同期为 0", "None by now last week") to null
         val d = (a - b) / b * 100
-        return "${if (d >= 0) "+" else "−"}${abs(jsRound(d)).toLong()}% 比上周同期" to (if (d >= 0) Trend.UP else Trend.DOWN)
+        return "${if (d >= 0) "+" else "−"}${abs(jsRound(d)).toLong()}% ${tr("比上周同期", "on last week")}" to (if (d >= 0) Trend.UP else Trend.DOWN)
     }
     val bs = src.body.filter { pos(it.weight) > 0 }
     val last = bs.lastOrNull()
     var wv = "—"
-    var wd = "还没有体重记录"
+    var wd = tr("还没有体重记录", "None logged yet")
     if (last != null) {
         wv = fmt(last.weight)
         val ref = bs.lastOrNull { src.daysBetween(it.date, last.date) >= 28 }
             ?: bs.first().takeIf { it !== last && src.daysBetween(it.date, last.date) >= 7 }
-        wd = if (ref != null) "${sign(last.weight!! - ref.weight!!)} kg 较 ${md2(ref.date)}" else "${md2(last.date)} 称重"
+        wd = if (ref != null) "${sign(last.weight!! - ref.weight!!)} kg ${tr("较", "since")} ${md2(ref.date)}" else tr("${md2(last.date)} 称重", "On ${md2(last.date)}")
     }
     val (vd, vt) = cmp(vol, lvol)
     val (cd, ct) = cmp(car, lcar)
     return listOf(
-        Stat("本周训练", "${wk.size}", "/ $target 次", if (wk.size >= target) "本周目标已完成" else "还差 ${target - wk.size} 次",
+        Stat(tr("本周训练", "Workouts this week"), "${wk.size}", tr("/ $target 次", "/ $target"),
+            if (wk.size >= target) tr("本周目标已完成", "Goal reached") else tr("还差 ${target - wk.size} 次", "${target - wk.size} to go"),
             pips = wk.size to max(target, wk.size)),
-        Stat("本周训练量", fmtInt(vol), "kg", vd, vt),
-        Stat("本周有氧", raw(car), "分钟", cd, ct),
-        Stat("体重", wv, if (last != null) "kg" else null, wd),
+        Stat(tr("本周训练量", "Volume this week"), fmtInt(vol), "kg", vd, vt),
+        Stat(tr("本周有氧", "Cardio this week"), raw(car), tr("分钟", "min"), cd, ct),
+        Stat(tr("体重", "Body weight"), wv, if (last != null) "kg" else null, wd),
     )
 }
 
@@ -109,7 +120,6 @@ data class EnergyBar(
     val neat: Double = 0.0,
     val ex: Double = 0.0,
     val intake: Double = 0.0,
-    val tip: String = "",
 )
 
 sealed interface EnergyCard {
@@ -152,7 +162,10 @@ fun energyCard(src: CoreSource, day: LocalDate): EnergyCard {
     if (e.missing.isNotEmpty()) {
         val needMe = e.missing.any { it != "体重" }
         return EnergyCard.Missing(
-            "估算每天消耗多少千卡，需要知道你的${e.missing.joinToString("、")}。" + if (needMe) "在「个人资料与目标」里把性别也填上会更准。" else "",
+            tr(
+                "估算每天消耗多少千卡，需要知道你的${e.missing.joinToString("、")}。",
+                "To estimate the kcal you burn a day, the app needs your ${e.missing.joinToString(", ") { term(it) }}. ",
+            ) + if (needMe) tr("在「个人资料与目标」里把性别也填上会更准。", "Add your sex in Profile and goals too, for a closer figure.") else "",
             needWeight = "体重" in e.missing,
             needProfile = needMe,
         )
@@ -166,71 +179,93 @@ fun energyCard(src: CoreSource, day: LocalDate): EnergyCard {
     val base = src.tdeeBase()
     val ik = src.dayIntake(day).kcal
     val exNote = if (e.ex.parts.isNotEmpty()) {
-        e.ex.parts.joinToString("、") { p ->
-            p.name + (if (p.min != 0.0) " ${jsRound(p.min).toLong()} 分钟" else "") + " ${fmtInt(r5(p.kcal))}" + if (p.own == true) "（你填的）" else ""
-        } + " · 只算比静坐多出的部分"
-    } else if (day == t) "今天还没有训练记录" else "这天没有训练"
+        e.ex.parts.joinToString(tr("、", ", ")) { p ->
+            term(p.name) + (if (p.min != 0.0) " ${jsRound(p.min).toLong()} ${tr("分钟", "min")}" else "") + " ${fmtInt(r5(p.kcal))}" +
+                if (p.own == true) tr("（你填的）", " (as entered)") else ""
+        } + tr(" · 只算比静坐多出的部分", " · only what sitting still doesn't burn")
+    } else if (day == t) tr("今天还没有训练记录", "No workout logged today") else tr("这天没有训练", "No workout that day")
     val bars = week.map { (d, intake) ->
-        val label = if (d.ds == t) "今天" else weekdayName(d.ds).substring(1)
+        // "Today" is too long for a bar.
+        val label = if (d.ds == t) tr("今天", weekdayName(t)) else weekdayName(d.ds).removePrefix("周")
         if (d.e.missing.isNotEmpty()) {
             EnergyBar(d.ds, label, null)
         } else {
             val x = d.e
-            val tip = "${md2(d.ds)} ${weekdayName(d.ds)}：消耗约 ${fmtInt(r10(x.total))} 千卡" +
-                (if (x.ex.kcal > 0) "（训练 ${fmtInt(r10(x.ex.kcal))}）" else "") + (if (intake > 0) "，吃了 ${fmtInt(intake)} 千卡" else "")
-            EnergyBar(d.ds, label, x.total, x.bmr, x.neat, x.ex.kcal, intake, tip)
+            EnergyBar(d.ds, label, x.total, x.bmr, x.neat, x.ex.kcal, intake)
         }
     }
     return EnergyCard.Shown(
-        dayLabel = (if (day == t) "今天 · " else "") + "${md2(day)} ${weekdayName(day)}",
+        dayLabel = (if (day == t) tr("今天 · ", "Today · ") else "") + dayName(day),
         day = day,
         total = fmtInt(r10(e.total)),
-        range = "大约在 ${fmtInt(r10(e.total * 0.9))}–${fmtInt(r10(e.total * 1.1))} 之间 · 按体重 ${fmt(e.kg)} kg 计算",
+        range = "${fmtInt(r10(e.total * 0.9))}–${fmtInt(r10(e.total * 1.1))}".let {
+            tr("大约在 $it 之间 · 按体重 ${fmt(e.kg)} kg 计算", "Likely $it · at ${fmt(e.kg)} kg body weight")
+        },
         intake = if (ik > 0) {
-            "已吃 ${fmtInt(ik)} 千卡 · ${if (e.total - ik >= 0) "热量缺口" else "热量盈余"}约 ${fmtInt(r10(abs(e.total - ik)))} 千卡"
-        } else "${if (day == t) "今天" else "这天"}还没记录饮食",
-        dietLink = if (ik > 0) "看饮食明细" else "去记录",
+            val gap = fmtInt(r10(abs(e.total - ik)))
+            if (e.total - ik >= 0) tr("已吃 ${fmtInt(ik)} 千卡 · 热量缺口约 $gap 千卡", "${fmtInt(ik)} kcal eaten · deficit about $gap kcal")
+            else tr("已吃 ${fmtInt(ik)} 千卡 · 热量盈余约 $gap 千卡", "${fmtInt(ik)} kcal eaten · surplus about $gap kcal")
+        } else if (day == t) tr("今天还没记录饮食", "No food logged today") else tr("这天还没记录饮食", "No food logged that day"),
+        dietLink = if (ik > 0) tr("看饮食明细", "See the food") else tr("去记录", "Log some"),
         bmrShare = (e.bmr / e.total).toFloat(),
         neatShare = (e.neat / e.total).toFloat(),
         exShare = (e.ex.kcal / e.total).toFloat(),
         bmr = fmtInt(r10(e.bmr)),
         method = e.method,
         neat = fmtInt(r10(e.neat)),
-        neatNote = e.neatNote + if (e.neatNote.contains("步")) "" else " · 记下当天步数会更准",
+        neatNote = e.neatNote + if (e.neatNote.contains(tr("步", "steps"))) "" else tr(" · 记下当天步数会更准", " · log the day's steps for a closer figure"),
         ex = fmtInt(r10(e.ex.kcal)),
         exNote = exNote,
         bars = bars,
         max = maxV,
-        average = "近 ${ok.size} 天平均消耗 ${fmtInt(r10(avg))} 千卡/天" +
-            (if (avgIn != null) "，有饮食记录的 ${inD.size} 天平均吃 ${fmtInt(r10(avgIn))}" else "") + " · 点柱子看那天的明细",
+        average = tr("近 ${ok.size} 天平均消耗 ${fmtInt(r10(avg))} 千卡/天", "Last ${plural(ok.size, "day")}: ${fmtInt(r10(avg))} kcal a day burnt") +
+            (if (avgIn != null) tr("，有饮食记录的 ${inD.size} 天平均吃 ${fmtInt(r10(avgIn))}", ", ${fmtInt(r10(avgIn))} eaten (${plural(inD.size, "day")} logged)") else "") +
+            tr(" · 点柱子看那天的明细", " · tap a bar for that day"),
         showIntakeLegend = week.any { it.second > 0 },
-        adaptive = base?.ad?.let { "结合你最近 ${it.n} 天的饮食和体重变化，实际消耗约 ${fmtInt(r10(it.tdee))} 千卡/天，下面的建议按这个数算。体重称得越勤，这个数越准。" },
+        adaptive = base?.ad?.let {
+            tr(
+                "结合你最近 ${it.n} 天的饮食和体重变化，实际消耗约 ${fmtInt(r10(it.tdee))} 千卡/天，下面的建议按这个数算。体重称得越勤，这个数越准。",
+                "Going by your last ${plural(it.n, "day")} of food and your weight, you really burn about ${fmtInt(r10(it.tdee))} kcal a day; the advice below uses that. The more often you weigh yourself, the closer it is.",
+            )
+        },
         advice = intakeAdvice(base?.avg ?: avg, e.bmr, e.kg, src.profile.goal),
     )
 }
 
 /** How the estimate works: the page's 「这个数是怎么算的」, with its <b> marks. */
-val ENERGY_HOW = listOf(
-    "<b>基础代谢</b>：60 天内记过体脂率时用 Katch-McArdle 公式（370 + 21.6 × 去脂体重），否则用 Mifflin-St Jeor 公式（10 × 体重 + 6.25 × 身高 − 5 × 年龄，男性 +5，女性 −161）。",
-    "<b>日常活动与消化</b>：当天记了步数就按步数算（会扣掉跑步、快走、爬坡、椭圆机、登山机、爬楼梯时走的步数，这些算在有氧里，避免重复），否则按「我的」里选的日常活动量乘系数（久坐 1.2、轻度 1.35、中度 1.5、重体力 1.7）。",
-    "<b>训练消耗</b>：有氧填了千卡就直接用；没填就按 MET × 体重 × 时长估算净消耗，跑步、快走、爬坡会结合速度和坡度用 ACSM 公式。力量训练用总时长减去有氧时间，再按 RPE 取 MET 3.5–6。",
-    "这是估算，误差一般在 ±10–15%。最好的校准方法是对照两三周的体重趋势：吃的和估算差不多、体重却在涨，说明实际消耗比估算低。",
+fun energyHow() = listOf(
+    tr(
+        "<b>基础代谢</b>：60 天内记过体脂率时用 Katch-McArdle 公式（370 + 21.6 × 去脂体重），否则用 Mifflin-St Jeor 公式（10 × 体重 + 6.25 × 身高 − 5 × 年龄，男性 +5，女性 −161）。",
+        "<b>Basal metabolism</b>: with body fat logged in the last 60 days, the Katch-McArdle formula (370 + 21.6 × lean mass); otherwise Mifflin-St Jeor (10 × weight + 6.25 × height − 5 × age, +5 for men, −161 for women).",
+    ),
+    tr(
+        "<b>日常活动与消化</b>：当天记了步数就按步数算（会扣掉跑步、快走、爬坡、椭圆机、登山机、爬楼梯时走的步数，这些算在有氧里，避免重复），否则按「我的」里选的日常活动量乘系数（久坐 1.2、轻度 1.35、中度 1.5、重体力 1.7）。",
+        "<b>Daily activity and digestion</b>: from the day's steps if logged, less the ones taken while running, walking, on the elliptical or climbing stairs, which count as cardio. Otherwise from the activity level in your profile (sedentary 1.2, light 1.35, moderate 1.5, very active 1.7).",
+    ),
+    tr(
+        "<b>训练消耗</b>：有氧填了千卡就直接用；没填就按 MET × 体重 × 时长估算净消耗，跑步、快走、爬坡会结合速度和坡度用 ACSM 公式。力量训练用总时长减去有氧时间，再按 RPE 取 MET 3.5–6。",
+        "<b>Training</b>: for cardio, the kcal you entered; otherwise MET × weight × time, with the ACSM equations for running and walking (speed and incline). For strength, the workout's length less its cardio, at MET 3.5–6 by RPE.",
+    ),
+    tr(
+        "这是估算，误差一般在 ±10–15%。最好的校准方法是对照两三周的体重趋势：吃的和估算差不多、体重却在涨，说明实际消耗比估算低。",
+        "This is an estimate, usually within 10–15%. The best check is your weight over two or three weeks: if you eat about this much and still gain, you burn less than it says.",
+    ),
 )
 
 /** A tip's badge (renderTips). */
 fun tipBadge(t: Tip) = when (t.lv) {
-    "good" -> "✓ 不错"
-    "warn" -> "! 注意"
-    "bad" -> "!! 警惕"
-    else -> "i 提示"
+    "good" -> tr("✓ 不错", "✓ Good")
+    "warn" -> tr("! 注意", "! Note")
+    "bad" -> tr("!! 警惕", "!! Careful")
+    else -> tr("i 提示", "i Tip")
 }
 
 fun tips(src: CoreSource): List<Tip> = src.computeTips()
 
-/** "11月25日 20:49" (fmtTime). */
+/** "11月25日 20:49", "Nov 25, 20:49" (fmtTime). */
 fun fmtTime(at: Instant, zone: ZoneId): String {
     val d = at.atZone(zone)
-    return "${d.monthValue}月${d.dayOfMonth}日 ${"%02d".format(d.hour)}:${"%02d".format(d.minute)}"
+    return tr("${d.monthValue}月${d.dayOfMonth}日", md2(d.toLocalDate()) + ",") + " ${"%02d".format(d.hour)}:${"%02d".format(d.minute)}"
 }
 
 /** A long review shows folded until opened. */
@@ -263,9 +298,10 @@ fun volumeChart(src: CoreSource): List<VolumeBar>? {
     val since = floor(src.dayFraction(mondayOf(first), mondayOf(src.today)) / 7).toInt() + 1
     val n = max(8, min(12, since))
     return src.weekly(n).map { d ->
-        val tip = "${md2(d.start)}–${md2(d.start.plusDays(6))}${if (d.current) "（本周，进行中）" else ""}\n训练量 ${fmtInt(d.vol)} kg\n" +
-            "${d.sessions} 次训练" + if (d.cardio != 0.0) " · 有氧 ${raw(d.cardio)} 分钟" else ""
-        VolumeBar(d.start, d.vol, d.current, if (d.current) "本周" else md2(d.start), tip)
+        val tip = "${md2(d.start)}–${md2(d.start.plusDays(6))}${if (d.current) tr("（本周，进行中）", " (this week so far)") else ""}\n" +
+            tr("训练量", "Volume") + " ${fmtInt(d.vol)} kg\n" + tr("${d.sessions} 次训练", plural(d.sessions, "workout")) +
+            if (d.cardio != 0.0) tr(" · 有氧 ${raw(d.cardio)} 分钟", " · ${raw(d.cardio)} min of cardio") else ""
+        VolumeBar(d.start, d.vol, d.current, if (d.current) tr("本周", "Now") else md2(d.start), tip)
     }
 }
 
@@ -286,7 +322,7 @@ fun weightChart(src: CoreSource): WeightChart? {
         val win = raw.filter { it.date <= b.date && src.dayFraction(it.date, b.date) <= 6 }
         val avg = win.sumOf { it.weight!! } / win.size
         val x = (1 - src.dayFraction(b.date, last) / span).toFloat()
-        WeightPoint(b.date, b.weight!!, avg, x, "${md2(b.date)} ${weekdayName(b.date)}\n体重 ${fmt(b.weight)} kg\n7 日均值 ${fmt(avg, 2)} kg")
+        WeightPoint(b.date, b.weight!!, avg, x, dayName(b.date) + "\n" + tr("体重", "Weight") + " ${fmt(b.weight)} kg\n" + tr("7 日均值", "7-day mean") + " ${fmt(avg, 2)} kg")
     }
     val lo = pts.minOf { min(it.w, it.avg) }
     val hi = pts.maxOf { max(it.w, it.avg) }
@@ -319,13 +355,13 @@ fun liftRows(src: CoreSource): List<LiftRow>? {
         val sm = liftSummary(l)
         val delta = sm.delta
         val (dl, tr) = when {
-            delta == null -> "近 4 周新动作" to null
-            abs(delta) < 0.25 -> "和 4 周前持平" to null
-            else -> "${sign(delta)} kg 比 4 周前" to (if (delta > 0) Trend.UP else Trend.DOWN)
+            delta == null -> tr("近 4 周新动作", "New lately") to null
+            abs(delta) < 0.25 -> tr("和 4 周前持平", "No change") to null
+            else -> "${sign(delta)} kg ${tr("比 4 周前", "in 4 weeks")}" to (if (delta > 0) Trend.UP else Trend.DOWN)
         }
         LiftRow(
-            name = l.name,
-            best = "最佳一组 ${fmt(sm.cur.set.w)} kg × ${jsNum(sm.cur.set.r)} · ${md2(sm.cur.date)}",
+            name = exerciseTerm(l.name),
+            best = tr("最佳一组", "Best set") + " ${fmt(sm.cur.set.w)} kg × ${jsNum(sm.cur.set.r)} · ${md2(sm.cur.date)}",
             e1 = fmt(sm.cur.e1),
             delta = dl,
             trend = tr,
@@ -349,11 +385,12 @@ fun plateLoad(total: Double): Plates? {
             side -= p
         }
     }
-    if (list.isEmpty()) return Plates(emptyList(), "上次最重 空杆 20 kg")
+    if (list.isEmpty()) return Plates(emptyList(), tr("上次最重 空杆 20 kg", "Last top set: the empty bar, 20 kg"))
+    val each = list.joinToString(" + ") { fmt(it, 2) }
     return Plates(
         list,
-        "上次最重 ${fmt(total, 2)} kg = 20 kg 杆 + 每侧 ${list.joinToString(" + ") { fmt(it, 2) }}" +
-            if (side > 0.01) "（还差 ${fmt(side * 2, 2)} kg 小片）" else "",
+        tr("上次最重 ${fmt(total, 2)} kg = 20 kg 杆 + 每侧 $each", "Last top set: ${fmt(total, 2)} kg = 20 kg bar + $each a side") +
+            if (side > 0.01) tr("（还差 ${fmt(side * 2, 2)} kg 小片）", " (and ${fmt(side * 2, 2)} kg of small plates)") else "",
     )
 }
 
@@ -367,7 +404,7 @@ fun groupBars(src: CoreSource): Pair<List<GroupBar>, Int>? {
     val scale = max(24, g.values.maxOrNull() ?: 0)
     return keys.map { k ->
         val v = g[k] ?: 0
-        GroupBar(k, v, v.toFloat() / scale, if (v > 20) 1 else if (v >= 10) 0 else -1)
+        GroupBar(term(k), v, v.toFloat() / scale, if (v > 20) 1 else if (v >= 10) 0 else -1)
     } to scale
 }
 
@@ -385,19 +422,19 @@ data class RecentRow(
 /** A title from the muscle groups trained, when the workout has none (autoTitle). */
 fun autoTitle(src: CoreSource, w: CoreWorkout): String {
     val g = w.exercises.map { src.names.group(it) }.distinct()
-    if (g.isEmpty()) return if (w.cardio.isNotEmpty()) "有氧" else "训练"
-    return g.take(3).joinToString(" + ") + if (w.cardio.isNotEmpty()) " + 有氧" else ""
+    if (g.isEmpty()) return if (w.cardio.isNotEmpty()) term("有氧") else tr("训练", "Workout")
+    return (g.take(3) + if (w.cardio.isNotEmpty()) listOf("有氧") else emptyList()).joinToString(" + ") { term(it) }
 }
 
 /** The four latest workouts (renderRecent / wItem). */
 fun recentRows(src: CoreSource): List<RecentRow> = src.workouts.take(4).map { w ->
-    val sum = (w.exercises.take(3).map { "${it.name} ${fmtSets(it.sets)}" } + w.cardio.map { src.fmtCardio(it, true, w.date) })
-        .joinToString("；") + if (w.exercises.size > 3) " 等 ${w.exercises.size} 个动作" else ""
+    val sum = (w.exercises.take(3).map { "${exerciseTerm(it.name)} ${fmtSets(it.sets)}" } + w.cardio.map { src.fmtCardio(it, true, w.date) })
+        .joinToString(tr("；", "; ")) + if (w.exercises.size > 3) tr(" 等 ${w.exercises.size} 个动作", " … ${w.exercises.size} exercises in all") else ""
     val vol = wVol(w)
     RecentRow(
         sessionId = w.sessionId,
         day = "${w.date.dayOfMonth}",
-        monthDay = "${w.date.monthValue}月 ${weekdayName(w.date)}",
+        monthDay = tr("${w.date.monthValue}月", md2(w.date).substringBefore(' ')) + " " + weekdayName(w.date),
         title = w.title?.takeIf { it.isNotEmpty() } ?: autoTitle(src, w),
         fromApp = w.src == "fit",
         summary = sum,

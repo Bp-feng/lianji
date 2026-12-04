@@ -55,6 +55,9 @@ android {
     buildFeatures {
         compose = true
     }
+
+    // The tests read the app's texts in Chinese, whatever this computer's language (LanguageTest has the English).
+    testOptions.unitTests.all { it.systemProperty("user.language", "zh") }
 }
 
 ksp {

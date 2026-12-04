@@ -11,11 +11,14 @@ import com.gymlog.app.data.core.CoreSource
 import com.gymlog.app.data.core.LianjiNames
 import com.gymlog.app.data.core.Tip
 import com.gymlog.app.data.core.coreSource
+import com.gymlog.app.data.core.md2
+import com.gymlog.app.data.inEnglish
 import com.gymlog.app.data.lianji.BodyLog
 import com.gymlog.app.data.lianji.CoachNote
 import com.gymlog.app.data.lianji.bodyDelete
 import com.gymlog.app.data.lianji.bodyFormSave
 import com.gymlog.app.data.sync.SyncManager
+import com.gymlog.app.data.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -50,6 +53,8 @@ data class OverviewUi(
     val groups: Pair<List<GroupBar>, Int>?,
     val recent: List<RecentRow>,
     val advice: CoachNote?,
+    /** The language it is worded in: what was kept from before a change isn't shown. */
+    val english: Boolean = inEnglish,
 )
 
 /** The weekly review being written: the words so far, or why it stopped. */
@@ -145,7 +150,7 @@ class OverviewViewModel(app: Application) : AndroidViewModel(app) {
                 if (text.isNotBlank()) dao.insertCoachNote(CoachNote(text = text, createdAt = Instant.now()))
                 Review.Idle
             } catch (e: CoachApi.CoachError) {
-                Review.Failed(if (e.code == "signed_out") "登录后才能用 AI：在设置里登录账号。" else CoachApi.message(e.code))
+                Review.Failed(CoachApi.message(e.code))
             }
         }
     }
@@ -162,11 +167,11 @@ class OverviewViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val row = bodyFormSave(dao.bodyLog(date), date, weight, fat, waist, steps, notes, System.currentTimeMillis())
             if (row == null) {
-                _messages.tryEmit("体重、体脂率、腰围、步数至少填一项")
+                _messages.tryEmit(tr("体重、体脂率、腰围、步数至少填一项", "Enter at least one: weight, body fat, waist or steps"))
                 return@launch
             }
             dao.putBodyLog(row)
-            _messages.tryEmit("身体数据已保存")
+            _messages.tryEmit(tr("身体数据已保存", "Body data saved"))
             done()
         }
     }
@@ -175,7 +180,7 @@ class OverviewViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             bodyDelete(dao.bodyLog(date), System.currentTimeMillis())?.let {
                 dao.putBodyLog(it)
-                _messages.tryEmit("已删除 ${date.monthValue}/${date.dayOfMonth} 的身体数据")
+                _messages.tryEmit(tr("已删除 ${md2(date)} 的身体数据", "Body data of ${md2(date)} deleted"))
             }
             done()
         }

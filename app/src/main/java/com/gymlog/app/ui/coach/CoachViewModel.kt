@@ -17,6 +17,7 @@ import com.gymlog.app.data.core.fitPlanFile
 import com.gymlog.app.data.core.normFitPlans
 import com.gymlog.app.data.lianji.PlanSaveBlocked
 import com.gymlog.app.data.sync.SyncManager
+import com.gymlog.app.data.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -103,7 +104,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
     }.onStart { emit(Unit) }
 
     fun setTier(t: String) {
-        if (TIERS.any { it.first == t }) _tier.value = t
+        if (tiers().any { it.first == t }) _tier.value = t
     }
 
     /** The last message (the answer being written) changed. */
@@ -137,8 +138,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                 val content = if (e.code == "refused") "" else soFar
                 updateAnswer {
                     when (e.code) {
-                        "cancelled" -> it.copy(content = content, note = CHAT_STOPPED)
-                        "signed_out" -> it.copy(content = "", note = CoachApi.SIGNED_OUT_MESSAGE, err = true)
+                        "cancelled" -> it.copy(content = content, note = tr("已停止", "Stopped"))
                         else -> it.copy(content = content, note = CoachApi.message(e.code), err = content.isEmpty())
                     }
                 }
@@ -184,12 +184,11 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                     CoachApi.parseJson(coach.ask(CoachTasks.plan(LocalDate.now()), emptyList(), token, abort = stop))
                 }
                 val days = normFitPlans(answer)
-                if (days.any { !it.restDay }) PlanDraft.Ready(days) else PlanDraft.Failed(PLAN_EMPTY)
+                if (days.any { !it.restDay }) PlanDraft.Ready(days) else PlanDraft.Failed(tr("AI 没有排出可以导入 App 的训练，再试一次。", "The AI planned nothing the app can use. Try again."))
             } catch (e: CoachApi.CoachError) {
                 when (e.code) {
                     "cancelled" -> null
-                    "signed_out" -> PlanDraft.Failed(CoachApi.SIGNED_OUT_MESSAGE)
-                    "invalid_json" -> PlanDraft.Failed(PLAN_BAD_JSON)
+                    "invalid_json" -> PlanDraft.Failed(tr("AI 返回的格式不对，再试一次。", "The AI's answer was in the wrong format. Try again."))
                     else -> PlanDraft.Failed(CoachApi.message(e.code))
                 }
             }
@@ -221,7 +220,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                 _plan.value = null
                 Notice(plansSaved(saved.plans.size), toPlans = true)
             } catch (e: PlanSaveBlocked) {
-                Notice(PLAN_IN_WORKOUT)
+                Notice(tr("正在训练中：结束这次训练后再放进计划。", "You're in a workout: finish it first, then add the plan."))
             }
             _messages.tryEmit(notice)
         }

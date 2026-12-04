@@ -141,6 +141,9 @@ class CoreGoldenTest {
 
     private val fixtures get() = golden.getValue("fixtures").jsonArray.map { it.jsonObject }
 
+    /** The fixtures' data, for LanguageTest. */
+    internal fun sources() = fixtures.map { source(it.getValue("input").jsonObject) }
+
     @Test
     fun `energy, intake and food lists match the web page for every fixture`() {
         val errors = mutableListOf<String>()

@@ -54,29 +54,31 @@ import com.gymlog.app.data.lianji.Profile
 import com.gymlog.app.data.lianji.ProfileForm
 import com.gymlog.app.data.lianji.profileFormSave
 import com.gymlog.app.data.sync.SyncManager
+import com.gymlog.app.data.term
+import com.gymlog.app.data.tr
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-// 个人资料与目标, native: the web page's 我的 form, the same fields, choices and words. Only in
-// Chinese, like the web app.
+// 个人资料与目标, native: the web page's 我的 form, the same fields, choices and words.
 
 /** A choice's value ("" is 不填) and what the list says. */
 private typealias Choice = Pair<String, String>
 
-private val SEXES = listOf("" to "不填", "男" to "男", "女" to "女")
-private val DAYS = listOf("" to "不填") + (2..6).map { "$it" to "$it 天" } + ("7" to "7 天（每天）")
-private val GOALS = listOf("" to "不填") + listOf("增肌", "减脂", "提升力量", "体能与健康", "塑形").map { it to it }
-private val LEVELS = listOf("" to "不填") +
-    listOf("新手（不到 6 个月）", "入门（6 个月到 2 年）", "进阶（2 年以上）", "高水平（多年系统训练）").map { it to it }
-private val ACTIVITIES = listOf(
-    "" to "不填（按久坐算）",
-    "久坐" to "久坐：办公室工作，每天不到 5000 步",
-    "轻度活动" to "轻度：经常走动，每天 5000–8000 步",
-    "中度活动" to "中度：站着工作，或每天 8000–12000 步",
-    "重体力" to "重体力：体力劳动，或每天超过 12000 步",
+private fun choices(vararg values: String): List<Choice> = listOf("" to tr("不填", "Not set")) + values.map { it to term(it) }
+
+private fun sexes() = choices("男", "女")
+private fun days() = choices() + (2..6).map { "$it" to tr("$it 天", "$it days") } + ("7" to tr("7 天（每天）", "7 days (every day)"))
+private fun goals() = choices("增肌", "减脂", "提升力量", "体能与健康", "塑形")
+private fun levels() = choices("新手（不到 6 个月）", "入门（6 个月到 2 年）", "进阶（2 年以上）", "高水平（多年系统训练）")
+private fun activities() = listOf(
+    "" to tr("不填（按久坐算）", "Not set (counts as sedentary)"),
+    "久坐" to tr("久坐：办公室工作，每天不到 5000 步", "Sedentary: desk work, under 5,000 steps a day"),
+    "轻度活动" to tr("轻度：经常走动，每天 5000–8000 步", "Light: often on your feet, 5,000–8,000 steps a day"),
+    "中度活动" to tr("中度：站着工作，或每天 8000–12000 步", "Moderate: standing work, or 8,000–12,000 steps a day"),
+    "重体力" to tr("重体力：体力劳动，或每天超过 12000 步", "Very active: physical work, or over 12,000 steps a day"),
 )
 
 /** The saved profile, read from the phone (the sync keeps it the same as the web's). */
@@ -125,10 +127,10 @@ fun ProfileScreen(onNavigateBack: () -> Unit, vm: ProfileViewModel = viewModel()
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("个人资料与目标") },
+                title = { Text(tr("个人资料与目标", "Profile and goals")) },
                 navigationIcon = {
                     IconButton(onClick = { if (dirty) askLeave = true else onNavigateBack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("返回", "Back"))
                     }
                 },
             )
@@ -145,40 +147,43 @@ fun ProfileScreen(onNavigateBack: () -> Unit, vm: ProfileViewModel = viewModel()
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "这些信息只用来让提示和 AI 建议更贴合你，不会给别人看。",
+                tr("这些信息只用来让提示和 AI 建议更贴合你，不会给别人看。", "Only used to fit the tips and the AI's advice to you. Nobody else sees it."),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             // The short ones three to a row; the choices with long words get the whole width.
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChoiceField("性别", SEXES, f.sex, { edit(f.copy(sex = it)) }, Modifier.weight(1f))
-                NumberField("年龄", f.age, "28", { edit(f.copy(age = it)) }, Modifier.weight(1f))
-                NumberField("身高 cm", f.height, "175", { edit(f.copy(height = it)) }, Modifier.weight(1f))
+                ChoiceField(tr("性别", "Sex"), sexes(), f.sex, { edit(f.copy(sex = it)) }, Modifier.weight(1.4f))
+                NumberField(tr("年龄", "Age"), f.age, "28", { edit(f.copy(age = it)) }, Modifier.weight(0.8f))
+                NumberField(tr("身高 cm", "Height cm"), f.height, "175", { edit(f.copy(height = it)) }, Modifier.weight(1f))
             }
-            ChoiceField("每周计划训练", DAYS, f.days, { edit(f.copy(days = it)) })
-            ChoiceField("训练目标", GOALS, f.goal, { edit(f.copy(goal = it)) })
-            ChoiceField("训练经验", LEVELS, f.level, { edit(f.copy(level = it)) })
-            ChoiceField("日常活动量（不算训练，用来估算每日消耗）", ACTIVITIES, f.activity, { edit(f.copy(activity = it)) })
+            ChoiceField(tr("每周计划训练", "Training days a week"), days(), f.days, { edit(f.copy(days = it)) })
+            ChoiceField(tr("训练目标", "Goal"), goals(), f.goal, { edit(f.copy(goal = it)) })
+            ChoiceField(tr("训练经验", "Experience"), levels(), f.level, { edit(f.copy(level = it)) })
+            ChoiceField(
+                tr("日常活动量（不算训练，用来估算每日消耗）", "Daily activity (besides training)"),
+                activities(), f.activity, { edit(f.copy(activity = it)) },
+            )
             OutlinedTextField(
                 value = f.equipment,
                 onValueChange = { edit(f.copy(equipment = it.take(ProfileForm.EQUIPMENT_MAX))) },
-                label = { Text("可用器械") },
-                placeholder = { Text("例如：商业健身房全套 / 家里只有哑铃和弹力带") },
+                label = { Text(tr("可用器械", "Equipment")) },
+                placeholder = { Text(tr("例如：商业健身房全套 / 家里只有哑铃和弹力带", "Such as: a full gym / dumbbells and bands at home")) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = f.injuries,
                 onValueChange = { edit(f.copy(injuries = it.take(ProfileForm.TEXT_MAX))) },
-                label = { Text("伤病或限制") },
-                placeholder = { Text("例如：右膝半月板做过手术，深蹲不能太低") },
+                label = { Text(tr("伤病或限制", "Injuries and limits")) },
+                placeholder = { Text(tr("例如：右膝半月板做过手术，深蹲不能太低", "Such as: meniscus surgery on the right knee, no deep squats")) },
                 minLines = 2,
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = f.notes,
                 onValueChange = { edit(f.copy(notes = it.take(ProfileForm.TEXT_MAX))) },
-                label = { Text("其他想让教练知道的") },
-                placeholder = { Text("作息、饮食习惯、想参加的比赛……") },
+                label = { Text(tr("其他想让教练知道的", "Anything else for the coach")) },
+                placeholder = { Text(tr("作息、饮食习惯、想参加的比赛……", "Sleep, eating habits, a race you want to run…")) },
                 minLines = 2,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -187,10 +192,10 @@ fun ProfileScreen(onNavigateBack: () -> Unit, vm: ProfileViewModel = viewModel()
                     vm.save(f) {
                         dirty = false
                         savedNote = true
-                        scope.launch { snackbar.showSnackbar("资料已保存") }
+                        scope.launch { snackbar.showSnackbar(tr("资料已保存", "Profile saved")) }
                     }
-                }) { Text("保存资料") }
-                if (savedNote) Text("已保存", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }) { Text(tr("保存资料", "Save")) }
+                if (savedNote) Text(tr("已保存", "Saved"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -198,12 +203,12 @@ fun ProfileScreen(onNavigateBack: () -> Unit, vm: ProfileViewModel = viewModel()
     if (askLeave) {
         AlertDialog(
             onDismissRequest = { askLeave = false },
-            title = { Text("还没保存") },
-            text = { Text("改动还没保存，要放弃吗？") },
+            title = { Text(tr("还没保存", "Not saved yet")) },
+            text = { Text(tr("改动还没保存，要放弃吗？", "Drop your changes?")) },
             confirmButton = {
-                TextButton(onClick = { askLeave = false; dirty = false; onNavigateBack() }) { Text("放弃") }
+                TextButton(onClick = { askLeave = false; dirty = false; onNavigateBack() }) { Text(tr("放弃", "Drop them")) }
             },
-            dismissButton = { TextButton(onClick = { askLeave = false }) { Text("继续编辑") } },
+            dismissButton = { TextButton(onClick = { askLeave = false }) { Text(tr("继续编辑", "Keep editing")) } },
         )
     }
 }

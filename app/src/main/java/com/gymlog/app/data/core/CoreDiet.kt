@@ -6,7 +6,9 @@ import com.gymlog.app.data.core.CoreFormat.jsRound
 import com.gymlog.app.data.core.CoreFormat.num
 import com.gymlog.app.data.core.CoreFormat.r1
 import com.gymlog.app.data.core.CoreFormat.r10
+import com.gymlog.app.data.inEnglish
 import com.gymlog.app.data.lianji.MEALS
+import com.gymlog.app.data.term
 import java.time.LocalDate
 import kotlin.math.abs
 
@@ -62,6 +64,13 @@ fun intakeTarget(avg: Double, bmr: Double, goal: String?): IntakeTarget {
 /** The advice sentence under 每日消耗, with the page's <b> marks. */
 fun intakeAdvice(avg: Double, bmr: Double, kg: Double, goal: String?): String {
     val t = intakeTarget(avg, bmr, goal)
+    if (inEnglish) {
+        return (if (!goal.isNullOrEmpty()) "For your goal (${term(goal).lowercase()}), " else "No training goal set; to keep your weight, ") +
+            "eat <b>${fmtInt(r10(t.lo))}–${fmtInt(r10(t.hi))} kcal</b> a day, with <b>${jsRound(kg * 1.6).toLong()}–${jsRound(kg * 2.2).toLong()} g</b> of protein. " +
+            (if (abs(t.wk) >= 0.05) "That way you should ${if (t.wk > 0) "lose" else "gain"} about ${fmt(abs(t.wk), 1)} kg a week. " else "That way your weight should stay about the same. ") +
+            (if (t.clamped) "Eating less than your basal metabolism for long makes it hard to keep muscle, so the lower end stops there. " else "") +
+            "In two or three weeks, check it against your weight trend and adjust."
+    }
     return (if (!goal.isNullOrEmpty()) "按「$goal」目标" else "还没设置训练目标，按维持体重算") +
         "，建议每天吃 <b>${fmtInt(r10(t.lo))}–${fmtInt(r10(t.hi))} 千卡</b>，蛋白质 <b>${jsRound(kg * 1.6).toLong()}–${jsRound(kg * 2.2).toLong()} 克</b>。" +
         (if (abs(t.wk) >= 0.05) "这样吃体重大约每周${if (t.wk > 0) "下降" else "上升"} ${fmt(abs(t.wk), 1)} kg。" else "这样吃体重应该基本不变。") +

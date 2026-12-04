@@ -1,4 +1,6 @@
 <resources>
+    <string name="app_name">练迹</string>
+
     <!-- Common -->
     <string name="action_back">返回</string>
     <string name="action_cancel">取消</string>
@@ -177,6 +179,8 @@
     <string name="accent_graphite">石墨</string>
     <string name="accent_rainbow">彩虹</string>
     <string name="settings_rainbow_hint">每天换一种颜色，七天一轮：周一红、周二橙、周三黄、周四绿、周五青、周六蓝、周日紫。</string>
+    <string name="settings_language">语言 Language</string>
+    <string name="language_phone">跟随手机</string>
     <string name="settings_rest_section">休息计时</string>
     <string name="settings_default_rest">默认休息时长</string>
     <string name="settings_default_rest_hint">训练计划里没有单独设休息时长的动作，用这个时长。</string>

@@ -71,11 +71,15 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gymlog.app.data.ai.ChatMessage
+import com.gymlog.app.data.ai.CoachApi
 import com.gymlog.app.data.core.PlanDay
+import com.gymlog.app.data.exerciseTerm
+import com.gymlog.app.data.term
+import com.gymlog.app.data.tr
 import com.gymlog.app.ui.common.MarkdownText
 
 // 教练, native: the web page's coach view (chat, quick questions, answer modes, what the coach
-// sees) and its App-plan dialog, whose plans now go straight into 计划. Only in Chinese, like the web app.
+// sees) and its App-plan dialog, whose plans now go straight into 计划.
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -105,7 +109,7 @@ fun CoachScreen(
         vm.messages.collect { n ->
             // Long enough to reach 去看看 (a short one is gone in 4 s).
             val r = snackbar.showSnackbar(
-                n.text, actionLabel = if (n.toPlans) "去看看" else null,
+                n.text, actionLabel = if (n.toPlans) tr("去看看", "Show") else null,
                 duration = if (n.toPlans) SnackbarDuration.Long else SnackbarDuration.Short,
             )
             if (r == SnackbarResult.ActionPerformed) onOpenPlans()
@@ -122,17 +126,17 @@ fun CoachScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("问问教练") },
+                title = { Text(tr("问问教练", "Coach")) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("返回", "Back"))
                     }
                 },
                 actions = {
-                    TextButton(onClick = vm::writePlan, enabled = signedIn) { Text("排 7 天计划") }
-                    IconButton(onClick = { seesOpen = true }) { Icon(Icons.Default.Info, contentDescription = "教练能看到什么") }
+                    TextButton(onClick = vm::writePlan, enabled = signedIn) { Text(tr("排 7 天计划", "Plan 7 days")) }
+                    IconButton(onClick = { seesOpen = true }) { Icon(Icons.Default.Info, contentDescription = tr("教练能看到什么", "What the coach sees")) }
                     IconButton(onClick = { confirmClear = true }, enabled = chat.isNotEmpty()) {
-                        Icon(Icons.Default.DeleteSweep, contentDescription = "清空对话")
+                        Icon(Icons.Default.DeleteSweep, contentDescription = tr("清空对话", "Clear the chat"))
                     }
                 },
             )
@@ -158,7 +162,7 @@ fun CoachScreen(
             }
             if (!signedIn) {
                 Text(
-                    "登录后才能用 AI：在设置里登录账号。", color = MaterialTheme.colorScheme.error,
+                    CoachApi.message("signed_out"), color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp),
                 )
             }
@@ -180,20 +184,26 @@ fun CoachScreen(
     if (seesOpen) {
         ModalBottomSheet(onDismissRequest = { seesOpen = false }) {
             Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("教练能看到什么", style = MaterialTheme.typography.titleLarge)
+                Text(tr("教练能看到什么", "What the coach sees"), style = MaterialTheme.typography.titleLarge)
                 sees.forEach { line ->
                     Row {
                         Text("• " + line.text, style = MaterialTheme.typography.bodyMedium)
                         if (line.profileLink) {
                             Text(" · ", style = MaterialTheme.typography.bodyMedium)
                             Text(
-                                "去完善", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium,
+                                tr("去完善", "Complete it"), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.clickable { seesOpen = false; onOpenProfile() },
                             )
                         }
                     }
                 }
-                Text(SEES_NOTE, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    tr(
+                        "每次提问都会把这些记录的摘要一起发给 AI，所以它的建议是基于你的真实数据。AI 通过你自己的 API 密钥（DeepSeek 或 Claude）调用，按用量计费。",
+                        "Each question goes to the AI with a summary of these records, so its advice is based on your real data. It runs on your own API key (DeepSeek or Claude) and is charged by use.",
+                    ),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
@@ -201,10 +211,12 @@ fun CoachScreen(
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text("清空对话？") },
-            text = { Text("这台手机上和教练的聊天记录会全部删掉，不能恢复。训练和饮食记录不受影响。") },
-            confirmButton = { TextButton(onClick = { confirmClear = false; vm.clear() }) { Text("清空") } },
-            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("取消") } },
+            title = { Text(tr("清空对话？", "Clear the chat?")) },
+            text = {
+                Text(tr("这台手机上和教练的聊天记录会全部删掉，不能恢复。训练和饮食记录不受影响。", "Your chat with the coach on this phone is deleted for good. Your workouts and food stay."))
+            },
+            confirmButton = { TextButton(onClick = { confirmClear = false; vm.clear() }) { Text(tr("清空", "Clear")) } },
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(tr("取消", "Cancel")) } },
         )
     }
 
@@ -215,8 +227,14 @@ fun CoachScreen(
 private fun Hello() {
     Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(CHAT_HELLO, style = MaterialTheme.typography.titleMedium)
-            Text(CHAT_HELLO_NOTE, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("你好，我是你的 AI 教练", "Hello, I'm your AI coach"), style = MaterialTheme.typography.titleMedium)
+            Text(
+                tr(
+                    "我能看到你在这里记录的训练和身体数据，可以帮你排计划、看进展、调整饮食和恢复。下面有几个常用问题，点一下就能问。",
+                    "I can see the workouts and body data you log here, and help you plan, follow your progress, eat and recover. Tap one of the questions below to ask it.",
+                ),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -241,7 +259,7 @@ private fun Bubble(m: ChatMessage, writing: Boolean) {
                 m.content.isNotEmpty() -> MarkdownText(m.content)
                 writing -> Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.padding(end = 8.dp).size(16.dp), strokeWidth = 2.dp)
-                    Text("$CHAT_THINKING……", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr("教练正在思考……", "The coach is thinking…"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             m.note?.let {
@@ -274,7 +292,7 @@ private fun Composer(
                 OutlinedTextField(
                     value = input,
                     onValueChange = onInput,
-                    placeholder = { Text(CHAT_PLACEHOLDER) },
+                    placeholder = { Text(tr("问点什么，例如：卧推卡在 70kg 三周了怎么办？", "Ask something, such as: my bench has been stuck at 70 kg for three weeks")) },
                     modifier = Modifier.weight(1f),
                     maxLines = 5,
                     enabled = enabled,
@@ -282,10 +300,10 @@ private fun Composer(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     TierPicker(tier, onTier)
                     if (busy) {
-                        FilledIconButton(onClick = onStop) { Icon(Icons.Default.Stop, contentDescription = "停止") }
+                        FilledIconButton(onClick = onStop) { Icon(Icons.Default.Stop, contentDescription = tr("停止", "Stop")) }
                     } else {
                         FilledIconButton(onClick = onSend, enabled = enabled && input.isNotBlank()) {
-                            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "发送")
+                            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = tr("发送", "Send"))
                         }
                     }
                 }
@@ -297,7 +315,7 @@ private fun Composer(
 @Composable
 private fun QuickChips(enabled: Boolean, onAsk: (String) -> Unit, padding: PaddingValues) {
     LazyRow(contentPadding = padding, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        items(QUICK_QUESTIONS) { (label, q) ->
+        items(quickQuestions()) { (label, q) ->
             AssistChip(onClick = { onAsk(q) }, label = { Text(label) }, enabled = enabled)
         }
     }
@@ -311,11 +329,11 @@ private fun TierPicker(tier: String, onTier: (String) -> Unit) {
             Modifier.clickable { open = true }.padding(start = 6.dp, top = 2.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(TIERS.first { it.first == tier }.second.removeSuffix("回答"), style = MaterialTheme.typography.labelMedium)
-            Icon(Icons.Default.ArrowDropDown, contentDescription = "回答模式")
+            Text(tiers().first { it.first == tier }.third, style = MaterialTheme.typography.labelMedium)
+            Icon(Icons.Default.ArrowDropDown, contentDescription = tr("回答模式", "Kind of answer"))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            TIERS.forEach { (k, name) ->
+            tiers().forEach { (k, name) ->
                 DropdownMenuItem(text = { Text(name) }, onClick = { onTier(k); open = false })
             }
         }
@@ -327,22 +345,22 @@ private fun PlanDialog(draft: PlanDraft, onSave: () -> Unit, onAgain: () -> Unit
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(0.94f).heightIn(max = 640.dp)) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("AI 训练计划", style = MaterialTheme.typography.titleLarge)
+                Text(tr("AI 训练计划", "AI training plan"), style = MaterialTheme.typography.titleLarge)
                 when (draft) {
                     PlanDraft.Writing -> {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             CircularProgressIndicator(Modifier.padding(end = 12.dp))
-                            Text(PLAN_BUSY, style = MaterialTheme.typography.bodyMedium)
+                            Text(tr("AI 正在按你的记录排接下来 7 天的计划，大约要半分钟……", "The AI is planning your next 7 days from your records. It takes about half a minute…"), style = MaterialTheme.typography.bodyMedium)
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                            TextButton(onClick = onClose) { Text("取消") }
+                            TextButton(onClick = onClose) { Text(tr("取消", "Cancel")) }
                         }
                     }
                     is PlanDraft.Failed -> {
                         Text(draft.message, color = MaterialTheme.colorScheme.error)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                            TextButton(onClick = onClose) { Text("关闭") }
-                            Button(onClick = onAgain) { Text("重新生成") }
+                            TextButton(onClick = onClose) { Text(tr("关闭", "Close")) }
+                            Button(onClick = onAgain) { Text(tr("重新生成", "Plan again")) }
                         }
                     }
                     is PlanDraft.Ready -> {
@@ -351,12 +369,18 @@ private fun PlanDialog(draft: PlanDraft, onSave: () -> Unit, onAgain: () -> Unit
                                 if (i > 0) HorizontalDivider()
                                 PlanDayView(d)
                             }
-                            Text(PLAN_NOTE, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                tr(
+                                    "点「放进计划」后，计划马上出现在「计划」页。同名的计划会更新成新内容，训练记录不会变。有氧会按时长建成 App 的有氧动作，速度和坡度会预先填好。",
+                                    "“Add to Plans” puts these on the Plans page at once. A plan with the same name is updated; your workouts stay as they are. Cardio becomes an exercise of that length, with speed and incline filled in.",
+                                ),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                            TextButton(onClick = onClose) { Text("关闭") }
-                            OutlinedButton(onClick = onAgain) { Text("重新生成") }
-                            Button(onClick = onSave) { Text("放进计划") }
+                            TextButton(onClick = onClose) { Text(tr("关闭", "Close")) }
+                            OutlinedButton(onClick = onAgain) { Text(tr("重新生成", "Plan again")) }
+                            Button(onClick = onSave) { Text(tr("放进计划", "Add to Plans")) }
                         }
                     }
                 }
@@ -369,11 +393,11 @@ private fun PlanDialog(draft: PlanDraft, onSave: () -> Unit, onAgain: () -> Unit
 private fun PlanDayView(d: PlanDay) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(d.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        if (d.exercises.isEmpty()) Text("不练力量", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (d.exercises.isEmpty()) Text(tr("不练力量", "No strength training"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         d.exercises.forEach { e ->
             Column {
                 Row {
-                    Text(e.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                    Text(exerciseTerm(e.name), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
                     Text("  " + liftLine(e), style = MaterialTheme.typography.bodyMedium)
                 }
                 if (e.note.isNotEmpty()) Text(e.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -381,7 +405,7 @@ private fun PlanDayView(d: PlanDay) {
         }
         d.cardio.forEach { c ->
             Row {
-                Text(c.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                Text(term(c.name), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
                 Text("  " + cardioLine(c), style = MaterialTheme.typography.bodyMedium)
             }
         }

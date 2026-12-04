@@ -43,8 +43,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.gymlog.app.R
 import com.gymlog.app.data.GymLogDatabase
+import com.gymlog.app.data.exerciseTerm
 import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.data.library.LibraryEntry
+import com.gymlog.app.data.term
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -156,7 +158,7 @@ internal fun LibraryFilters(
             FilterChip(
                 selected = category == c.key,
                 onClick = { onCategoryChange(c.key) },
-                label = { Text(c.name) }
+                label = { Text(term(c.name)) }
             )
         }
     }
@@ -165,10 +167,10 @@ internal fun LibraryFilters(
 @Composable
 internal fun LibraryRow(entry: LibraryEntry, added: Boolean, onClick: () -> Unit) {
     ListItem(
-        headlineContent = { Text(entry.name) },
+        headlineContent = { Text(exerciseTerm(entry.name)) },
         supportingContent = {
             Text(
-                (entry.primaryMuscles + entry.equipment).joinToString(" · "),
+                (entry.primaryMuscles + entry.equipment).joinToString(" · ") { term(it) },
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         },

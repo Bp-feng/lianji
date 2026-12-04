@@ -31,6 +31,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -51,6 +52,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.gymlog.app.R
@@ -60,6 +63,7 @@ import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.ExerciseUse
 import com.gymlog.app.data.GymLogDatabase
 import com.gymlog.app.data.displayName
+import com.gymlog.app.data.exerciseTerm
 import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.data.library.LibraryEntry
 import com.gymlog.app.ui.common.DeleteDialog
@@ -191,7 +195,8 @@ private fun ExerciseRow(
     onDelete: () -> Unit
 ) {
     ListItem(
-        headlineContent = { Text(exercise.displayName()) },
+        // The long English words break with a hyphen.
+        headlineContent = { Text(exercise.displayName(), style = LocalTextStyle.current.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph)) },
         leadingContent = {
             val thumbModifier = Modifier
                 .size(width = 64.dp, height = 48.dp)
@@ -253,7 +258,10 @@ internal fun ExerciseDialog(
         }
     }
 
-    var name by remember { mutableStateOf(existing?.name ?: initialName) }
+    val storedName = existing?.name ?: initialName
+    var typedName by remember { mutableStateOf(exerciseTerm(storedName)) }
+    // Left as it was, the name is kept in Chinese whatever language it was shown in (exerciseTerm).
+    val name = if (typedName.trim() == exerciseTerm(storedName)) storedName else typedName
     var selectedType by remember { mutableStateOf(existing?.type ?: initialType) }
     var fixedDimension by remember {
         // Cardio machines from the library are usually done for a set time.
@@ -310,8 +318,8 @@ internal fun ExerciseDialog(
         text = {
             Column {
                 OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
+                    value = typedName,
+                    onValueChange = { typedName = it },
                     label = { Text(stringResource(R.string.exercise_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()

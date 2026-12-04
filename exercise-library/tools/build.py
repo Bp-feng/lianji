@@ -29,6 +29,8 @@ WEBP_QUALITY = 72
 ROOT = Path(__file__).resolve().parent.parent
 # What the app ships: exercises.json + images/, read by ExerciseLibrary.kt.
 OUT = ROOT.parent / "app" / "src" / "main" / "assets" / "library"
+# The exercises' English names, for the app in English (exerciseTerm in Language.kt).
+ENGLISH_NAMES = ROOT.parent / "app/src/main/java/com/gymlog/app/data/library/EnglishExercises.kt"
 # Image paths in preview-data.js are relative to OUT; preview.html prefixes them with this.
 PREVIEW_IMAGE_BASE = "../app/src/main/assets/library/"
 
@@ -113,6 +115,14 @@ def to_webp(data: bytes, out: Path):
         im = im.resize((MAX_WIDTH, round(im.height * MAX_WIDTH / im.width)), Image.LANCZOS)
     out.parent.mkdir(parents=True, exist_ok=True)
     im.save(out, "WEBP", quality=WEBP_QUALITY, method=6)
+
+
+def write_english_names(exercises):
+    lines = ["、".join([ex["name"], *ex.get("aliases", [])]) + " = " + ex["nameEn"] for ex in exercises]
+    ENGLISH_NAMES.write_text(
+        "package com.gymlog.app.data.library\n\n"
+        "/** The library's exercises, with the other names for them, in English. Written by exercise-library/tools/build.py. */\n"
+        'internal const val ENGLISH_EXERCISES = """\n' + "\n".join(lines) + '\n"""\n', encoding="utf-8")
 
 
 def main():
@@ -223,6 +233,7 @@ def main():
     }
     (OUT / "exercises.json").write_text(
         json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    write_english_names(out)
     # preview.html loads this instead of exercises.json, because browsers block
     # fetch() of local files opened with file://.
     (ROOT / "preview-data.js").write_text(

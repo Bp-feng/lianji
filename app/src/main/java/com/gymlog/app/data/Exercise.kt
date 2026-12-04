@@ -21,6 +21,7 @@ data class Exercise(
 )
 
 fun Exercise.displayName(): String {
+    val name = exerciseTerm(name)
     if (cardioFixedDimension == null) return name
 
     val valuePart = when (cardioFixedDimension) {

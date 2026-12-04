@@ -10,11 +10,16 @@ import com.gymlog.app.data.core.CoreSource
 import com.gymlog.app.data.core.NormFood
 import com.gymlog.app.data.core.dayEnergy
 import com.gymlog.app.data.core.dayIntake
+import com.gymlog.app.data.core.dayName
 import com.gymlog.app.data.core.intakeTarget
 import com.gymlog.app.data.core.sumItems
 import com.gymlog.app.data.core.tdeeBase
+import com.gymlog.app.data.inEnglish
 import com.gymlog.app.data.lianji.MEALS
 import com.gymlog.app.data.lianji.MealItem
+import com.gymlog.app.data.plural
+import com.gymlog.app.data.term
+import com.gymlog.app.data.tr
 import java.time.LocalDate
 import kotlin.math.abs
 import kotlin.math.max
@@ -94,8 +99,8 @@ fun draftItems(draft: List<DraftFood>, date: LocalDate, meal: String): List<Meal
 fun itemSubline(item: MealItem): String {
     val q = item.qty.takeIf { it != 0.0 } ?: 1.0
     val unit = item.unit.orEmpty()
-    return unit + (if (unit.isNotEmpty()) " · " else "") + "蛋白质 ${fmt((item.proteinG ?: 0.0) * q)} g" +
-        if (item.src == "ai") " · AI 估算" else ""
+    return term(unit) + (if (unit.isNotEmpty()) " · " else "") + tr("蛋白质", "protein") + " ${fmt((item.proteinG ?: 0.0) * q)} g" +
+        if (item.src == "ai") tr(" · AI 估算", " · AI estimate") else ""
 }
 
 fun itemKcal(item: MealItem): String = fmtInt(item.kcal * (item.qty.takeIf { it != 0.0 } ?: 1.0))
@@ -104,9 +109,9 @@ fun qtyLabel(item: MealItem): String = "×" + fmt(item.qty.takeIf { it != 0.0 } 
 
 /** A meal card's header line. */
 fun mealHeadline(items: List<MealItem>): String {
-    if (items.isEmpty()) return "还没记录"
+    if (items.isEmpty()) return tr("还没记录", "Nothing yet")
     val s = sumItems(items.map { CoreFood(it.meal, it.name, it.unit, it.qty, it.kcal, it.proteinG, it.carbsG, it.fatG) })
-    return "${fmtInt(s.kcal)} 千卡 · 蛋白质 ${jsRound(s.p).toLong()} g"
+    return fmtInt(s.kcal) + tr(" 千卡 · 蛋白质 ", " kcal · protein ") + "${jsRound(s.p).toLong()} g"
 }
 
 /** A bar: [band] is where the target range sits and [fill] how far the day got, both as 0–1 of the bar. */
@@ -130,9 +135,9 @@ data class DietSummary(
     val fatShare: String,
     /** Today only: when the advice comes from the logged food and weight. */
     val adaptive: String?,
+    /** The language it is worded in: what was kept from before a change isn't shown. */
+    val english: Boolean = inEnglish,
 )
-
-private val WEEKDAYS = listOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
 
 fun dietSummary(src: CoreSource, ds: LocalDate): DietSummary {
     val t = src.today
@@ -140,28 +145,35 @@ fun dietSummary(src: CoreSource, ds: LocalDate): DietSummary {
     val e = src.dayEnergy(ds)
     val base = src.tdeeBase()
     val goal = src.profile.goal?.takeIf { it.isNotEmpty() }
-    val title = if (ds == t) "今天吃了" else "${ds.monthValue}/${ds.dayOfMonth} ${WEEKDAYS[ds.dayOfWeek.value - 1]}吃了"
+    val title = if (ds == t) tr("今天吃了", "Eaten today") else tr("${dayName(ds)}吃了", "Eaten on ${dayName(ds)}")
 
     val target: String
     var meter: Meter? = null
     val tg = base?.let { intakeTarget(it.avg, it.bmr, goal) }
     if (tg != null) {
         val status = when {
-            s.kcal < tg.lo -> "还可以吃约 ${fmtInt(r10(tg.lo - s.kcal))}–${fmtInt(r10(tg.hi - s.kcal))} 千卡"
-            s.kcal <= tg.hi -> "已经在建议范围内"
-            else -> "超出建议上限约 ${fmtInt(r10(s.kcal - tg.hi))} 千卡"
+            s.kcal < tg.lo -> "${fmtInt(r10(tg.lo - s.kcal))}–${fmtInt(r10(tg.hi - s.kcal))}".let { tr("还可以吃约 $it 千卡", "about $it kcal to go") }
+            s.kcal <= tg.hi -> tr("已经在建议范围内", "within that now")
+            else -> fmtInt(r10(s.kcal - tg.hi)).let { tr("超出建议上限约 $it 千卡", "about $it kcal over") }
         }
-        target = "建议 ${fmtInt(r10(tg.lo))}–${fmtInt(r10(tg.hi))} 千卡${if (goal != null) "（$goal）" else ""} · $status"
+        target = "${fmtInt(r10(tg.lo))}–${fmtInt(r10(tg.hi))}".let {
+            tr("建议 $it 千卡${if (goal != null) "（$goal）" else ""}", "Aim for $it kcal" + if (goal != null) " (${term(goal).lowercase()})" else "")
+        } + " · $status"
         val sc = max(tg.hi * 1.2, s.kcal * 1.05)
         meter = Meter((tg.lo / sc).toFloat(), ((tg.hi - tg.lo) / sc).toFloat(), (s.kcal / sc).toFloat(), s.kcal > tg.hi)
     } else {
-        target = "在「设置 → 个人资料与目标」里填好年龄、身高，并记一次体重，这里会显示建议吃多少。"
+        target = tr(
+            "在「设置 → 个人资料与目标」里填好年龄、身高，并记一次体重，这里会显示建议吃多少。",
+            "Fill in your age and height in Settings → Profile and goals and log your weight once, and this says how much to eat.",
+        )
     }
 
     val energy = if (e.missing.isEmpty() && s.kcal > 0) {
         val df = e.total - s.kcal
-        "这天消耗估算约 ${fmtInt(r10(e.total))} 千卡，${if (df >= 0) "热量缺口" else "热量盈余"}约 ${fmtInt(r10(abs(df)))} 千卡" +
-            (if (ds == t) "（今天还没过完）" else "") + "。"
+        tr(
+            "这天消耗估算约 ${fmtInt(r10(e.total))} 千卡，${if (df >= 0) "热量缺口" else "热量盈余"}约 ${fmtInt(r10(abs(df)))} 千卡" + (if (ds == t) "（今天还没过完）" else "") + "。",
+            "About ${fmtInt(r10(e.total))} kcal burnt, ${fmtInt(r10(abs(df)))} ${if (df >= 0) "more" else "less"} than eaten" + (if (ds == t) " (the day isn't over yet)." else "."),
+        )
     } else null
 
     val kg = base?.kg
@@ -174,10 +186,13 @@ fun dietSummary(src: CoreSource, ds: LocalDate): DietSummary {
     val ck = s.c * 4
     val fk = s.f * 9
     val tot = (s.p * 4 + ck + fk).takeIf { it != 0.0 } ?: 1.0
-    fun share(v: Double) = if (s.kcal != 0.0) "占热量 ${jsRound(v / tot * 100).toLong()}%" else ""
+    fun share(v: Double) = if (s.kcal != 0.0) "${jsRound(v / tot * 100).toLong()}%".let { tr("占热量 $it", "$it of the calories") } else ""
 
     val adaptive = base?.ad?.takeIf { ds == t }?.let { ad ->
-        "结合你最近 ${ad.n} 天的饮食和体重变化，实际消耗约 ${fmtInt(r10(ad.tdee))} 千卡/天（只按公式算是 ${fmtInt(r10(base.formula))}），上面的建议按前一个数算。"
+        tr(
+            "结合你最近 ${ad.n} 天的饮食和体重变化，实际消耗约 ${fmtInt(r10(ad.tdee))} 千卡/天（只按公式算是 ${fmtInt(r10(base.formula))}），上面的建议按前一个数算。",
+            "Going by your last ${plural(ad.n, "day")} of food and your weight, you really burn about ${fmtInt(r10(ad.tdee))} kcal a day (by the formula alone, ${fmtInt(r10(base.formula))}); the range above uses the first figure.",
+        )
     }
 
     return DietSummary(
@@ -187,7 +202,7 @@ fun dietSummary(src: CoreSource, ds: LocalDate): DietSummary {
         meter = meter,
         energy = energy,
         protein = "${jsRound(s.p).toLong()} g",
-        proteinTarget = if (pLo != null) "目标 ${pLo.toLong()}–${pHi!!.toLong()} g（每公斤体重 1.6–2.2 g）" else null,
+        proteinTarget = if (pLo != null) "${pLo.toLong()}–${pHi!!.toLong()} g".let { tr("目标 $it（每公斤体重 1.6–2.2 g）", "Goal $it (1.6–2.2 g per kg of body weight)") } else null,
         proteinMeter = proteinMeter,
         carbs = "${jsRound(s.c).toLong()} g",
         carbsShare = share(ck),

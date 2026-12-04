@@ -1,6 +1,7 @@
 package com.gymlog.app.data.core
 
 import android.content.Context
+import com.gymlog.app.data.term
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -34,6 +35,6 @@ object FoodLibrary {
         val mine = frequent.map { LibraryFood(it.name, it.unit, it.kcal, it.p, it.c, it.f) to true }
         val rest = library.filter { l -> frequent.none { it.name == l.name && it.unit == l.unit } }.map { it to false }
         val q = query.trim()
-        return (mine + rest).filter { q.isEmpty() || it.first.name.contains(q) }.take(80)
+        return (mine + rest).filter { q.isEmpty() || it.first.name.contains(q) || term(it.first.name).contains(q, ignoreCase = true) }.take(80)
     }
 }

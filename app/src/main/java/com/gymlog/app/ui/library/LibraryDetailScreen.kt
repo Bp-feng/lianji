@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.gymlog.app.R
 import com.gymlog.app.data.GymLogDatabase
+import com.gymlog.app.data.exerciseTerm
 import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.data.library.exerciseType
 import com.gymlog.app.ui.exercises.ExerciseDialog
@@ -57,7 +58,7 @@ fun LibraryDetailScreen(libraryId: String, onNavigateBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(entry?.name ?: stringResource(R.string.library_title)) },
+                title = { Text(entry?.let { exerciseTerm(it.name) } ?: stringResource(R.string.library_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))

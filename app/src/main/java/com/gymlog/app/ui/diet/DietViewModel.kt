@@ -19,6 +19,8 @@ import com.gymlog.app.data.core.coreSource
 import com.gymlog.app.data.core.frequentFoods
 import com.gymlog.app.data.lianji.MealItem
 import com.gymlog.app.data.sync.SyncManager
+import com.gymlog.app.data.term
+import com.gymlog.app.data.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -136,9 +138,11 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
         _messages.tryEmit(msg)
     }
 
+    private fun sayAdded(food: String, meal: String) = say(tr("已添加 $food 到$meal", "${term(food)} added to ${term(meal).lowercase()}"))
+
     fun addFromLibrary(food: LibraryFood, meal: String) = viewModelScope.launch {
         dao.insertMeals(listOf(newMealItem(_day.value, meal, food.name, food.unit, food.kcal, food.p, food.c, food.f, "lib")))
-        say("已添加 ${food.name} 到$meal")
+        sayAdded(food.name, meal)
     }
 
     /** From the form: a new item (src manual) or, with [editing], that item's new values. */
@@ -147,17 +151,17 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
             if (editing != null) {
                 val now = dao.meal(editing.id) ?: return@launch
                 dao.updateMeal(editedMealItem(now, name, unit, kcal, p, c, f))
-                say("已保存修改")
+                say(tr("已保存修改", "Changes saved"))
             } else {
                 val item = newMealItem(_day.value, meal, name, unit, kcal, p, c, f, "manual")
                 dao.insertMeals(listOf(item))
-                say("已添加 ${item.name} 到$meal")
+                sayAdded(item.name, meal)
             }
         }
 
     fun delete(item: MealItem) = viewModelScope.launch {
         dao.deleteMeal(item.id)
-        say("已删除 ${item.name}")
+        say(tr("已删除 ${item.name}", "${term(item.name)} deleted"))
     }
 
     fun stepQty(item: MealItem, up: Boolean) = viewModelScope.launch {
@@ -169,7 +173,7 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
     /** Asks the AI what [text] and/or the photo at [photo] add up to; the answer becomes a preview. */
     fun estimate(text: String, photo: Uri?) {
         if (text.isBlank() && photo == null) {
-            _estimate.value = Estimate.Failed("先说说吃了什么，或者选一张饭菜的照片。")
+            _estimate.value = Estimate.Failed(tr("先说说吃了什么，或者选一张饭菜的照片。", "First say what you ate, or choose a photo of it."))
             return
         }
         estimating?.cancel()
@@ -184,7 +188,9 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
                     foodEstimate(CoachApi.parseJson(coach.ask(CoachTasks.food(text.trim(), LocalDate.now()), images, token)))
                 }
                 if (result.items.isEmpty()) {
-                    Estimate.Failed("没识别出食物。换个说法试试，比如“一碗米饭、一份宫保鸡丁”。")
+                    Estimate.Failed(
+                        tr("没识别出食物。换个说法试试，比如“一碗米饭、一份宫保鸡丁”。", "No food recognised. Try other words, such as “a bowl of rice and a plate of kung pao chicken”."),
+                    )
                 } else {
                     // One meal for everything: pick it in the card and file the items under it.
                     val meals = result.items.mapNotNull { it.meal }.distinct()
@@ -200,11 +206,8 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
                 }
             } catch (e: CoachApi.CoachError) {
                 Estimate.Failed(
-                    when (e.code) {
-                        "invalid_json" -> "没能识别出食物，换个说法再试一次。"
-                        "signed_out" -> "登录后才能用 AI 估算：在设置里登录账号。"
-                        else -> CoachApi.message(e.code)
-                    },
+                    if (e.code == "invalid_json") tr("没能识别出食物，换个说法再试一次。", "Couldn't make out the food. Try other words.")
+                    else CoachApi.message(e.code),
                 )
             }
         }
@@ -235,7 +238,7 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             dao.insertMeals(rows)
             _estimate.value = Estimate.Idle
-            say(if (rows.any { it.meal != meal }) "已按餐次添加" else "已添加到$meal")
+            say(if (rows.any { it.meal != meal }) tr("已按餐次添加", "Added to each meal") else tr("已添加到$meal", "Added to ${term(meal).lowercase()}"))
             onAdded()
         }
     }

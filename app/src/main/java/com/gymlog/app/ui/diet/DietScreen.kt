@@ -56,16 +56,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gymlog.app.data.core.dayName
+import com.gymlog.app.data.inEnglish
 import com.gymlog.app.data.lianji.MEALS
 import com.gymlog.app.data.lianji.MealItem
+import com.gymlog.app.data.term
+import com.gymlog.app.data.tr
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
 // 饮食, native: what the 练迹 web page's 饮食 view shows, with the same rules and words (DietRules).
-// The page is 练迹's and, like the web app, only in Chinese.
-
-private val WEEKDAYS = listOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
 
 /** The target range on a meter: the web page's soft green. */
 private val BAND = Color(0xFFCDEBD3)
@@ -86,7 +87,7 @@ fun DietScreen(vm: DietViewModel = viewModel()) {
 
     val today = LocalDate.now()
     Scaffold(
-        topBar = { TopAppBar(title = { Text("饮食记录") }) },
+        topBar = { TopAppBar(title = { Text(tr("饮食记录", "Food")) }) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         LazyColumn(
@@ -97,7 +98,7 @@ fun DietScreen(vm: DietViewModel = viewModel()) {
             item(key = "day") {
                 DayBar(day, today, onDay = vm::showDay, onPick = { pickingDate = true })
             }
-            item(key = "summary") { SummaryCard(summary, showToday = day != today, onToday = { vm.showDay(today) }) }
+            item(key = "summary") { SummaryCard(summary?.takeIf { it.english == inEnglish }, showToday = day != today, onToday = { vm.showDay(today) }) }
             item(key = "ai") { AiEstimateCard(vm) }
             items(MEALS, key = { it }) { meal ->
                 MealCard(
@@ -117,10 +118,10 @@ fun DietScreen(vm: DietViewModel = viewModel()) {
     }
     editing?.let { item ->
         FoodEditDialog(
-            title = "修改食物",
-            formTitle = "${item.meal} · 一份的数值",
+            title = tr("修改食物", "Edit food"),
+            formTitle = term(item.meal) + tr(" · 一份的数值", " · figures for one serving"),
             initial = item,
-            confirm = "保存修改",
+            confirm = tr("保存修改", "Save"),
             onSave = { name, unit, kcal, p, c, f ->
                 vm.saveForm(item, item.meal, name, unit, kcal, p, c, f)
                 editing = null
@@ -144,9 +145,9 @@ fun DietScreen(vm: DietViewModel = viewModel()) {
                 TextButton(onClick = {
                     pickingDate = false
                     state.selectedDateMillis?.let { vm.showDay(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
-                }) { Text("好") }
+                }) { Text(tr("好", "OK")) }
             },
-            dismissButton = { TextButton(onClick = { pickingDate = false }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { pickingDate = false }) { Text(tr("取消", "Cancel")) } },
         ) { DatePicker(state = state) }
     }
 }
@@ -155,13 +156,13 @@ fun DietScreen(vm: DietViewModel = viewModel()) {
 private fun DayBar(day: LocalDate, today: LocalDate, onDay: (LocalDate) -> Unit, onPick: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         IconButton(onClick = { onDay(day.minusDays(1)) }) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "前一天")
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = tr("前一天", "Day before"))
         }
         OutlinedButton(onClick = onPick, modifier = Modifier.weight(1f)) {
-            Text("${day.year}/${day.monthValue}/${day.dayOfMonth} ${WEEKDAYS[day.dayOfWeek.value - 1]}")
+            Text(tr("${day.year}/${dayName(day)}", "${dayName(day)}, ${day.year}"))
         }
         IconButton(onClick = { onDay(day.plusDays(1)) }, enabled = day < today) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "后一天")
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = tr("后一天", "Day after"))
         }
     }
 }
@@ -171,25 +172,25 @@ private fun SummaryCard(s: DietSummary?, showToday: Boolean, onToday: () -> Unit
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (s == null) {
-                Text("正在读取……", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("正在读取……", "Loading…"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 return@Column
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(s.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                if (showToday) TextButton(onClick = onToday) { Text("回到今天") }
+                if (showToday) TextButton(onClick = onToday) { Text(tr("回到今天", "Today")) }
             }
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(s.kcal, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(6.dp))
-                Text("千卡", modifier = Modifier.padding(bottom = 6.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("千卡", "kcal"), modifier = Modifier.padding(bottom = 6.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(s.target, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             s.meter?.let { MeterBar(it, Modifier.fillMaxWidth().height(10.dp)) }
             s.energy?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             Spacer(Modifier.height(4.dp))
-            MacroRow("蛋白质", s.protein, s.proteinMeter, s.proteinTarget)
-            MacroRow("碳水", s.carbs, null, s.carbsShare.ifEmpty { null })
-            MacroRow("脂肪", s.fat, null, s.fatShare.ifEmpty { null })
+            MacroRow(tr("蛋白质", "Protein"), s.protein, s.proteinMeter, s.proteinTarget)
+            MacroRow(tr("碳水", "Carbs"), s.carbs, null, s.carbsShare.ifEmpty { null })
+            MacroRow(tr("脂肪", "Fat"), s.fat, null, s.fatShare.ifEmpty { null })
             s.adaptive?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -199,9 +200,10 @@ private fun SummaryCard(s: DietSummary?, showToday: Boolean, onToday: () -> Unit
 
 @Composable
 private fun MacroRow(label: String, grams: String, meter: Meter?, note: String?) {
+    val labelWidth = if (inEnglish) 72.dp else 56.dp
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, modifier = Modifier.width(56.dp))
+            Text(label, modifier = Modifier.width(labelWidth))
             Box(Modifier.weight(1f).padding(horizontal = 8.dp)) {
                 meter?.let { MeterBar(it, Modifier.fillMaxWidth().height(8.dp)) }
             }
@@ -212,7 +214,7 @@ private fun MacroRow(label: String, grams: String, meter: Meter?, note: String?)
                 it,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 56.dp),
+                modifier = Modifier.padding(start = labelWidth),
             )
         }
     }
@@ -251,11 +253,11 @@ private fun MealCard(
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(meal, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(term(meal), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 Text(mealHeadline(items), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             items.forEach { FoodRow(it, onEdit, onStep, onDelete) }
-            TextButton(onClick = onAdd) { Text("+ 添加$meal") }
+            TextButton(onClick = onAdd) { Text(tr("+ 添加$meal", "+ Add to ${term(meal).lowercase()}")) }
         }
     }
 }
@@ -264,19 +266,19 @@ private fun MealCard(
 private fun FoodRow(item: MealItem, onEdit: (MealItem) -> Unit, onStep: (MealItem, Boolean) -> Unit, onDelete: (MealItem) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.weight(1f).clickable { onEdit(item) }.padding(vertical = 4.dp)) {
-            Text(item.name, fontWeight = FontWeight.Bold)
+            Text(term(item.name), fontWeight = FontWeight.Bold)
             Text(itemSubline(item), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         IconButton(onClick = { onStep(item, false) }, modifier = Modifier.size(32.dp)) {
-            Icon(Icons.Default.Remove, contentDescription = "减少半份", modifier = Modifier.size(18.dp))
+            Icon(Icons.Default.Remove, contentDescription = tr("减少半份", "Half a serving less"), modifier = Modifier.size(18.dp))
         }
         Text(qtyLabel(item), style = MaterialTheme.typography.bodySmall)
         IconButton(onClick = { onStep(item, true) }, modifier = Modifier.size(32.dp)) {
-            Icon(Icons.Default.Add, contentDescription = "增加半份", modifier = Modifier.size(18.dp))
+            Icon(Icons.Default.Add, contentDescription = tr("增加半份", "Half a serving more"), modifier = Modifier.size(18.dp))
         }
         Text(itemKcal(item), fontWeight = FontWeight.Bold, modifier = Modifier.width(48.dp), textAlign = androidx.compose.ui.text.style.TextAlign.End)
         IconButton(onClick = { onDelete(item) }, modifier = Modifier.size(32.dp)) {
-            Icon(Icons.Default.Close, contentDescription = "删除 ${item.name}", modifier = Modifier.size(18.dp))
+            Icon(Icons.Default.Close, contentDescription = tr("删除 ${item.name}", "Delete ${term(item.name)}"), modifier = Modifier.size(18.dp))
         }
     }
 }

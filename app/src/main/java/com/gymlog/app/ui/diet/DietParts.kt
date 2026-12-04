@@ -7,6 +7,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -67,6 +69,8 @@ import com.gymlog.app.data.core.CoreFormat.num
 import com.gymlog.app.data.core.FoodLibrary
 import com.gymlog.app.data.lianji.MEALS
 import com.gymlog.app.data.lianji.MealItem
+import com.gymlog.app.data.term
+import com.gymlog.app.data.tr
 import com.gymlog.app.ui.common.CompactField
 import androidx.compose.ui.text.style.TextOverflow
 
@@ -78,9 +82,9 @@ private fun numText(v: Double?): String = when {
 }
 
 /** The custom-food fields, shared by the picker's 自定义 form and the edit dialog. */
-private class FoodFields(item: MealItem?) {
-    var name by mutableStateOf(item?.name ?: "")
-    var unit by mutableStateOf(item?.unit ?: "")
+private class FoodFields(private val item: MealItem?) {
+    var name by mutableStateOf(term(item?.name ?: ""))
+    var unit by mutableStateOf(term(item?.unit ?: ""))
     var kcal by mutableStateOf(numText(item?.kcal))
     var p by mutableStateOf(numText(item?.proteinG))
     var c by mutableStateOf(numText(item?.carbsG))
@@ -98,29 +102,32 @@ private class FoodFields(item: MealItem?) {
             error = true
             return false
         }
-        onSave(name, unit, k, num(p.trim()), num(c.trim()), num(f.trim()))
+        onSave(kept(name, item?.name), kept(unit, item?.unit), k, num(p.trim()), num(c.trim()), num(f.trim()))
         return true
     }
+
+    /** Words left as they were are kept as [stored], whatever language they were shown in. */
+    private fun kept(typed: String, stored: String?) = if (stored != null && typed == term(stored)) stored else typed
 }
 
 @Composable
 private fun FoodForm(fields: FoodFields) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(fields.name, { fields.name = it; fields.error = false }, label = { Text("名称") },
+            OutlinedTextField(fields.name, { fields.name = it; fields.error = false }, label = { Text(tr("名称", "Name")) },
                 singleLine = true, modifier = Modifier.weight(1f))
-            OutlinedTextField(fields.unit, { fields.unit = it }, label = { Text("一份") }, placeholder = { Text("1 碗") },
+            OutlinedTextField(fields.unit, { fields.unit = it }, label = { Text(tr("一份", "One serving")) }, placeholder = { Text(term("1 碗")) },
                 singleLine = true, modifier = Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NumField(fields.kcal, { fields.kcal = it; fields.error = false }, "千卡", Modifier.weight(1f))
-            NumField(fields.p, { fields.p = it }, "蛋白质 g", Modifier.weight(1f))
+            NumField(fields.kcal, { fields.kcal = it; fields.error = false }, tr("千卡", "kcal"), Modifier.weight(1f))
+            NumField(fields.p, { fields.p = it }, tr("蛋白质 g", "Protein (g)"), Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NumField(fields.c, { fields.c = it }, "碳水 g", Modifier.weight(1f))
-            NumField(fields.f, { fields.f = it }, "脂肪 g", Modifier.weight(1f))
+            NumField(fields.c, { fields.c = it }, tr("碳水 g", "Carbs (g)"), Modifier.weight(1f))
+            NumField(fields.f, { fields.f = it }, tr("脂肪 g", "Fat (g)"), Modifier.weight(1f))
         }
-        if (fields.error) Text("请填写名称和千卡", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        if (fields.error) Text(tr("请填写名称和千卡", "Enter a name and the kcal"), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -153,7 +160,7 @@ fun FoodEditDialog(
             }
         },
         confirmButton = { TextButton(onClick = { fields.submit(onSave) }) { Text(confirm) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("取消", "Cancel")) } },
     )
 }
 
@@ -183,12 +190,14 @@ fun FoodPickerSheet(vm: DietViewModel, meal: String, onDismiss: () -> Unit) {
             Modifier.padding(horizontal = 16.dp).navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("添加到$meal", style = MaterialTheme.typography.titleLarge)
-            OutlinedTextField(query, { query = it }, placeholder = { Text("搜索食物，例如：米饭") }, singleLine = true,
+            Text(tr("添加到$meal", "Add to ${term(meal).lowercase()}"), style = MaterialTheme.typography.titleLarge)
+            OutlinedTextField(query, { query = it }, placeholder = { Text(tr("搜索食物，例如：米饭", "Search, such as rice")) }, singleLine = true,
                 modifier = Modifier.fillMaxWidth())
             if (list.isEmpty()) {
-                Text("没找到“${query.trim()}”。可以在下面自定义，或者用 AI 估算。", style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    tr("没找到“${query.trim()}”。可以在下面自定义，或者用 AI 估算。", "Nothing found for “${query.trim()}”. Add it yourself below, or let the AI estimate it."),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             LazyColumn(Modifier.heightIn(max = 360.dp), state = listState) {
                 items(list, key = { (f, mine) -> f.name + "|" + f.unit + "|" + mine }) { (food, mine) ->
@@ -202,16 +211,16 @@ fun FoodPickerSheet(vm: DietViewModel, meal: String, onDismiss: () -> Unit) {
                     ) {
                         Column(Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(food.name, fontWeight = FontWeight.Bold)
+                                Text(term(food.name), fontWeight = FontWeight.Bold)
                                 if (mine) {
                                     Spacer(Modifier.width(6.dp))
-                                    Text("常吃", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                    Text(tr("常吃", "Often"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                 }
                             }
-                            Text(food.unit, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(term(food.unit), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text(
-                            if (k in added) "已添加" else fmtInt(food.kcal),
+                            if (k in added) tr("已添加", "Added") else fmtInt(food.kcal),
                             fontWeight = FontWeight.Bold,
                             color = if (k in added) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                         )
@@ -219,14 +228,14 @@ fun FoodPickerSheet(vm: DietViewModel, meal: String, onDismiss: () -> Unit) {
                     HorizontalDivider()
                 }
             }
-            Text("自定义食物", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+            Text(tr("自定义食物", "Not on the list"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
             FoodForm(custom)
             Button(
                 onClick = {
                     if (custom.submit { name, unit, kcal, p, c, f -> vm.saveForm(null, meal, name, unit, kcal, p, c, f) }) custom.clear()
                 },
                 modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-            ) { Text("添加") }
+            ) { Text(tr("添加", "Add")) }
         }
     }
 }
@@ -235,6 +244,7 @@ fun FoodPickerSheet(vm: DietViewModel, meal: String, onDismiss: () -> Unit) {
  * Say or photograph what was eaten; the AI estimates it, the preview can be corrected, and only
  * then is it saved. The photo goes to the AI scaled down (ImagePrep), as on the web.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AiEstimateCard(vm: DietViewModel) {
     val context = LocalContext.current
@@ -254,7 +264,7 @@ fun AiEstimateCard(vm: DietViewModel) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("AI 估算热量", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(tr("AI 估算热量", "AI estimate"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primaryContainer) {
                     Text(
                         "AI", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -263,12 +273,15 @@ fun AiEstimateCard(vm: DietViewModel) {
                 }
             }
             Text(
-                "说说吃了什么，或者拍一张饭菜的照片，AI 会估算热量和蛋白质、碳水、脂肪。你确认之后才会记下来。",
+                tr(
+                    "说说吃了什么，或者拍一张饭菜的照片，AI 会估算热量和蛋白质、碳水、脂肪。你确认之后才会记下来。",
+                    "Say what you ate or take a photo of it, and the AI estimates the calories, protein, carbs and fat. Nothing is logged until you confirm it.",
+                ),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedTextField(
                 text, { text = it }, minLines = 2, modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("午饭：一碗牛肉面，加一个卤蛋，一瓶无糖可乐") },
+                placeholder = { Text(tr("午饭：一碗牛肉面，加一个卤蛋，一瓶无糖可乐", "Lunch: a bowl of beef noodle soup with an egg, and a diet cola")) },
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // The photo buttons and chip take what the 估算 button leaves; the chip shrinks first.
@@ -277,29 +290,29 @@ fun AiEstimateCard(vm: DietViewModel) {
                         val uri = ImagePrep.newPhotoUri(context)
                         pendingPhoto = uri
                         runCatching { camera.launch(uri) }
-                    }) { Icon(Icons.Default.PhotoCamera, contentDescription = "拍饭菜照片") }
+                    }) { Icon(Icons.Default.PhotoCamera, contentDescription = tr("拍饭菜照片", "Take a photo")) }
                     IconButton(onClick = {
                         runCatching { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-                    }) { Icon(Icons.Default.PhotoLibrary, contentDescription = "从相册选照片") }
+                    }) { Icon(Icons.Default.PhotoLibrary, contentDescription = tr("从相册选照片", "Choose a photo")) }
                     if (photo != null) {
                         AssistChip(
                             onClick = { photo = null },
-                            label = { Text("已选照片", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                            trailingIcon = { Icon(Icons.Default.Close, contentDescription = "不用这张照片", modifier = Modifier.size(16.dp)) },
+                            label = { Text(tr("已选照片", "Photo"), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            trailingIcon = { Icon(Icons.Default.Close, contentDescription = tr("不用这张照片", "Leave the photo out"), modifier = Modifier.size(16.dp)) },
                             modifier = Modifier.weight(1f, fill = false),
                         )
                     }
                 }
-                Button(onClick = { vm.estimate(text, photo) }, enabled = !running) { Text("估算", maxLines = 1, softWrap = false) }
+                Button(onClick = { vm.estimate(text, photo) }, enabled = !running) { Text(tr("估算", "Estimate"), maxLines = 1, softWrap = false) }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                MEALS.forEach { m -> FilterChip(selected = m == meal, onClick = { vm.pickAiMeal(m) }, label = { Text(m) }) }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                MEALS.forEach { m -> FilterChip(selected = m == meal, onClick = { vm.pickAiMeal(m) }, label = { Text(term(m)) }) }
             }
             when (val e = estimate) {
                 is Estimate.Running -> Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(8.dp))
-                    Text(if (e.withPhoto) "正在看照片，估算份量和热量……" else "正在估算……", style = MaterialTheme.typography.bodySmall)
+                    Text(if (e.withPhoto) tr("正在看照片，估算份量和热量……", "Looking at the photo…") else tr("正在估算……", "Estimating…"), style = MaterialTheme.typography.bodySmall)
                 }
                 is Estimate.Failed -> Text(e.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 is Estimate.Preview -> EstimatePreview(e, meal, vm) {
@@ -322,10 +335,10 @@ private fun EstimatePreview(p: Estimate.Preview, meal: String, vm: DietViewModel
                 var kcalText by remember { mutableStateOf(numText(d.kcal)) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text((if (multi) "[${d.food.meal ?: meal}] " else "") + d.food.name, fontWeight = FontWeight.Bold)
+                        Text((if (multi) "[${term(d.food.meal ?: meal)}] " else "") + d.food.name, fontWeight = FontWeight.Bold)
                         Text(
                             d.food.unit + (if (d.food.unit.isNotEmpty()) " · " else "") +
-                                "蛋白质 ${fmt(d.p)} g · 碳水 ${fmt(d.c)} g · 脂肪 ${fmt(d.f)} g",
+                                tr("蛋白质 ${fmt(d.p)} g · 碳水 ${fmt(d.c)} g · 脂肪 ${fmt(d.f)} g", "protein ${fmt(d.p)} g · carbs ${fmt(d.c)} g · fat ${fmt(d.f)} g"),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -333,23 +346,26 @@ private fun EstimatePreview(p: Estimate.Preview, meal: String, vm: DietViewModel
                         kcalText,
                         { kcalText = it; vm.editDraftKcal(i, num(it.trim())?.coerceAtLeast(0.0) ?: 0.0) },
                         modifier = Modifier.width(96.dp),
-                        suffix = "千卡",
+                        suffix = tr("千卡", "kcal"),
                         textAlign = TextAlign.End,
                     )
-                    IconButton(onClick = { vm.removeDraft(i) }) { Icon(Icons.Default.Close, contentDescription = "去掉 ${d.food.name}") }
+                    IconButton(onClick = { vm.removeDraft(i) }) { Icon(Icons.Default.Close, contentDescription = tr("去掉 ${d.food.name}", "Leave out ${d.food.name}")) }
                 }
             }
         }
         if (p.note.isNotEmpty()) Text(p.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
-            "这些是 AI 的估算。千卡可以直接改，蛋白质、碳水、脂肪会按比例跟着变。",
+            tr("这些是 AI 的估算。千卡可以直接改，蛋白质、碳水、脂肪会按比例跟着变。", "The AI's estimates. Change the kcal if you like; protein, carbs and fat change with it."),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { vm.addDraft(onAdded) }) {
-                Text("${if (multi) "按餐次添加" else "添加到$meal"} · ${fmtInt(total)} 千卡")
+                Text(
+                    (if (multi) tr("按餐次添加", "Add to each meal") else tr("添加到$meal", "Add to ${term(meal).lowercase()}")) +
+                        " · ${fmtInt(total)} " + tr("千卡", "kcal"),
+                )
             }
-            TextButton(onClick = vm::cancelEstimate) { Text("取消") }
+            TextButton(onClick = vm::cancelEstimate) { Text(tr("取消", "Cancel")) }
         }
     }
 }

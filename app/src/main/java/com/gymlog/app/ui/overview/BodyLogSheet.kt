@@ -32,7 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.gymlog.app.data.core.CoreFormat.num
-import com.gymlog.app.data.core.weekdayName
+import com.gymlog.app.data.core.dayName
+import com.gymlog.app.data.tr
 import java.time.LocalDate
 
 private fun text(v: Double?) = v?.let { if (it == Math.rint(it)) it.toLong().toString() else it.toString() } ?: ""
@@ -67,35 +68,35 @@ fun BodyLogSheet(vm: OverviewViewModel, onDismiss: () -> Unit) {
             Modifier.padding(horizontal = 16.dp).navigationBarsPadding().imePadding(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("身体数据", style = MaterialTheme.typography.titleLarge)
+            Text(tr("身体数据", "Body data"), style = MaterialTheme.typography.titleLarge)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { day = day.minusDays(1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "前一天") }
+                IconButton(onClick = { day = day.minusDays(1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = tr("前一天", "Day before")) }
                 Text(
-                    (if (day == today) "今天 · " else "") + "${day.monthValue}/${day.dayOfMonth} ${weekdayName(day)}",
+                    (if (day == today) tr("今天 · ", "Today · ") else "") + dayName(day),
                     modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
                 )
                 IconButton(onClick = { day = day.plusDays(1) }, enabled = day < today) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "后一天")
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = tr("后一天", "Day after"))
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Field(weight, { weight = it }, "体重 kg", "72.5", Modifier.weight(1f))
-                Field(fat, { fat = it }, "体脂率 %", "18", Modifier.weight(1f))
+                Field(weight, { weight = it }, tr("体重 kg", "Weight (kg)"), "72.5", Modifier.weight(1f))
+                Field(fat, { fat = it }, tr("体脂率 %", "Body fat (%)"), "18", Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Field(waist, { waist = it }, "腰围 cm", "80", Modifier.weight(1f))
-                Field(steps, { steps = it }, "当天步数", "8000", Modifier.weight(1f), decimal = false)
+                Field(waist, { waist = it }, tr("腰围 cm", "Waist (cm)"), "80", Modifier.weight(1f))
+                Field(steps, { steps = it }, tr("当天步数", "Steps that day"), "8000", Modifier.weight(1f), decimal = false)
             }
             OutlinedTextField(
-                notes, { notes = it.take(200) }, label = { Text("备注") }, placeholder = { Text("例如：晨起空腹") },
+                notes, { notes = it.take(200) }, label = { Text(tr("备注", "Notes")) }, placeholder = { Text(tr("例如：晨起空腹", "Such as: before breakfast")) },
                 singleLine = true, modifier = Modifier.fillMaxWidth(),
             )
-            Text("不填的项保留这天原来的数。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("不填的项保留这天原来的数。", "What you leave blank keeps the day's figure."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 16.dp)) {
                 Button(onClick = {
                     vm.saveBody(day, num(weight.trim()), num(fat.trim()), num(waist.trim()), num(steps.trim()), notes, onDismiss)
-                }) { Text("保存") }
-                if (exists) TextButton(onClick = { vm.deleteBody(day, onDismiss) }) { Text("删除这天", color = MaterialTheme.colorScheme.error) }
+                }) { Text(tr("保存", "Save")) }
+                if (exists) TextButton(onClick = { vm.deleteBody(day, onDismiss) }) { Text(tr("删除这天", "Delete this day"), color = MaterialTheme.colorScheme.error) }
             }
         }
     }

@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.core.net.toUri
 import android.media.Ringtone
 import android.net.Uri
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -214,6 +215,7 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             AccentSection()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) LanguageSetting()
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 

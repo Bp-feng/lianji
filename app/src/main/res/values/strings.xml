@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">练迹</string>
+    <string name="app_name">Lianji</string>
 
     <!-- Common -->
     <string name="action_back">Back</string>
@@ -17,10 +17,10 @@
 
     <!-- Navigation -->
     <string name="nav_calendar">Calendar</string>
-    <string name="nav_workouts">Workouts</string>
+    <string name="nav_workouts">Plans</string>
     <string name="nav_exercises">Exercises</string>
     <string name="nav_overview">Overview</string>
-    <string name="nav_diet">Diet</string>
+    <string name="nav_diet">Food</string>
     <string name="nav_coach">Coach</string>
 
     <!-- Exercise types and set statuses -->
@@ -54,24 +54,24 @@
     <string name="pattern_short_date">MMM d</string>
 
     <!-- Workout picker and list -->
-    <string name="picker_title">Choose Workout</string>
-    <string name="picker_empty">No workouts yet. Create one in the Workouts tab.</string>
-    <string name="workouts_title">Workouts</string>
-    <string name="workouts_create">Create workout</string>
-    <string name="workouts_empty">No workouts yet. Tap + to create one.</string>
-    <string name="workout_delete_title">Delete the workout “%1$s”?</string>
+    <string name="picker_title">Choose a plan</string>
+    <string name="picker_empty">No plans yet. Make one on the Plans page.</string>
+    <string name="workouts_title">Plans</string>
+    <string name="workouts_create">New plan</string>
+    <string name="workouts_empty">No plans yet. Tap + to make one.</string>
+    <string name="workout_delete_title">Delete the plan “%1$s”?</string>
     <string name="workout_delete_text">Only the plan goes. What you logged with it stays, shown as Freestyle.</string>
     <string name="exercise_delete_title">Delete the exercise “%1$s”?</string>
     <string name="exercise_delete_sets">Logged sets that will be deleted for good, in the cloud too: %1$d.</string>
-    <string name="exercise_delete_plans">Workouts it will be taken out of: %1$d.</string>
-    <string name="exercise_delete_unused">It has no logged sets and is in no workout.</string>
+    <string name="exercise_delete_plans">Plans it will be taken out of: %1$d.</string>
+    <string name="exercise_delete_unused">It has no logged sets and is in no plan.</string>
 
     <!-- Edit workout -->
-    <string name="edit_workout_title_edit">Edit Workout</string>
-    <string name="edit_workout_title_new">New Workout</string>
-    <string name="edit_workout_name">Workout name</string>
-    <string name="edit_workout_add_exercise">+ Add Exercise</string>
-    <string name="edit_workout_pick_title">Add Exercise</string>
+    <string name="edit_workout_title_edit">Edit plan</string>
+    <string name="edit_workout_title_new">New plan</string>
+    <string name="edit_workout_name">Plan name</string>
+    <string name="edit_workout_add_exercise">+ Add exercise</string>
+    <string name="edit_workout_pick_title">Add exercise</string>
     <string name="edit_workout_remove">Remove</string>
     <string name="field_sets">Sets</string>
     <string name="field_reps">Reps</string>
@@ -85,8 +85,8 @@
     <string name="exercises_title">Exercises</string>
     <string name="exercises_add">Add exercise</string>
     <string name="exercises_empty">No exercises yet. Pick some from the library, or tap + to add your own.</string>
-    <string name="exercise_dialog_edit">Edit Exercise</string>
-    <string name="exercise_dialog_add">Add Exercise</string>
+    <string name="exercise_dialog_edit">Edit exercise</string>
+    <string name="exercise_dialog_add">Add exercise</string>
     <string name="exercise_name">Exercise name</string>
     <string name="exercise_increment">Increment (kg)</string>
     <string name="exercise_fixed_dimension">Fixed dimension</string>
@@ -102,9 +102,9 @@
     <string name="unit_mmss" translatable="false">MM:SS</string>
 
     <!-- Active workout -->
-    <string name="active_title">Active Workout</string>
+    <string name="active_title">Workout</string>
     <string name="active_delete">Delete workout</string>
-    <string name="active_finish">Finish Workout</string>
+    <string name="active_finish">Finish workout</string>
     <string name="dialog_finish_title">Finish workout?</string>
     <string name="dialog_finish_text">Mark this workout as complete.</string>
     <string name="dialog_finish_rpe">How hard was it overall? (session RPE, optional)</string>
@@ -114,10 +114,11 @@
     <string name="dialog_delete_text">This will permanently delete this workout and all its sets.</string>
     <string name="card_decrease_weight">Decrease weight</string>
     <string name="card_increase_weight">Increase weight</string>
-    <string name="card_remaining_sets">Remaining sets</string>
-    <string name="card_reps">%1$d reps</string>
+    <!-- Short, or the last + of the row has no room. -->
+    <string name="card_remaining_sets">To do</string>
+    <string name="card_reps">×%1$d</string>
     <string name="card_suggest_weight">From last time, try %1$s this time: tap to use it</string>
-    <string name="card_add_set">Add Set</string>
+    <string name="card_add_set">Add set</string>
     <string name="card_set_n">Set %1$d</string>
     <string name="modal_set_n">Set %1$d</string>
     <string name="modal_weight">Weight</string>
@@ -134,7 +135,7 @@
     <string name="modal_of_target">of %1$d target</string>
 
     <!-- Rest timer -->
-    <string name="timer_complete">Rest Complete</string>
+    <string name="timer_complete">Rest over</string>
     <string name="timer_dismiss">Dismiss timer</string>
     <string name="timer_skip">Skip</string>
     <string name="notif_skip_rest">Skip rest</string>
@@ -150,7 +151,7 @@
     <string name="notif_quiet_channel_desc">Countdowns shown only in the shade and on the lock screen, without popping up</string>
     <string name="notif_channel_name">Workout timers</string>
     <string name="notif_channel_desc">Countdowns for rest between sets and timed exercises</string>
-    <string name="notif_done_title">Rest Complete</string>
+    <string name="notif_done_title">Rest over</string>
     <string name="notif_done_text">Time to start your next set</string>
     <string name="notif_text_until">Ends at %1$s</string>
     <string name="notif_done_channel_name">Rest over</string>
@@ -166,7 +167,7 @@
     <string name="alerts_battery_off">Battery optimised: the system may pause the timer in the background</string>
     <string name="alerts_fix">Turn on</string>
     <string name="alerts_allow">Allow</string>
-    <string name="alerts_oem_hint">OPPO and OnePlus: in the 练迹 notification settings turn on live activities in Fluid Cloud, tick lock screen and banners; then in App info, Battery usage, choose to fully allow background activity, so the system does not pause 练迹 when you switch to another app. On Xiaomi, Huawei, vivo and similar phones, also allow auto-start or background running.</string>
+    <string name="alerts_oem_hint">OPPO and OnePlus: in the Lianji notification settings turn on live activities in Fluid Cloud, tick lock screen and banners; then in App info, Battery usage, choose to fully allow background activity, so the system does not pause Lianji when you switch to another app. On Xiaomi, Huawei, vivo and similar phones, also allow auto-start or background running.</string>
     <string name="alerts_test">Test: alert in %1$d seconds</string>
 
     <!-- Settings -->
@@ -183,9 +184,11 @@
     <string name="accent_graphite">Graphite</string>
     <string name="accent_rainbow">Rainbow</string>
     <string name="settings_rainbow_hint">A new colour each day, round in a week: Monday red, then orange, yellow, green, teal, blue, and purple on Sunday.</string>
+    <string name="settings_language">Language</string>
+    <string name="language_phone">System</string>
     <string name="settings_rest_section">Rest timer</string>
     <string name="settings_default_rest">Default rest</string>
-    <string name="settings_default_rest_hint">Used for exercises that have no rest time of their own in the workout.</string>
+    <string name="settings_default_rest_hint">Used for exercises that have no rest time of their own in the plan.</string>
     <string name="settings_rest_shorter">Shorter rest</string>
     <string name="settings_rest_longer">Longer rest</string>
     <string name="settings_rest_extend">Rest bar "+"</string>
@@ -205,7 +208,7 @@
     <string name="settings_backup_text">Save the exercises, plans and workouts on this phone to a file as a backup, or restore from one. Restoring replaces everything on this phone. Signed in, your data is in the cloud too, so this is rarely needed.</string>
     <string name="settings_export">Export data</string>
     <string name="settings_import">Import data</string>
-    <string name="settings_version">练迹 %1$s</string>
+    <string name="settings_version">Lianji %1$s</string>
     <string name="settings_no_file_manager">No file manager is available to pick a file.</string>
     <string name="settings_replace_title">Replace all data?</string>
     <plurals name="workout_count">
@@ -216,18 +219,18 @@
     <string name="backup_imported">Imported %1$s</string>
     <string name="backup_confirm">This device\'s %1$s will be replaced by the file\'s %2$s. This can\'t be undone.</string>
     <string name="backup_error_not_a_backup">That file isn\'t a backup.</string>
-    <string name="backup_error_newer">This backup was made by a newer version of 练迹. Update the app, then try again.</string>
+    <string name="backup_error_newer">This backup was made by a newer version of Lianji. Update the app, then try again.</string>
     <string name="backup_error_corrupt">This backup is damaged and can\'t be imported.</string>
     <string name="backup_error_in_progress">Finish or discard your current workout first.</string>
     <string name="backup_error_io">Couldn\'t read or write the file.</string>
     <string name="settings_lianji">Profile and goals</string>
-    <string name="settings_lianji_text">Height, age, training goal, level and injuries, which the AI coach, the diet estimates and the overview use. On a computer, open the 练迹 web app in a browser and sign in with the same account to see the same data.</string>
+    <string name="settings_lianji_text">Height, age, training goal, level and injuries, which the AI coach, the diet estimates and the overview use. On a computer, open the Lianji web app in a browser and sign in with the same account to see the same data.</string>
     <string name="settings_open_web">Open the web app in a browser</string>
     <string name="settings_profile_open">Edit profile and goals</string>
     <string name="action_import">Import</string>
     <!-- Account and sync -->
     <string name="sync_title">Account &amp; sync</string>
-    <string name="sync_signed_out_text">Sign in to back your workouts up to the cloud automatically, get them back on a new phone, and see the same data in 练迹. Without signing in, the app stays fully offline as before.</string>
+    <string name="sync_signed_out_text">Sign in to back your workouts up to the cloud automatically, get them back on a new phone, and see the same data in Lianji. Without signing in, the app stays fully offline as before.</string>
     <string name="sync_sign_in">Sign in</string>
     <string name="sync_sign_up">Create account</string>
     <string name="sync_signed_in_as">Signed in as %1$s</string>
@@ -270,7 +273,7 @@
     <!-- Cardio details -->
     <string name="settings_cardio">Cardio</string>
     <string name="settings_body_weight">Body weight (kg)</string>
-    <string name="settings_body_weight_hint">Used to estimate cardio kcal. Signed in, it syncs with the 练迹 body weight log: a change here becomes today\'s weight there, and a newer weight logged in 练迹 shows up here.</string>
+    <string name="settings_body_weight_hint">Used to estimate cardio kcal. Signed in, it syncs with the Lianji body weight log: a change here becomes today\'s weight there, and a newer weight logged in Lianji shows up here.</string>
     <string name="cardio_speed">Speed km/h</string>
     <string name="cardio_incline" formatted="false">Incline %</string>
     <string name="cardio_hr">Avg heart rate</string>
@@ -293,7 +296,7 @@
     <string name="cardio_src_met">typical intensity for this activity</string>
 
     <!-- Workout detail -->
-    <string name="detail_title">Workout Details</string>
+    <string name="detail_title">Workout details</string>
     <string name="detail_workout_fallback">Workout</string>
     <string name="detail_reopen">Reopen workout</string>
     <string name="duration_h_min">%1$d h %2$d min</string>
@@ -322,11 +325,11 @@
     <string name="progress_no_data">No workout data yet for %1$s</string>
     <string name="progress_sessions">Sessions: %1$d</string>
     <string name="progress_last">Last: %1$s (%2$s)</string>
-    <string name="progress_best">Personal Best: %1$s (%2$s)</string>
-    <string name="progress_best_distance">Best Distance: %1$s (%2$s)</string>
-    <!-- Built-in exercise library. Its exercise names and how-to text are Chinese only. -->
+    <string name="progress_best">Personal best: %1$s (%2$s)</string>
+    <string name="progress_best_distance">Best distance: %1$s (%2$s)</string>
+    <!-- Built-in exercise library -->
     <string name="library_title">Exercise library</string>
-    <string name="library_search_hint">Search name, equipment or muscle</string>
+    <string name="library_search_hint">Search exercises</string>
     <string name="library_all">All</string>
     <string name="library_no_match">No matching exercises</string>
     <string name="library_added_badge">Added</string>
@@ -388,7 +391,7 @@
     <string name="progress_chart_hold">Longest hold (min:sec)</string>
     <string name="progress_chart_time">Time (min:sec)</string>
     <string name="progress_chart_distance">Distance (m)</string>
-    <string name="pattern_axis_date">M/d</string>
+    <string name="pattern_axis_date">MMM d</string>
     <!-- Alert sound choice -->
     <string name="settings_sound_choice">Alert sound</string>
     <string name="settings_sound_choice_hint">Tap one to hear it.</string>

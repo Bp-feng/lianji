@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.gymlog.app.data.exerciseTerm
 import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.data.library.LibraryEntry
 import kotlinx.coroutines.Dispatchers
@@ -99,7 +100,7 @@ fun LibraryFrames(entry: LibraryEntry, modifier: Modifier = Modifier) {
             if (bitmap != null) {
                 Image(
                     bitmap,
-                    contentDescription = entry.name,
+                    contentDescription = exerciseTerm(entry.name),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize()
                 )
