@@ -10,8 +10,13 @@ import androidx.core.app.NotificationCompat
 import com.gymlog.app.MainActivity
 import com.gymlog.app.R
 import com.gymlog.app.data.AppSettings
+import com.gymlog.app.data.ExerciseType
+import com.gymlog.app.data.NextSet
+import com.gymlog.app.data.displayName
+import com.gymlog.app.service.LogSetReceiver
 import com.gymlog.app.service.RestTimerService
 import com.gymlog.app.service.secondsLeft
+import com.gymlog.app.ui.common.formatKg
 import com.gymlog.app.ui.common.formatMMSS
 
 object RestTimerNotification {
@@ -37,9 +42,10 @@ object RestTimerNotification {
     /**
      * Long enough to still be there when the next rest starts. Clearing it then is what makes
      * ColorOS's Fluid Cloud take the new countdown in at once (seen on a Find N3, ColorOS 16: a
-     * countdown posted while the app is on screen otherwise only shows up there at its end).
+     * countdown posted while the app is on screen otherwise only shows up there at its end). It also
+     * has the buttons that log the next set.
      */
-    private const val DONE_TIMEOUT_MS = 15 * 60_000L
+    private const val DONE_TIMEOUT_MS = 60 * 60_000L
 
     fun createChannel(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -87,14 +93,84 @@ object RestTimerNotification {
         )
     }
 
-    /** Pops up "rest is over" (or "hold done"); goes away by itself after a while or on tap. */
-    fun showDone(context: Context, holdName: String?, sessionId: Long?) {
+    /** 「高位下拉 · 第 3/5 组」 */
+    private fun place(context: Context, next: NextSet): String =
+        context.getString(R.string.notif_next_place, next.exercise.displayName(), next.number, next.of)
+
+    /** What is planned for it: 「70 kg × 12」, 「12 次」, 「45 秒」. Null for cardio, whose details are on its card. */
+    private fun amount(context: Context, next: NextSet): String? {
+        val reps = next.set.repsCompleted
+        val seconds = next.set.durationSec
+        return when {
+            next.exercise.type == ExerciseType.WEIGHT && reps != null -> {
+                val kg = next.set.weightKg ?: 0.0
+                if (kg > 0) context.getString(R.string.notif_weight_reps, formatKg(kg), reps) else context.getString(R.string.notif_reps, reps)
+            }
+            next.exercise.type == ExerciseType.TIMED && seconds != null ->
+                if (seconds < 60) context.getString(R.string.duration_seconds, seconds) else formatMMSS(seconds)
+            else -> null
+        }
+    }
+
+    private fun dotted(vararg parts: String?): String = parts.filterNotNull().joinToString(" · ")
+
+    /** Buttons that log [next] as planned (LogSetReceiver). */
+    private fun NotificationCompat.Builder.logs(context: Context, next: NextSet?) = apply {
+        if (next == null) return@apply
+        addAction(R.drawable.ic_notification, context.getString(R.string.notif_log_easy), LogSetReceiver.intent(context, next.set.id, hard = false))
+        addAction(R.drawable.ic_notification, context.getString(R.string.notif_log_hard), LogSetReceiver.intent(context, next.set.id, hard = true))
+    }
+
+    /**
+     * The next set with no rest running, in the place of [showDone]'s notification and without a sound:
+     * after leaving the app or skipping the rest, and between the exercises of a superset. With no set
+     * left, that the workout is done.
+     */
+    fun showNext(context: Context, sessionId: Long?, next: NextSet?) {
         createChannel(context)
-        val title = if (holdName != null) context.getString(R.string.timer_done) else context.getString(R.string.notif_done_title)
-        val text = if (holdName != null) {
-            context.getString(R.string.notif_hold_done_text, holdName)
-        } else {
-            context.getString(R.string.notif_done_text)
+        post(
+            context,
+            NotificationCompat.Builder(context, QUIET_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(if (next != null) place(context, next) else context.getString(R.string.notif_all_done_title))
+                .setContentText(if (next != null) amount(context, next) else context.getString(R.string.notif_all_done_text))
+                .setCategory(NotificationCompat.CATEGORY_WORKOUT)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setOnlyAlertOnce(true)
+                .setOngoing(next != null)
+                .setAutoCancel(true)
+                // Not sent on to a watch: nothing happened, it is only kept at hand.
+                .setLocalOnly(true)
+                .setTimeoutAfter(DONE_TIMEOUT_MS)
+                .setContentIntent(tapIntent(context, sessionId))
+                .logs(context, next)
+                .build()
+        )
+    }
+
+    private fun post(context: Context, notification: Notification) {
+        try {
+            context.getSystemService(NotificationManager::class.java).notify(DONE_NOTIFICATION_ID, notification)
+        } catch (_: SecurityException) {
+            // Notifications not allowed: the sound and vibration still go off.
+        }
+    }
+
+    /** Pops up "rest is over" (or "hold done"), with the [next] set; goes away by itself after a while or on tap. */
+    fun showDone(context: Context, holdName: String?, sessionId: Long?, next: NextSet? = null) {
+        createChannel(context)
+        val title = when {
+            holdName != null -> context.getString(R.string.timer_done)
+            next != null -> dotted(context.getString(R.string.notif_done_title), amount(context, next))
+            // A workout's rest with no set after it: what's left is to finish the workout.
+            sessionId != null -> context.getString(R.string.notif_all_done_title)
+            else -> context.getString(R.string.notif_done_title)
+        }
+        val text = when {
+            holdName != null -> context.getString(R.string.notif_hold_done_text, holdName)
+            next != null -> place(context, next)
+            sessionId != null -> context.getString(R.string.notif_all_done_text)
+            else -> context.getString(R.string.notif_done_text)
         }
         val n = NotificationCompat.Builder(context, DONE_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
@@ -106,12 +182,9 @@ object RestTimerNotification {
             .setAutoCancel(true)
             .setTimeoutAfter(DONE_TIMEOUT_MS)
             .setContentIntent(tapIntent(context, if (holdName != null) null else sessionId))
+            .logs(context, next.takeIf { holdName == null })
             .build()
-        try {
-            context.getSystemService(NotificationManager::class.java).notify(DONE_NOTIFICATION_ID, n)
-        } catch (_: SecurityException) {
-            // Notifications not allowed: the sound and vibration still go off.
-        }
+        post(context, n)
     }
 
     fun cancelDone(context: Context) {
@@ -137,29 +210,39 @@ object RestTimerNotification {
     // silently (setOnlyAlertOnce). Should ColorOS pause the app, the capsule's number waits until it
     // runs again; opened up, the notification still counts down by itself (the chronometer, run by
     // the system) and says when rest ends, and the alarm ends the rest on time.
-    // Kept out of the island (Settings), the title is the fixed 「组间休息」 and nothing is re-posted.
+    // Kept out of the island (Settings), the title is the next set, or 「组间休息」 without one.
     fun buildNotification(
         context: Context,
         endTimeMs: Long,
         sessionId: Long? = null,
-        secondsLeft: Int = secondsLeft(endTimeMs, System.currentTimeMillis())
+        secondsLeft: Int = secondsLeft(endTimeMs, System.currentTimeMillis()),
+        next: NextSet? = null
     ): Notification {
         val inIsland = AppSettings(context).restCapsule
+        val place = next?.let { place(context, it) }
+        val amount = next?.let { amount(context, it) }
         return running(
             context,
             endTimeMs,
-            if (inIsland) formatMMSS(secondsLeft) else context.getString(R.string.notif_rest_title),
-            context.getString(if (inIsland) R.string.notif_rest_text else R.string.notif_text_until, endClock(endTimeMs)),
+            when {
+                inIsland -> formatMMSS(secondsLeft)
+                else -> place ?: context.getString(R.string.notif_rest_title)
+            },
+            when {
+                next == null -> context.getString(if (inIsland) R.string.notif_rest_text else R.string.notif_text_until, endClock(endTimeMs))
+                inIsland -> dotted(place, amount)
+                else -> dotted(amount, context.getString(R.string.notif_rest_until, endClock(endTimeMs)))
+            },
             sessionId,
             skippable = true
         )
     }
 
-    /** The rest countdown with [secondsLeft] in its title, in place of the one showing. */
-    fun updateRest(context: Context, endTimeMs: Long, sessionId: Long?, secondsLeft: Int) {
+    /** The rest countdown with [secondsLeft] and the [next] set, in place of the one showing. */
+    fun updateRest(context: Context, endTimeMs: Long, sessionId: Long?, secondsLeft: Int, next: NextSet?) {
         try {
             context.getSystemService(NotificationManager::class.java)
-                .notify(NOTIFICATION_ID, buildNotification(context, endTimeMs, sessionId, secondsLeft))
+                .notify(NOTIFICATION_ID, buildNotification(context, endTimeMs, sessionId, secondsLeft, next))
         } catch (_: SecurityException) {
             // Notifications not allowed: the bar in the app still counts down.
         }

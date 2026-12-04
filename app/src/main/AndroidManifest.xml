@@ -46,6 +46,10 @@
         <receiver
             android:name=".service.RestAlarmReceiver"
             android:exported="false" />
+        <!-- 「做完」 on the rest notification. -->
+        <receiver
+            android:name=".service.LogSetReceiver"
+            android:exported="false" />
         <!-- Hands the camera app a file to save a photo in, for the 饮食 page's AI estimate (ImagePrep.newPhotoUri). -->
         <provider
             android:name="androidx.core.content.FileProvider"

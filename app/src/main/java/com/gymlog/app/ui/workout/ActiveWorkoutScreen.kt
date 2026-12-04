@@ -59,8 +59,6 @@ import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.GymLogDatabase
 import com.gymlog.app.data.SessionExtras
 import com.gymlog.app.data.SessionStatus
-import com.gymlog.app.data.loggedOrder
-import com.gymlog.app.data.orderedExerciseIds
 import com.gymlog.app.data.PlanSupersets
 import com.gymlog.app.data.SetStatus
 import com.gymlog.app.data.SupersetProgress
@@ -80,6 +78,8 @@ import com.gymlog.app.data.library.LibraryEntry
 import com.gymlog.app.data.restSecondsFor
 import com.gymlog.app.data.restTimesFor
 import com.gymlog.app.data.suggestWeight
+import com.gymlog.app.data.workoutFlow
+import com.gymlog.app.service.LogSetReceiver
 import com.gymlog.app.service.RestTimerService
 import com.gymlog.app.ui.exercises.ExercisePickerDialog
 import com.gymlog.app.ui.library.ExerciseGuideDialog
@@ -302,18 +302,11 @@ fun ActiveWorkoutScreen(
         // A session whose sets are already in the database.
         suspend fun loadExisting(session: WorkoutSession) {
             sessionId = session.id
-            restByExercise = (session.workoutId
-                ?.let { restTimesFor(workoutDao.getExercisesForWorkout(it)) }
-                ?: emptyMap()) + extras.rests(session.id)
-            groupOf = extras.groups(session.id)
-                ?: session.workoutId?.let { PlanSupersets(context).groups(it) }
-                ?: emptyMap()
-            val sets = sessionDao.getSetsForSession(session.id)
-            val saved = extras.order(session.id)
-                ?: if (session.source == "web") loggedOrder(db.lianjiDao().timedSetsOf(session.id)) else null
-            for (eid in orderedExerciseIds(sets.map { it.exerciseId }.distinct(), saved)) {
-                val exercise = exerciseDao.getById(eid) ?: continue
-                workoutState.addExercise(exercise, sets.filter { it.exerciseId == eid })
+            val flow = db.workoutFlow(context, session)
+            restByExercise = flow.restByExercise
+            groupOf = flow.groupOf
+            for ((exercise, sets) in flow.exercises) {
+                workoutState.addExercise(exercise, sets)
                 loadLastTime(exercise, session.id)
             }
             isLoading = false
@@ -378,6 +371,18 @@ fun ActiveWorkoutScreen(
             }
             isLoading = false
         }
+    }
+
+    // Sets logged from a notification, maybe while this was in the background: take them over, and
+    // bring the exercise whose turn it is now into view.
+    val loggedOutside by LogSetReceiver.logged.collectAsState()
+    LaunchedEffect(loggedOutside) {
+        val session = sessionId?.let { sessionDao.getById(it) } ?: return@LaunchedEffect
+        val flow = db.workoutFlow(context, session)
+        workoutState.syncFrom(flow.exercises.flatMap { it.second })
+        val turn = flow.next()?.exercise?.id
+        val index = workoutState.exercises.indexOfFirst { it.id == turn }
+        if (index >= 0) listState.animateScrollToItem(index)
     }
 
     if (showFinishDialog) {

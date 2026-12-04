@@ -9,8 +9,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
+import com.gymlog.app.data.AppSettings
 import com.gymlog.app.data.GymLogDatabase
 import com.gymlog.app.notification.RestTimerNotification
+import com.gymlog.app.service.LogSetReceiver
 import com.gymlog.app.ui.navigation.GymLogNavigation
 import com.gymlog.app.ui.theme.GymLogTheme
 import kotlinx.coroutines.launch
@@ -40,6 +42,13 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         // Opening the app is the main time to sync; does nothing unless signed in.
         SyncManager.requestSync()
+        // The workout itself shows the next set. (In the island this notification has a job to do: DONE_TIMEOUT_MS.)
+        if (!AppSettings(this).restCapsule) RestTimerNotification.cancelDone(this)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) LogSetReceiver.offerNext(applicationContext)
     }
 
     override fun onNewIntent(intent: Intent) {

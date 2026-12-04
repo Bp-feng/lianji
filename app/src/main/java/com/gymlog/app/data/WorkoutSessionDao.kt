@@ -46,6 +46,13 @@ interface WorkoutSessionDao {
     """)
     suspend fun getSetsForSession(sessionId: Long): List<ExerciseSet>
 
+    @Query("SELECT * FROM exercise_sets WHERE id = :id")
+    suspend fun getSet(id: Long): ExerciseSet?
+
+    /** Emits whenever a set of any workout changes. */
+    @Query("SELECT * FROM exercise_sets WHERE sessionId = :sessionId")
+    fun watchSets(sessionId: Long): Flow<List<ExerciseSet>>
+
     @Query("SELECT * FROM exercise_sets WHERE sessionId = :sessionId AND exerciseId = :exerciseId ORDER BY setNumber")
     suspend fun getSetsForExercise(sessionId: Long, exerciseId: Long): List<ExerciseSet>
 

@@ -132,6 +132,14 @@
     <string name="timer_dismiss">关闭计时</string>
     <string name="timer_skip">跳过</string>
     <string name="notif_skip_rest">跳过休息</string>
+    <string name="notif_log_easy">做完 · 轻松</string>
+    <string name="notif_log_hard">做完 · 吃力</string>
+    <string name="notif_next_place">%1$s · 第 %2$d/%3$d 组</string>
+    <string name="notif_weight_reps">%1$s kg × %2$d</string>
+    <string name="notif_reps">%1$d 次</string>
+    <string name="notif_rest_until">休息到 %1$s</string>
+    <string name="notif_all_done_title">都做完了</string>
+    <string name="notif_all_done_text">点这里回到练迹，结束训练</string>
     <string name="notif_quiet_channel_name">训练计时（不进流体云）</string>
     <string name="notif_quiet_channel_desc">只在下拉通知和锁屏上显示的倒计时，不弹出</string>
     <string name="notif_channel_name">训练计时</string>

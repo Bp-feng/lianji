@@ -12,10 +12,17 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import com.gymlog.app.data.AppSettings
+import com.gymlog.app.data.GymLogDatabase
+import com.gymlog.app.data.NextSet
+import com.gymlog.app.data.workoutFlow
 import com.gymlog.app.notification.RestTimerNotification
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 data class TimerState(
     val isRunning: Boolean = false,
@@ -60,6 +67,7 @@ class RestTimerService : Service() {
         private const val ACTION_START = "com.gymlog.app.action.START_TIMER"
         private const val ACTION_EXTEND = "com.gymlog.app.action.EXTEND_TIMER"
         private const val ACTION_STOP = "com.gymlog.app.action.STOP_TIMER"
+        private const val ACTION_SKIP = "com.gymlog.app.action.SKIP_REST"
         private const val ACTION_TIME_UP = "com.gymlog.app.action.TIME_UP"
 
         private const val EXTRA_DURATION_SECONDS = "duration_seconds"
@@ -108,13 +116,13 @@ class RestTimerService : Service() {
         }
 
         /**
-         * The rest notification's 「跳过休息」: ends the rest from the lock screen or the shade, as
-         * [stop] does in the app. A plain service start, allowed while the countdown runs in the foreground.
+         * The rest notification's 「跳过休息」: ends the rest from the lock screen or the shade, and shows
+         * the set that is on. A plain service start, allowed while the countdown runs in the foreground.
          */
         fun skipIntent(context: Context): PendingIntent = PendingIntent.getService(
             context,
             0,
-            Intent(context, RestTimerService::class.java).apply { action = ACTION_STOP },
+            Intent(context, RestTimerService::class.java).apply { action = ACTION_SKIP },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -157,6 +165,11 @@ class RestTimerService : Service() {
     private var autoDismissRunnable: Runnable? = null
     private var ringtone: Ringtone? = null
 
+    private val scope = MainScope()
+    private var watching: Job? = null
+    /** The set that comes after this rest, for the notifications to show. */
+    private var next: NextSet? = null
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -176,6 +189,12 @@ class RestTimerService : Service() {
             }
             ACTION_STOP -> {
                 stopTimer()
+            }
+            ACTION_SKIP -> {
+                val sessionId = _timerState.value.sessionId
+                val set = next
+                stopTimer()
+                if (set != null) RestTimerNotification.showNext(this, sessionId, set)
             }
             ACTION_TIME_UP -> onTimeUp()
             else -> {
@@ -214,7 +233,28 @@ class RestTimerService : Service() {
             holdName = holdName
         )
 
+        watchNext(sessionId)
         runCountdown()
+    }
+
+    /** Keeps [next] right during the rest, also when its weight or the sets are changed in the app. */
+    private fun watchNext(sessionId: Long?) {
+        watching?.cancel()
+        next = null
+        if (sessionId == null) return
+        val db = GymLogDatabase.getDatabase(this)
+        val sessions = db.workoutSessionDao()
+        watching = scope.launch {
+            sessions.watchSets(sessionId).collect {
+                val set = sessions.getById(sessionId)?.let { db.workoutFlow(this@RestTimerService, it).next() }
+                if (set == next) return@collect
+                next = set
+                val state = _timerState.value
+                if (state.isRunning) {
+                    RestTimerNotification.updateRest(this@RestTimerService, state.endTimeMs, state.sessionId, state.remainingSeconds, set)
+                }
+            }
+        }
     }
 
     private fun extendTimer(additionalSeconds: Int) {
@@ -229,7 +269,7 @@ class RestTimerService : Service() {
         val endTimeMs = maxOf(current.endTimeMs, now) + additionalSeconds * 1000L
 
         val left = secondsLeft(endTimeMs, now)
-        val notification = RestTimerNotification.buildNotification(this, endTimeMs, current.sessionId, left)
+        val notification = RestTimerNotification.buildNotification(this, endTimeMs, current.sessionId, left, next)
         postedSeconds = left
         postedInIsland = AppSettings(this).restCapsule
         // Started with startForegroundService: answer with startForeground (it also updates the notification).
@@ -270,7 +310,7 @@ class RestTimerService : Service() {
                 // Only the island needs the number every second; elsewhere the chronometer shows it.
                 val inIsland = AppSettings(this@RestTimerService).restCapsule
                 if (state.holdName == null && (inIsland != postedInIsland || (inIsland && left != postedSeconds))) {
-                    RestTimerNotification.updateRest(this@RestTimerService, end, state.sessionId, left)
+                    RestTimerNotification.updateRest(this@RestTimerService, end, state.sessionId, left, next)
                     postedSeconds = left
                     postedInIsland = inIsland
                 }
@@ -337,7 +377,7 @@ class RestTimerService : Service() {
             stopSound()
             ringtone = playAlertSound(this, settings.alertSound, settings.soundInSilentMode)
         }
-        RestTimerNotification.showDone(this, holdName, sessionId)
+        RestTimerNotification.showDone(this, holdName, sessionId, next)
     }
 
     private fun startForegroundCompat(notification: android.app.Notification) {
@@ -354,6 +394,7 @@ class RestTimerService : Service() {
 
     private fun stopTimer() {
         stopTicking()
+        watching?.cancel()
         RestAlarm.cancel(this)
         RestTimerNotification.cancelDone(this)
         cancelAutoDismiss()
@@ -378,6 +419,7 @@ class RestTimerService : Service() {
         cancelAutoDismiss()
         stopSound()
         if (wakeLock.isHeld) wakeLock.release()
+        scope.cancel()
         _timerState.value = TimerState()
         super.onDestroy()
     }

@@ -138,6 +138,14 @@
     <string name="timer_dismiss">Dismiss timer</string>
     <string name="timer_skip">Skip</string>
     <string name="notif_skip_rest">Skip rest</string>
+    <string name="notif_log_easy">Done · easy</string>
+    <string name="notif_log_hard">Done · hard</string>
+    <string name="notif_next_place">%1$s · set %2$d/%3$d</string>
+    <string name="notif_weight_reps">%1$s kg × %2$d</string>
+    <string name="notif_reps">%1$d reps</string>
+    <string name="notif_rest_until">rest until %1$s</string>
+    <string name="notif_all_done_title">All sets done</string>
+    <string name="notif_all_done_text">Tap to go back and finish the workout</string>
     <string name="notif_quiet_channel_name">Workout timers (not in the island)</string>
     <string name="notif_quiet_channel_desc">Countdowns shown only in the shade and on the lock screen, without popping up</string>
     <string name="notif_channel_name">Workout timers</string>
