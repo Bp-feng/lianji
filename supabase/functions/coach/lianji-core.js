@@ -327,14 +327,31 @@ const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).sli
 function dayItems(ds){const m=src.meals().find(x=>x.date===ds);return m&&Array.isArray(m.items)?m.items:[];}
 function sumItems(items){return items.reduce((a,it)=>{const q=+it.qty||1;a.kcal+=(+it.kcal||0)*q;a.p+=(+it.p||0)*q;a.c+=(+it.c||0)*q;a.f+=(+it.f||0)*q;return a;},{kcal:0,p:0,c:0,f:0});}
 const dayIntake=ds=>sumItems(dayItems(ds));
-function adaptiveTDEE(){
-  const t=todayStr(),kc=[];
-  for(let i=1;i<=21;i++){const s=dayIntake(ymd(addDays(NOW(),-i)));if(s.kcal>=800)kc.push(s.kcal);}
+// What was burnt a day, worked back from the 3 weeks of meals and weigh-ins before day D.
+function workedBack(D){
+  const t=ymd(D),kc=[];
+  for(let i=1;i<=21;i++){const s=dayIntake(ymd(addDays(D,-i)));if(s.kcal>=800)kc.push(s.kcal);}
   if(kc.length<10)return null;
   const pts=B().filter(b=>+b.weight>0&&daysBetween(b.date,t)>=1&&daysBetween(b.date,t)<=21).map(b=>({d:pd(b.date),w:+b.weight}));
   if(pts.length<4||(pts[pts.length-1].d-pts[0].d)/864e5<10)return null;
   const wk=weightSlope(pts),avg=kc.reduce((a,b)=>a+b,0)/kc.length;
-  return {tdee:avg-wk/7*7700,avgIn:avg,n:kc.length,slopeWk:wk};
+  // A reading is easily 0.6 kg off the trend; with these weigh-ins that leaves the figure about this far off.
+  const xs=pts.map(p=>(p.d-pts[0].d)/864e5),mx=xs.reduce((a,b)=>a+b,0)/xs.length,off=0.6*7700/Math.sqrt(xs.reduce((a,x)=>a+(x-mx)**2,0));
+  return {tdee:avg-wk/7*7700,avgIn:avg,n:kc.length,slopeWk:wk,off};
+}
+// The figure the advice uses: worked back and formula (some 350 kcal off itself) in proportion to how sure each is, and
+// of that the mean of the last 7 days. One weigh-in used to move the advice by 200 kcal overnight.
+function adaptiveTDEE(){
+  const ad=workedBack(NOW());if(!ad)return null;
+  const E=Array.from({length:13},(_,i)=>dayEnergy(ymd(addDays(NOW(),-i)))),v=[];
+  for(let i=0;i<7;i++){
+    const wk=E.slice(i,i+7).filter(e=>!e.missing.length);if(!wk.length)continue;
+    const f=wk.reduce((a,e)=>a+e.total,0)/wk.length,b=i?workedBack(addDays(NOW(),-i)):ad,ok=b&&Math.abs(b.tdee-f)/f<=0.3;
+    if(!i&&!ok)break; // too far from the formula to be right: returned as it is, and left out by whoever asked
+    const g=ok?350**2/(350**2+b.off**2):0;
+    v.push(ok?g*b.tdee+(1-g)*f:f);
+  }
+  return {tdee:v.length?v.reduce((a,b)=>a+b,0)/v.length:ad.tdee,avgIn:ad.avgIn,n:ad.n,slopeWk:ad.slopeWk};
 }
 function tdeeBase(){
   const wk=energyWeek().filter(x=>!x.E.missing.length);if(!wk.length)return null;

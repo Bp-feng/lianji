@@ -4,6 +4,7 @@ import com.gymlog.app.data.core.CoreFormat.fmt
 import com.gymlog.app.data.core.CoreFormat.fmtInt
 import java.time.LocalDate
 import kotlin.math.abs
+import kotlin.math.sqrt
 
 // Daily energy: what the web page's 总览 and 饮食 show (its "daily energy estimate" section).
 
@@ -248,19 +249,48 @@ fun CoreSource.weightSlope(pts: List<Pair<LocalDate, Double>>): Double {
     return if (de != 0.0) nu / de * 7 else 0.0
 }
 
-fun CoreSource.adaptiveTDEE(): AdaptiveTdee? {
-    val t = today
+/** [off]: how far off, in kcal a day, the weigh-ins' own ups and downs may leave [tdee]. */
+private class WorkedBack(val tdee: Double, val avgIn: Double, val n: Int, val slopeWk: Double, val off: Double)
+
+/** What was burnt a day, worked back from the 3 weeks of meals and weigh-ins before [day]. */
+private fun CoreSource.workedBack(day: LocalDate): WorkedBack? {
     val kc = mutableListOf<Double>()
     for (i in 1..21) {
-        val s = dayIntake(today.minusDays(i.toLong()))
+        val s = dayIntake(day.minusDays(i.toLong()))
         if (s.kcal >= 800) kc += s.kcal
     }
     if (kc.size < 10) return null
-    val pts = body.filter { pos(it.weight) > 0 && daysBetween(it.date, t) >= 1 && daysBetween(it.date, t) <= 21 }.map { it.date to it.weight!! }
+    val pts = body.filter { pos(it.weight) > 0 && daysBetween(it.date, day) >= 1 && daysBetween(it.date, day) <= 21 }.map { it.date to it.weight!! }
     if (pts.size < 4 || dayFraction(pts.first().first, pts.last().first) < 10) return null
     val wk = weightSlope(pts)
     val avg = kc.sum() / kc.size
-    return AdaptiveTdee(avg - wk / 7 * 7700, avg, kc.size, wk)
+    // A reading is easily 0.6 kg off the trend.
+    val xs = pts.map { dayFraction(pts[0].first, it.first) }
+    val mx = xs.sum() / xs.size
+    val off = 0.6 * 7700 / sqrt(xs.sumOf { (it - mx) * (it - mx) })
+    return WorkedBack(avg - wk / 7 * 7700, avg, kc.size, wk, off)
+}
+
+/**
+ * The figure the intake advice uses: worked back and formula (some 350 kcal off itself) in proportion
+ * to how sure each is, and of that the mean of the last 7 days. One weigh-in used to move the advice
+ * by 200 kcal overnight.
+ */
+fun CoreSource.adaptiveTDEE(): AdaptiveTdee? {
+    val ad = workedBack(today) ?: return null
+    val energy = (0 until 13).map { dayEnergy(today.minusDays(it.toLong())) }
+    val v = mutableListOf<Double>()
+    for (i in 0 until 7) {
+        val wk = energy.subList(i, i + 7).filter { it.missing.isEmpty() }
+        if (wk.isEmpty()) continue
+        val f = wk.sumOf { it.total } / wk.size
+        val b = (if (i == 0) ad else workedBack(today.minusDays(i.toLong())))?.takeIf { abs(it.tdee - f) / f <= 0.3 }
+        // Too far from the formula to be right: returned as it is, and left out by whoever asked.
+        if (i == 0 && b == null) break
+        val g = if (b != null) 350.0 * 350 / (350.0 * 350 + b.off * b.off) else 0.0
+        v += if (b != null) g * b.tdee + (1 - g) * f else f
+    }
+    return AdaptiveTdee(if (v.isNotEmpty()) v.sum() / v.size else ad.tdee, ad.avgIn, ad.n, ad.slopeWk)
 }
 
 /** What the intake advice starts from: the 7-day estimate, or the worked-back value when it is within 30 % of it. */

@@ -204,7 +204,7 @@ fun energyCard(src: CoreSource, day: LocalDate): EnergyCard {
         average = "近 ${ok.size} 天平均消耗 ${fmtInt(r10(avg))} 千卡/天" +
             (if (avgIn != null) "，有饮食记录的 ${inD.size} 天平均吃 ${fmtInt(r10(avgIn))}" else "") + " · 点柱子看那天的明细",
         showIntakeLegend = week.any { it.second > 0 },
-        adaptive = base?.ad?.let { "按你最近 ${it.n} 天的饮食和体重变化反推，实际消耗约 ${fmtInt(r10(it.tdee))} 千卡/天，下面的建议按这个数算。" },
+        adaptive = base?.ad?.let { "结合你最近 ${it.n} 天的饮食和体重变化，实际消耗约 ${fmtInt(r10(it.tdee))} 千卡/天，下面的建议按这个数算。体重称得越勤，这个数越准。" },
         advice = intakeAdvice(base?.avg ?: avg, e.bmr, e.kg, src.profile.goal),
     )
 }

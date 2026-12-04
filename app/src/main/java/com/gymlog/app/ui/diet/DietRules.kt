@@ -177,7 +177,7 @@ fun dietSummary(src: CoreSource, ds: LocalDate): DietSummary {
     fun share(v: Double) = if (s.kcal != 0.0) "占热量 ${jsRound(v / tot * 100).toLong()}%" else ""
 
     val adaptive = base?.ad?.takeIf { ds == t }?.let { ad ->
-        "按你最近 ${ad.n} 天的饮食和体重变化反推，实际消耗约 ${fmtInt(r10(ad.tdee))} 千卡/天（公式估算 ${fmtInt(r10(base.formula))}），上面的建议按反推值算。"
+        "结合你最近 ${ad.n} 天的饮食和体重变化，实际消耗约 ${fmtInt(r10(ad.tdee))} 千卡/天（只按公式算是 ${fmtInt(r10(base.formula))}），上面的建议按前一个数算。"
     }
 
     return DietSummary(
