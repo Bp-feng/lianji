@@ -1,0 +1,151 @@
+# 从 USDA FoodData Central（SR Legacy，2018-04，公共领域）补的食材：台湾资料里没有的西式、意式食材，
+# 以及常按熟重记的肉、饭、面、菜。格式同 tw.txt，开头是 FDC 编号。
+
+== 主食
+168878 米饭 | Rice, cooked | 白米饭、白饭、饭、熟米饭、大米饭、riso bollito、riso cotto、rice、boiled rice、cooked rice | 1 碗=150
+169704 糙米饭 | Brown rice, cooked | 熟糙米、riso integrale cotto | 1 碗=150
+168874 藜麦（生） | Quinoa, uncooked | 藜麦、quinoa
+168917 藜麦（熟） | Quinoa, cooked | 熟藜麦、quinoa cotta
+169736 意面（干） | Pasta, dry | 意面、意大利面、意粉、通心粉、pasta、spaghetti、penne、fusilli、maccheroni、rigatoni、linguine | 1 份=80
+169737 意面（熟） | Pasta, cooked | 熟意面、煮好的意面、pasta cotta
+169738 全麦意面（干） | Whole-wheat pasta, dry | pasta integrale | 1 份=80
+168910 全麦意面（熟） | Whole-wheat pasta, cooked | pasta integrale cotta
+169727 鲜意面（生） | Fresh pasta, uncooked | 鲜面（意式）、pasta fresca、tagliatelle、fettuccine、pappardelle
+172094 意大利饺子（生） | Tortellini, cheese-filled, fresh | 意式饺子、tortellini、ravioli、cappelletti、agnolotti | 1 份=125
+169699 古斯米（干） | Couscous, dry | 蒸粗麦粉、couscous
+169700 古斯米（熟） | Couscous, cooked | couscous cotto
+170688 布格麦（干） | Bulgur, dry | 碾碎干小麦、bulgur
+168867 玉米面 | Cornmeal | 玉米糁、粗玉米粉、polenta、farina di mais
+171675 燕麦粥 | Oatmeal, cooked with water | 燕麦粥（水煮）、porridge
+171646 格兰诺拉 | Granola | 燕麦脆、烤燕麦片、granola | 1 份=50
+170440 土豆（煮） | Potato, boiled | 熟土豆、水煮土豆、patate lesse、patate bollite
+168483 红薯（烤） | Sweet potato, baked | 烤红薯、烤地瓜
+172675 法棍 | Baguette | 法国面包、法式长棍、baguette、filone | 1 根=250、半根=125
+174913 意式面包 | Italian bread | 意大利面包、pane、pane comune、ciabatta、pagnotta、rosetta | 1 片=30
+167945 佛卡夏 | Focaccia | focaccia | 1 块=100
+172688 全麦面包 | Whole-wheat bread | 全麦吐司、pane integrale | 1 片=30
+172684 黑麦面包 | Rye bread | pane di segale | 1 片=30
+174987 牛角包 | Croissant | 可颂、羊角包、cornetto、croissant | 1 个=55
+175037 卷饼皮 | Flour tortilla | 墨西哥卷饼皮、tortilla、piadina | 1 张=45
+174915 皮塔饼 | Pita bread | pita | 1 个=60
+174899 贝果 | Bagel | bagel | 1 个=100
+
+== 肉
+174049 牛后腿眼肉（生） | Beef eye of round, lean, raw | 黄瓜条、girello、girello di manzo
+174055 牛臀肉（生） | Beef top sirloin, lean, raw | 臀腰肉、scamone、pezza
+171790 牛肉馅 5%（生） | Ground beef, 5% fat, raw | 瘦牛肉馅、macinato magro、macinato di manzo 5%
+174030 牛肉馅 10%（生） | Ground beef, 10% fat, raw | macinato di manzo 10%
+171796 牛肉馅 15%（生） | Ground beef, 15% fat, raw | 牛肉馅、牛绞肉、牛肉末、macinato、macinato di manzo、carne macinata
+174036 牛肉馅 20%（生） | Ground beef, 20% fat, raw | macinato di manzo 20%
+171791 牛肉饼 5%（熟） | Beef patty, 5% fat, cooked | 熟牛肉馅 5%
+174031 牛肉饼 10%（熟） | Beef patty, 10% fat, cooked | 熟牛肉馅 10%
+174032 牛肉饼 15%（熟） | Beef patty, 15% fat, cooked | 熟牛肉馅、熟牛肉末、煎牛肉饼
+171797 牛肉饼 20%（熟） | Beef patty, 20% fat, cooked | 熟牛肉馅 20%
+168649 瘦牛肉（熟） | Lean beef, cooked (top round, grilled) | 熟牛肉、牛肉（熟）、熟瘦牛肉、煎牛排、烤牛肉、牛排、manzo cotto、bistecca、steak、cooked beef
+171222 牛小排（炖） | Beef short ribs, braised | 炖牛小排、红烧牛肋、炖牛肋条、brasato
+170604 风干牛肉 | Bresaola (air-dried beef) | 风干牛肉片、bresaola | 1 片=8
+174603 萨拉米 | Salami | 意大利香肠、萨拉米香肠、salame | 1 片=8
+174573 摩德代拉 | Mortadella | 意式肉肠、mortadella | 1 片=15
+173864 火腿片 | Ham, sliced | 火腿、熟火腿、prosciutto cotto | 1 片=15
+168250 猪里脊（熟） | Pork tenderloin, cooked | 熟猪里脊、烤猪里脊、filetto di maiale cotto
+168240 猪排（熟） | Pork loin chop, lean, broiled | 煎猪排、烤猪排、braciola di maiale cotta
+167903 猪肉馅（熟） | Ground pork, cooked | 熟猪肉末、熟猪肉馅
+171477 鸡胸肉（熟） | Chicken breast, roasted | 熟鸡胸肉、烤鸡胸、煎鸡胸、水煮鸡胸、鸡胸肉（熟）、petto di pollo cotto、cooked chicken breast、grilled chicken
+172388 鸡腿肉（熟） | Chicken thigh, roasted | 熟鸡腿肉、烤鸡腿肉、去骨鸡腿（熟）、pollo cotto
+174515 火鸡胸肉（生） | Turkey breast, raw | 火鸡胸、fesa di tacchino、petto di tacchino
+174516 火鸡胸肉（熟） | Turkey breast, roasted | 熟火鸡胸、tacchino cotto
+175269 小牛肉（生） | Veal leg, lean, raw | 小牛腿肉、vitello、fesa di vitello、scaloppine
+
+== 鱼虾
+175168 三文鱼（熟） | Salmon, farmed, cooked | 熟三文鱼、烤三文鱼、煎三文鱼、salmone cotto
+171985 烟熏三文鱼 | Smoked salmon | 熏三文鱼、salmone affumicato | 1 片=20
+173709 金枪鱼罐头（水浸） | Tuna, canned in water, drained | 金枪鱼、金枪鱼罐头、吞拿鱼、水浸金枪鱼、tonno、tonno al naturale、tuna、canned tuna | 1 罐=80
+173708 金枪鱼罐头（油浸） | Tuna, canned in oil, drained | 油浸金枪鱼、tonno sott'olio | 1 罐=60
+171955 鳕鱼（生） | Cod, raw | 鳕鱼、大西洋鳕鱼、merluzzo
+171956 鳕鱼（熟） | Cod, cooked | 熟鳕鱼、merluzzo cotto
+175142 海鲈鱼（生） | Sea bass, raw | 欧洲鲈鱼、branzino、spigola
+173717 虹鳟（生） | Rainbow trout, raw | 鳟鱼、trota
+175119 鲭鱼（生） | Atlantic mackerel, raw | 青花鱼、鲐鱼、sgombro
+174182 鳀鱼（生） | Anchovy, raw | 凤尾鱼、alici、acciughe
+174183 油浸鳀鱼 | Anchovies in oil | 罐装凤尾鱼、alici sott'olio
+175139 油浸沙丁鱼 | Sardines in oil | 沙丁鱼、沙丁鱼罐头、sardine
+175179 虾仁（生） | Shrimp, raw | 虾仁、虾、大虾、虾肉、gamberi sgusciati、prawns、shrimps
+175180 虾仁（熟） | Shrimp, cooked | 熟虾仁、白灼虾、熟虾、gamberi cotti
+174216 青口（生） | Blue mussels, raw | 贻贝、淡菜、海虹、cozze
+174217 青口（熟） | Blue mussels, cooked | 熟青口、cozze cotte
+
+== 奶
+171284 原味酸奶 | Yogurt, plain, whole milk | 酸奶、无糖酸奶、yogurt、yogurt bianco、yogurt intero、yoghurt、plain yogurt | 1 杯=125
+171304 希腊酸奶 | Greek yogurt, whole milk | yogurt greco | 1 杯=150
+170894 希腊酸奶（脱脂） | Greek yogurt, nonfat | 0% 希腊酸奶、yogurt greco 0%、skyr | 1 杯=150
+170904 开菲尔 | Kefir | kefir | 1 杯=250
+171269 脱脂牛奶 | Skim milk | 脱脂奶、latte scremato | 1 杯=250
+170859 淡奶油 | Heavy cream | 鲜奶油、稀奶油、panna、panna fresca | 1 汤匙=15
+171257 酸奶油 | Sour cream | panna acida
+171241 高达奶酪 | Gouda | 奶酪、芝士、起司、formaggio、gouda、cheese | 1 片=20
+173414 切达奶酪 | Cheddar | 车达奶酪、cheddar | 1 片=20
+170848 帕玛森奶酪 | Parmesan | 帕尔马干酪、帕马森、parmigiano、parmigiano reggiano、grana、grana padano | 1 块=10
+171247 帕玛森奶酪碎 | Parmesan, grated | 奶酪粉、parmigiano grattugiato、grana grattugiato | 1 汤匙=5
+171249 佩科里诺 | Pecorino | 羊奶酪、pecorino、pecorino romano | 1 汤匙=5
+170845 马苏里拉 | Mozzarella | 马苏里拉奶酪、水牛奶酪、mozzarella、fior di latte、mozzarella di bufala | 1 个=125
+170847 低脂马苏里拉 | Mozzarella, part skim | mozzarella light | 1 个=125
+170851 意式乳清奶酪 | Ricotta | 瑞可塔、ricotta
+172177 布里奶酪 | Brie | brie
+172175 蓝纹奶酪 | Blue cheese | 戈贡佐拉、gorgonzola
+173420 菲达奶酪 | Feta | 希腊羊奶酪、feta
+173418 奶油奶酪 | Cream cheese | 奶油芝士、philadelphia、formaggio spalmabile | 1 汤匙=15
+171251 瑞士奶酪 | Swiss cheese | 埃曼塔、emmental、emmentaler
+170843 芳提娜 | Fontina | fontina、asiago
+170850 波萝伏洛 | Provolone | provolone
+172179 茅屋奶酪 | Cottage cheese | 松软干酪、fiocchi di latte
+
+== 坚果
+170567 杏仁 | Almonds | 巴旦木、扁桃仁、mandorle | 1 把=25
+170187 核桃 | Walnuts | 核桃仁、noci | 1 把=25
+170581 榛子 | Hazelnuts | 榛仁、nocciole | 1 把=25
+170184 开心果 | Pistachios | pistacchi | 1 把=25
+170585 混合坚果 | Mixed nuts, roasted | 坚果、什锦坚果、每日坚果、frutta secca | 1 把=25
+174294 花生酱 | Peanut butter | burro di arachidi | 1 汤匙=16
+168000 榛子巧克力酱 | Chocolate hazelnut spread | 能多益、巧克力酱、nutella、crema spalmabile | 1 汤匙=19
+
+== 豆制品
+172421 小扁豆（熟） | Lentils, cooked | 扁豆（熟）、小扁豆、lenticchie
+173757 鹰嘴豆（熟） | Chickpeas, cooked | 熟鹰嘴豆、ceci、ceci lessati
+173800 鹰嘴豆罐头 | Chickpeas, canned, drained | ceci in scatola
+175203 白芸豆（熟） | White beans, cooked | 白豆、白腰豆、cannellini、fagioli bianchi
+173736 花豆（熟） | Borlotti beans, cooked | 博罗蒂豆、borlotti、fagioli borlotti
+175194 红芸豆（熟） | Kidney beans, cooked | 熟红腰豆、fagioli rossi lessati
+174289 鹰嘴豆泥 | Hummus | hummus | 1 汤匙=15
+
+== 蔬菜
+169967 西兰花（煮） | Broccoli, boiled | 熟西兰花、水煮西兰花、broccoli lessati
+168463 菠菜（煮） | Spinach, boiled | 熟菠菜、spinaci lessati
+169141 四季豆（煮） | Green beans, boiled | 熟四季豆、fagiolini lessati
+170394 胡萝卜（煮） | Carrots, boiled | 熟胡萝卜、carote lesse
+169292 西葫芦（煮） | Zucchini, boiled | 熟西葫芦、zucchine lesse
+171705 牛油果 | Avocado | 鳄梨、avocado | 1 个=150
+169094 黑橄榄 | Ripe olives | 橄榄、olive nere | 1 颗=4
+169096 青橄榄 | Green olives | olive verdi | 1 颗=4
+170051 番茄罐头 | Canned tomatoes | 去皮番茄罐头、pomodori pelati、pelati、polpa di pomodoro
+170460 番茄泥 | Tomato purée | passata、passata di pomodoro
+170459 番茄膏 | Tomato paste | 番茄浓缩酱、concentrato di pomodoro | 1 汤匙=16
+
+== 水果
+168191 椰枣 | Medjool dates | 枣（椰枣）、datteri | 1 颗=24
+
+== 熟食
+171192 番茄意面酱 | Marinara sauce | 意面酱、意大利面酱、sugo、sugo al pomodoro
+171580 青酱 | Pesto | 罗勒青酱、pesto、pesto alla genovese | 1 汤匙=16
+170317 芝士披萨 | Cheese pizza | 披萨、比萨、pizza、pizza margherita | 1 块=110
+173334 千层面 | Lasagna with meat | 意式千层面、lasagne、lasagna
+171009 蛋黄酱 | Mayonnaise | 美乃滋、沙拉酱、maionese | 1 汤匙=14
+172241 意大利黑醋 | Balsamic vinegar | 香脂醋、aceto balsamico | 1 汤匙=16
+
+== 饮品
+171891 意式浓缩咖啡 | Espresso | 浓缩咖啡、espresso、caffè、caffè espresso | 1 杯=30
+169593 可可粉 | Cocoa powder, unsweetened | 无糖可可粉、cacao、cacao amaro | 1 汤匙=5
+173180 蛋白粉 | Whey protein powder | 乳清蛋白、乳清蛋白粉、whey、proteine in polvere | 1 勺=30
+
+== 点心
+170273 黑巧克力（70–85%） | Dark chocolate, 70–85% | 黑巧克力、cioccolato fondente | 1 块=10
+174950 黄油饼干 | Butter cookies | 饼干、曲奇、biscotti、frollini | 1 块=8

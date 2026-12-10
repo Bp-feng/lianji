@@ -1,0 +1,545 @@
+# 从台湾食品药物管理署「食品营养成分资料集」挑出的食材（政府资料开放授权条款第 1 版）。
+#
+# 每行：资料编号 名称 | English | 别名、别名 | 份量=克、份量=克
+#   名称用大陆的叫法、简体，生熟要紧的写明（生）（熟）（干）。别名用来搜和一句话记：
+#   原来的台湾叫法、俗名、意大利超市的叫法都放这里；一个别名只给一种食材。
+#   份量：常见的一份有多重，没有就空着。
+# 「== 组名」开始一组。tools/build.py 读这个文件，从资料里取每 100 克的营养。
+
+== 主食
+A05002 大米（生） | Rice, raw | 大米、粳米、白米、稻米、蓬莱米、riso
+A05001 籼米（生） | Long-grain rice, raw | 籼米、长粒米、在来米
+A05005 糯米（生） | Glutinous rice, raw | 糯米、江米
+A05013 糙米（生） | Brown rice, raw | 糙米、riso integrale
+A0510301 五谷米（生） | Mixed-grain rice, raw | 五谷米、杂粮米
+A0810101 燕麦片 | Rolled oats | 燕麦、麦片、燕麦片（干）、oats、fiocchi d'avena、avena、oatmeal、porridge oats | 1 份=40
+A0810201 即食燕麦片 | Instant oats | 快熟燕麦、速溶燕麦 | 1 份=40
+A0800101 燕麦米 | Oat groats | 燕麦粒
+A0110101 大麦片 | Barley flakes |
+A0100101 大麦仁 | Pearl barley | 大麦、珍珠麦、orzo perlato
+A1000101 薏米 | Job's tears | 薏仁、薏苡仁
+A0200101 小米 | Millet | 粟米、miglio
+A0900101 荞麦 | Buckwheat | 荞麦米、grano saraceno
+A0320301 中筋面粉 | All-purpose flour | 面粉、普通面粉、farina
+A0320404 高筋面粉 | Bread flour | 面包粉、farina manitoba
+A0320202 低筋面粉 | Cake flour | 蛋糕粉
+A0320505 全麦面粉 | Whole-wheat flour | farina integrale
+A0520401 糯米粉 | Glutinous rice flour | 汤圆粉
+A0310101 小麦胚芽 | Wheat germ | 麦胚、germe di grano
+A0400301 鲜玉米 | Sweet corn | 玉米、甜玉米、玉米棒、mais | 1 根=150
+A0400601 冷冻玉米粒 | Frozen sweet corn | 速冻玉米粒
+A0420101 玉米淀粉 | Cornstarch | 玉米粉、栗粉、amido di mais、maizena
+B0700201 土豆（生） | Potato, raw | 土豆、马铃薯、洋芋、patata、patate、potato | 1 个=200
+B0400601 红薯（生） | Sweet potato, raw | 红薯、番薯、地瓜、甘薯、白薯、patata dolce、patate dolci | 1 个=200
+B01002 山药（生） | Chinese yam, raw | 山药、淮山
+B0500101 芋头（生） | Taro, raw | 芋头、芋艿
+B0900101 莲藕（生） | Lotus root, raw | 莲藕、藕
+B0800101 荸荠 | Water chestnut | 马蹄
+B0600101 凉薯 | Jicama | 豆薯
+B0920101 藕粉 | Lotus root starch |
+B0720101 土豆淀粉 | Potato starch | 淀粉、生粉、太白粉、fecola di patate
+B0320101 木薯粉 | Tapioca starch | 木薯淀粉、树薯粉
+
+== 坚果
+C0810101 腰果 | Cashews | anacardi | 1 把=25
+C1705201 花生（生） | Peanuts, raw | 花生、花生米、花生仁、arachidi | 1 把=25
+C0210101 松子 | Pine nuts | 松仁、松子仁、pinoli
+C0310101 夏威夷果 | Macadamia nuts | 澳洲坚果、夏威夷豆、macadamia
+C2110101 葵花籽仁 | Sunflower seeds, shelled | 瓜子仁、葵瓜子、瓜子
+C1305101 亚麻籽 | Flaxseed | 胡麻籽、亚麻仁、semi di lino
+C1505101 奇亚籽 | Chia seeds | 奇亚子、semi di chia
+C1610101 白芝麻 | Sesame seeds, toasted | 芝麻、熟芝麻、sesamo | 1 汤匙=9
+C1610201 黑芝麻 | Black sesame seeds, toasted | 熟黑芝麻
+C0500101 栗子（生） | Chestnuts, raw | 栗子、板栗、castagne
+C2305101 莲子（干） | Lotus seeds, dried | 莲子
+C2200101 白果 | Ginkgo nuts | 银杏、银杏果
+
+== 豆制品
+H1105101 黄豆（干） | Soybeans, dried | 黄豆、大豆
+H0605101 黑豆（干） | Black soybeans, dried | 黑豆
+H0405101 红豆（干） | Adzuki beans, dried | 红豆、赤小豆、赤豆
+H0705102 绿豆（干） | Mung beans, dried | 绿豆
+H1600101 鹰嘴豆（干） | Chickpeas, dried | 鹰嘴豆、ceci secchi
+H1505101 红扁豆（干） | Red lentils, dried | 红扁豆、红小扁豆、lenticchie rosse
+H0505101 红芸豆（干） | Red kidney beans, dried | 芸豆、红腰豆、大红豆、fagioli rossi
+H1100101 毛豆 | Edamame | 毛豆仁、毛豆米、edamame
+H1200101 豌豆 | Green peas | 青豆、豌豆粒、豌豆仁、piselli
+H1200501 冷冻豌豆 | Frozen peas | 冷冻豌豆仁、piselli surgelati
+H1200201 荷兰豆 | Snow peas | 豌豆荚、taccole
+H1200401 甜豆 | Sugar snap peas | 甜豌豆、甜豌豆荚
+H1000201 四季豆 | Green beans | 豆角、菜豆、扁豆、敏豆、fagiolini
+H0800101 豇豆 | Yardlong beans | 长豆角、长豇豆
+H2000101 天贝 | Tempeh | tempeh
+H1150201 豆浆（无糖） | Soy milk, unsweetened | 豆浆、无糖豆浆、豆奶、latte di soia、bevanda di soia | 1 杯=250
+
+== 蛋
+K01001 鸡蛋 | Egg | 蛋、生鸡蛋、鸡蛋（生）、uovo、uova | 1 个=50
+K0111101 水煮蛋 | Hard-boiled egg | 白煮蛋、煮鸡蛋、煮蛋、uovo sodo、boiled egg、hard-boiled egg | 1 个=50
+K0123201 煎蛋 | Fried egg, with a little oil | 荷包蛋、煎鸡蛋、uovo fritto、fried egg | 1 个=55
+K0123101 煎蛋（不放油） | Fried egg, no oil | 不粘锅煎蛋 | 1 个=50
+K01503 蒸蛋 | Steamed egg custard | 鸡蛋羹、水蒸蛋、炖蛋 | 1 碗=150
+K01201 卤蛋 | Soy-braised egg | 卤鸡蛋 | 1 个=55
+K01121 茶叶蛋 | Tea egg | 茶蛋 | 1 个=55
+K01061 蛋清 | Egg white | 蛋白、鸡蛋白、鸡蛋清、albume | 1 个=33
+K01081 蛋黄 | Egg yolk | 鸡蛋黄、tuorlo | 1 个=17
+K0300101 鹌鹑蛋 | Quail eggs | uova di quaglia | 1 个=10
+K0200101 鸭蛋 | Duck egg | 1 个=70
+K02141 咸鸭蛋 | Salted duck egg | 咸蛋 | 1 个=65
+K01131 皮蛋 | Century egg | 松花蛋 | 1 个=60
+
+== 奶
+L01021 全脂牛奶 | Whole milk | 牛奶、鲜奶、纯牛奶、鲜牛奶、latte、latte intero、milk | 1 杯=250
+L0104101 半脱脂牛奶 | Semi-skimmed milk | 中脂牛奶、latte parzialmente scremato | 1 杯=250
+L0106101 低脂牛奶 | Low-fat milk | 低脂奶 | 1 杯=250
+L0200101 全脂奶粉 | Whole milk powder | 奶粉、latte in polvere | 1 勺=25
+L0322101 酸奶（含糖） | Yogurt, sweetened | 甜酸奶、优格、yogurt dolce | 1 杯=125
+L0312101 酸奶饮料 | Drinking yogurt | 优酪乳、饮用酸奶、yogurt da bere | 1 瓶=200
+L0500101 芝士片 | Cheese slices | 奶酪片、切片奶酪、起司片、sottilette | 1 片=20
+L0400101 淡奶 | Evaporated milk | 淡炼乳、latte evaporato
+L0400201 炼乳 | Sweetened condensed milk | 炼奶、latte condensato
+
+== 油
+M2700101 橄榄油 | Olive oil | olio、olio d'oliva、olio extravergine、olio evo | 1 汤匙=13、1 茶匙=5
+M1100101 大豆油 | Soybean oil | 食用油、植物油、豆油、色拉油、炒菜油 | 1 汤匙=13、1 茶匙=5
+M2500101 葵花籽油 | Sunflower oil | 葵花油、olio di semi、olio di girasole | 1 汤匙=13、1 茶匙=5
+M1600101 花生油 | Peanut oil | 1 汤匙=13、1 茶匙=5
+M1700101 菜籽油 | Rapeseed oil | 菜油、芥花油、canola | 1 汤匙=13、1 茶匙=5
+M1200101 玉米油 | Corn oil | olio di mais | 1 汤匙=13、1 茶匙=5
+M1500101 芝麻油 | Sesame oil | 香油、麻油 | 1 汤匙=13、1 茶匙=5
+M2400101 椰子油 | Coconut oil | olio di cocco | 1 汤匙=13
+M2600101 葡萄籽油 | Grapeseed oil | 1 汤匙=13
+M1400101 亚麻籽油 | Flaxseed oil | 亚麻仁油 | 1 汤匙=13
+M0200101 猪油 | Lard | 荤油、strutto | 1 汤匙=13
+M0100101 牛油 | Beef tallow | 牛脂
+M0900101 黄油 | Butter, unsalted | 无盐黄油、奶油（固态）、burro | 1 块=10
+M0900201 含盐黄油 | Butter, salted | 咸黄油、burro salato | 1 块=10
+M1000101 人造黄油 | Margarine | 植物黄油、麦淇淋、margarina | 1 块=10
+
+== 糖
+N0100101 白糖 | Sugar | 白砂糖、砂糖、糖、方糖、绵白糖、zucchero | 1 茶匙=4、1 块=5
+N0100401 红糖 | Brown sugar | 黑糖、黑砂糖、zucchero di canna | 1 茶匙=4
+N0100201 冰糖 | Rock sugar |
+N0700101 蜂蜜 | Honey | miele | 1 汤匙=21、1 茶匙=7
+N0200101 麦芽糖 | Maltose syrup | 饴糖
+N0600101 枫糖浆 | Maple syrup | 枫糖、sciroppo d'acero | 1 汤匙=20
+
+== 肉
+# 牛肉按部位：意大利超市标签上的叫法放在别名里。「牛肉」默认是瘦的后腿肉（生重）。
+I0108101 牛后腿肉（瘦，生） | Beef topside, lean, raw | 牛肉、瘦牛肉、牛后腿、牛肉片、fesa、fesa di manzo、fettine di manzo、manzo、carpaccio、beef、lean beef
+I0108201 牛霖（生） | Beef knuckle, raw | 和尚头、牛后腿股肉、noce di manzo、noce
+I0108301 牛腱子（生） | Beef shank, raw | 牛腱、牛展、腱子肉、muscolo、muscolo di manzo、ossobuco
+I0106201 牛里脊（生） | Beef tenderloin, raw | 菲力、腓力、牛柳、牛排（菲力）、filetto、filetto di manzo
+I0106101 西冷（生） | Beef strip loin, raw | 纽约客、外脊、西冷牛排、controfiletto、lombata、roastbeef
+I0100301 肉眼（生） | Beef ribeye, raw | 眼肉、肋眼、沙朗、肉眼牛排、costata、entrecôte、ribeye
+I0102101 板腱（生） | Beef top blade (chuck), raw | 牛肩肉、牛肉块、spezzatino、spalla di manzo、copertina、reale
+I0100201 牛肋条（生，偏肥） | Beef rib fingers, raw (fatty) | 牛肋条、牛肋、肋条肉、牛腩条、biancostato、costine di manzo
+I01001 牛小排（生，肥） | Beef short ribs, raw (fatty) | 牛小排、牛仔骨、肥牛小排、short ribs
+I0104101 牛腩（生，肥） | Beef brisket, untrimmed, raw | 牛腩、牛胸肉、牛前胸、petto di manzo、punta di petto
+I0104201 牛腩（修瘦，生） | Beef brisket, trimmed, raw | 修清牛腩、瘦牛腩
+I01101 肥牛片（生） | Beef hot-pot slices, raw | 肥牛、肥牛卷、火锅牛肉片
+I0120301 牛筋 | Beef tendon | 牛蹄筋、蹄筋
+I01201 牛肚 | Beef tripe | 毛肚、牛百叶、金钱肚、trippa
+# 猪肉。「猪肉」默认是瘦的后腿肉（生重）。
+I0302301 猪后腿肉（瘦，生） | Pork leg, lean, raw | 猪肉、瘦猪肉、猪瘦肉、猪腿肉、fesa di maiale、coscia di maiale、maiale、pork、lean pork
+I0306101 猪里脊（生） | Pork tenderloin, raw | 猪里脊肉、小里脊、猪柳、猪小里脊、filetto di maiale
+I0304101 猪大里脊（生） | Pork loin, raw | 大里脊、通脊、猪外脊、猪排、lonza、arista、braciola di maiale
+I0300301 猪梅花肉（生） | Pork shoulder (butt), raw | 梅花肉、猪肩肉、上肩肉、coppa di maiale、capocollo
+I0310301 猪颈肉（生） | Pork jowl, raw | 松板肉、猪颈、guanciale fresco
+I0308101 五花肉（生） | Pork belly, skinless, raw | 五花肉、三层肉、猪五花、pancetta fresca
+I0308201 带皮五花肉（生） | Pork belly with skin, raw | 带皮五花、带皮三层肉
+I03104 猪肉馅（生） | Ground pork, raw | 猪绞肉、肉馅、猪肉末、肉末、macinato di maiale
+I0304301 猪小排（生） | Pork ribs, raw | 排骨、肋排、小排、猪排骨、costine di maiale、puntine
+I0322301 猪肘（生） | Pork hock, raw | 肘子、蹄膀、猪蹄髈、stinco di maiale
+I0322101 猪蹄（生） | Pig's trotters, raw | 猪脚、猪手、zampetto
+I0320801 猪肝 | Pork liver | fegato di maiale
+I0321101 猪肚 | Pork stomach | 猪胃、肚片
+I0320601 猪血 | Pork blood (curd) | 血豆腐
+# 鸡鸭鹅、羊。「鸡肉」默认是去皮去骨的鸡腿肉（生重）。
+I04024 鸡胸肉（生） | Chicken breast, skinless, raw | 鸡胸、鸡胸脯肉、去皮鸡胸肉、petto di pollo
+I04021 鸡小胸（生） | Chicken tenderloin, raw | 鸡里脊、鸡柳、鸡里脊肉、filetti di pollo
+I0404501 鸡腿肉（去皮去骨，生） | Chicken thigh, skinless, boneless, raw | 鸡腿肉、鸡肉、去骨鸡腿、去皮鸡腿肉、sovracosce di pollo、pollo、chicken、chicken thigh
+I04044 鸡腿排（带皮，生） | Chicken thigh, boneless, skin on, raw | 鸡扒、带皮鸡腿肉、去骨鸡腿排
+I04043 琵琶腿（生） | Chicken drumstick, raw | 鸡小腿、棒棒腿、鸡腿（带骨）、fusi di pollo、fusi | 1 只=100
+I04062 鸡翅（生） | Chicken wings, raw | 鸡翅膀、鸡全翅、ali di pollo | 1 只=90
+I0400201 整鸡（生） | Whole chicken, raw | 全鸡、白条鸡、pollo intero
+I0421001 鸡皮 | Chicken skin | pelle di pollo
+I0420801 鸡爪 | Chicken feet | 凤爪、鸡脚
+I0420401 鸡胗 | Chicken gizzard | 鸡肫、鸡胃、ventrigli
+I0420301 鸡肝 | Chicken liver | fegatini、fegato di pollo
+I0410101 鸡肉馅（生） | Ground chicken, raw | 鸡绞肉、鸡肉末、macinato di pollo
+I0700101 火鸡肉（生） | Turkey, raw | 火鸡、tacchino
+I0500101 鸭肉（生） | Duck, raw | 鸭子、鸭、anatra
+I0504101 鸭腿（生） | Duck leg, raw | 鸭腿肉、coscia d'anatra
+I0520101 鸭血 | Duck blood (curd) | 鸭血豆腐
+I0600101 鹅肉（生） | Goose, raw | 鹅、oca
+I0210101 羊肉片（生） | Mutton slices, raw | 羊肉、羊肉卷、涮羊肉、montone
+I0210201 羊排（生） | Lamb rack, raw | 羊小排、羊肋排、法式羊排、costolette d'agnello、carré d'agnello
+I0210401 羊里脊（生） | Lamb loin, raw | 羊腰脊、羊肉（瘦）、agnello
+
+== 鱼虾
+J04024 三文鱼（生） | Atlantic salmon, raw | 三文鱼、鲑鱼、大西洋鲑、三文鱼刺身、salmone、salmone fresco、salmon
+J0414601 金枪鱼（鲜，生） | Tuna, fresh, raw | 鲜金枪鱼、金枪鱼刺身、吞拿鱼刺身、鲔鱼、tonno fresco
+J0412002 罗非鱼（生） | Tilapia fillet, raw | 罗非鱼、鲷鱼片、台湾鲷、非洲鲫鱼、tilapia
+J0401301 草鱼（生） | Grass carp, raw | 草鱼、鲩鱼
+J0401501 鲤鱼（生） | Common carp, raw | 鲤鱼、carpa
+J0401601 鳙鱼（生） | Bighead carp, raw | 胖头鱼、花鲢、大头鱼
+J04044 鲈鱼（生） | Japanese sea bass, raw | 鲈鱼、花鲈、七星鲈
+J04099 真鲷（生） | Red sea bream, raw | 真鲷、加吉鱼、鲷鱼、红鲷、orata、pagro
+J0413801 带鱼（生） | Hairtail, raw | 带鱼、刀鱼、pesce sciabola
+J04153 鲳鱼（生） | Silver pomfret, raw | 鲳鱼、平鱼、银鲳
+J0410401 黄鱼（生） | Yellow croaker, raw | 黄鱼、大黄鱼、黄花鱼
+J0414901 旗鱼（生） | Marlin, raw | 旗鱼、马林鱼
+J0403001 鮟鱇鱼（生） | Monkfish, raw | 鮟鱇、coda di rospo、rana pescatrice
+J0416301 银鳕鱼（生） | Toothfish (black cod), raw | 银鳕鱼、南极鳕鱼、智利海鲈
+J0400201 鳗鱼（生） | Eel, raw | 鳗鱼、河鳗、白鳝、anguilla
+J0406901 竹荚鱼（生） | Horse mackerel, raw | 竹荚鱼、sugarello
+J0416601 多春鱼 | Capelin | 毛鳞鱼、柳叶鱼
+J21009 白虾（生，去壳） | Whiteleg shrimp, raw, shelled | 白虾、南美白虾、基围虾、对虾、gamberi、gamberetti
+J2101701 龙虾（生） | Spiny lobster, raw | 龙虾、aragosta、astice
+J2101601 皮皮虾（生） | Mantis shrimp, raw | 虾蛄、濑尿虾、canocchie、cicale di mare
+J2500101 青蟹（生） | Mud crab, raw | 螃蟹、蟹、肉蟹、granchio
+J35001 墨鱼（生） | Cuttlefish, raw | 乌贼、花枝、墨斗鱼、seppia、seppie
+J3500501 鱿鱼（生） | Squid, raw | 鱿鱼、小管、鲜鱿、calamari、calamaro
+J3500201 章鱼（生） | Octopus, raw | 八爪鱼、polpo、polipo
+J31002 生蚝 | Oysters | 牡蛎、蚝、ostriche
+J3101201 花蛤 | Manila clams | 蛤蜊、花甲、海瓜子、vongole、vongole veraci
+J3101001 文蛤 | Hard clams | 蚶、圆蛤
+J3100401 扇贝 | Scallops | 帆立贝、capesante
+J3200101 带子（鲜） | Scallop adductor, fresh | 扇贝柱、鲜贝、瑶柱（鲜）、noci di capesante
+J32002 干贝 | Dried scallops | 瑶柱、干瑶柱、江瑶柱
+J3100101 竹蛏 | Razor clams | 蛏子、cannolicchi
+J4100201 海参（鲜） | Sea cucumber, fresh | 刺参、海参
+J5100101 海蜇皮 | Jellyfish | 海蜇、海蜇丝
+J2300201 虾米 | Dried shrimp | 海米、开洋、虾干
+J0800101 小鱼干 | Dried small fish | 丁香鱼干
+J0800401 木鱼花 | Bonito flakes | 柴鱼片
+
+== 蔬菜
+E5800402 西兰花 | Broccoli | 青花菜、绿菜花、broccoli | 1 颗=300
+E5800501 冷冻西兰花 | Frozen broccoli | broccoli surgelati
+E5800101 菜花 | Cauliflower | 花椰菜、花菜、白花菜、cavolfiore
+E5000101 菠菜 | Spinach | spinaci
+E5000301 冷冻菠菜 | Frozen spinach | spinaci surgelati
+E30001 卷心菜 | Cabbage | 包菜、圆白菜、洋白菜、甘蓝、高丽菜、包心菜、cavolo cappuccio、verza
+E3000201 紫甘蓝 | Red cabbage | 紫包菜、紫椰菜、cavolo rosso
+E3000501 羽衣甘蓝 | Kale | kale、cavolo nero、cavolo riccio
+E33001 大白菜 | Napa cabbage | 白菜、黄芽白、结球白菜、绍菜、cavolo cinese
+E3200601 小白菜 | Baby bok choy | 白菜秧、鸡毛菜
+E3201201 上海青 | Shanghai bok choy | 青菜、青江菜、小油菜、pak choi
+E3201001 菜心 | Choy sum | 菜薹、油菜心
+E3900101 芥兰 | Chinese broccoli | 芥蓝
+E38004 芥菜 | Mustard greens | 大芥菜、包心芥菜
+E3800402 雪里蕻 | Potherb mustard greens | 雪菜
+E5600101 空心菜 | Water spinach | 蕹菜、通菜
+E53001 生菜 | Lettuce | 叶生菜、莴苣叶、lattuga、insalata
+E5300601 球生菜 | Iceberg lettuce | 结球生菜、西生菜、lattuga iceberg
+E5300105 罗马生菜 | Romaine lettuce | 长叶生菜、lattuga romana
+E1800101 莴笋 | Celtuce | 莴苣、青笋
+E37002 芹菜 | Chinese celery | 香芹、本芹
+E3700301 西芹 | Celery | 西洋芹、sedano
+E5100101 牛皮菜 | Swiss chard | 莙荙菜、甜菜叶、bietola、bieta、coste
+E3500101 西洋菜 | Watercress | 豆瓣菜、crescione
+E4600101 茼蒿 | Crown daisy | 蒿子秆、蓬蒿
+E2600201 韭菜 | Chinese chives |
+E2600301 韭黄 | Yellow chives |
+E23001 小葱 | Spring onion | 葱、青葱、香葱、葱花、cipollotto
+E2300102 大葱 | Welsh onion | 山东大葱、京葱
+E2400301 洋葱 | Onion | 黄洋葱、圆葱、葱头、cipolla | 1 个=150
+E2400201 紫洋葱 | Red onion | 红洋葱、cipolla rossa
+E2500101 红葱头 | Shallot | 干葱、scalogno
+E2100101 大蒜 | Garlic | 蒜、蒜头、蒜瓣、aglio | 1 瓣=5
+E2100301 青蒜 | Garlic shoots | 蒜苗
+E1900103 姜 | Ginger | 生姜、老姜、zenzero
+E02001 胡萝卜 | Carrot | 红萝卜、carota、carote | 1 根=120
+E04001 白萝卜 | Daikon radish | 萝卜、菜头
+E0400201 樱桃萝卜 | Radish | 小萝卜、水萝卜、ravanelli
+E0300101 甜菜根 | Beetroot | 红菜头、barbabietola
+E0900101 苤蓝 | Kohlrabi | 球茎甘蓝、cavolo rapa
+E0100101 牛蒡 | Burdock root |
+E74001 番茄 | Tomato | 西红柿、pomodoro、pomodori | 1 个=150
+E74004 小番茄 | Cherry tomatoes | 圣女果、樱桃番茄、pomodorini、ciliegini
+E6400101 黄瓜 | Cucumber | 青瓜、胡瓜、cetriolo | 1 根=200
+E7300101 茄子 | Eggplant | 长茄子、紫茄子、melanzana、melanzane
+E75001 青椒 | Green bell pepper | 菜椒、柿子椒、甜椒、peperone verde
+E7500201 红彩椒 | Red bell pepper | 红甜椒、红椒、peperone rosso、peperoni
+E7500301 黄彩椒 | Yellow bell pepper | 黄甜椒、黄椒、peperone giallo
+E75006 红辣椒 | Red chili | 辣椒、小米辣、peperoncino
+E75005 青辣椒 | Green chili | 尖椒、螺丝椒、杭椒
+E7100201 西葫芦 | Zucchini | 角瓜、绿皮西葫芦、zucchina、zucchine
+E63001 南瓜 | Pumpkin | 倭瓜、番瓜、zucca
+E6300103 板栗南瓜 | Kabocha squash | 栗子南瓜、日本南瓜、zucca delica
+E62001 冬瓜 | Winter melon |
+E6800101 丝瓜 | Luffa | 水瓜
+E6500201 苦瓜 | Bitter melon | 凉瓜
+E6600101 佛手瓜 | Chayote | 隼人瓜、合掌瓜
+E7600101 秋葵 | Okra | 羊角豆、okra
+E17002 芦笋 | Green asparagus | 绿芦笋、asparagi
+E1700101 白芦笋 | White asparagus | asparagi bianchi
+E1300101 茭白 | Water bamboo | 茭白笋
+E1500101 竹笋 | Bamboo shoot | 笋、鲜笋、绿竹笋、春笋
+E1300201 玉米笋 | Baby corn | 珍珠笋
+E7700701 绿豆芽 | Mung bean sprouts | 豆芽、豆芽菜、germogli di soia
+E7700401 黄豆芽 | Soybean sprouts |
+E5400101 豌豆苗 | Pea shoots | 豆苗、龙须菜（豆苗）
+E7700201 苜蓿芽 | Alfalfa sprouts |
+E0500101 百合（鲜） | Lily bulb, fresh | 鲜百合
+E5900101 黄花菜 | Daylily flowers | 金针菜
+E4000101 香菜 | Coriander | 芫荽、coriandolo
+E2700101 罗勒 | Basil | 九层塔、basilico
+E9600101 薄荷 | Mint | menta
+E4900101 紫苏 | Perilla leaves |
+E7210101 枸杞（干） | Goji berries, dried | 枸杞、枸杞子、bacche di goji
+E0420101 萝卜干 | Dried radish | 菜脯
+
+== 菌藻
+G2000101 蘑菇 | Button mushrooms | 口蘑、白蘑菇、洋菇、双孢菇、champignon、funghi champignon、funghi
+G08001 香菇（鲜） | Shiitake, fresh | 香菇、鲜香菇、冬菇、花菇、shiitake
+G08101 干香菇 | Shiitake, dried | 干冬菇、香菇干
+G1600101 金针菇 | Enoki mushrooms | 金菇、enoki
+G13002 杏鲍菇 | King oyster mushrooms | 刺芹侧耳、cardoncelli
+G1500101 平菇 | Oyster mushrooms | 蚝菇、秀珍菇、侧耳、pleurotus、funghi pleurotus
+G1900101 蟹味菇 | Brown beech mushrooms | 鸿喜菇、真姬菇、shimeji
+G1900201 白玉菇 | White beech mushrooms | 白玉蟹味菇、雪白菇
+G1800101 舞茸 | Maitake | 灰树花
+G0300101 草菇 | Straw mushrooms |
+G2300101 猴头菇 | Lion's mane mushroom | 猴头菌
+G1700101 滑子菇 | Nameko | 滑菇
+G0400101 鸡腿菇 | Shaggy mane mushroom |
+G0100101 木耳（泡发） | Wood ear, soaked | 木耳、黑木耳、鲜木耳
+G01101 干木耳 | Wood ear, dried | 干黑木耳
+G0210101 银耳（干） | Snow fungus, dried | 银耳、白木耳
+F07001 海带（鲜） | Kelp, fresh | 海带、鲜海带、海带丝、海带结、昆布、alga kombu
+F0710101 干海带 | Kelp, dried | 干昆布
+F0800101 裙带菜 | Wakame | 海带芽、wakame
+F0210101 紫菜 | Laver, dried | 干紫菜
+F9900201 海苔 | Nori sheets | 寿司海苔、海苔片、nori | 1 片=3
+
+== 水果
+D08001 香蕉 | Banana | banana、banane | 1 根=120
+D32004 苹果 | Apple | mela、mele | 1 个=200
+D32001 青苹果 | Green apple | mela verde | 1 个=200
+D36001 橙子 | Orange | 橙、甜橙、脐橙、arancia、arance | 1 个=180
+D3400101 橘子 | Mandarin | 桔子、柑橘、柑子、砂糖橘、mandarino、clementina、clementine | 1 个=90
+D3800101 柠檬 | Lemon | limone
+D38003 柠檬汁 | Lemon juice | succo di limone | 1 汤匙=15
+D3700401 西柚 | Grapefruit | 葡萄柚、pompelmo
+D3500101 柚子 | Pomelo | 文旦、沙田柚
+D17003 葡萄 | Grapes | 青提、白葡萄、uva、uva bianca
+D1700501 红葡萄 | Red grapes | 红提、黑提、紫葡萄、uva nera
+D1710101 葡萄干 | Raisins | 提子干、uvetta、uva passa
+D1400101 草莓 | Strawberries | 士多啤梨、fragole
+D5000101 蓝莓 | Blueberries | mirtilli
+D3300101 樱桃 | Cherries | 车厘子、ciliegie
+D28001 桃 | Peach | 桃子、水蜜桃、pesca、pesche
+D2800201 油桃 | Nectarine | pesca noce、nettarina
+D2800301 蟠桃 | Flat peach | 扁桃、tabacchiera
+D24001 李子 | Plum | 李、susina、susine、prugna
+D30001 梨 | Pear | 西洋梨、啤梨、pera、pere | 1 个=180
+D3000203 亚洲梨 | Asian pear | 雪梨、丰水梨、水晶梨、香梨 | 1 个=250
+D21002 芒果 | Mango | mango
+D11002 菠萝 | Pineapple | 凤梨、ananas
+D19002 西瓜 | Watermelon | anguria、cocomero
+D20004 甜瓜 | Melon | 网纹瓜、香瓜、洋香瓜、melone、cantalupo
+D2000302 哈密瓜 | Hami melon |
+D02001 木瓜 | Papaya | papaya
+D0500201 猕猴桃 | Kiwi | 奇异果、kiwi | 1 个=80
+D0500101 金果猕猴桃 | Golden kiwi | 黄心猕猴桃、金奇异果、kiwi gold | 1 个=90
+D22001 荔枝 | Lychee | litchi
+D2300101 龙眼 | Longan | 桂圆
+D2310101 龙眼干 | Dried longan | 桂圆干、桂圆肉
+D0700101 火龙果（白心） | Dragon fruit, white | 火龙果、白心火龙果、pitaya
+D0700201 火龙果（红心） | Dragon fruit, red | 红心火龙果
+D0400101 百香果 | Passion fruit | 西番莲、frutto della passione
+D15002 番石榴 | Guava | 芭乐
+D0100101 山竹 | Mangosteen |
+D1000101 榴莲 | Durian |
+D0300101 石榴 | Pomegranate | melograno
+D4400101 无花果 | Fig | fichi
+D4410101 无花果干 | Dried figs | fichi secchi
+D27002 柿子 | Persimmon | 甜柿、cachi
+D2700501 柿饼 | Dried persimmon |
+D2500101 枇杷 | Loquat | nespole
+D1300101 桑葚 | Mulberries | more di gelso
+D3100401 红枣（干） | Dried jujube | 红枣、大枣、干枣
+D2110101 芒果干 | Dried mango | mango essiccato
+D41301 椰子水 | Coconut water | 椰汁、acqua di cocco | 1 杯=250
+
+== 豆制品
+R4700901 老豆腐 | Firm tofu | 豆腐、北豆腐、卤水豆腐、板豆腐、传统豆腐、tofu | 1 块=300
+R4701201 嫩豆腐 | Silken tofu | 南豆腐、内酯豆腐、tofu morbido、tofu setoso
+R4701301 日本豆腐 | Egg tofu | 鸡蛋豆腐、玉子豆腐
+R4701001 冻豆腐 | Frozen tofu |
+R4700202 豆干 | Spiced pressed tofu | 豆腐干、五香豆干、香干
+R4700201 干丝 | Pressed tofu strips | 豆干丝、豆腐丝
+R4700401 豆腐皮 | Tofu skin | 豆皮、油皮、腐皮
+R4701101 油豆腐 | Fried tofu puffs | 豆泡、豆腐泡
+R5000101 甜豆浆 | Soy milk, sweetened | 含糖豆浆 | 1 杯=250
+R4700601 豆豉 | Fermented black beans |
+R4701401 腐乳 | Fermented tofu | 豆腐乳、南乳
+R1700101 面筋 | Wheat gluten | 水面筋
+
+== 面点
+R2000101 挂面（干） | Dried wheat noodles | 挂面、面条（干）、干面条
+R2000701 鸡蛋面（干） | Egg noodles, dried | 鸡蛋挂面、全蛋面
+R2000901 拉面（生） | Ramen noodles, fresh | 拉面、生面、鲜面条
+R2001301 乌冬面 | Udon noodles | 乌冬、udon | 1 包=200
+R2001501 荞麦面（干） | Soba, dried | 荞麦挂面、soba
+R1100301 米粉（干） | Rice vermicelli, dried | 米粉、米线（干）、干米粉
+R1100501 河粉 | Rice noodles, fresh | 粿条、沙河粉、粄条
+R4600201 粉丝（干） | Glass noodles, dried | 粉丝、冬粉、绿豆粉丝
+R4600301 宽粉（干） | Wide starch noodles, dried | 宽粉、红薯粉条、粉条
+R2100201 方便面 | Instant noodles | 泡面、速食面 | 1 包=85
+R1800101 饺子皮 | Dumpling wrappers | 水饺皮 | 1 张=8
+R1800301 馄饨皮 | Wonton wrappers | 云吞皮 | 1 张=6
+R1800201 春卷皮 | Spring roll wrappers |
+R2400201 馒头 | Steamed bun | 白馒头、馍、mantou | 1 个=100
+R2400401 花卷 | Steamed roll | 1 个=80
+R2300901 肉包子 | Pork bun | 包子、肉包、猪肉包 | 1 个=100
+R2300101 叉烧包 | Char siu bun | 1 个=60
+R2300401 豆沙包 | Red bean bun | 1 个=60
+R2301101 小笼包 | Soup dumplings | 汤包 | 1 个=25
+R2200801 饺子 | Pork dumplings, cooked | 水饺、猪肉饺子、熟饺子、ravioli cinesi | 1 个=22
+R2200201 速冻饺子（生） | Pork dumplings, frozen | 速冻水饺、冷冻饺子 | 1 个=20
+R2200301 韭菜饺子（生） | Pork and chive dumplings, frozen | 猪肉韭菜饺子 | 1 个=20
+R2201101 馄饨（生） | Pork wontons, frozen | 馄饨、云吞、抄手 | 1 个=12
+R2201401 锅贴 | Potstickers | 煎饺 | 1 个=25
+R2900101 烧卖 | Shumai | 烧麦 | 1 个=30
+R2800301 生煎包 | Pan-fried buns | 水煎包 | 1 个=60
+R2800501 馅饼 | Pork pie | 肉馅饼 | 1 个=120
+R2800101 韭菜盒子 | Chive pocket | 1 个=120
+R2700101 葱油饼 | Scallion pancake | 葱饼 | 1 张=100
+R2700401 烧饼 | Sesame flatbread | 芝麻烧饼 | 1 个=80
+R3000101 油条 | Fried dough stick | 1 根=60
+R0400101 肉粽 | Pork zongzi | 粽子 | 1 个=200
+R0300101 饭团 | Rice ball | 三角饭团、肉松饭团 | 1 个=110
+R0900101 汤圆 | Sesame tangyuan | 元宵、芝麻汤圆 | 1 个=20
+R0800101 酒酿 | Sweet fermented rice | 醪糟、甜酒酿
+R4100201 珍珠粉圆 | Tapioca pearls | 珍珠、波霸
+R4100501 西米 | Sago |
+R2500101 火腿鸡蛋三明治 | Ham and egg sandwich | 三明治、tramezzino | 1 个=150
+
+== 熟食
+R0200201 炒饭 | Fried rice | 蛋炒饭、虾仁炒饭 | 1 盘=350
+R7300101 烤鸡 | Roast chicken | 手撕鸡、pollo arrosto
+R5500201 鸡块 | Chicken nuggets | 麦乐鸡、炸鸡块、nuggets | 1 块=18
+R5500101 汉堡肉饼 | Beef burger patty | 汉堡肉、牛肉饼、hamburger、burger di manzo | 1 块=100
+R4100401 冷冻薯条 | Frozen french fries | 薯条（冷冻）、patatine surgelate
+R3000301 海蛎煎 | Oyster omelette | 蚵仔煎
+R5100101 叉烧 | Char siu | 叉烧肉
+R7500201 蒲烧鳗鱼 | Kabayaki eel | 烤鳗鱼
+R6700101 蟹棒 | Crab sticks | 蟹味棒、蟹柳、surimi
+R5400201 贡丸 | Pork balls | 猪肉丸、肉丸
+R6100501 鱼丸 | Fish balls | 鳕鱼丸
+R6700301 鱼板 | Fish cake | 鱼糕
+R6900201 茄汁鲭鱼罐头 | Mackerel in tomato sauce, canned | 茄汁鱼罐头
+R5100801 培根 | Bacon | 烟肉、bacon、pancetta affumicata | 1 片=15
+R5100401 鸡肉火腿片 | Chicken ham | 鸡肉火腿 | 1 片=15
+R5300601 德国香肠 | Bratwurst | 德式香肠、德国猪肉香肠、猪肉肠、bratwurst、sausage、pork sausage | 1 根=100
+R5300501 热狗肠 | Hot dog sausage | 热狗、火腿肠、wurstel、würstel | 1 根=50
+R5300401 鸡肉肠 | Chicken sausage | 鸡肉香肠 | 1 根=50
+R5300201 台式香肠 | Taiwanese sausage | 甜香肠 | 1 根=50
+R5100901 腊肉 | Chinese cured pork belly | 咸肉
+R5600101 猪肉脯 | Pork jerky | 肉脯
+R5600201 肉松 | Pork floss | 猪肉松、肉酥
+R5200101 牛肉干 | Beef jerky | 肉干
+R4400301 韩式泡菜 | Kimchi | 辣白菜、泡菜、kimchi
+R4401101 德国酸菜 | Sauerkraut | 酸甘蓝、crauti
+R4401401 酸菜 | Pickled mustard greens | 东北酸菜、咸菜
+R4401301 榨菜 | Zha cai |
+R4401201 梅干菜 | Preserved mustard greens | 霉干菜
+R1600101 玉米粒罐头 | Canned sweet corn | 玉米罐头、mais in scatola
+R4500601 蘑菇罐头 | Canned mushrooms | funghi in scatola
+R7100601 糖炒栗子 | Roasted chestnuts | 炒栗子、caldarroste
+
+== 饮品
+O0700101 美式咖啡 | Americano, unsweetened | 黑咖啡、美式、咖啡、caffè americano、coffee、black coffee、americano | 1 杯=250
+O0700301 拿铁（无糖） | Caffè latte, unsweetened | 拿铁、拿铁咖啡、caffellatte、latte macchiato | 1 杯=350
+O0900101 速溶咖啡粉 | Instant coffee powder | 速溶咖啡、雀巢咖啡 | 1 茶匙=2
+O0900301 三合一咖啡 | 3-in-1 instant coffee | 速溶咖啡（三合一） | 1 包=15
+O0701301 绿茶 | Green tea, brewed | 绿茶茶汤、tè verde | 1 杯=250
+O0700501 红茶 | Black tea, brewed | 红茶茶汤、茶、tè、tè nero | 1 杯=250
+O0700801 乌龙茶 | Oolong tea, brewed | 1 杯=250
+O0701501 鲜奶茶（无糖） | Milk tea, unsweetened | 无糖奶茶 | 1 杯=500
+O0702201 珍珠奶茶 | Bubble tea, full sugar | 珍奶、波霸奶茶、奶茶 | 1 杯=500
+O0702101 珍珠奶茶（半糖） | Bubble tea, half sugar | 半糖珍奶 | 1 杯=500
+O0600101 可乐 | Cola | 可口可乐、百事可乐、coca cola、coca-cola | 1 罐=330
+O0600201 零度可乐 | Diet cola | 无糖可乐、健怡可乐、coca zero、coca-cola zero | 1 罐=330
+O0600601 汽水 | Soda | 雪碧、七喜、aranciata、gazzosa | 1 罐=330
+O0703301 运动饮料 | Sports drink | 宝矿力、佳得乐、gatorade、powerade | 1 瓶=500
+O0702901 乳酸菌饮料 | Probiotic milk drink | 养乐多、益力多、yakult | 1 瓶=100
+O0100401 橙汁 | Orange juice, 100% | 鲜榨橙汁、spremuta、succo d'arancia | 1 杯=250
+O0101301 苹果汁 | Apple juice, 100% | succo di mela | 1 杯=250
+O0200101 番茄汁 | Tomato juice | succo di pomodoro | 1 杯=250
+R1500101 燕麦奶 | Oat milk | latte d'avena、bevanda all'avena | 1 杯=250
+O9900301 椰奶 | Coconut milk drink | 椰子奶、bevanda al cocco | 1 杯=250
+P0201101 椰浆 | Coconut cream | 浓椰浆、latte di cocco
+O0901601 抹茶粉 | Matcha powder | matcha
+R9900102 啤酒 | Beer | birra | 1 罐=330、1 瓶=500
+R9900302 红葡萄酒 | Red wine | 红酒、葡萄酒、vino rosso、vino | 1 杯=150
+R9900301 白葡萄酒 | White wine | vino bianco、prosecco | 1 杯=150
+R9900201 黄酒 | Shaoxing wine | 绍兴酒、料酒、花雕
+
+== 调味
+P0700101 酱油 | Soy sauce | 生抽、豉油、salsa di soia | 1 汤匙=16
+P0700501 薄盐酱油 | Low-sodium soy sauce | 减盐酱油 | 1 汤匙=16
+P0800301 蚝油 | Oyster sauce | 1 汤匙=18
+P0600101 米醋 | Rice vinegar | 醋、白醋、aceto di riso | 1 汤匙=15
+P0600601 香醋 | Chinese black vinegar | 陈醋、黑醋、镇江香醋 | 1 汤匙=15
+P1003501 番茄酱 | Ketchup | 番茄沙司、茄汁、ketchup | 1 汤匙=17
+P1100301 千岛酱 | Thousand Island dressing | 1 汤匙=15
+P1200101 味噌 | Miso | 味增、miso | 1 汤匙=18
+P1004101 豆瓣酱 | Broad bean paste |
+P1004201 辣豆瓣酱 | Chili bean paste | 郫县豆瓣
+P1003201 辣椒酱 | Chili sauce | 辣酱
+P0900101 辣椒油 | Chili oil | 红油、辣油、olio piccante | 1 汤匙=13
+P1002601 甜面酱 | Sweet bean sauce |
+P1002201 海鲜酱 | Hoisin sauce |
+P1001701 沙茶酱 | Shacha sauce |
+P1000901 芝麻酱 | Sesame paste | 麻酱、tahina、tahini | 1 汤匙=15
+P1300301 草莓果酱 | Strawberry jam | 果酱、marmellata、confettura | 1 汤匙=20
+P0300101 盐 | Salt | 食盐、sale | 1 茶匙=6
+P0101301 黑胡椒粉 | Black pepper | 胡椒、pepe、pepe nero
+P0200401 咖喱粉 | Curry powder | curry
+P0200501 咖喱块 | Curry roux | 1 块=20
+P0400101 味精 | MSG |
+P0400301 鸡精 | Chicken bouillon powder | 鸡粉
+P0500201 鸡汤块 | Chicken stock cube | 浓汤宝、dado、dado da brodo | 1 块=10
+P0800401 鱼露 | Fish sauce | 1 汤匙=18
+P0800101 味醂 | Mirin |
+P1002901 照烧酱 | Teriyaki sauce |
+P1001901 黄芥末酱 | Mustard | 芥末酱、senape | 1 茶匙=5
+P1002001 青芥辣 | Wasabi | 芥末、山葵、wasabi
+P1400201 奶精粉 | Coffee creamer | 植脂末、咖啡伴侣
+P1500501 面包糠 | Breadcrumbs | 面包屑、pangrattato
+P0201001 糖粉 | Powdered sugar | zucchero a velo
+
+== 点心
+Q1000101 吐司 | White sandwich bread | 面包、白面包、白吐司、吐司面包、方包、pancarré、pan carrè、bread、toast、white bread | 1 片=30
+Q1001001 汉堡面包 | Hamburger bun | 汉堡胚 | 1 个=60
+Q1001101 小餐包 | Dinner roll | 餐包、panino al latte | 1 个=35
+Q1000801 菠萝包 | Pineapple bun | 菠萝面包 | 1 个=90
+Q1000501 肉松面包 | Pork floss bun | 1 个=90
+Q0900201 海绵蛋糕 | Sponge cake | 蛋糕、戚风蛋糕、pan di spagna
+Q0900101 芝士蛋糕 | Cheesecake | 乳酪蛋糕、cheesecake
+Q0900301 提拉米苏 | Tiramisu | tiramisù
+Q0900401 长崎蛋糕 | Castella | 蜂蜜蛋糕
+Q0700401 葡式蛋挞 | Portuguese egg tart | 蛋挞 | 1 个=60
+Q1000701 甜甜圈 | Doughnut | ciambella、bombolone | 1 个=60
+Q2200201 冰淇淋 | Vanilla ice cream | 香草冰淇淋、雪糕、gelato、gelato alla vaniglia | 1 球=60
+Q2200101 巧克力冰淇淋 | Chocolate ice cream | gelato al cioccolato | 1 球=60
+Q2102101 布丁 | Milk pudding | 牛奶布丁、budino | 1 个=100
+Q2100301 果冻 | Jelly | gelatina
+Q6100101 牛奶巧克力 | Milk chocolate | 巧克力、cioccolato、cioccolato al latte | 1 块=10
+Q6100601 黑巧克力（85%） | Dark chocolate, 85% | 85% 黑巧克力、cioccolato fondente 85% | 1 块=10
+Q4200201 薯片 | Potato crisps | 洋芋片、patatine、chips
+Q4100701 苏打饼干 | Soda crackers | 苏打饼、cracker、crackers
+Q0500501 凤梨酥 | Pineapple cake | 1 个=45
+Q0300201 月饼 | Mooncake | 1 个=100
+Q0100401 萝卜糕 | Turnip cake | 
+Q0100101 年糕 | Rice cake | 宁波年糕
+Q2104201 豆花（无糖） | Tofu pudding, unsweetened | 豆腐花、豆腐脑
+Q6200501 牛轧糖 | Nougat | torrone | 1 颗=10
+Q6900501 棉花糖 | Marshmallows | marshmallow
+Q4900101 沙琪玛 | Sachima | 萨其马
+Q0800201 铜锣烧 | Dorayaki | 1 个=80
+Q6300101 软糖 | Fruit gummies | 水果软糖、caramelle gommose
