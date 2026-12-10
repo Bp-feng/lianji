@@ -21,7 +21,38 @@ fun plural(n: Int, one: String): String = if (n == 1) "1 $one" else "$n ${one}s"
  * offers are kept in Chinese whatever the language: the rules, the sync and the web page know them by
  * those words. Anything the user made up stays as it is.
  */
-fun term(stored: String): String = if (inEnglish) ENGLISH_TERMS[stored] ?: stored else stored
+fun term(stored: String): String = if (inEnglish) ENGLISH_TERMS[stored] ?: foodTerms[stored] ?: servingTerm(stored) ?: stored else stored
+
+/** The food library's English names (FoodDb.load), by its Chinese ones. */
+@Volatile private var foodTerms: Map<String, String> = emptyMap()
+
+fun registerFoodTerms(names: Map<String, String>) {
+    foodTerms = names
+}
+
+/** A serving the app wrote, in English: "2 个（100 g）" → "2 pieces (100 g)", "半根" → "½ piece". */
+private fun servingTerm(stored: String): String? {
+    val m = SERVING.find(stored) ?: return null
+    val (n, measure, grams) = m.destructured
+    val (one, many) = MEASURES_EN[measure] ?: return null
+    val count = if (n == "半") "½" else n
+    val word = if (n == "半" || n == "1") one else many
+    return "$count $word" + if (grams.isNotEmpty()) " ($grams g)" else ""
+}
+
+private val SERVING = Regex("""^(\d+(?:\.\d+)?|半)\s*([一-鿿]+)(?:（(\d+(?:\.\d+)?) g）)?$""")
+
+private val MEASURES_EN = mapOf(
+    "个" to ("piece" to "pieces"), "只" to ("piece" to "pieces"), "颗" to ("piece" to "pieces"), "粒" to ("piece" to "pieces"),
+    "枚" to ("piece" to "pieces"), "块" to ("piece" to "pieces"), "条" to ("piece" to "pieces"), "根" to ("piece" to "pieces"),
+    "段" to ("piece" to "pieces"), "节" to ("piece" to "pieces"), "片" to ("slice" to "slices"), "张" to ("sheet" to "sheets"),
+    "瓣" to ("clove" to "cloves"), "把" to ("handful" to "handfuls"), "碗" to ("bowl" to "bowls"), "大碗" to ("large bowl" to "large bowls"),
+    "小碗" to ("small bowl" to "small bowls"), "杯" to ("cup" to "cups"), "大杯" to ("large cup" to "large cups"), "小杯" to ("small cup" to "small cups"),
+    "勺" to ("scoop" to "scoops"), "球" to ("scoop" to "scoops"), "汤勺" to ("tbsp" to "tbsp"), "大勺" to ("tbsp" to "tbsp"), "汤匙" to ("tbsp" to "tbsp"),
+    "匙" to ("tbsp" to "tbsp"), "小勺" to ("tsp" to "tsp"), "茶匙" to ("tsp" to "tsp"), "盒" to ("box" to "boxes"), "罐" to ("can" to "cans"),
+    "听" to ("can" to "cans"), "瓶" to ("bottle" to "bottles"), "包" to ("pack" to "packs"), "袋" to ("bag" to "bags"),
+    "份" to ("serving" to "servings"), "盘" to ("plate" to "plates"), "串" to ("skewer" to "skewers"),
+)
 
 /** The same for an exercise's name. (Apart, because 跳箱 is both a box and the jump onto it.) */
 fun exerciseTerm(stored: String): String = if (inEnglish) ENGLISH_NAMES[stored] ?: term(stored) else stored
@@ -217,6 +248,22 @@ GHD 训练椅 = GHD machine
 拿铁 = Latte
 可乐 = Cola
 啤酒 = Beer
+主食 = Staples
+肉 = Meat
+鱼虾 = Fish and seafood
+蛋 = Eggs
+奶 = Dairy
+豆制品 = Beans and soy
+蔬菜 = Vegetables
+菌藻 = Mushrooms and seaweed
+水果 = Fruit
+油 = Oils and fats
+面点 = Noodles and dumplings
+熟食 = Ready to eat
+点心 = Sweets and snacks
+饮品 = Drinks
+调味 = Seasonings
+糖 = Sugar and honey
 1 碗（约 150 g 熟） = 1 bowl (about 150 g cooked)
 1 碗（约 200 g 熟） = 1 bowl (about 200 g cooked)
 1 个（约 100 g） = 1 piece (about 100 g)

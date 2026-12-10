@@ -3,7 +3,9 @@ package com.gymlog.app.data
 import com.gymlog.app.data.ai.CoachApi
 import com.gymlog.app.data.ai.CoachTasks
 import com.gymlog.app.data.core.CoreGoldenTest
+import com.gymlog.app.data.core.FoodDb
 import com.gymlog.app.data.core.FoodLibrary
+import com.gymlog.app.data.core.gramUnit
 import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.ui.coach.coachSees
 import com.gymlog.app.ui.coach.quickQuestions
@@ -74,6 +76,18 @@ class LanguageTest {
     @Test
     fun `every food the app offers`() {
         FoodLibrary.parse(File("src/main/assets/foods.json").readText()).forEach { assertEnglish(term(it.name), term(it.unit)) }
+        val db = FoodDb.parse(File("src/main/assets/food-db.json").readText())
+        registerFoodTerms(db.foods.associate { it.name to it.en })
+        db.groups.forEach { assertEnglish(term(it)) }
+        db.sources.forEach { assertEnglish(it.en) }
+        db.foods.forEach { f ->
+            assertEnglish(term(f.name))
+            f.portions.forEach { assertEnglish(term(it.label), term(gramUnit(it.g * 2, it.label))) }
+        }
+        assertEquals("2 pieces (100 g)", term("2 个（100 g）"))
+        assertEquals("½ piece (125 g)", term("半根（125 g）"))
+        assertEquals("1 tbsp", term("1 汤匙"))
+        assertEquals("150 g", term("150 g"))
     }
 
     @Test
