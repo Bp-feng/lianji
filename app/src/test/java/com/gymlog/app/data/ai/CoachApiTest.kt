@@ -1,7 +1,6 @@
 package com.gymlog.app.data.ai
 
 import com.gymlog.app.data.core.FoodLibrary
-import com.gymlog.app.data.core.FrequentFood
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
@@ -77,15 +76,9 @@ class CoachApiTest {
     }
 
     @Test
-    fun `the food list ships with the app and the picker puts 常吃 first`() {
+    fun `the web page's food list still ships with the app`() {
         val lib = FoodLibrary.parse(File("src/main/assets/foods.json").readText())
         assertEquals(44, lib.size) // the web page's FOODS
         assertEquals("米饭", lib.first().name)
-        val mine = FrequentFood("米饭", lib.first().unit, 174.0, 3.9, 38.9, 0.5, 9)
-        val list = FoodLibrary.pickerList(listOf(mine), lib)
-        assertEquals(true, list.first().second)
-        assertEquals(1, list.count { it.first.name == "米饭" && it.first.unit == mine.unit }) // not twice
-        assertTrue(FoodLibrary.pickerList(listOf(mine), lib, "米").all { it.first.name.contains("米") })
-        assertTrue(list.size <= 80)
     }
 }

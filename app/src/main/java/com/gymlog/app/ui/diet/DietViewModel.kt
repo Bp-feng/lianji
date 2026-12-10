@@ -11,10 +11,12 @@ import com.gymlog.app.data.ai.CoachTasks
 import com.gymlog.app.data.ai.ImagePrep
 import com.gymlog.app.data.ai.foodEstimate
 import com.gymlog.app.data.core.CoreSource
-import com.gymlog.app.data.core.FoodLibrary
+import com.gymlog.app.data.ai.FoodEstimate
+import com.gymlog.app.data.core.FoodDb
+import com.gymlog.app.data.core.FoodParse
+import com.gymlog.app.data.core.FoodPick
 import com.gymlog.app.data.core.FrequentFood
 import com.gymlog.app.data.core.LianjiNames
-import com.gymlog.app.data.core.LibraryFood
 import com.gymlog.app.data.core.coreSource
 import com.gymlog.app.data.core.frequentFoods
 import com.gymlog.app.data.lianji.MealItem
@@ -48,7 +50,18 @@ sealed interface Estimate {
     data object Idle : Estimate
     data class Running(val withPhoto: Boolean) : Estimate
     data class Failed(val message: String) : Estimate
-    data class Preview(val items: List<DraftFood>, val note: String) : Estimate
+    /**
+     * Foods to confirm. [unknown]: words the library didn't match, which the AI can be asked about
+     * ([asking] while it is); [text]: the line they came from, for asking the AI about all of it.
+     */
+    data class Preview(
+        val items: List<DraftFood>,
+        val note: String,
+        val unknown: List<String> = emptyList(),
+        val text: String = "",
+        val asking: Boolean = false,
+        val error: String? = null,
+    ) : Estimate
 }
 
 /**
@@ -83,7 +96,11 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
     val frequent: StateFlow<List<FrequentFood>> = source.map { it?.frequentFoods().orEmpty() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val library: List<LibraryFood> by lazy { FoodLibrary.all(app) }
+    /** The food library (FoodDb): read at start-up, so this is quick. */
+    val foods: FoodDb by lazy { FoodDb.load(app) }
+
+    /** Keys for the preview's rows. */
+    private var nextDraft = 0
 
     /** The meal the AI card adds to; follows the clock until the user picks one. */
     private val _aiMeal = MutableStateFlow(defaultMeal(LocalTime.now().hour))
@@ -140,9 +157,16 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun sayAdded(food: String, meal: String) = say(tr("已添加 $food 到$meal", "${term(food)} added to ${term(meal).lowercase()}"))
 
-    fun addFromLibrary(food: LibraryFood, meal: String) = viewModelScope.launch {
+    /** One serving of a 常吃 food, as it was logged before. */
+    fun addFrequent(food: FrequentFood, meal: String) = viewModelScope.launch {
         dao.insertMeals(listOf(newMealItem(_day.value, meal, food.name, food.unit, food.kcal, food.p, food.c, food.f, "lib")))
         sayAdded(food.name, meal)
+    }
+
+    /** Some grams of a library food. */
+    fun addPick(pick: FoodPick, meal: String) = viewModelScope.launch {
+        dao.insertMeals(listOf(pickItem(pick, _day.value, meal)))
+        sayAdded(pick.food.name, meal)
     }
 
     /** From the form: a new item (src manual) or, with [editing], that item's new values. */
@@ -170,23 +194,73 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
         dao.updateMeal(now.copy(qty = q))
     }
 
-    /** Asks the AI what [text] and/or the photo at [photo] add up to; the answer becomes a preview. */
+    /**
+     * What [text] and/or the photo at [photo] add up to, as a preview. Words alone are read on the
+     * phone first (FoodParse): the foods the library knows are worked out at once, and the rest can
+     * go to the AI. A photo, another day or several meals go to the AI whole.
+     */
     fun estimate(text: String, photo: Uri?) {
         if (text.isBlank() && photo == null) {
             _estimate.value = Estimate.Failed(tr("先说说吃了什么，或者选一张饭菜的照片。", "First say what you ate, or choose a photo of it."))
             return
         }
+        if (photo == null) {
+            val parsed = FoodParse.parse(text, foods)
+            if (!parsed.askAi && parsed.foods.isNotEmpty()) {
+                estimating?.cancel()
+                parsed.meal?.let { pickAiMeal(it) }
+                _estimate.value = Estimate.Preview(
+                    parsed.foods.map { libDraft(it.pick, it.guessed, nextDraft++) }, "", parsed.unknown, text.trim(),
+                )
+                return
+            }
+        }
+        askAi(text, photo)
+    }
+
+    /** The whole line (and photo) to the AI. */
+    fun estimateAllWithAi() {
+        val p = _estimate.value as? Estimate.Preview ?: return
+        askAi(p.text, null)
+    }
+
+    /** The words the library didn't know to the AI; its foods join the preview. */
+    fun estimateUnknown() {
+        val p = _estimate.value as? Estimate.Preview ?: return
+        if (p.unknown.isEmpty() || p.asking) return
+        estimating?.cancel()
+        _estimate.value = p.copy(asking = true, error = null)
+        estimating = viewModelScope.launch {
+            val now = try {
+                val result = askCoach(p.unknown.joinToString("，"), null)
+                val ai = result.items.map { DraftFood(it.copy(meal = null), it.kcal, it.kcal, id = nextDraft++) }
+                p.copy(items = p.items + ai, unknown = emptyList(), asking = false, note = result.note,
+                    error = if (ai.isEmpty()) tr("AI 没认出这几样。", "The AI couldn't make these out either.") else null)
+            } catch (e: CoachApi.CoachError) {
+                p.copy(asking = false, error = aiMessage(e))
+            }
+            if (_estimate.value is Estimate.Preview) _estimate.value = now
+        }
+    }
+
+    private suspend fun askCoach(text: String, photo: Uri?): FoodEstimate = withContext(Dispatchers.IO) {
+        val token = SyncManager.freshSession()?.accessToken ?: throw CoachApi.CoachError("signed_out")
+        val images = photo?.let {
+            listOf(runCatching { ImagePrep.jpegBase64(getApplication(), it) }.getOrElse { throw CoachApi.CoachError("image_rejected") })
+        }.orEmpty()
+        foodEstimate(CoachApi.parseJson(coach.ask(CoachTasks.food(text.trim(), LocalDate.now()), images, token)))
+    }
+
+    private fun aiMessage(e: CoachApi.CoachError) =
+        if (e.code == "invalid_json") tr("没能识别出食物，换个说法再试一次。", "Couldn't make out the food. Try other words.") else CoachApi.message(e.code)
+
+    /** Asks the AI what [text] and/or the photo at [photo] add up to; the answer becomes a preview. */
+    private fun askAi(text: String, photo: Uri?) {
         estimating?.cancel()
         _estimate.value = Estimate.Running(photo != null)
         estimating = viewModelScope.launch {
             _estimate.value = try {
-                val result = withContext(Dispatchers.IO) {
-                    val token = SyncManager.freshSession()?.accessToken ?: throw CoachApi.CoachError("signed_out")
-                    val images = photo?.let {
-                        listOf(runCatching { ImagePrep.jpegBase64(getApplication(), it) }.getOrElse { throw CoachApi.CoachError("image_rejected") })
-                    }.orEmpty()
-                    foodEstimate(CoachApi.parseJson(coach.ask(CoachTasks.food(text.trim(), LocalDate.now()), images, token)))
-                }
+                val result = askCoach(text, photo)
                 if (result.items.isEmpty()) {
                     Estimate.Failed(
                         tr("没识别出食物。换个说法试试，比如“一碗米饭、一份宫保鸡丁”。", "No food recognised. Try other words, such as “a bowl of rice and a plate of kung pao chicken”."),
@@ -202,15 +276,21 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     // "昨天晚饭……": show that day.
                     result.date?.takeIf { it <= LocalDate.now() && it != _day.value }?.let { _day.value = it }
-                    Estimate.Preview(items.mapIndexed { i, it -> DraftFood(it, it.kcal, it.kcal, id = i) }, result.note)
+                    Estimate.Preview(items.map { DraftFood(it, it.kcal, it.kcal, id = nextDraft++) }, result.note, text = text.trim())
                 }
             } catch (e: CoachApi.CoachError) {
-                Estimate.Failed(
-                    if (e.code == "invalid_json") tr("没能识别出食物，换个说法再试一次。", "Couldn't make out the food. Try other words.")
-                    else CoachApi.message(e.code),
-                )
+                Estimate.Failed(aiMessage(e))
             }
         }
+    }
+
+    /** A library food's grams in the preview, as typed. */
+    fun editDraftGrams(index: Int, grams: Double) {
+        val p = _estimate.value as? Estimate.Preview ?: return
+        _estimate.value = p.copy(items = p.items.mapIndexed { i, d ->
+            val pick = d.pick
+            if (i == index && pick != null) libDraft(pick.copy(grams = grams, serving = null), false, d.id) else d
+        })
     }
 
     fun editDraftKcal(index: Int, kcal: Double) {
@@ -221,7 +301,7 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
     fun removeDraft(index: Int) {
         val p = _estimate.value as? Estimate.Preview ?: return
         val left = p.items.filterIndexed { i, _ -> i != index }
-        _estimate.value = if (left.isEmpty()) Estimate.Idle else p.copy(items = left)
+        _estimate.value = if (left.isEmpty() && p.unknown.isEmpty()) Estimate.Idle else p.copy(items = left)
     }
 
     fun cancelEstimate() {

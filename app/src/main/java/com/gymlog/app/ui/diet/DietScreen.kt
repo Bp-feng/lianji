@@ -122,6 +122,7 @@ fun DietScreen(vm: DietViewModel = viewModel()) {
             formTitle = term(item.meal) + tr(" · 一份的数值", " · figures for one serving"),
             initial = item,
             confirm = tr("保存修改", "Save"),
+            db = vm.foods,
             onSave = { name, unit, kcal, p, c, f ->
                 vm.saveForm(item, item.meal, name, unit, kcal, p, c, f)
                 editing = null

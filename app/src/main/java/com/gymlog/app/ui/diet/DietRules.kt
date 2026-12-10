@@ -7,6 +7,7 @@ import com.gymlog.app.data.core.CoreFormat.jsRound
 import com.gymlog.app.data.core.CoreFormat.r1
 import com.gymlog.app.data.core.CoreFormat.r10
 import com.gymlog.app.data.core.CoreSource
+import com.gymlog.app.data.core.FoodPick
 import com.gymlog.app.data.core.NormFood
 import com.gymlog.app.data.core.dayEnergy
 import com.gymlog.app.data.core.dayIntake
@@ -78,8 +79,18 @@ fun steppedQty(qty: Double, up: Boolean): Double? {
 fun formKcal(name: String, kcal: String): Double? =
     if (name.isBlank()) null else com.gymlog.app.data.core.CoreFormat.num(kcal.trim())?.takeIf { it >= 0 }
 
-/** One AI-estimated food in the preview; [k0] is the AI's own kcal, so an edit can scale the macros. */
-data class DraftFood(val food: NormFood, val kcal: Double, val k0: Double, val id: Int = 0) {
+/**
+ * One food in the preview. From the AI: [k0] is its own kcal, so an edit can scale the macros. From
+ * the library: [pick], its grams (edited instead of the kcal), and [guessed] when no amount was given.
+ */
+data class DraftFood(
+    val food: NormFood,
+    val kcal: Double,
+    val k0: Double,
+    val id: Int = 0,
+    val pick: FoodPick? = null,
+    val guessed: Boolean = false,
+) {
     private val factor get() = if (k0 > 0) jsRound(kcal) / k0 else 1.0
     val p get() = food.p * factor
     val c get() = food.c * factor
@@ -92,8 +103,20 @@ data class DraftFood(val food: NormFood, val kcal: Double, val k0: Double, val i
  */
 fun draftItems(draft: List<DraftFood>, date: LocalDate, meal: String): List<MealItem> =
     draft.filter { it.kcal > 0 }.map { d ->
-        newMealItem(date, d.food.meal ?: meal, d.food.name, d.food.unit, jsRound(d.kcal), d.p, d.c, d.f, "ai")
+        newMealItem(date, d.food.meal ?: meal, d.food.name, d.food.unit, jsRound(d.kcal), d.p, d.c, d.f, if (d.pick != null) "lib" else "ai")
     }
+
+/** A library food in the preview. */
+fun libDraft(pick: FoodPick, guessed: Boolean, id: Int): DraftFood {
+    val n = pick.nutrients
+    return DraftFood(NormFood(pick.food.name, pick.unit, n.kcal, n.p, n.c, n.f, null), n.kcal, n.kcal, id, pick, guessed)
+}
+
+/** A library food as a new entry: its grams as the serving ("150 g", "2 个（100 g）"), one of it. */
+fun pickItem(pick: FoodPick, date: LocalDate, meal: String): MealItem {
+    val n = pick.nutrients
+    return newMealItem(date, meal, pick.food.name, pick.unit, n.kcal, n.p, n.c, n.f, "lib")
+}
 
 /** An item's line under its name: serving, protein for the servings, and whether the AI estimated it. */
 fun itemSubline(item: MealItem): String {
