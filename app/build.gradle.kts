@@ -82,6 +82,10 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.vico.compose.m3)
     implementation(libs.kotlinx.serialization.json)
+    // Follow-along videos: B站 streams play in Media3; the QR code for B站 sign-in comes from ZXing.
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.ui)
+    implementation(libs.zxing.core)
     testImplementation(libs.junit)
     // Real SQLite in JVM tests, for the sync triggers (the same driver Room's compiler uses).
     testImplementation("org.xerial:sqlite-jdbc:3.41.2.2")
