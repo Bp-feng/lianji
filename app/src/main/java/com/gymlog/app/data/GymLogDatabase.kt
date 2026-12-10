@@ -19,9 +19,11 @@ import com.gymlog.app.data.sync.SyncId
 import com.gymlog.app.data.sync.SyncSchema
 import com.gymlog.app.data.sync.SyncState
 import com.gymlog.app.data.sync.SyncTombstone
+import com.gymlog.app.data.video.ExerciseVideo
+import com.gymlog.app.data.video.ExerciseVideoDao
 
 /** Bump together with a new entry in [GymLogDatabase.ALL_MIGRATIONS]. */
-const val DATABASE_VERSION = 14
+const val DATABASE_VERSION = 15
 
 @Database(
     entities = [
@@ -37,6 +39,7 @@ const val DATABASE_VERSION = 14
         CoachNote::class,
         BodyLog::class,
         Profile::class,
+        ExerciseVideo::class,
     ],
     version = DATABASE_VERSION,
     exportSchema = true
@@ -49,6 +52,7 @@ abstract class GymLogDatabase : RoomDatabase() {
     abstract fun backupDao(): BackupDao
     abstract fun syncDao(): SyncDao
     abstract fun lianjiDao(): LianjiDao
+    abstract fun videoDao(): ExerciseVideoDao
 
     companion object {
         @Volatile
@@ -130,6 +134,13 @@ abstract class GymLogDatabase : RoomDatabase() {
             }
         }
 
+        // Follow-along videos for exercises (YouTube, B站); on this phone only.
+        private val MIGRATION_14_15 = object : Migration(14, 15) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                ExerciseVideo.migration14to15.forEach(db::execSQL)
+            }
+        }
+
         private val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 // Rename tables
@@ -153,7 +164,7 @@ abstract class GymLogDatabase : RoomDatabase() {
         // Every version bump needs its own Migration here. There is deliberately no
         // fallbackToDestructiveMigration: a missing migration must crash (and be fixed in an
         // update) rather than silently wipe the user's whole training history.
-        internal val ALL_MIGRATIONS = arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
+        internal val ALL_MIGRATIONS = arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15)
 
         fun getDatabase(context: Context): GymLogDatabase {
             return INSTANCE ?: synchronized(this) {

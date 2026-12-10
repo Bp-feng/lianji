@@ -1,5 +1,7 @@
 package com.gymlog.app.ui.workout
 
+import com.gymlog.app.data.video.ExerciseVideo
+import com.gymlog.app.ui.video.ExerciseVideosDialog
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -130,6 +132,8 @@ fun ActiveWorkoutScreen(
     var finishRpe by remember { mutableStateOf<Double?>(null) }
     val library by produceState<ExerciseLibrary?>(null) { value = ExerciseLibrary.load(context) }
     var guideEntry by remember { mutableStateOf<LibraryEntry?>(null) }
+    var videosFor by remember { mutableStateOf<Exercise?>(null) }
+    val videoOwners by remember { db.videoDao().owners() }.collectAsState(initial = emptyList())
     // How each exercise went in its previous session.
     var lastByExercise by remember { mutableStateOf<Map<Long, LastPerformance>>(emptyMap()) }
     var showAddPicker by remember { mutableStateOf(false) }
@@ -671,6 +675,8 @@ fun ActiveWorkoutScreen(
                             }
                         },
                         onShowGuide = library?.get(exercise.libraryId)?.let { entry -> { guideEntry = entry } },
+                        onShowVideos = { videosFor = exercise },
+                        hasVideos = ExerciseVideo.ownerOf(exercise) in videoOwners,
                         lastPerformance = lastByExercise[exercise.id],
                         onSwap = { swappingExerciseId = exercise.id },
                         onRemove = { removeExercise(exercise.id) }
@@ -745,6 +751,14 @@ fun ActiveWorkoutScreen(
             library?.let { lib ->
                 ExerciseGuideDialog(entry, lib, onDismiss = { guideEntry = null })
             }
+        }
+
+        videosFor?.let { exercise ->
+            ExerciseVideosDialog(
+                owner = ExerciseVideo.ownerOf(exercise),
+                exerciseName = exercise.displayName(),
+                onDismiss = { videosFor = null },
+            )
         }
 
         // Modal overlay - outside Scaffold so it covers everything

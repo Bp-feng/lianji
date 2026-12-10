@@ -397,4 +397,5 @@
     <string name="sound_whistle">哨声</string>
     <string name="sound_chime">三音提示</string>
     <string name="sound_phone">手机通知音</string>
+    <string name="share_video_label">加为跟练视频</string>
 </resources>

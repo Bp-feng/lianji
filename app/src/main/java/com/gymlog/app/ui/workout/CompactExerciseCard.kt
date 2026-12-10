@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.SmartDisplay
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -54,6 +55,7 @@ import com.gymlog.app.R
 import com.gymlog.app.ui.common.CompactField
 import com.gymlog.app.data.CardioFixedDimension
 import com.gymlog.app.data.Exercise
+import com.gymlog.app.data.tr
 import com.gymlog.app.data.ExerciseSet
 import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.SetStatus
@@ -84,6 +86,10 @@ fun CompactExerciseCard(
     onRepsChangedForRemaining: (Int) -> Unit = {},
     /** Opens the how-to guide; null when the exercise has none. */
     onShowGuide: (() -> Unit)? = null,
+    /** Opens the exercise's follow-along videos (and adding one); null hides the button. */
+    onShowVideos: (() -> Unit)? = null,
+    /** Whether it has videos, which shows the video button in full colour. */
+    hasVideos: Boolean = false,
     /** Timed exercises: new hold time for the sets still to do. */
     onDurationChangedForRemaining: (Int) -> Unit = {},
     /** The exercise's previous session, if any. */
@@ -103,7 +109,7 @@ fun CompactExerciseCard(
     onToggleJoin: () -> Unit = {}
 ) {
     val header: @Composable (String?) -> Unit = { summary ->
-        ExerciseHeader(exercise, sets, summary, lastPerformance, onShowGuide, onSwap, onRemove, joinedToNext, onToggleJoin)
+        ExerciseHeader(exercise, sets, summary, lastPerformance, onShowGuide, onShowVideos, hasVideos, onSwap, onRemove, joinedToNext, onToggleJoin)
     }
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -171,13 +177,15 @@ private fun ExerciseHeader(
     summary: String?,
     lastPerformance: LastPerformance?,
     onShowGuide: (() -> Unit)?,
+    onShowVideos: (() -> Unit)?,
+    hasVideos: Boolean,
     onSwap: () -> Unit,
     onRemove: () -> Unit,
     joinedToNext: Boolean?,
     onToggleJoin: () -> Unit
 ) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        ExerciseTitle(exercise, onShowGuide, Modifier.weight(1f))
+        ExerciseTitle(exercise, onShowGuide, onShowVideos, hasVideos, Modifier.weight(1f))
         if (summary != null) {
             Text(
                 summary,
@@ -278,7 +286,13 @@ private fun setRunText(exercise: Exercise, run: SetRun): String {
 }
 
 @Composable
-private fun ExerciseTitle(exercise: Exercise, onShowGuide: (() -> Unit)?, modifier: Modifier = Modifier) {
+private fun ExerciseTitle(
+    exercise: Exercise,
+    onShowGuide: (() -> Unit)?,
+    onShowVideos: (() -> Unit)?,
+    hasVideos: Boolean,
+    modifier: Modifier = Modifier,
+) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         Text(
             exercise.displayName(),
@@ -292,6 +306,17 @@ private fun ExerciseTitle(exercise: Exercise, onShowGuide: (() -> Unit)?, modifi
                     Icons.Outlined.Info,
                     contentDescription = stringResource(R.string.guide_title),
                     tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+        if (onShowVideos != null) {
+            IconButton(onClick = onShowVideos, modifier = Modifier.size(32.dp)) {
+                Icon(
+                    Icons.Outlined.SmartDisplay,
+                    contentDescription = tr("跟练视频", "Follow-along videos"),
+                    // Faint until it has a video, then like the guide button.
+                    tint = if (hasVideos) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                     modifier = Modifier.size(20.dp)
                 )
             }

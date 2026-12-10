@@ -62,6 +62,7 @@ import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.ExerciseUse
 import com.gymlog.app.data.GymLogDatabase
+import com.gymlog.app.data.video.ExerciseVideo
 import com.gymlog.app.data.displayName
 import com.gymlog.app.data.exerciseTerm
 import com.gymlog.app.data.library.ExerciseLibrary
@@ -162,7 +163,15 @@ fun ExerciseListScreen(onExerciseClick: (Long) -> Unit, onLibraryClick: () -> Un
                 if (use.sets > 0) stringResource(R.string.exercise_delete_sets, use.sets) else null,
                 if (use.plans > 0) stringResource(R.string.exercise_delete_plans, use.plans) else null
             ).joinToString("\n").ifEmpty { stringResource(R.string.exercise_delete_unused) },
-            onDelete = { scope.launch { exerciseDao.delete(exercise) } },
+            onDelete = {
+                scope.launch {
+                    exerciseDao.delete(exercise)
+                    // Its own videos go with it; library videos stay for the library entry.
+                    if (exercise.libraryId == null) {
+                        GymLogDatabase.getDatabase(context).videoDao().deleteOwner(ExerciseVideo.ownerOf(exercise))
+                    }
+                }
+            },
             onDismiss = { deleting = null }
         )
     }

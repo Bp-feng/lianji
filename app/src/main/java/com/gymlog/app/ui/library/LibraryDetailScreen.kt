@@ -1,5 +1,9 @@
 package com.gymlog.app.ui.library
 
+import androidx.compose.material.icons.outlined.SmartDisplay
+import com.gymlog.app.data.tr
+import com.gymlog.app.data.video.ExerciseVideo
+import com.gymlog.app.ui.video.ExerciseVideosDialog
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,6 +56,9 @@ fun LibraryDetailScreen(libraryId: String, onNavigateBack: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     val addedMessage = stringResource(R.string.library_added_message)
     var showAddDialog by remember { mutableStateOf(false) }
+    var showVideos by remember { mutableStateOf(false) }
+    val videoOwners by remember { GymLogDatabase.getDatabase(context).videoDao().owners() }.collectAsState(initial = emptyList())
+    val hasVideos = ExerciseVideo.libraryOwner(libraryId) in videoOwners
 
     val entry = library?.get(libraryId)
 
@@ -62,6 +69,17 @@ fun LibraryDetailScreen(libraryId: String, onNavigateBack: () -> Unit) {
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                    }
+                },
+                actions = {
+                    if (entry != null) {
+                        IconButton(onClick = { showVideos = true }) {
+                            Icon(
+                                Icons.Outlined.SmartDisplay,
+                                contentDescription = tr("跟练视频", "Follow-along videos"),
+                                tint = if (hasVideos) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             )
@@ -100,6 +118,14 @@ fun LibraryDetailScreen(libraryId: String, onNavigateBack: () -> Unit) {
         val lib = library ?: return@Scaffold
         if (entry == null) return@Scaffold
         ExerciseGuideContent(entry, lib, Modifier.padding(padding).fillMaxSize())
+    }
+
+    if (showVideos && entry != null) {
+        ExerciseVideosDialog(
+            owner = ExerciseVideo.libraryOwner(libraryId),
+            exerciseName = exerciseTerm(entry.name),
+            onDismiss = { showVideos = false },
+        )
     }
 
     if (showAddDialog && entry != null) {

@@ -403,4 +403,5 @@
     <string name="sound_whistle">Whistle</string>
     <string name="sound_chime">Chime</string>
     <string name="sound_phone">Notification sound of the phone</string>
+    <string name="share_video_label">Add as follow-along video</string>
 </resources>

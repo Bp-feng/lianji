@@ -35,6 +35,20 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- B站's and YouTube's share button: add the shared video to an exercise. -->
+        <activity
+            android:name=".ui.video.ShareVideoActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:label="@string/share_video_label"
+            android:theme="@style/Theme.GymLog">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
         <service
             android:name=".service.RestTimerService"
             android:foregroundServiceType="specialUse"
