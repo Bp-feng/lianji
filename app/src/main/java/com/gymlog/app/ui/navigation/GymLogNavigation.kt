@@ -206,7 +206,11 @@ fun GymLogNavigation(
                         SettingsScreen(
                             onNavigateBack = { navController.popBackStack() },
                             onOpenProfile = { navController.navigate(Screen.Profile.route) },
+                            onOpenVideoTest = { navController.navigate(Screen.VideoTest.route) },
                         )
+                    }
+                    composable(Screen.VideoTest.route) {
+                        com.gymlog.app.ui.video.VideoTestScreen(onNavigateBack = { navController.popBackStack() })
                     }
                     composable(Screen.Workouts.route) {
                         WorkoutListScreen(

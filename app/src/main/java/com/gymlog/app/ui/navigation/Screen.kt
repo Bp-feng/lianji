@@ -21,6 +21,7 @@ sealed class Screen(val route: String) {
     }
     data object CreateWorkout : Screen("create_workout")
     data object Settings : Screen("settings")
+    data object VideoTest : Screen("video_test")
     data object WorkoutDetail : Screen("workout_detail/{sessionId}") {
         fun createRoute(sessionId: Long) = "workout_detail/$sessionId"
     }

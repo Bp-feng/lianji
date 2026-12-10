@@ -87,7 +87,7 @@ import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit) {
+fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpenVideoTest: () -> Unit = {}) {
     val context = LocalContext.current
     val res = context.resources
     val service = remember {
@@ -343,6 +343,10 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit) {
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.settings_open_web)) }
+            // Trying out follow-along videos (YouTube, B站) before they go into the exercises.
+            TextButton(onClick = onOpenVideoTest, modifier = Modifier.fillMaxWidth()) {
+                Text(com.gymlog.app.data.tr("跟练视频试验", "Follow-along video test"))
+            }
             if (busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             Text(stringResource(R.string.settings_version, appVersion), style = MaterialTheme.typography.bodySmall)
         }
