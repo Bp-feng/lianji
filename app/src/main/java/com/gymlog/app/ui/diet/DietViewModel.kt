@@ -13,6 +13,8 @@ import com.gymlog.app.data.ai.foodEstimate
 import com.gymlog.app.data.core.CoreSource
 import com.gymlog.app.data.ai.FoodEstimate
 import com.gymlog.app.data.core.FoodDb
+import com.gymlog.app.data.food.MyFood
+import com.gymlog.app.data.food.withMine
 import com.gymlog.app.data.core.FoodParse
 import com.gymlog.app.data.core.FoodPick
 import com.gymlog.app.data.core.FrequentFood
@@ -36,6 +38,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
@@ -96,8 +99,41 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
     val frequent: StateFlow<List<FrequentFood>> = source.map { it?.frequentFoods().orEmpty() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** The food library (FoodDb): read at start-up, so this is quick. */
-    val foods: FoodDb by lazy { FoodDb.load(app) }
+    private val myFoodDao = db.myFoodDao()
+
+    /** The food library as shipped (FoodDb): read at start-up, so this is quick. */
+    private val library: FoodDb by lazy { FoodDb.load(app) }
+
+    /** The user's own foods (食材库 → 我的), by name. */
+    val myFoods: StateFlow<List<MyFood>> = myFoodDao.all()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** The library with the user's foods in it, which come first. */
+    val foodsFlow: StateFlow<FoodDb> = myFoods.map { library.withMine(it) }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, library)
+
+    /** The library as it is now, for search, the gram dialog and the one-line parser. */
+    val foods: FoodDb get() = foodsFlow.value
+
+    /** Adds one of the user's foods, or saves the changes to one ([food] has its id). */
+    fun saveMyFood(food: MyFood) = viewModelScope.launch {
+        if (food.id == 0L) {
+            myFoodDao.insert(food)
+            say(tr("已加入食材库：${food.name}", "${food.name} added to the library"))
+        } else {
+            myFoodDao.update(food)
+            say(tr("已保存修改", "Changes saved"))
+        }
+    }
+
+    /** Meals already logged from it keep their figures. */
+    fun deleteMyFood(id: Long) = viewModelScope.launch {
+        val food = myFoodDao.byId(id) ?: return@launch
+        myFoodDao.delete(food)
+        say(tr("已从食材库删除：${food.name}", "${food.name} deleted from the library"))
+    }
+
+    suspend fun myFood(id: Long): MyFood? = myFoodDao.byId(id)
 
     /** Keys for the preview's rows. */
     private var nextDraft = 0

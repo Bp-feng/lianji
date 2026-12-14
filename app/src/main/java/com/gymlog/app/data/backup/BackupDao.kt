@@ -10,6 +10,7 @@ import com.gymlog.app.data.ExerciseSet
 import com.gymlog.app.data.Workout
 import com.gymlog.app.data.WorkoutExercise
 import com.gymlog.app.data.WorkoutSession
+import com.gymlog.app.data.food.MyFood
 import com.gymlog.app.data.lianji.BodyLog
 import com.gymlog.app.data.lianji.CoachNote
 import com.gymlog.app.data.lianji.MealItem
@@ -29,6 +30,9 @@ abstract class BackupDao : BackupStore {
     @Query("SELECT * FROM coach_notes ORDER BY id") abstract suspend fun allCoachNotes(): List<CoachNote>
 
     @Query("DELETE FROM meal_items") abstract suspend fun deleteAllMeals()
+    @Query("SELECT * FROM my_foods ORDER BY id") abstract suspend fun allMyFoods(): List<MyFood>
+    @Query("DELETE FROM my_foods") abstract suspend fun deleteAllMyFoods()
+    @Insert abstract suspend fun insertMyFoods(items: List<MyFood>)
     @Query("DELETE FROM coach_notes") abstract suspend fun deleteAllCoachNotes()
 
     /** Every day goes (its deletion uploads); the file's days come back on top. */
@@ -62,6 +66,7 @@ abstract class BackupDao : BackupStore {
     override suspend fun readAll() = BackupData(
         allExercises(), allWorkouts(), allWorkoutExercises(), allSessions(), allSets(),
         LianjiBackup(allMeals(), allBodyLogs(), profileRow(), allCoachNotes()),
+        allMyFoods(),
     )
 
     // Children deleted before parents and parents inserted before children, so foreign keys
@@ -90,6 +95,11 @@ abstract class BackupDao : BackupStore {
             markAllBodyLogsDeleted(now)
             putBodyLogs(l.bodyLogs.map { it.copy(modifiedAt = now + 1, dirty = true, deleted = false) })
             l.profile?.let { putProfile(it.copy(id = 1, modifiedAt = now, dirty = true)) }
+        }
+        // The user's foods only when the file has them; an older file leaves them alone.
+        data.myFoods?.let {
+            deleteAllMyFoods()
+            insertMyFoods(it)
         }
     }
 }

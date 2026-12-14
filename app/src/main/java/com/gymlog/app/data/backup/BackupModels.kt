@@ -9,6 +9,7 @@ import com.gymlog.app.data.SetStatus
 import com.gymlog.app.data.Workout
 import com.gymlog.app.data.WorkoutExercise
 import com.gymlog.app.data.WorkoutSession
+import com.gymlog.app.data.food.MyFood
 import com.gymlog.app.data.lianji.BodyLog
 import com.gymlog.app.data.lianji.CoachNote
 import com.gymlog.app.data.lianji.MealItem
@@ -29,6 +30,8 @@ data class BackupData(
     val sets: List<ExerciseSet>,
     /** Null for a version 1 file, which has none of it: an import then leaves that data as it is. */
     val lianji: LianjiBackup? = null,
+    /** The user's own foods in the food library; null for a file from before them, which leaves them as they are. */
+    val myFoods: List<MyFood>? = null,
 )
 
 /**
@@ -61,6 +64,8 @@ data class BackupFile(
     val bodyLogs: List<BodyLogDto>? = null,
     val profile: ProfileDto? = null,
     val coachNotes: List<CoachNoteDto>? = null,
+    // Added with database version 16; older files have none, and an import keeps the phone's.
+    val myFoods: List<MyFoodDto>? = null,
 )
 
 @Serializable
@@ -104,6 +109,25 @@ data class ProfileDto(
 
 @Serializable
 data class CoachNoteDto(val id: Long, val text: String, val createdAt: String)
+
+/** One of the user's foods, per 100 g; [portions] as MyFood keeps them (JSON). */
+@Serializable
+data class MyFoodDto(
+    val id: Long,
+    val name: String,
+    val group: String = "",
+    val aka: String = "",
+    val kcal: Double,
+    val p: Double,
+    val c: Double,
+    val f: Double,
+    val fiber: Double? = null,
+    val sugar: Double? = null,
+    val na: Double? = null,
+    val portions: String = "[]",
+    val createdAt: Long = 0,
+    val updatedAt: Long = 0,
+)
 
 @Serializable
 data class ExerciseDto(
@@ -212,6 +236,9 @@ fun BackupData.toFile(exportedAt: Instant, appVersion: String) = BackupFile(
         ProfileDto(it.sex, it.age, it.heightCm, it.goal, it.level, it.daysPerWeek, it.activity, it.equipment, it.injuries, it.notes)
     },
     coachNotes = lianji?.coachNotes?.map { CoachNoteDto(it.id, it.text, it.createdAt.toString()) },
+    myFoods = myFoods?.map {
+        MyFoodDto(it.id, it.name, it.foodGroup, it.aka, it.kcal, it.p, it.c, it.f, it.fiber, it.sugar, it.na, it.portions, it.createdAt, it.updatedAt)
+    },
 )
 
 /** Throws [java.time.DateTimeException] if a date or instant string is malformed. */
@@ -255,4 +282,7 @@ fun BackupFile.toData() = BackupData(
         },
         coachNotes = coachNotes.orEmpty().map { CoachNote(it.id, it.text, Instant.parse(it.createdAt)) },
     ),
+    myFoods = myFoods?.map {
+        MyFood(it.id, it.name, it.group, it.aka, it.kcal, it.p, it.c, it.f, it.fiber, it.sugar, it.na, it.portions, it.createdAt, it.updatedAt)
+    },
 )

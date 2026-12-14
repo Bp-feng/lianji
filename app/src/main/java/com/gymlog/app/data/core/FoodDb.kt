@@ -100,7 +100,7 @@ class FoodDb(val sources: List<FoodSource>, val foods: List<DbFood>) {
     }
 
     /** The groups, in the order the picker shows them. */
-    val groups: List<String> = GROUP_ORDER.filter { g -> foods.any { it.group == g } } + foods.map { it.group }.distinct().filter { it !in GROUP_ORDER }
+    val groups: List<String> = GROUP_ORDER.filter { g -> foods.any { it.group == g } } + foods.map { it.group }.distinct().filter { it.isNotBlank() && it !in GROUP_ORDER }
 
     fun byName(name: String): DbFood? = byName[name]
 
@@ -133,9 +133,15 @@ class FoodDb(val sources: List<FoodSource>, val foods: List<DbFood>) {
         }
     }
 
-    fun inGroup(group: String): List<DbFood> = foods.filter { it.group == group }
+    fun inGroup(group: String): List<DbFood> = if (group == MINE_GROUP) mine() else foods.filter { it.group == group }
+
+    /** The user's own foods (MyFood), whose ids start with "my:". */
+    fun mine(): List<DbFood> = foods.filter { it.id.startsWith(MINE_GROUP) }
 
     companion object {
+        /** The 我的 chip: the user's own foods, whatever their group. */
+        const val MINE_GROUP = "my:"
+
         val GROUP_ORDER = listOf("主食", "肉", "鱼虾", "蛋", "奶", "豆制品", "蔬菜", "菌藻", "水果", "坚果", "油", "面点", "熟食", "点心", "饮品", "调味", "糖")
 
         private val RAW = Regex("""\((生|鲜)\)$""")
