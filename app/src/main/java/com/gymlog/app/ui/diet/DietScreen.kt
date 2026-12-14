@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
@@ -48,6 +49,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,13 +84,25 @@ fun DietScreen(vm: DietViewModel = viewModel()) {
     var pickerMeal by remember { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf<MealItem?>(null) }
     var pickingDate by remember { mutableStateOf(false) }
+    var showLibrary by rememberSaveable { mutableStateOf(false) }
+    // The library page shows its own messages while it is open.
+    val libraryOpen by rememberUpdatedState(showLibrary)
 
     LaunchedEffect(Unit) { vm.onShown() }
-    LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
+    LaunchedEffect(Unit) { vm.messages.collect { if (!libraryOpen) snackbar.showSnackbar(it) } }
 
     val today = LocalDate.now()
     Scaffold(
-        topBar = { TopAppBar(title = { Text(tr("饮食记录", "Food")) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(tr("饮食记录", "Food")) },
+                actions = {
+                    IconButton(onClick = { showLibrary = true }) {
+                        Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = tr("食材库", "Food library"))
+                    }
+                },
+            )
+        },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         LazyColumn(
@@ -116,6 +131,7 @@ fun DietScreen(vm: DietViewModel = viewModel()) {
     pickerMeal?.let { meal ->
         FoodPickerSheet(vm, meal, onDismiss = { pickerMeal = null })
     }
+    if (showLibrary) FoodLibraryDialog(vm, onDismiss = { showLibrary = false })
     editing?.let { item ->
         FoodEditDialog(
             title = tr("修改食物", "Edit food"),

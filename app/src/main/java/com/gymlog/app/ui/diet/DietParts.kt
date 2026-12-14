@@ -83,6 +83,7 @@ import com.gymlog.app.data.core.pickerRows
 import com.gymlog.app.data.core.servingText
 import com.gymlog.app.data.core.splitServing
 import com.gymlog.app.data.core.withGrams
+import com.gymlog.app.data.food.isMine
 import com.gymlog.app.data.lianji.MEALS
 import com.gymlog.app.data.lianji.MealItem
 import com.gymlog.app.data.term
@@ -90,7 +91,7 @@ import com.gymlog.app.data.tr
 import com.gymlog.app.ui.common.CompactField
 
 /** A number as a form shows it: 12 rather than 12.0. */
-private fun numText(v: Double?): String = when {
+internal fun numText(v: Double?): String = when {
     v == null -> ""
     v == Math.rint(v) -> v.toLong().toString()
     else -> v.toString()
@@ -190,7 +191,7 @@ private fun FoodForm(fields: FoodFields) {
 }
 
 @Composable
-private fun NumField(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier) {
+internal fun NumField(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier) {
     OutlinedTextField(
         value, onChange, label = { Text(label) }, singleLine = true, modifier = modifier,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -224,7 +225,7 @@ fun FoodEditDialog(
 }
 
 /** "每 100 g：122 千卡 · 蛋白质 19.4 g". */
-private fun per100(food: DbFood): String =
+internal fun per100(food: DbFood): String =
     tr("每 100 g：${fmtInt(food.kcal)} 千卡 · 蛋白质 ${fmt(food.p)} g", "Per 100 g: ${fmtInt(food.kcal)} kcal · protein ${fmt(food.p)} g")
 
 /**
@@ -241,8 +242,8 @@ fun FoodPickerSheet(vm: DietViewModel, meal: String, onDismiss: () -> Unit) {
     var added by remember { mutableStateOf(setOf<String>()) }
     var picking by remember { mutableStateOf<DbFood?>(null) }
     val custom = remember { FoodFields(null) }
-    val db = vm.foods
-    val rows = remember(frequent, query, group) { pickerRows(frequent, db, query, group) }
+    val db by vm.foodsFlow.collectAsState()
+    val rows = remember(frequent, db, query, group) { pickerRows(frequent, db, query, group) }
     // Nothing found: start the custom form with what was searched for.
     LaunchedEffect(rows.isEmpty(), query) {
         if (query.isNotBlank() && rows.isEmpty() && custom.name.isEmpty()) custom.name = query.trim()
@@ -263,6 +264,9 @@ fun FoodPickerSheet(vm: DietViewModel, meal: String, onDismiss: () -> Unit) {
             if (query.isBlank()) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(selected = group == null, onClick = { group = null }, label = { Text(tr("常吃", "Often")) })
+                    if (db.mine().isNotEmpty()) {
+                        FilterChip(selected = group == FoodDb.MINE_GROUP, onClick = { group = FoodDb.MINE_GROUP }, label = { Text(tr("我的", "Mine")) })
+                    }
                     db.groups.forEach { g -> FilterChip(selected = group == g, onClick = { group = g }, label = { Text(term(g)) }) }
                 }
             }
@@ -278,12 +282,12 @@ fun FoodPickerSheet(vm: DietViewModel, meal: String, onDismiss: () -> Unit) {
                     when (row) {
                         is PickerRow.Mine -> {
                             val k = "mine|${row.food.name}|${row.food.unit}"
-                            PickRow(term(row.food.name), term(row.food.unit), mine = query.isNotBlank(), right = if (k in added) null else fmtInt(row.food.kcal)) {
+                            PickRow(term(row.food.name), term(row.food.unit), tag = if (query.isNotBlank()) tr("常吃", "Often") else null, right = if (k in added) null else fmtInt(row.food.kcal)) {
                                 vm.addFrequent(row.food, meal)
                                 added = added + k
                             }
                         }
-                        is PickerRow.Lib -> PickRow(term(row.food.name), per100(row.food), mine = false, right = if ("lib|${row.food.id}" in added) null else "") {
+                        is PickerRow.Lib -> PickRow(term(row.food.name), per100(row.food), tag = if (row.food.isMine) tr("我的", "Mine") else null, right = if ("lib|${row.food.id}" in added) null else "") {
                             picking = row.food
                         }
                     }
@@ -314,9 +318,9 @@ fun FoodPickerSheet(vm: DietViewModel, meal: String, onDismiss: () -> Unit) {
     }
 }
 
-/** A row of the add-food list; [right] is the kcal, or null once added. */
+/** A row of the add-food list; [tag] marks 常吃 or 我的, [right] is the kcal, or null once added. */
 @Composable
-private fun PickRow(name: String, line: String, mine: Boolean, right: String?, onClick: () -> Unit) {
+private fun PickRow(name: String, line: String, tag: String?, right: String?, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp),
@@ -324,9 +328,9 @@ private fun PickRow(name: String, line: String, mine: Boolean, right: String?, o
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(name, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false))
-                if (mine) {
+                if (tag != null) {
                     Spacer(Modifier.width(6.dp))
-                    Text(tr("常吃", "Often"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    Text(tag, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                 }
             }
             Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -342,10 +346,17 @@ private fun PickRow(name: String, line: String, mine: Boolean, right: String?, o
 /**
  * How much of a library food: grams typed, or a common serving (tapped again for two). ½ and ⅓
  * divide what is there, for a pack eaten over several meals. The figures follow as it changes.
+ * With [onMealChange] (from the library page) the meal is picked here as well.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun GramDialog(food: DbFood, meal: String, onAdd: (FoodPick) -> Unit, onDismiss: () -> Unit) {
+internal fun GramDialog(
+    food: DbFood,
+    meal: String,
+    onAdd: (FoodPick) -> Unit,
+    onDismiss: () -> Unit,
+    onMealChange: ((String) -> Unit)? = null,
+) {
     val first = food.portions.firstOrNull()
     var gramsText by remember(food.id) { mutableStateOf(gramText(first?.g ?: 100.0)) }
     var portion by remember(food.id) { mutableStateOf<Portion?>(first) }
@@ -358,6 +369,11 @@ private fun GramDialog(food: DbFood, meal: String, onAdd: (FoodPick) -> Unit, on
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Text(per100(food), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (onMealChange != null) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        MEALS.forEach { m -> FilterChip(selected = m == meal, onClick = { onMealChange(m) }, label = { Text(term(m)) }) }
+                    }
+                }
                 OutlinedTextField(
                     gramsText, { gramsText = it; portion = null }, label = { Text(tr("克数", "Grams")) }, suffix = { Text("g") },
                     singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
