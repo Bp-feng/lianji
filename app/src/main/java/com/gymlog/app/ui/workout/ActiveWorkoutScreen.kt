@@ -6,7 +6,16 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.outlined.AddCircleOutline
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,22 +27,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -117,7 +119,6 @@ private data class PendingAdd(val exercise: Exercise, val targets: SetTargets)
 /** No workout yet (a free workout before its first exercise): no session to leave out of "last time". */
 private const val NO_SESSION = 0L
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ActiveWorkoutScreen(
     workoutId: Long? = null,
@@ -128,6 +129,23 @@ fun ActiveWorkoutScreen(
     onDelete: () -> Unit = onFinish
 ) {
     val context = LocalContext.current
+    // Light or dark as Settings says, read when the workout opens.
+    val look = remember { AppSettings(context).workoutLook }
+    WorkoutTheme(look) {
+        ActiveWorkoutBody(workoutId, resumeSessionId, freeWorkout, onFinish, onDelete)
+    }
+}
+
+@Composable
+private fun ActiveWorkoutBody(
+    workoutId: Long?,
+    resumeSessionId: Long?,
+    freeWorkout: Boolean,
+    onFinish: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val context = LocalContext.current
+    val colors = LocalWorkoutColors.current
     val db = remember { GymLogDatabase.getDatabase(context) }
     val sessionDao = db.workoutSessionDao()
     val workoutDao = db.workoutDao()
@@ -180,6 +198,16 @@ fun ActiveWorkoutScreen(
     var pendingAdd by remember { mutableStateOf<PendingAdd?>(null) }
     var showReorder by remember { mutableStateOf(false) }
     var swappingExerciseId by remember { mutableStateOf<Long?>(null) }
+    // The one card open in full; the others fold to a line. Null: the exercise whose turn it is.
+    var openId by remember { mutableStateOf<Long?>(null) }
+    // For the top bar: the plan's name and when the workout started.
+    var workoutName by remember { mutableStateOf<String?>(null) }
+    var startedAt by remember { mutableStateOf<Instant?>(null) }
+    LaunchedEffect(sessionId) {
+        val session = sessionId?.let { sessionDao.getById(it) } ?: return@LaunchedEffect
+        startedAt = session.startedAt
+        workoutName = session.workoutId?.let { workoutDao.getById(it)?.name }
+    }
 
     // Rest timer state from service
     val timerState by RestTimerService.timerState.collectAsState()
@@ -208,6 +236,8 @@ fun ActiveWorkoutScreen(
         val group = currentSupersets().firstOrNull { exerciseId in it }
         if (group == null) {
             startRest(exerciseId)
+            // Its last set: the card folds and the next exercise with sets to do opens.
+            if (workoutState.getExerciseSetsCopy(exerciseId).none { it.status == SetStatus.PENDING }) openId = null
             return
         }
         val progress = progressOf(group)
@@ -217,7 +247,10 @@ fun ActiveWorkoutScreen(
             // The next round was started before the last rest was over.
             RestTimerService.stop(context)
         }
-        val next = nextInSuperset(progress) ?: return
+        val next = nextInSuperset(progress)
+        // The exercise whose turn it is opens; with the superset done, the next one with sets to do.
+        openId = next
+        next ?: return
         val index = workoutState.exercises.indexOfFirst { it.id == next }
         if (index >= 0) scope.launch { listState.animateScrollToItem(index) }
     }
@@ -584,56 +617,49 @@ fun ActiveWorkoutScreen(
         )
     }
 
+    val reorderLabel = stringResource(R.string.active_reorder)
+    val deleteLabel = stringResource(R.string.active_delete)
     // Wrap Scaffold in a Box so the modal can overlay everything
     Box(modifier = Modifier.fillMaxSize()) {
+        val allSets = workoutState.exercises.flatMap { workoutState.getExerciseSets(it.id).orEmpty() }
         Scaffold(
+            containerColor = colors.page,
             topBar = {
-                TopAppBar(
-                    title = { Text(stringResource(R.string.active_title)) },
-                    actions = {
-                        if (workoutState.exercises.size > 1) {
-                            IconButton(onClick = { showReorder = true }) {
-                                Icon(Icons.Default.SwapVert, contentDescription = stringResource(R.string.active_reorder))
-                            }
-                        }
-                        if (sessionId != null) {
-                            IconButton(onClick = { showDeleteDialog = true }) {
-                                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.active_delete))
-                            }
-                        }
+                WorkoutTopBar(
+                    title = workoutName ?: stringResource(R.string.active_title),
+                    startedAt = startedAt,
+                    setsDone = allSets.count { it.status != SetStatus.PENDING },
+                    setsTotal = allSets.size,
+                    canFinish = sessionId != null,
+                    onFinish = { showFinishDialog = true },
+                    finishLabel = stringResource(R.string.action_finish),
+                    menu = buildList {
+                        if (workoutState.exercises.size > 1) add(reorderLabel to { showReorder = true })
+                        if (sessionId != null) add(deleteLabel to { showDeleteDialog = true })
                     }
                 )
             },
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
-                Column {
-                    if (showRestTimer) {
-                        RestTimerBottomBar(
-                            remainingSeconds = timerState.remainingSeconds,
-                            totalSeconds = timerState.totalSeconds,
-                            extendSeconds = restExtendSeconds,
-                            onExtend = {
-                                RestTimerService.extend(context, restExtendSeconds)
-                            },
-                            onDismiss = {
-                                RestTimerService.stop(context)
-                            }
-                        )
-                    }
-                    Surface(tonalElevation = 3.dp) {
-                        Button(
-                            onClick = { showFinishDialog = true },
-                            // This bar replaces the app's bottom nav here, so it has to keep
-                            // clear of the system navigation bar itself (edge-to-edge).
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .navigationBarsPadding()
-                                .padding(16.dp),
-                            enabled = sessionId != null
-                        ) {
-                            Text(stringResource(R.string.active_finish))
+                if (showRestTimer) {
+                    RestTimerBottomBar(
+                        remainingSeconds = timerState.remainingSeconds,
+                        totalSeconds = timerState.totalSeconds,
+                        extendSeconds = restExtendSeconds,
+                        onExtend = {
+                            RestTimerService.extend(context, restExtendSeconds)
+                        },
+                        onDismiss = {
+                            RestTimerService.stop(context)
                         }
-                    }
+                    )
+                } else {
+                    // Clear of the system navigation bar, which the screen is drawn behind (edge-to-edge).
+                    Spacer(
+                        Modifier
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                    )
                 }
             }
         ) { padding ->
@@ -651,11 +677,23 @@ fun ActiveWorkoutScreen(
 
             val inTurn = currentSupersets()
             val order = workoutState.exercises.map { it.id }
+            // The card open in full: the one tapped, else the first exercise with sets still to do
+            // (in a superset, the one whose turn it is). The others fold to a line.
+            val turnId = workoutState.exercises.firstOrNull { e ->
+                workoutState.getExerciseSets(e.id)?.any { it.status == SetStatus.PENDING } == true
+            }?.id
+            val expandedId = openId?.takeIf { it in order }
+                ?: inTurn.firstOrNull { turnId in it }?.let { nextInSuperset(progressOf(it)) }
+                ?: turnId
+            LaunchedEffect(expandedId) {
+                val index = order.indexOf(expandedId)
+                if (index >= 0) listState.animateScrollToItem(index)
+            }
             LazyColumn(
                 state = listState,
                 modifier = Modifier.padding(padding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(
                     items = workoutState.exercises,
@@ -735,11 +773,11 @@ fun ActiveWorkoutScreen(
                                 }
                             }
                         },
-                        onRepsChangedForRemaining = { newReps ->
-                            // Only sets still to do, as with the weight: done sets keep what was done.
+                        onRepsChangedFrom = { from, newReps ->
+                            // This set and the ones still to do after it, as with the weight: done sets keep what was done.
                             scope.launch {
                                 workoutState.getExerciseSetsCopy(exercise.id).forEachIndexed { index, s ->
-                                    if (s.status == SetStatus.PENDING && s.repsCompleted != newReps) {
+                                    if (index >= from && s.status == SetStatus.PENDING && s.repsCompleted != newReps) {
                                         val updated = s.copy(repsCompleted = newReps)
                                         workoutState.updateSet(exercise.id, index, updated)
                                         sessionDao.updateSet(updated)
@@ -747,11 +785,12 @@ fun ActiveWorkoutScreen(
                                 }
                             }
                         },
-                        onWeightChangedForRemaining = { newWeight ->
-                            // Only sets still to do: finished sets keep the weight they were done with.
+                        onWeightChangedFrom = { from, newWeight ->
+                            // This set and the ones still to do after it (a pyramid or drop set from there
+                            // on): finished sets keep the weight they were done with.
                             scope.launch {
                                 workoutState.getExerciseSetsCopy(exercise.id).forEachIndexed { index, s ->
-                                    if (s.status == SetStatus.PENDING && s.weightKg != newWeight) {
+                                    if (index >= from && s.status == SetStatus.PENDING && s.weightKg != newWeight) {
                                         val updated = s.copy(weightKg = newWeight)
                                         workoutState.updateSet(exercise.id, index, updated)
                                         sessionDao.updateSet(updated)
@@ -828,7 +867,10 @@ fun ActiveWorkoutScreen(
                         } else {
                             null
                         },
-                        offerWarmups = warmupAuto != WarmupAuto.OFF
+                        offerWarmups = warmupAuto != WarmupAuto.OFF,
+                        bestKg = baselineByExercise[exercise.id]?.weightKg,
+                        collapsed = exercise.id != expandedId,
+                        onExpand = { openId = exercise.id }
                     )
                 }
                 item(key = "add-exercise") {
@@ -836,13 +878,24 @@ fun ActiveWorkoutScreen(
                         Text(
                             stringResource(R.string.active_empty),
                             textAlign = TextAlign.Center,
+                            color = colors.label2,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 24.dp)
                         )
                     }
-                    OutlinedButton(onClick = { showAddPicker = true }, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.edit_workout_add_exercise))
+                    Surface(shape = RoundedCornerShape(14.dp), color = colors.card, modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .clickable(role = Role.Button) { showAddPicker = true }
+                                .padding(horizontal = 14.dp, vertical = 14.dp)
+                        ) {
+                            Icon(Icons.Outlined.AddCircleOutline, contentDescription = null, tint = colors.accent, modifier = Modifier.size(22.dp))
+                            Spacer(Modifier.width(10.dp))
+                            // The icon is the plus: the string has its own "+ " for the plan editor's plain button.
+                            Text(tr("添加动作", "Add exercise"), color = colors.accent, fontSize = 16.sp)
+                        }
                     }
                 }
             }

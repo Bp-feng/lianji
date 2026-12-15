@@ -1,44 +1,50 @@
 package com.gymlog.app.ui.workout
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.filled.Whatshot
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.SmartDisplay
-import androidx.compose.material3.Card
+import androidx.compose.material.icons.outlined.AutoGraph
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -48,14 +54,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.gymlog.app.R
 import com.gymlog.app.ui.common.CompactField
 import com.gymlog.app.data.CardioFixedDimension
@@ -66,6 +82,7 @@ import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.SetStatus
 import com.gymlog.app.data.progression.Prescription
 import com.gymlog.app.data.records.RecordKind
+import com.gymlog.app.data.records.recordName
 import com.gymlog.app.data.warmup.WarmupKind
 import com.gymlog.app.data.warmup.WarmupSet
 import com.gymlog.app.data.warmup.warmupLabel
@@ -79,26 +96,38 @@ import com.gymlog.app.ui.common.holdText
 import com.gymlog.app.ui.common.parseMMSS
 import com.gymlog.app.ui.common.stepHold
 import com.gymlog.app.ui.common.stepWeight
+import com.gymlog.app.ui.theme.SetEasyColor
+import com.gymlog.app.ui.theme.SetFailedColor
+import com.gymlog.app.ui.theme.SetHardColor
+import com.gymlog.app.ui.theme.SetPartialColor
 import com.gymlog.app.ui.workouts.DEFAULT_HOLD_SECONDS
 
 /** An exercise's place in its superset, e.g. the 2nd of 3 in superset A; [isNext] when it's its turn. */
 data class SupersetTag(val letter: Char, val position: Int, val size: Int, val isNext: Boolean)
+
+// The set rows' columns: number, weight, reps, the circle that logs the set.
+private val NUMBER_SIZE = 24.dp
+private val TICK_SIZE = 36.dp
+private val SET_GAP = 6.dp
+/** The weight takes a little more room than the reps: "102.5" against "12". */
+private const val WEIGHT_SHARE = 1.15f
 
 @Composable
 fun CompactExerciseCard(
     exercise: Exercise,
     sets: List<ExerciseSet>,
     onSetTapped: (Int, ExerciseSet) -> Unit,
-    onWeightChangedForRemaining: (Double) -> Unit,
+    /** Weight exercises: a new weight for set [index] and the sets still to do after it. */
+    onWeightChangedFrom: (index: Int, kg: Double) -> Unit,
     onSetUpdated: (Int, ExerciseSet) -> Unit,
     onAddSet: () -> Unit,
-    /** Weight exercises: new reps for the sets still to do. */
-    onRepsChangedForRemaining: (Int) -> Unit = {},
+    /** Weight exercises: new reps for set [index] and the sets still to do after it. */
+    onRepsChangedFrom: (index: Int, reps: Int) -> Unit = { _, _ -> },
     /** Opens the how-to guide; null when the exercise has none. */
     onShowGuide: (() -> Unit)? = null,
-    /** Opens the exercise's follow-along videos (and adding one); null hides the button. */
+    /** Opens the exercise's follow-along videos (and adding one); null leaves them out of the menu. */
     onShowVideos: (() -> Unit)? = null,
-    /** Whether it has videos, which shows the video button in full colour. */
+    /** Whether it has videos, which puts a tag on the card to open them. */
     hasVideos: Boolean = false,
     /** Timed exercises: new hold time for the sets still to do. */
     onDurationChangedForRemaining: (Int) -> Unit = {},
@@ -133,25 +162,37 @@ fun CompactExerciseCard(
     superset: SupersetTag? = null,
     /** Whether it's in a superset with the exercise after it; null when there is none after it. */
     joinedToNext: Boolean? = null,
-    onToggleJoin: () -> Unit = {}
+    onToggleJoin: () -> Unit = {},
+    /** Weight exercises: the heaviest it was done with before this workout, shown as a tag. */
+    bestKg: Double? = null,
+    /** Folded to one line (the name, the plan, the sets done), for the exercises not being done now; a tap opens it. */
+    collapsed: Boolean = false,
+    onExpand: () -> Unit = {},
 ) {
-    val header: @Composable (String?) -> Unit = { summary ->
-        ExerciseHeader(exercise, sets, summary, lastPerformance, onShowGuide, onShowVideos, hasVideos, onSwap, onRemove, joinedToNext, onToggleJoin, onEditRule, onEditWarmups)
+    val c = LocalWorkoutColors.current
+    val supersetText = superset?.let {
+        val place = stringResource(R.string.superset_place, it.letter.toString(), it.position, it.size)
+        if (it.isNext) stringResource(R.string.superset_turn, place) else place
     }
-    Card(
-        modifier = Modifier.fillMaxWidth(),
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = c.card,
+        contentColor = c.label,
         // The one whose turn it is in a superset.
-        border = if (superset?.isNext == true) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null
+        border = if (superset?.isNext == true) BorderStroke(2.dp, c.accent) else null,
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            if (superset != null) {
-                val place = stringResource(R.string.superset_place, superset.letter.toString(), superset.position, superset.size)
-                Text(
-                    if (superset.isNext) stringResource(R.string.superset_turn, place) else place,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
+        if (collapsed) {
+            CollapsedExercise(exercise, sets, collapsedSummary(exercise, sets, bodyWeightKg), supersetText, onExpand)
+            return@Surface
+        }
+        val header: @Composable (String?) -> Unit = { summary ->
+            ExerciseHeader(
+                exercise, sets, summary, supersetText, bestKg, lastPerformance, onShowGuide, onShowVideos, hasVideos,
+                onSwap, onRemove, joinedToNext, onToggleJoin, onEditRule, onEditWarmups
+            )
+        }
+        Column(modifier = Modifier.padding(14.dp)) {
             if (exercise.type == ExerciseType.TIMED) {
                 TimedExerciseContent(
                     exercise = exercise,
@@ -166,8 +207,8 @@ fun CompactExerciseCard(
                     exercise = exercise,
                     sets = sets,
                     onSetTapped = onSetTapped,
-                    onWeightChangedForRemaining = onWeightChangedForRemaining,
-                    onRepsChangedForRemaining = onRepsChangedForRemaining,
+                    onWeightChangedFrom = onWeightChangedFrom,
+                    onRepsChangedFrom = onRepsChangedFrom,
                     onAddSet = onAddSet,
                     header = header,
                     prescription = prescription,
@@ -205,12 +246,81 @@ fun CompactExerciseCard(
     }
 }
 
-/** The top of every exercise card: name, optional summary, menu, and how it went last time. */
+/** The plan in a few words for a folded card: "3×5 · 100 kg", "3×45秒", a cardio total. */
+@Composable
+private fun collapsedSummary(exercise: Exercise, sets: List<ExerciseSet>, bodyWeightKg: Double?): String? {
+    val reference = sets.firstOrNull { it.status == SetStatus.PENDING } ?: sets.lastOrNull()
+    return when (exercise.type) {
+        ExerciseType.WEIGHT -> {
+            val reps = reference?.repsCompleted ?: 0
+            val kg = reference?.weightKg ?: 0.0
+            if (kg > 0.0) "${sets.size}×$reps · ${stringResource(R.string.weight_kg, formatKg(kg))}" else "${sets.size}×$reps"
+        }
+        ExerciseType.TIMED -> "${sets.size}×${holdText(reference?.durationSec ?: DEFAULT_HOLD_SECONDS)}"
+        else -> cardioSummary(exercise, sets, bodyWeightKg)
+    }
+}
+
+/** A folded card: name, plan, the sets done (a tick once all are), and an arrow to open it. */
+@Composable
+private fun CollapsedExercise(
+    exercise: Exercise,
+    sets: List<ExerciseSet>,
+    summary: String?,
+    superset: String?,
+    onExpand: () -> Unit
+) {
+    val c = LocalWorkoutColors.current
+    val done = sets.count { it.status != SetStatus.PENDING }
+    val finished = sets.isNotEmpty() && done == sets.size
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClickLabel = tr("展开", "Open"), onClick = onExpand)
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                exercise.displayName(),
+                color = c.label,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            val line = listOfNotNull(superset, summary).joinToString(" · ")
+            if (line.isNotEmpty()) {
+                Text(line, color = c.label2, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        if (finished) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(24.dp)
+                    .clip(CircleShape)
+                    .background(c.accent)
+            ) {
+                Icon(Icons.Default.Check, contentDescription = tr("做完了", "Done"), tint = c.onAccent, modifier = Modifier.size(16.dp))
+            }
+        } else if (sets.isNotEmpty()) {
+            Text("$done/${sets.size}", color = c.label2, fontSize = 13.sp)
+        }
+        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = c.label3, modifier = Modifier.size(20.dp))
+    }
+}
+
+/** The top of an open card: name and menu, tags (superset, plan, best, videos), and how it went last time. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ExerciseHeader(
     exercise: Exercise,
     sets: List<ExerciseSet>,
     summary: String?,
+    superset: String?,
+    bestKg: Double?,
     lastPerformance: LastPerformance?,
     onShowGuide: (() -> Unit)?,
     onShowVideos: (() -> Unit)?,
@@ -222,18 +332,36 @@ private fun ExerciseHeader(
     onEditRule: (() -> Unit)?,
     onEditWarmups: (() -> Unit)?
 ) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        ExerciseTitle(exercise, onShowGuide, onShowVideos, hasVideos, Modifier.weight(1f))
-        if (summary != null) {
-            Text(
-                summary,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        // Finished sets are the record of what was done, so only what's still to do can change.
-        if (sets.any { it.status == SetStatus.PENDING }) {
-            ExerciseMenu(hasFinishedSets = sets.any { it.status != SetStatus.PENDING }, onSwap, onRemove, joinedToNext, onToggleJoin, onEditRule, onEditWarmups)
+    val c = LocalWorkoutColors.current
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        Text(
+            exercise.displayName(),
+            color = c.label,
+            fontSize = 20.sp,
+            lineHeight = 25.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier
+                .weight(1f)
+                .padding(top = 4.dp, end = 8.dp)
+        )
+        ExerciseMenu(
+            pending = sets.any { it.status == SetStatus.PENDING },
+            hasFinishedSets = sets.any { it.status != SetStatus.PENDING },
+            onShowGuide, onShowVideos, onSwap, onRemove, joinedToNext, onToggleJoin, onEditRule, onEditWarmups
+        )
+    }
+    val best = bestKg?.takeIf { it > 0.0 }
+    val videos = onShowVideos?.takeIf { hasVideos }
+    if (superset != null || summary != null || best != null || videos != null) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(top = 6.dp)
+        ) {
+            if (superset != null) Tag(superset, accent = true)
+            if (summary != null) Tag(summary)
+            if (best != null) Tag(tr("最佳 ", "Best ") + stringResource(R.string.weight_kg, formatKg(best)))
+            if (videos != null) Tag(tr("跟练视频", "Videos"), accent = true, icon = Icons.Default.PlayArrow, onClick = videos)
         }
     }
     if (lastPerformance != null) {
@@ -241,9 +369,33 @@ private fun ExerciseHeader(
     }
 }
 
+/** A small rounded label; [accent] for the ones that stand out, [onClick] for one that opens something. */
+@Composable
+private fun Tag(text: String, accent: Boolean = false, icon: ImageVector? = null, onClick: (() -> Unit)? = null) {
+    val c = LocalWorkoutColors.current
+    val color = if (accent) c.accent else c.label2
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(if (accent) c.accentSoft else c.fill)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .padding(horizontal = 7.dp, vertical = 2.dp)
+    ) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.padding(end = 2.dp).size(14.dp))
+        }
+        Text(text, color = color, fontSize = 12.sp, lineHeight = 16.sp)
+    }
+}
+
+/** "···": the guide and videos always; while sets are still to do, what can change about them. */
 @Composable
 private fun ExerciseMenu(
+    pending: Boolean,
     hasFinishedSets: Boolean,
+    onShowGuide: (() -> Unit)?,
+    onShowVideos: (() -> Unit)?,
     onSwap: () -> Unit,
     onRemove: () -> Unit,
     joinedToNext: Boolean?,
@@ -251,59 +403,36 @@ private fun ExerciseMenu(
     onEditRule: (() -> Unit)?,
     onEditWarmups: (() -> Unit)?
 ) {
+    val guide = stringResource(R.string.guide_title)
+    val join = joinedToNext?.let { stringResource(if (it) R.string.superset_split else R.string.superset_join) }
+    val swap = stringResource(R.string.card_swap)
+    val remove = stringResource(if (hasFinishedSets) R.string.card_remove_rest else R.string.card_remove)
+    val items = buildList<Pair<String, () -> Unit>> {
+        if (onShowGuide != null) add(guide to onShowGuide)
+        if (onShowVideos != null) add(tr("跟练视频", "Follow-along videos") to onShowVideos)
+        // Finished sets are the record of what was done, so only what's still to do can change.
+        if (pending) {
+            if (join != null) add(join to onToggleJoin)
+            if (onEditRule != null) add(tr("进阶规则…", "Progression rule…") to onEditRule)
+            if (onEditWarmups != null) add(tr("热身组…", "Warm-up sets…") to onEditWarmups)
+            add(swap to onSwap)
+            add(remove to onRemove)
+        }
+    }
+    if (items.isEmpty()) return
     var open by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { open = true }, modifier = Modifier.size(32.dp)) {
-            Icon(
-                Icons.Default.MoreVert,
-                contentDescription = stringResource(R.string.card_menu),
-                modifier = Modifier.size(20.dp)
-            )
-        }
+        WorkoutRoundButton(Icons.Default.MoreHoriz, stringResource(R.string.card_menu), { open = true })
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            if (joinedToNext != null) {
+            items.forEach { (label, action) ->
                 DropdownMenuItem(
-                    text = { Text(stringResource(if (joinedToNext) R.string.superset_split else R.string.superset_join)) },
+                    text = { Text(label) },
                     onClick = {
                         open = false
-                        onToggleJoin()
+                        action()
                     }
                 )
             }
-            if (onEditRule != null) {
-                DropdownMenuItem(
-                    text = { Text(tr("进阶规则…", "Progression rule…")) },
-                    onClick = {
-                        open = false
-                        onEditRule()
-                    }
-                )
-            }
-            if (onEditWarmups != null) {
-                DropdownMenuItem(
-                    text = { Text(tr("热身组…", "Warm-up sets…")) },
-                    onClick = {
-                        open = false
-                        onEditWarmups()
-                    }
-                )
-            }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.card_swap)) },
-                onClick = {
-                    open = false
-                    onSwap()
-                }
-            )
-            DropdownMenuItem(
-                text = {
-                    Text(stringResource(if (hasFinishedSets) R.string.card_remove_rest else R.string.card_remove))
-                },
-                onClick = {
-                    open = false
-                    onRemove()
-                }
-            )
         }
     }
 }
@@ -316,8 +445,10 @@ private fun LastPerformanceLine(exercise: Exercise, last: LastPerformance) {
     val parts = runs.map { setRunText(exercise, it) }
     Text(
         stringResource(R.string.last_time, date, parts.joinToString(stringResource(R.string.last_separator))),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
+        color = LocalWorkoutColors.current.label2,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+        modifier = Modifier.padding(top = 6.dp)
     )
 }
 
@@ -343,56 +474,16 @@ private fun setRunText(exercise: Exercise, run: SetRun): String {
     return if (run.count > 1) "$what × ${stringResource(R.string.last_set_count, run.count)}" else what
 }
 
-@Composable
-private fun ExerciseTitle(
-    exercise: Exercise,
-    onShowGuide: (() -> Unit)?,
-    onShowVideos: (() -> Unit)?,
-    hasVideos: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            exercise.displayName(),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.weight(1f, fill = false)
-        )
-        if (onShowGuide != null) {
-            IconButton(onClick = onShowGuide, modifier = Modifier.size(32.dp)) {
-                Icon(
-                    Icons.Outlined.Info,
-                    contentDescription = stringResource(R.string.guide_title),
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-        }
-        if (onShowVideos != null) {
-            IconButton(onClick = onShowVideos, modifier = Modifier.size(32.dp)) {
-                Icon(
-                    Icons.Outlined.SmartDisplay,
-                    contentDescription = tr("跟练视频", "Follow-along videos"),
-                    // Faint until it has a video, then like the guide button.
-                    tint = if (hasVideos) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-        }
-    }
-}
-
-/** Most reps the remaining-sets buttons go up to. */
+/** Most reps the +/- buttons go up to. */
 private const val MAX_PLANNED_REPS = 100
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WeightExerciseContent(
     exercise: Exercise,
     sets: List<ExerciseSet>,
     onSetTapped: (Int, ExerciseSet) -> Unit,
-    onWeightChangedForRemaining: (Double) -> Unit,
-    onRepsChangedForRemaining: (Int) -> Unit,
+    onWeightChangedFrom: (Int, Double) -> Unit,
+    onRepsChangedFrom: (Int, Int) -> Unit,
     onAddSet: () -> Unit,
     header: @Composable (summary: String?) -> Unit,
     prescription: Prescription?,
@@ -406,20 +497,46 @@ private fun WeightExerciseContent(
     onEditWarmups: (() -> Unit)?,
     offerWarmups: Boolean
 ) {
-    // The +/- buttons move the sets still to do; show the reps and weight of the next one.
-    val hasPending = sets.any { it.status == SetStatus.PENDING }
-    val reference = sets.firstOrNull { it.status == SetStatus.PENDING } ?: sets.lastOrNull()
+    val c = LocalWorkoutColors.current
+    // The next set to do: the suggestion is held against it, and the record hint goes under it.
+    val next = sets.indexOfFirst { it.status == SetStatus.PENDING }
+    val reference = sets.getOrNull(next) ?: sets.lastOrNull()
     val currentWeight = reference?.weightKg ?: 0.0
     val targetReps = reference?.repsCompleted ?: 0
-    // Once sets differ (pyramid, drop set), label every circle with its own weight.
-    val weightsDiffer = sets.map { it.weightKg ?: 0.0 }.distinct().size > 1
 
-    // Row 1: exercise name + summary
-    header("${sets.size}×$targetReps · ${stringResource(R.string.weight_kg, formatKg(currentWeight))}")
+    header("${sets.size}×$targetReps")
 
-    // The progression rule's suggestion, only offered: the weight and reps stay as set until it is
-    // tapped. Its reason is always there; tapping that opens the rule.
-    if (prescription != null && hasPending) {
+    // The progression rule's reason, always there (a tap opens the rule), and its suggestion, only
+    // offered: the weight and reps stay as set until it is tapped.
+    if (prescription != null && next >= 0) {
+        Row(
+            verticalAlignment = Alignment.Top,
+            modifier = Modifier
+                .padding(top = 6.dp)
+                .then(
+                    if (onEditRule != null) Modifier.clickable(onClickLabel = tr("改进阶规则", "Change the rule"), onClick = onEditRule)
+                    else Modifier
+                )
+        ) {
+            Icon(
+                Icons.Outlined.AutoGraph,
+                contentDescription = null,
+                tint = c.accent,
+                modifier = Modifier
+                    .padding(top = 1.dp, end = 5.dp)
+                    .size(15.dp)
+            )
+            Text(
+                buildAnnotatedString {
+                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(prescription.rule.label) }
+                    append(" · ")
+                    append(prescription.why)
+                },
+                color = c.accent,
+                fontSize = 13.sp,
+                lineHeight = 18.sp
+            )
+        }
         val weight = prescription.weightKg?.takeIf { it != currentWeight }
         val reps = prescription.reps?.takeIf { it != targetReps }
         if (weight != null || reps != null) {
@@ -429,100 +546,16 @@ private fun WeightExerciseContent(
                 else -> tr("每组 $reps 次", "$reps reps")
             }
             Text(
-                // A space before a number in Chinese ("建议这次 15 kg"), none before 每组.
-                tr("建议这次${if (weight != null) " " else ""}$what，点一下换上", "Try $what this time: tap to use it"),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
+                tr("用建议：$what", "Use $what"),
+                color = c.accent,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
                 modifier = Modifier
-                    .clickable { onApplyPrescription(prescription) }
-                    .padding(top = 4.dp)
-            )
-        }
-        Text(
-            "${prescription.rule.label}：${prescription.why}",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .then(if (onEditRule != null) Modifier.clickable(onClick = onEditRule) else Modifier)
-                .padding(vertical = 2.dp)
-        )
-    }
-
-    if (recordHint != null && hasPending) {
-        Text(
-            recordHint,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(vertical = 2.dp)
-        )
-    }
-
-    Spacer(modifier = Modifier.height(4.dp))
-
-    // Row 2: reps and weight for the remaining sets
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.End,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text(
-            stringResource(R.string.card_remaining_sets),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        IconButton(
-            onClick = { onRepsChangedForRemaining(targetReps - 1) },
-            enabled = hasPending && targetReps > 1,
-            modifier = Modifier.size(36.dp)
-        ) {
-            Icon(
-                Icons.Default.Remove,
-                contentDescription = stringResource(R.string.modal_decrease_reps),
-                modifier = Modifier.size(20.dp)
-            )
-        }
-        Text(
-            stringResource(R.string.card_reps, targetReps),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Bold
-        )
-        IconButton(
-            onClick = { onRepsChangedForRemaining(targetReps + 1) },
-            enabled = hasPending && targetReps < MAX_PLANNED_REPS,
-            modifier = Modifier.size(36.dp)
-        ) {
-            Icon(
-                Icons.Default.Add,
-                contentDescription = stringResource(R.string.modal_increase_reps),
-                modifier = Modifier.size(20.dp)
-            )
-        }
-        Spacer(modifier = Modifier.width(4.dp))
-        IconButton(
-            onClick = { onWeightChangedForRemaining(stepWeight(currentWeight, -exercise.weightIncrementKg)) },
-            enabled = hasPending && currentWeight > 0.0,
-            modifier = Modifier.size(36.dp)
-        ) {
-            Icon(
-                Icons.Default.Remove,
-                contentDescription = stringResource(R.string.card_decrease_weight),
-                modifier = Modifier.size(20.dp)
-            )
-        }
-        Text(
-            stringResource(R.string.weight_kg, formatKg(currentWeight)),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Bold
-        )
-        IconButton(
-            onClick = { onWeightChangedForRemaining(stepWeight(currentWeight, exercise.weightIncrementKg)) },
-            enabled = hasPending,
-            modifier = Modifier.size(36.dp)
-        ) {
-            Icon(
-                Icons.Default.Add,
-                contentDescription = stringResource(R.string.card_increase_weight),
-                modifier = Modifier.size(20.dp)
+                    .padding(top = 8.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(c.accentSoft)
+                    .clickable(role = Role.Button) { onApplyPrescription(prescription) }
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
             )
         }
     }
@@ -533,48 +566,287 @@ private fun WeightExerciseContent(
         WarmupRow(warmups, warmupKind, onWarmupTapped, onEditWarmups)
     }
 
-    Spacer(modifier = Modifier.height(8.dp))
+    // A row a set: its number, weight and reps (-/+ while it's still to do, carrying on to the sets
+    // after it), and the circle that logs it.
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(SET_GAP),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp)
+    ) {
+        Spacer(Modifier.width(NUMBER_SIZE))
+        Text(
+            tr("重量 kg", "Weight kg"),
+            color = c.label2,
+            fontSize = 11.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(WEIGHT_SHARE)
+        )
+        Text(tr("次数", "Reps"), color = c.label2, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+        Spacer(Modifier.width(TICK_SIZE))
+    }
+    sets.forEachIndexed { index, set ->
+        SetRow(
+            number = index + 1,
+            set = set,
+            isNext = index == next,
+            stepKg = exercise.weightIncrementKg,
+            onWeight = { onWeightChangedFrom(index, it) },
+            onReps = { onRepsChangedFrom(index, it) },
+            onTap = { onSetTapped(index, set) }
+        )
+        val kinds = records.getOrNull(index).orEmpty()
+        if (kinds.isNotEmpty()) {
+            RecordLine(kinds)
+        } else if (index == next && recordHint != null) {
+            HintLine(recordHint)
+        }
+    }
+    AddSetButton(onAddSet)
+}
 
-    // Row 3: set circles + add set
+/** One work set. Tapping its figures or circle opens it to log (or correct) it. */
+@Composable
+private fun SetRow(
+    number: Int,
+    set: ExerciseSet,
+    isNext: Boolean,
+    stepKg: Double,
+    onWeight: (Double) -> Unit,
+    onReps: (Int) -> Unit,
+    onTap: () -> Unit
+) {
+    val pending = set.status == SetStatus.PENDING
+    val kg = set.weightKg ?: 0.0
+    val reps = set.repsCompleted ?: 0
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxWidth()
+        horizontalArrangement = Arrangement.spacedBy(SET_GAP),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp)
     ) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+        SetNumber(number, done = !pending, isNext = isNext)
+        Stepper(
+            value = formatKg(kg),
+            editable = pending,
+            canMinus = kg > 0.0,
+            canPlus = true,
+            onMinus = { onWeight(stepWeight(kg, -stepKg)) },
+            onPlus = { onWeight(stepWeight(kg, stepKg)) },
+            onTap = onTap,
+            minusLabel = stringResource(R.string.card_decrease_weight),
+            plusLabel = stringResource(R.string.card_increase_weight),
+            modifier = Modifier.weight(WEIGHT_SHARE)
+        )
+        Stepper(
+            value = reps.toString(),
+            editable = pending,
+            canMinus = reps > 1,
+            canPlus = reps < MAX_PLANNED_REPS,
+            onMinus = { onReps(reps - 1) },
+            onPlus = { onReps(reps + 1) },
+            onTap = onTap,
+            minusLabel = stringResource(R.string.modal_decrease_reps),
+            plusLabel = stringResource(R.string.modal_increase_reps),
             modifier = Modifier.weight(1f)
-        ) {
-            sets.forEachIndexed { index, set ->
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    SetCircleIndicator(
-                        setNumber = index + 1,
-                        status = set.status,
-                        repsCompleted = set.repsCompleted,
-                        onClick = { onSetTapped(index, set) },
-                        record = records.getOrNull(index)?.isNotEmpty() == true
-                    )
-                    if (weightsDiffer) {
-                        Text(
-                            formatKg(set.weightKg ?: 0.0),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+        )
+        SetTick(number, set.status, onTap)
+    }
+}
+
+/** A grey field with the figure in the middle and, while the set is still to do, - and + either side. */
+@Composable
+private fun Stepper(
+    value: String,
+    editable: Boolean,
+    canMinus: Boolean,
+    canPlus: Boolean,
+    onMinus: () -> Unit,
+    onPlus: () -> Unit,
+    onTap: () -> Unit,
+    minusLabel: String,
+    plusLabel: String,
+    modifier: Modifier
+) {
+    val c = LocalWorkoutColors.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .height(40.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(c.fill)
+    ) {
+        if (editable) StepButton(Icons.Default.Remove, minusLabel, canMinus, onMinus)
+        Text(
+            value,
+            color = if (editable) c.label else c.label2,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            softWrap = false,
+            style = TextStyle(fontFeatureSettings = "tnum"),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .clickable(onClick = onTap)
+                .wrapContentHeight()
+        )
+        if (editable) StepButton(Icons.Default.Add, plusLabel, canPlus, onPlus)
+    }
+}
+
+@Composable
+private fun StepButton(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+    val c = LocalWorkoutColors.current
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .fillMaxHeight()
+            .width(32.dp)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label }
+    ) {
+        Icon(icon, contentDescription = null, tint = if (enabled) c.label2 else c.label3, modifier = Modifier.size(18.dp))
+    }
+}
+
+/** The set's number: filled once done, ringed when it's the next one. */
+@Composable
+private fun SetNumber(number: Int, done: Boolean, isNext: Boolean) {
+    val c = LocalWorkoutColors.current
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(NUMBER_SIZE)
+            .clip(CircleShape)
+            .background(if (done) c.accent else c.fill)
+            .then(if (isNext) Modifier.border(1.5.dp, c.accent, CircleShape) else Modifier)
+    ) {
+        Text(
+            "$number",
+            color = when {
+                done -> c.onAccent
+                isNext -> c.accent
+                else -> c.label2
+            },
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+    }
+}
+
+/** The circle that logs a set: an empty ring to do, then filled in the colour of how it went. */
+@Composable
+private fun SetTick(number: Int, status: SetStatus, onClick: () -> Unit) {
+    val c = LocalWorkoutColors.current
+    val fill = when (status) {
+        SetStatus.PENDING -> Color.Transparent
+        SetStatus.EASY -> SetEasyColor
+        SetStatus.HARD -> SetHardColor
+        SetStatus.PARTIAL -> SetPartialColor
+        SetStatus.FAILED -> SetFailedColor
+    }
+    val state = when (status) {
+        SetStatus.PENDING -> stringResource(R.string.status_pending)
+        SetStatus.EASY -> stringResource(R.string.status_easy)
+        SetStatus.HARD -> stringResource(R.string.status_hard)
+        SetStatus.PARTIAL -> stringResource(R.string.status_partial)
+        SetStatus.FAILED -> stringResource(R.string.status_failed)
+    }
+    val label = if (status == SetStatus.PENDING) tr("记下第 $number 组", "Log set $number") else tr("改第 $number 组", "Change set $number")
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(TICK_SIZE)
+            .clip(CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics {
+                contentDescription = label
+                stateDescription = state
             }
-        }
-        TextButton(onClick = onAddSet) {
-            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(stringResource(R.string.card_add_set))
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(fill)
+                .then(if (status == SetStatus.PENDING) Modifier.border(2.dp, c.label3, CircleShape) else Modifier)
+        ) {
+            val icon = when (status) {
+                SetStatus.PENDING -> null
+                SetStatus.HARD -> Icons.Default.Whatshot
+                SetStatus.FAILED -> Icons.Default.Close
+                else -> Icons.Default.Check
+            }
+            if (icon != null) Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
         }
     }
 }
 
+/** Under a set that beat records: "新纪录 · 最大重量 · 预估 1RM". */
+@Composable
+private fun RecordLine(kinds: List<RecordKind>) {
+    val c = LocalWorkoutColors.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(start = NUMBER_SIZE + SET_GAP, top = 4.dp)
+    ) {
+        Icon(
+            Icons.Default.EmojiEvents,
+            contentDescription = null,
+            tint = if (c.dark) c.gold else RecordGold,
+            modifier = Modifier.size(14.dp)
+        )
+        Spacer(Modifier.width(4.dp))
+        Text(
+            buildAnnotatedString {
+                withStyle(SpanStyle(color = c.gold, fontWeight = FontWeight.SemiBold)) { append(tr("新纪录", "New record")) }
+                append(" · ")
+                append(kinds.joinToString(" · ") { recordName(it) })
+            },
+            color = c.label2,
+            fontSize = 12.sp,
+            lineHeight = 16.sp
+        )
+    }
+}
+
+/** Under the next set: how close it is to a record. */
+@Composable
+private fun HintLine(text: String) {
+    val c = LocalWorkoutColors.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(start = NUMBER_SIZE + SET_GAP, top = 4.dp)
+    ) {
+        Icon(Icons.AutoMirrored.Outlined.TrendingUp, contentDescription = null, tint = c.label2, modifier = Modifier.size(14.dp))
+        Spacer(Modifier.width(4.dp))
+        Text(text, color = c.label2, fontSize = 12.sp, lineHeight = 16.sp)
+    }
+}
+
+@Composable
+private fun AddSetButton(onAddSet: () -> Unit) {
+    val c = LocalWorkoutColors.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .padding(top = 8.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(role = Role.Button, onClick = onAddSet)
+            .padding(horizontal = 4.dp, vertical = 6.dp)
+    ) {
+        Icon(Icons.Default.Add, contentDescription = null, tint = c.accent, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(R.string.card_add_set), color = c.accent, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
 /** "热身" and a chip for each warm-up, ticked by a tap; or, with none, a button to add them. */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 private fun WarmupRow(
     warmups: List<WarmupSet>,
@@ -582,42 +854,62 @@ private fun WarmupRow(
     onTapped: (WarmupSet) -> Unit,
     onEdit: () -> Unit
 ) {
+    val c = LocalWorkoutColors.current
+    val change = tr("改热身组", "Change warm-ups")
     if (warmups.isEmpty()) {
-        TextButton(onClick = onEdit, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
-            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(tr("热身组", "Warm-ups"), style = MaterialTheme.typography.labelLarge)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .padding(top = 10.dp)
+                .clip(RoundedCornerShape(50))
+                .background(c.fill)
+                .clickable(role = Role.Button, onClick = onEdit)
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+        ) {
+            Icon(Icons.Default.Add, contentDescription = null, tint = c.accent, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(tr("热身组", "Warm-ups"), color = c.accent, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         }
         return
     }
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 10.dp)
     ) {
-        Text(
-            tr("热身", "Warm-up"),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        // Done is the filled chip: a tick beside it would widen the chip and send the row onto two lines.
-        warmups.forEach { w ->
-            FilterChip(
-                selected = w.done,
-                onClick = { onTapped(w) },
-                label = { Text(warmupLabel(w, kind), style = MaterialTheme.typography.labelMedium) },
+        // The label opens them to change, as do a long press on a chip and the card's menu.
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .clip(RoundedCornerShape(6.dp))
+                .clickable(onClickLabel = change, onClick = onEdit)
+                .padding(horizontal = 2.dp, vertical = 5.dp)
+        ) {
+            Text(tr("热身", "Warm-up"), color = c.label2, fontSize = 13.sp)
+            Icon(
+                Icons.Outlined.Edit,
+                contentDescription = change,
+                tint = c.label3,
                 modifier = Modifier
-                    .height(30.dp)
-                    .semantics { stateDescription = if (w.done) tr("做完了", "Done") else tr("还没做", "Not done") }
+                    .padding(start = 3.dp)
+                    .size(13.dp)
             )
         }
-        IconButton(onClick = onEdit, modifier = Modifier.size(30.dp)) {
-            Icon(
-                Icons.Default.Edit,
-                contentDescription = tr("改热身组", "Change warm-ups"),
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+        // Done is the filled chip, with no tick that would widen it and push the row onto two lines.
+        warmups.forEach { w ->
+            Text(
+                warmupLabel(w, kind),
+                color = if (w.done) c.accent else c.label,
+                fontSize = 13.sp,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(if (w.done) c.accentSoft else c.fill)
+                    .combinedClickable(onClick = { onTapped(w) }, onLongClick = onEdit, onLongClickLabel = change)
+                    .semantics { stateDescription = if (w.done) tr("做完了", "Done") else tr("还没做", "Not done") }
+                    .padding(horizontal = 11.dp, vertical = 5.dp)
             )
         }
     }
@@ -710,11 +1002,7 @@ private fun TimedExerciseContent(
                 }
             }
         }
-        TextButton(onClick = onAddSet) {
-            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(stringResource(R.string.card_add_set))
-        }
+        AddSetButton(onAddSet)
     }
 }
 
@@ -744,11 +1032,7 @@ private fun NewCardioExerciseContent(
         }
     }
 
-    TextButton(onClick = onAddSet) {
-        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-        Spacer(modifier = Modifier.width(4.dp))
-        Text(stringResource(R.string.card_add_set))
-    }
+    AddSetButton(onAddSet)
 }
 
 @Composable
@@ -775,11 +1059,7 @@ private fun LegacyCardioExerciseContent(
         }
     }
 
-    TextButton(onClick = onAddSet) {
-        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-        Spacer(modifier = Modifier.width(4.dp))
-        Text(stringResource(R.string.card_add_set))
-    }
+    AddSetButton(onAddSet)
 }
 
 @Composable

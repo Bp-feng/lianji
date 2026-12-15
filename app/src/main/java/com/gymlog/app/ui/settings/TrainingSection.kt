@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.gymlog.app.data.AppSettings
+import com.gymlog.app.data.WorkoutLook
 import com.gymlog.app.data.tr
 import com.gymlog.app.data.warmup.WarmupAuto
 import com.gymlog.app.ui.workout.DefaultRuleDialog
@@ -35,6 +36,44 @@ fun TrainingSection() {
     var showRuleDialog by remember { mutableStateOf(false) }
     var warmupAuto by remember { mutableStateOf(settings.warmupAuto) }
     var showWarmupDialog by remember { mutableStateOf(false) }
+    var workoutLook by remember { mutableStateOf(settings.workoutLook) }
+    var showLookDialog by remember { mutableStateOf(false) }
+
+    if (showLookDialog) {
+        AlertDialog(
+            onDismissRequest = { showLookDialog = false },
+            title = { Text(tr("训练界面配色", "Workout screen colours")) },
+            text = {
+                Column {
+                    Text(
+                        tr(
+                            "只管训练中的页面：深色是黑底深灰卡片，在健身房里不刺眼。跟随手机就是看系统有没有开深色模式。下次打开训练时生效。",
+                            "Only the workout screen: dark is a black page with dark-grey cards, easy on the eyes in the gym. As the phone follows the system's dark mode. Takes effect the next time a workout opens.",
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    WorkoutLook.entries.forEach { option ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    workoutLook = option
+                                    settings.workoutLook = option
+                                    showLookDialog = false
+                                }
+                                .padding(vertical = 2.dp),
+                        ) {
+                            RadioButton(selected = option == workoutLook, onClick = null)
+                            Text(option.label, modifier = Modifier.padding(start = 8.dp))
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showLookDialog = false }) { Text(tr("关闭", "Close")) } },
+        )
+    }
 
     if (showWarmupDialog) {
         AlertDialog(
@@ -81,6 +120,23 @@ fun TrainingSection() {
     }
 
     Text(tr("训练中", "During a workout"), style = MaterialTheme.typography.titleMedium)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { showLookDialog = true }
+            .padding(vertical = 4.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(tr("训练界面配色", "Workout screen colours"), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                tr("浅色、深色，或跟随手机的深色模式。", "Light, dark, or as the phone's dark mode."),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(workoutLook.label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
