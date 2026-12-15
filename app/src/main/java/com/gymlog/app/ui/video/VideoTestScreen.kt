@@ -1,5 +1,9 @@
 package com.gymlog.app.ui.video
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.material3.TopAppBarDefaults
+import com.gymlog.app.ui.common.BarBack
+import com.gymlog.app.ui.common.LianjiTopBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,7 +25,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,12 +61,15 @@ fun VideoTestScreen(onNavigateBack: () -> Unit) {
     var linkError by remember { mutableStateOf<String?>(null) }
     var showLogin by remember { mutableStateOf(false) }
 
+    val barScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
+        modifier = Modifier.nestedScroll(barScroll.nestedScrollConnection),
         topBar = {
-            TopAppBar(
+            LianjiTopBar(
+                scrollBehavior = barScroll,
                 title = { Text(tr("跟练视频试验", "Follow-along video test")) },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
+                    BarBack(onNavigateBack)
                 },
             )
         },

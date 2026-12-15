@@ -1,5 +1,8 @@
 package com.gymlog.app
 
+import com.gymlog.app.data.AppLook
+import android.graphics.drawable.ColorDrawable
+import android.content.res.Configuration
 import com.gymlog.app.data.sync.SyncManager
 import android.content.Intent
 import android.os.Bundle
@@ -32,6 +35,14 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch(Dispatchers.IO) { FoodDb.load(applicationContext) }
         handleTimerIntent(intent)
         routeToInProgressSessionIfAny()
+        // Black behind the first frame when the app is dark, so opening it doesn't flash white.
+        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val dark = when (AppSettings(this).look) {
+            AppLook.DARK -> true
+            AppLook.LIGHT -> false
+            AppLook.SYSTEM -> night
+        }
+        if (dark) window.setBackgroundDrawable(ColorDrawable(android.graphics.Color.BLACK))
         setContent {
             GymLogTheme {
                 GymLogNavigation(

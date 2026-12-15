@@ -1,5 +1,15 @@
 package com.gymlog.app.ui.exercises
 
+import com.gymlog.app.ui.common.groupedRow
+import com.gymlog.app.ui.common.PagePadding
+import com.gymlog.app.ui.common.GroupTitle
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.material3.TopAppBarDefaults
+import com.gymlog.app.ui.common.BarBack
+import com.gymlog.app.ui.common.LianjiTopBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,7 +47,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -86,27 +95,26 @@ fun ExerciseListScreen(onExerciseClick: (Long) -> Unit, onLibraryClick: () -> Un
     var editingExercise by remember { mutableStateOf<Exercise?>(null) }
     var deleting by remember { mutableStateOf<Pair<Exercise, ExerciseUse>?>(null) }
 
+    val barScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
+        modifier = Modifier.nestedScroll(barScroll.nestedScrollConnection),
         topBar = {
-            TopAppBar(
+            LianjiTopBar(
+                scrollBehavior = barScroll,
                 title = { Text(stringResource(R.string.exercises_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
-                    }
+                    BarBack(onNavigateBack)
                 },
                 actions = {
                     IconButton(onClick = onLibraryClick) {
                         Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = stringResource(R.string.library_title))
                     }
+                    IconButton(onClick = { showAddDialog = true }) {
+                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.exercises_add))
+                    }
                 }
             )
         },
-        floatingActionButton = {
-            FloatingActionButton(onClick = { showAddDialog = true }) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.exercises_add))
-            }
-        }
     ) { padding ->
         if (exercises.isEmpty()) {
             Box(
@@ -129,21 +137,15 @@ fun ExerciseListScreen(onExerciseClick: (Long) -> Unit, onLibraryClick: () -> Un
         } else {
             LazyColumn(
                 modifier = Modifier.padding(padding),
-                contentPadding = PaddingValues(16.dp)
+                contentPadding = PaddingValues(start = PagePadding, end = PagePadding, bottom = 32.dp)
             ) {
                 for (type in listOf(ExerciseType.WEIGHT, ExerciseType.TIMED, ExerciseType.CARDIO)) {
                     val ofType = exercises.filter { it.type == type }
                     if (ofType.isEmpty()) continue
-                    item(key = "header-$type") {
-                        Text(
-                            type.label(),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(vertical = 8.dp)
-                        )
-                    }
-                    items(ofType, key = { it.id }) { exercise ->
+                    item(key = "header-$type") { GroupTitle(type.label()) }
+                    itemsIndexed(ofType, key = { _, it -> it.id }) { i, exercise ->
                         ExerciseRow(
+                            modifier = Modifier.groupedRow(i, ofType.size, inset = 92.dp),
                             exercise = exercise,
                             guide = library?.get(exercise.libraryId),
                             onClick = { onExerciseClick(exercise.id) },
@@ -197,6 +199,7 @@ fun ExerciseListScreen(onExerciseClick: (Long) -> Unit, onLibraryClick: () -> Un
 
 @Composable
 private fun ExerciseRow(
+    modifier: Modifier,
     exercise: Exercise,
     guide: LibraryEntry?,
     onClick: () -> Unit,
@@ -204,6 +207,7 @@ private fun ExerciseRow(
     onDelete: () -> Unit
 ) {
     ListItem(
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         // The long English words break with a hyphen.
         headlineContent = { Text(exercise.displayName(), style = LocalTextStyle.current.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph)) },
         leadingContent = {
@@ -226,7 +230,7 @@ private fun ExerciseRow(
                 }
             }
         },
-        modifier = Modifier.clickable(onClick = onClick),
+        modifier = modifier.clickable(onClick = onClick),
         trailingContent = {
             Row {
                 IconButton(onClick = onEdit) {

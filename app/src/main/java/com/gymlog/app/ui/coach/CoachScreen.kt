@@ -1,5 +1,7 @@
 package com.gymlog.app.ui.coach
 
+import com.gymlog.app.ui.common.BarBack
+import com.gymlog.app.ui.common.LianjiTopBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,7 +55,6 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -125,12 +126,10 @@ fun CoachScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            LianjiTopBar(
                 title = { Text(tr("问问教练", "Coach")) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("返回", "Back"))
-                    }
+                    BarBack(onBack)
                 },
                 actions = {
                     TextButton(onClick = vm::writePlan, enabled = signedIn) { Text(tr("排 7 天计划", "Plan 7 days")) }

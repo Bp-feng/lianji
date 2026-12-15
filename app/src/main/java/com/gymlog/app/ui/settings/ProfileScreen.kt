@@ -1,5 +1,10 @@
 package com.gymlog.app.ui.settings
 
+import com.gymlog.app.ui.common.LianjiCard
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.material3.TopAppBarDefaults
+import com.gymlog.app.ui.common.BarBack
+import com.gymlog.app.ui.common.LianjiTopBar
 import android.app.Application
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
@@ -32,7 +37,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -124,14 +128,15 @@ fun ProfileScreen(onNavigateBack: () -> Unit, vm: ProfileViewModel = viewModel()
 
     BackHandler(enabled = dirty) { askLeave = true }
 
+    val barScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
+        modifier = Modifier.nestedScroll(barScroll.nestedScrollConnection),
         topBar = {
-            TopAppBar(
+            LianjiTopBar(
+                scrollBehavior = barScroll,
                 title = { Text(tr("个人资料与目标", "Profile and goals")) },
                 navigationIcon = {
-                    IconButton(onClick = { if (dirty) askLeave = true else onNavigateBack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("返回", "Back"))
-                    }
+                    BarBack({ if (dirty) askLeave = true else onNavigateBack() })
                 },
             )
         },
@@ -143,13 +148,14 @@ fun ProfileScreen(onNavigateBack: () -> Unit, vm: ProfileViewModel = viewModel()
             return@Scaffold
         }
         Column(
-            Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
                 tr("这些信息只用来让提示和 AI 建议更贴合你，不会给别人看。", "Only used to fit the tips and the AI's advice to you. Nobody else sees it."),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            LianjiCard { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // The short ones three to a row; the choices with long words get the whole width.
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ChoiceField(tr("性别", "Sex"), sexes(), f.sex, { edit(f.copy(sex = it)) }, Modifier.weight(1.4f))
@@ -187,6 +193,7 @@ fun ProfileScreen(onNavigateBack: () -> Unit, vm: ProfileViewModel = viewModel()
                 minLines = 2,
                 modifier = Modifier.fillMaxWidth(),
             )
+            } }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(onClick = {
                     vm.save(f) {

@@ -1,5 +1,8 @@
 package com.gymlog.app.ui.theme
 
+import com.gymlog.app.data.AppLook
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -47,6 +50,7 @@ internal val LianjiColorScheme = lightColorScheme(
 fun GymLogTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val accent by AppAccent.flow(context).collectAsState()
+    val look by AppLookState.flow(context).collectAsState()
     // Checked every minute, so the rainbow moves on to the next colour soon after midnight
     // even with the app left open.
     val today by produceState(LocalDate.now()) {
@@ -55,9 +59,16 @@ fun GymLogTheme(content: @Composable () -> Unit) {
             delay(60_000)
         }
     }
-    val scheme = remember(accent, today) { colorSchemeFor((accent ?: Accent.BLUE).paletteOn(today)) }
-    MaterialTheme(
-        colorScheme = scheme,
-        content = content
-    )
+    val dark = when (look ?: AppLook.SYSTEM) {
+        AppLook.SYSTEM -> isSystemInDarkTheme()
+        AppLook.LIGHT -> false
+        AppLook.DARK -> true
+    }
+    val palette = remember(accent, today) { (accent ?: Accent.BLUE).paletteOn(today) }
+    val colors = remember(palette, dark) { lianjiColors(palette.primary, dark) }
+    val scheme = remember(palette, colors) { if (dark) darkSchemeFor(colors, palette) else lightSchemeFor(palette, colors) }
+    SystemBarIcons(light = !dark)
+    MaterialTheme(colorScheme = scheme) {
+        CompositionLocalProvider(LocalLianjiColors provides colors, content = content)
+    }
 }

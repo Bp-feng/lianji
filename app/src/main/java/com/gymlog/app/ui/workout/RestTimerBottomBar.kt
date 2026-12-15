@@ -1,5 +1,7 @@
 package com.gymlog.app.ui.workout
 
+import com.gymlog.app.ui.common.AccentPill
+import com.gymlog.app.ui.theme.LocalLianjiColors
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,7 +39,7 @@ fun RestTimerBottomBar(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val c = LocalWorkoutColors.current
+    val c = LocalLianjiColors.current
     val progress = if (totalSeconds > 0) remainingSeconds.toFloat() / totalSeconds else 0f
 
     Surface(color = c.card, modifier = modifier.fillMaxWidth()) {

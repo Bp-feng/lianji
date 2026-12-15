@@ -17,6 +17,10 @@ interface WorkoutSessionDao {
     @Query("SELECT * FROM workout_sessions WHERE status = 'IN_PROGRESS' LIMIT 1")
     suspend fun getInProgressSession(): WorkoutSession?
 
+    /** The workout going on, if any, kept up to date (the tab bar's start button). */
+    @Query("SELECT * FROM workout_sessions WHERE status = 'IN_PROGRESS' LIMIT 1")
+    fun observeInProgressSession(): Flow<WorkoutSession?>
+
     @Query("SELECT * FROM workout_sessions WHERE id = :id")
     suspend fun getById(id: Long): WorkoutSession?
 

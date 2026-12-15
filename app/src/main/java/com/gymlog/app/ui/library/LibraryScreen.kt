@@ -1,5 +1,11 @@
 package com.gymlog.app.ui.library
 
+import com.gymlog.app.ui.common.Chip
+import com.gymlog.app.ui.common.SearchField
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.material3.TopAppBarDefaults
+import com.gymlog.app.ui.common.BarBack
+import com.gymlog.app.ui.common.LianjiTopBar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,7 +32,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -61,14 +66,15 @@ fun LibraryScreen(onEntryClick: (String) -> Unit, onNavigateBack: () -> Unit) {
     var category by rememberSaveable { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
 
+    val barScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
+        modifier = Modifier.nestedScroll(barScroll.nestedScrollConnection),
         topBar = {
-            TopAppBar(
+            LianjiTopBar(
+                scrollBehavior = barScroll,
                 title = { Text(stringResource(R.string.library_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
-                    }
+                    BarBack(onNavigateBack)
                 }
             )
         }
@@ -125,41 +131,20 @@ internal fun LibraryFilters(
     category: String?,
     onCategoryChange: (String?) -> Unit
 ) {
-    OutlinedTextField(
+    SearchField(
         value = query,
         onValueChange = onQueryChange,
-        placeholder = { Text(stringResource(R.string.library_search_hint)) },
-        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.action_cancel))
-                }
-            }
-        },
-        singleLine = true,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+        placeholder = stringResource(R.string.library_search_hint),
+        modifier = Modifier.padding(horizontal = 16.dp),
     )
 
     LazyRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        item {
-            FilterChip(
-                selected = category == null,
-                onClick = { onCategoryChange(null) },
-                label = { Text(stringResource(R.string.library_all)) }
-            )
-        }
+        item { Chip(stringResource(R.string.library_all), selected = category == null, onClick = { onCategoryChange(null) }) }
         items(library.categories, key = { it.key }) { c ->
-            FilterChip(
-                selected = category == c.key,
-                onClick = { onCategoryChange(c.key) },
-                label = { Text(term(c.name)) }
-            )
+            Chip(term(c.name), selected = category == c.key, onClick = { onCategoryChange(c.key) })
         }
     }
 }

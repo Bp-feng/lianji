@@ -71,10 +71,10 @@ class AppSettings(context: Context) {
         get() = WarmupAuto.fromStored(prefs.getString(KEY_WARMUP_AUTO, null))
         set(value) = prefs.edit { putString(KEY_WARMUP_AUTO, value.name) }
 
-    /** Light or dark for the workout screen. */
-    var workoutLook: WorkoutLook
-        get() = WorkoutLook.fromStored(prefs.getString(KEY_WORKOUT_LOOK, null))
-        set(value) = prefs.edit { putString(KEY_WORKOUT_LOOK, value.name) }
+    /** Light or dark for the whole app (it was for the workout screen only, under its old key). */
+    var look: AppLook
+        get() = AppLook.fromStored(prefs.getString(KEY_LOOK, null) ?: prefs.getString(KEY_WORKOUT_LOOK, null))
+        set(value) = prefs.edit { putString(KEY_LOOK, value.name); remove(KEY_WORKOUT_LOOK) }
 
     /** Before a set, say how close it is to a record. */
     var recordHints: Boolean
@@ -96,5 +96,6 @@ class AppSettings(context: Context) {
         const val KEY_DEFAULT_PROGRESSION = "default_progression"
         const val KEY_WARMUP_AUTO = "warmup_auto"
         const val KEY_WORKOUT_LOOK = "workout_look"
+        const val KEY_LOOK = "look"
     }
 }

@@ -20,8 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.gymlog.app.data.AppSettings
-import com.gymlog.app.data.WorkoutLook
 import com.gymlog.app.data.tr
+import com.gymlog.app.ui.common.ListRow
 import com.gymlog.app.data.warmup.WarmupAuto
 import com.gymlog.app.ui.workout.DefaultRuleDialog
 
@@ -36,45 +36,6 @@ fun TrainingSection() {
     var showRuleDialog by remember { mutableStateOf(false) }
     var warmupAuto by remember { mutableStateOf(settings.warmupAuto) }
     var showWarmupDialog by remember { mutableStateOf(false) }
-    var workoutLook by remember { mutableStateOf(settings.workoutLook) }
-    var showLookDialog by remember { mutableStateOf(false) }
-
-    if (showLookDialog) {
-        AlertDialog(
-            onDismissRequest = { showLookDialog = false },
-            title = { Text(tr("训练界面配色", "Workout screen colours")) },
-            text = {
-                Column {
-                    Text(
-                        tr(
-                            "只管训练中的页面：深色是黑底深灰卡片，在健身房里不刺眼。跟随手机就是看系统有没有开深色模式。下次打开训练时生效。",
-                            "Only the workout screen: dark is a black page with dark-grey cards, easy on the eyes in the gym. As the phone follows the system's dark mode. Takes effect the next time a workout opens.",
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    WorkoutLook.entries.forEach { option ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    workoutLook = option
-                                    settings.workoutLook = option
-                                    showLookDialog = false
-                                }
-                                .padding(vertical = 2.dp),
-                        ) {
-                            RadioButton(selected = option == workoutLook, onClick = null)
-                            Text(option.label, modifier = Modifier.padding(start = 8.dp))
-                        }
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { showLookDialog = false }) { Text(tr("关闭", "Close")) } },
-        )
-    }
-
     if (showWarmupDialog) {
         AlertDialog(
             onDismissRequest = { showWarmupDialog = false },
@@ -119,58 +80,21 @@ fun TrainingSection() {
         )
     }
 
-    Text(tr("训练中", "During a workout"), style = MaterialTheme.typography.titleMedium)
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { showLookDialog = true }
-            .padding(vertical = 4.dp),
-    ) {
-        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(tr("训练界面配色", "Workout screen colours"), style = MaterialTheme.typography.bodyLarge)
-            Text(
-                tr("浅色、深色，或跟随手机的深色模式。", "Light, dark, or as the phone's dark mode."),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Text(workoutLook.label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
-    }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { showRuleDialog = true }
-            .padding(vertical = 4.dp),
-    ) {
-        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(tr("默认进阶规则", "Default progression"), style = MaterialTheme.typography.bodyLarge)
-            Text(
-                tr("卡片上建议的重量怎么来。每个动作也可以在卡片菜单里单独设。", "How the weight a card suggests is worked out. Each exercise can have its own, from the card's menu."),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Text(defaultRule.label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
-    }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { showWarmupDialog = true }
-            .padding(vertical = 4.dp),
-    ) {
-        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(tr("自动加热身组", "Warm-ups by themselves"), style = MaterialTheme.typography.bodyLarge)
-            Text(
-                tr("按正式重量排好，不计入训练量和纪录。", "Laid out from the work weight; they don't count towards volume or records."),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Text(warmupAuto.label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
-    }
+    ListRow(
+        tr("默认进阶规则", "Default progression"),
+        subtitle = tr("卡片上建议的重量怎么来。每个动作也可以在卡片菜单里单独设。", "How the weight a card suggests is worked out. Each exercise can have its own, from the card's menu."),
+        value = defaultRule.label,
+        chevron = true,
+        onClick = { showRuleDialog = true },
+    )
+    ListRow(
+        tr("自动加热身组", "Warm-ups by themselves"),
+        subtitle = tr("按正式重量排好，不计入训练量和纪录。", "Laid out from the work weight; they don't count towards volume or records."),
+        value = warmupAuto.label,
+        chevron = true,
+        divider = true,
+        onClick = { showWarmupDialog = true },
+    )
     SettingSwitch(
         title = tr("标出新纪录", "Mark new records"),
         hint = tr(
@@ -179,11 +103,13 @@ fun TrainingSection() {
         ),
         checked = recordMarks,
         onCheckedChange = { recordMarks = it; settings.recordMarks = it },
+        divider = true,
     )
     SettingSwitch(
         title = tr("组前提示离纪录多远", "Say how close a set is to a record"),
         hint = tr("在下一组上方显示，比如“这个重量再多 1 次就破纪录”。", "Above the next set, e.g. “1 more rep for a record at this weight”."),
         checked = recordHints,
         onCheckedChange = { recordHints = it; settings.recordHints = it },
+        divider = true,
     )
 }

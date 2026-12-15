@@ -49,7 +49,6 @@ fun AccountSyncSection() {
     var busy by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<String?>(null) }
 
-    Text(stringResource(R.string.sync_title), style = MaterialTheme.typography.titleMedium)
     if (!status.signedIn) {
         Text(stringResource(R.string.sync_signed_out_text), style = MaterialTheme.typography.bodyMedium)
         if (status.error is SyncError.SessionExpired && note == null) {

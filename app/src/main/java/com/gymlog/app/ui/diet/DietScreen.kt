@@ -1,5 +1,17 @@
 package com.gymlog.app.ui.diet
 
+import com.gymlog.app.ui.theme.LocalLianjiColors
+import com.gymlog.app.ui.common.hairlineTop
+import com.gymlog.app.ui.common.Tints
+import com.gymlog.app.ui.common.Section
+import com.gymlog.app.ui.common.LianjiCard
+import com.gymlog.app.ui.common.RoundIconButton
+import com.gymlog.app.ui.common.PagePadding
+import com.gymlog.app.ui.common.PageHeader
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.gymlog.app.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -72,8 +84,6 @@ import java.time.ZoneOffset
 // 饮食, native: what the 练迹 web page's 饮食 view shows, with the same rules and words (DietRules).
 
 /** The target range on a meter: the web page's soft green. */
-private val BAND = Color(0xFFCDEBD3)
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DietScreen(vm: DietViewModel = viewModel()) {
@@ -92,26 +102,22 @@ fun DietScreen(vm: DietViewModel = viewModel()) {
     LaunchedEffect(Unit) { vm.messages.collect { if (!libraryOpen) snackbar.showSnackbar(it) } }
 
     val today = LocalDate.now()
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(tr("饮食记录", "Food")) },
-                actions = {
-                    IconButton(onClick = { showLibrary = true }) {
-                        Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = tr("食材库", "Food library"))
-                    }
-                },
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbar) },
-    ) { padding ->
+    Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { padding ->
         LazyColumn(
             modifier = Modifier.padding(padding).fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = PagePadding, end = PagePadding, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "day") {
-                DayBar(day, today, onDay = vm::showDay, onPick = { pickingDate = true })
+                PageHeader(
+                    title = stringResource(R.string.nav_diet),
+                    subtitle = if (day == today) tr("今天 · ${dayName(day)}", "Today · ${dayName(day)}") else tr("${day.year}/${dayName(day)}", "${dayName(day)}, ${day.year}"),
+                ) {
+                    RoundIconButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, tr("前一天", "Day before"), { vm.showDay(day.minusDays(1)) })
+                    RoundIconButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, tr("后一天", "Day after"), { vm.showDay(day.plusDays(1)) }, enabled = day < today)
+                    RoundIconButton(Icons.Outlined.CalendarMonth, tr("选日期", "Pick a day"), { pickingDate = true })
+                    RoundIconButton(Icons.AutoMirrored.Filled.MenuBook, tr("食材库", "Food library"), { showLibrary = true })
+                }
             }
             item(key = "summary") { SummaryCard(summary?.takeIf { it.english == inEnglish }, showToday = day != today, onToday = { vm.showDay(today) }) }
             item(key = "ai") { AiEstimateCard(vm) }
@@ -170,34 +176,20 @@ fun DietScreen(vm: DietViewModel = viewModel()) {
 }
 
 @Composable
-private fun DayBar(day: LocalDate, today: LocalDate, onDay: (LocalDate) -> Unit, onPick: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        IconButton(onClick = { onDay(day.minusDays(1)) }) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = tr("前一天", "Day before"))
-        }
-        OutlinedButton(onClick = onPick, modifier = Modifier.weight(1f)) {
-            Text(tr("${day.year}/${dayName(day)}", "${dayName(day)}, ${day.year}"))
-        }
-        IconButton(onClick = { onDay(day.plusDays(1)) }, enabled = day < today) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = tr("后一天", "Day after"))
-        }
-    }
-}
-
-@Composable
 private fun SummaryCard(s: DietSummary?, showToday: Boolean, onToday: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val c = LocalLianjiColors.current
+    LianjiCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (s == null) {
-                Text(tr("正在读取……", "Loading…"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("正在读取……", "Loading…"), color = c.label2)
                 return@Column
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(s.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(s.title, color = c.label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 if (showToday) TextButton(onClick = onToday) { Text(tr("回到今天", "Today")) }
             }
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(s.kcal, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+                Text(s.kcal, color = c.label, fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
                 Spacer(Modifier.width(6.dp))
                 Text(tr("千卡", "kcal"), modifier = Modifier.padding(bottom = 6.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -241,19 +233,19 @@ private fun MacroRow(label: String, grams: String, meter: Meter?, note: String?)
 @Composable
 private fun MeterBar(m: Meter, modifier: Modifier) {
     val shape = RoundedCornerShape(50)
-    BoxWithConstraints(modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceVariant)) {
+    BoxWithConstraints(modifier.clip(shape).background(LocalLianjiColors.current.fill)) {
         val start = m.bandStart.coerceIn(0f, 1f)
         Box(
             Modifier.offset(x = maxWidth * start)
                 .width(maxWidth * m.bandWidth.coerceIn(0f, 1f - start))
                 .fillMaxHeight()
-                .background(BAND),
+                .background(Tints.Green.copy(alpha = if (LocalLianjiColors.current.dark) 0.3f else 0.25f)),
         )
         Box(
             Modifier.width(maxWidth * m.fill.coerceIn(0f, 1f))
                 .fillMaxHeight()
                 .clip(shape)
-                .background(if (m.over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary),
+                .background(if (m.over) MaterialTheme.colorScheme.error else LocalLianjiColors.current.accent),
         )
     }
 }
@@ -267,24 +259,38 @@ private fun MealCard(
     onStep: (MealItem, Boolean) -> Unit,
     onDelete: (MealItem) -> Unit,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(term(meal), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Text(mealHeadline(items), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            items.forEach { FoodRow(it, onEdit, onStep, onDelete) }
-            TextButton(onClick = onAdd) { Text(tr("+ 添加$meal", "+ Add to ${term(meal).lowercase()}")) }
+    val c = LocalLianjiColors.current
+    // A group per meal: its foods as rows, then a row to add one.
+    Section(title = term(meal) + " · " + mealHeadline(items)) {
+        items.forEachIndexed { i, item -> FoodRow(item, onEdit, onStep, onDelete, divider = i > 0) }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (items.isNotEmpty()) Modifier.hairlineTop(c.sep, 16.dp) else Modifier)
+                .clickable(onClick = onAdd)
+                .padding(horizontal = 16.dp, vertical = 13.dp),
+        ) {
+            Icon(Icons.Default.Add, contentDescription = null, tint = c.accentInk, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(tr("添加$meal", "Add to ${term(meal).lowercase()}"), color = c.accentInk, fontSize = 16.sp)
         }
     }
 }
 
 @Composable
-private fun FoodRow(item: MealItem, onEdit: (MealItem) -> Unit, onStep: (MealItem, Boolean) -> Unit, onDelete: (MealItem) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.weight(1f).clickable { onEdit(item) }.padding(vertical = 4.dp)) {
-            Text(term(item.name), fontWeight = FontWeight.Bold)
-            Text(itemSubline(item), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun FoodRow(item: MealItem, onEdit: (MealItem) -> Unit, onStep: (MealItem, Boolean) -> Unit, onDelete: (MealItem) -> Unit, divider: Boolean) {
+    val c = LocalLianjiColors.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (divider) Modifier.hairlineTop(c.sep, 16.dp) else Modifier)
+            .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+    ) {
+        Column(Modifier.weight(1f).clickable { onEdit(item) }.padding(vertical = 6.dp)) {
+            Text(term(item.name), color = c.label, fontSize = 16.sp)
+            Text(itemSubline(item), fontSize = 13.sp, color = c.label2)
         }
         IconButton(onClick = { onStep(item, false) }, modifier = Modifier.size(32.dp)) {
             Icon(Icons.Default.Remove, contentDescription = tr("减少半份", "Half a serving less"), modifier = Modifier.size(18.dp))
@@ -293,7 +299,7 @@ private fun FoodRow(item: MealItem, onEdit: (MealItem) -> Unit, onStep: (MealIte
         IconButton(onClick = { onStep(item, true) }, modifier = Modifier.size(32.dp)) {
             Icon(Icons.Default.Add, contentDescription = tr("增加半份", "Half a serving more"), modifier = Modifier.size(18.dp))
         }
-        Text(itemKcal(item), fontWeight = FontWeight.Bold, modifier = Modifier.width(48.dp), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+        Text(itemKcal(item), color = c.label, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(48.dp), textAlign = androidx.compose.ui.text.style.TextAlign.End)
         IconButton(onClick = { onDelete(item) }, modifier = Modifier.size(32.dp)) {
             Icon(Icons.Default.Close, contentDescription = tr("删除 ${item.name}", "Delete ${term(item.name)}"), modifier = Modifier.size(18.dp))
         }

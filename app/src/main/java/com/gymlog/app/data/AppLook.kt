@@ -1,7 +1,7 @@
 package com.gymlog.app.data
 
-/** Light or dark for the workout screen (Settings → 训练中); the rest of the app stays light. */
-enum class WorkoutLook {
+/** Light or dark for the whole app (Settings → 外观): as the phone's dark mode, or always one of them. */
+enum class AppLook {
     SYSTEM, LIGHT, DARK;
 
     val label: String
@@ -12,6 +12,6 @@ enum class WorkoutLook {
         }
 
     companion object {
-        fun fromStored(name: String?): WorkoutLook = entries.firstOrNull { it.name == name } ?: SYSTEM
+        fun fromStored(name: String?): AppLook = entries.firstOrNull { it.name == name } ?: SYSTEM
     }
 }

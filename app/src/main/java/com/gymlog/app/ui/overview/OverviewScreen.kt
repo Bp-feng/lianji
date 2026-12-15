@@ -1,5 +1,17 @@
 package com.gymlog.app.ui.overview
 
+import com.gymlog.app.ui.theme.LocalLianjiColors
+import com.gymlog.app.ui.common.Tints
+import com.gymlog.app.ui.common.Tag
+import com.gymlog.app.ui.common.LianjiCard
+import com.gymlog.app.ui.common.RoundIconButton
+import com.gymlog.app.ui.common.TintedPill
+import com.gymlog.app.ui.common.PagePadding
+import com.gymlog.app.ui.common.PageHeader
+import androidx.compose.material.icons.filled.MonitorWeight
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.gymlog.app.R
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -89,23 +101,14 @@ fun OverviewScreen(
         }
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = PagePadding, end = PagePadding, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "head") {
-                Column {
-                    Text(u.header, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(tr("本周概览", "This week"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        // Where 记录训练 was: the coach has no tab of its own (a workout starts from
-                        // the calendar's +).
-                        Button(onClick = onOpenCoach) {
-                            Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(tr("教练", "Coach"))
-                        }
-                    }
-                    TextButton(onClick = { bodySheet = true }) { Text(tr("+ 记身体数据（体重、体脂、腰围、步数）", "+ Body data (weight, body fat, waist, steps)")) }
+                PageHeader(title = stringResource(R.string.nav_overview), subtitle = u.header) {
+                    // The coach has no tab of its own; it opens from here.
+                    TintedPill(tr("教练", "Coach"), onOpenCoach, icon = Icons.Default.AutoAwesome)
+                    RoundIconButton(Icons.Default.MonitorWeight, tr("记身体数据（体重、体脂、腰围、步数）", "Log body data (weight, body fat, waist, steps)"), { bodySheet = true })
                 }
             }
             item(key = "stats") { StatsGrid(u.stats) }
@@ -136,13 +139,15 @@ fun OverviewScreen(
     if (bodySheet) BodyLogSheet(vm, onDismiss = { bodySheet = false })
 }
 
+/** A card with its title (and a faint note on the right), openGym's CardHead. */
 @Composable
 private fun Section(title: String, sub: String? = null, content: @Composable () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val c = LocalLianjiColors.current
+    LianjiCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                sub?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                Text(title, color = c.label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                sub?.let { Text(it, fontSize = 13.sp, color = c.label2, modifier = Modifier.padding(start = 8.dp)) }
             }
             content()
         }
@@ -170,11 +175,11 @@ private fun StatsGrid(stats: List<Stat>) {
         stats.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { s ->
-                    Card(Modifier.weight(1f)) {
-                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(s.k, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    LianjiCard(Modifier.weight(1f), padding = 12.dp) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(s.k, fontSize = 13.sp, color = LocalLianjiColors.current.label2)
                             Row(verticalAlignment = Alignment.Bottom) {
-                                Text(s.v, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                                Text(s.v, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = LocalLianjiColors.current.label)
                                 s.unit?.let {
                                     Spacer(Modifier.width(3.dp))
                                     Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 3.dp))
@@ -185,7 +190,7 @@ private fun StatsGrid(stats: List<Stat>) {
                                     repeat(of) { i ->
                                         Box(
                                             Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(50)).background(
-                                                if (i < done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                                if (i < done) LocalLianjiColors.current.accent else LocalLianjiColors.current.fill,
                                             ),
                                         )
                                     }
@@ -243,7 +248,7 @@ private fun EnergySection(
             EnergyWeekBars(e.bars, e.max, e.day, onPick)
             if (e.showIntakeLegend) Text(tr("▬ 当天摄入", "▬ eaten that day"), style = MaterialTheme.typography.labelSmall)
             e.adaptive?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(8.dp)) {
+            Surface(color = LocalLianjiColors.current.fill, shape = RoundedCornerShape(10.dp)) {
                 Text(inlineMarkdown(e.advice), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(12.dp))
             }
             Text(
@@ -275,11 +280,12 @@ private fun TipsSection(tips: List<Tip>, onOpenProfile: () -> Unit) {
     Section(tr("训练提示", "Tips"), tr("根据你的记录自动判断", "from your own records")) {
         tips.forEach { t ->
             Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(vertical = 4.dp)) {
+                val dark = LocalLianjiColors.current.dark
                 val (bg, fg) = when (t.lv) {
-                    "good" -> Color(0xFFDDF3E4) to Color(0xFF1E7B3A)
-                    "warn" -> Color(0xFFFFF0D6) to Color(0xFF9A6200)
-                    "bad" -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
-                    else -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+                    "good" -> Tints.Green.copy(alpha = 0.16f) to (if (dark) Color(0xFF4CD964) else Color(0xFF1E7B3A))
+                    "warn" -> Tints.Orange.copy(alpha = 0.16f) to (if (dark) Color(0xFFFFB340) else Color(0xFF9A6200))
+                    "bad" -> Tints.Red.copy(alpha = 0.16f) to (if (dark) Color(0xFFFF6961) else Color(0xFFC62828))
+                    else -> LocalLianjiColors.current.accentSoft to LocalLianjiColors.current.accentInk
                 }
                 Surface(color = bg, shape = RoundedCornerShape(50)) {
                     Text(tipBadge(t), color = fg, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
@@ -386,14 +392,14 @@ private fun GroupsSection(groups: Pair<List<GroupBar>, Int>?) {
 
 @Composable
 private fun RecentSection(rows: List<RecentRow>, onOpen: (Long) -> Unit, onHistory: () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LianjiCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(tr("最近训练", "Recent workouts"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(tr("最近训练", "Recent workouts"), color = LocalLianjiColors.current.label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 TextButton(onClick = onHistory) { Text(tr("全部历史", "All")) }
             }
             if (rows.isEmpty()) {
-                Empty(tr("还没有训练记录", "No workouts yet"), tr("在日历页点右下角的「+」开始今天的训练。", "Tap + at the bottom right of the calendar to start one."))
+                Empty(tr("还没有训练记录", "No workouts yet"), tr("点底部中间的「开始」开始今天的训练。", "Tap Start at the bottom to begin one."))
             }
             rows.forEach { r ->
                 Row(
@@ -410,8 +416,7 @@ private fun RecentSection(rows: List<RecentRow>, onOpen: (Long) -> Unit, onHisto
                             Text(r.title, fontWeight = FontWeight.Bold)
                             if (r.fromApp) {
                                 Spacer(Modifier.width(6.dp))
-                                Text("App", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer).padding(horizontal = 6.dp))
+                                Tag("App", accent = true)
                             }
                         }
                         Text(r.summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)

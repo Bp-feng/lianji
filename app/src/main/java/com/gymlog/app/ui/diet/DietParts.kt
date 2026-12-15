@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.diet
 
+import androidx.compose.ui.unit.sp
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -258,16 +259,15 @@ fun FoodPickerSheet(vm: DietViewModel, meal: String, onDismiss: () -> Unit) {
             Modifier.padding(horizontal = 16.dp).navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(tr("添加到$meal", "Add to ${term(meal).lowercase()}"), style = MaterialTheme.typography.titleLarge)
-            OutlinedTextField(query, { query = it }, placeholder = { Text(tr("搜食物，例如：牛肉、鸡蛋、fesa", "Search, such as beef or egg")) }, singleLine = true,
-                modifier = Modifier.fillMaxWidth())
+            Text(tr("添加到$meal", "Add to ${term(meal).lowercase()}"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            com.gymlog.app.ui.common.SearchField(query, { query = it }, placeholder = tr("搜食物，例如：牛肉、鸡蛋、fesa", "Search, such as beef or egg"))
             if (query.isBlank()) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(selected = group == null, onClick = { group = null }, label = { Text(tr("常吃", "Often")) })
+                    com.gymlog.app.ui.common.Chip(tr("常吃", "Often"), selected = group == null, onClick = { group = null }, onCard = true)
                     if (db.mine().isNotEmpty()) {
-                        FilterChip(selected = group == FoodDb.MINE_GROUP, onClick = { group = FoodDb.MINE_GROUP }, label = { Text(tr("我的", "Mine")) })
+                        com.gymlog.app.ui.common.Chip(tr("我的", "Mine"), selected = group == FoodDb.MINE_GROUP, onClick = { group = FoodDb.MINE_GROUP }, onCard = true)
                     }
-                    db.groups.forEach { g -> FilterChip(selected = group == g, onClick = { group = g }, label = { Text(term(g)) }) }
+                    db.groups.forEach { g -> com.gymlog.app.ui.common.Chip(term(g), selected = group == g, onClick = { group = g }, onCard = true) }
                 }
             }
             if (rows.isEmpty()) {
@@ -445,9 +445,14 @@ fun AiEstimateCard(vm: DietViewModel) {
     }
     val running = estimate is Estimate.Running
 
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(tr("说说吃了什么", "What did you eat?"), style = MaterialTheme.typography.titleMedium)
+    com.gymlog.app.ui.common.LianjiCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                tr("说说吃了什么", "What did you eat?"),
+                color = com.gymlog.app.ui.theme.LocalLianjiColors.current.label,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
             Text(
                 tr(
                     "写上吃了什么、吃了多少，比如“牛肉 150g，西兰花 200g，法棍半根”：食材库里有的当场算好，不联网；认不出的再问 AI。也可以拍照让 AI 估。你确认之后才会记下来。",
@@ -482,7 +487,7 @@ fun AiEstimateCard(vm: DietViewModel) {
                 Button(onClick = { vm.estimate(text, photo) }, enabled = !running) { Text(tr("估算", "Estimate"), maxLines = 1, softWrap = false) }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                MEALS.forEach { m -> FilterChip(selected = m == meal, onClick = { vm.pickAiMeal(m) }, label = { Text(term(m)) }) }
+                MEALS.forEach { m -> com.gymlog.app.ui.common.Chip(term(m), selected = m == meal, onClick = { vm.pickAiMeal(m) }, onCard = true) }
             }
             when (val e = estimate) {
                 is Estimate.Running -> Row(verticalAlignment = Alignment.CenterVertically) {

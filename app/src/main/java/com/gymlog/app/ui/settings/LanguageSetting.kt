@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.gymlog.app.ui.common.Segmented
 import com.gymlog.app.R
 
 /** Settings → 外观 · 语言. Android keeps the choice and reopens the page in that language. */
@@ -27,17 +28,24 @@ fun LanguageSetting() {
     val picked = locales.applicationLocales.takeUnless { it.isEmpty }?.get(0)?.language
     // Each language in its own words, for whoever can't read the other.
     val choices = listOf(null to stringResource(R.string.language_phone), "zh-CN" to "中文", "en-GB" to "English")
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.settings_language), style = MaterialTheme.typography.bodyLarge)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            choices.forEachIndexed { i, (tag, label) ->
-                SegmentedButton(
-                    selected = tag?.substringBefore('-') == picked,
-                    onClick = { locales.applicationLocales = LocaleList.forLanguageTags(tag) },
-                    shape = SegmentedButtonDefaults.itemShape(i, choices.size),
-                    icon = {}, // no room for the tick
-                ) { Text(label) }
-            }
-        }
+        Segmented(
+            options = choices.map { it.second },
+            selected = choices.indexOfFirst { it.first?.substringBefore('-') == picked }.coerceAtLeast(0),
+            onSelect = { i -> locales.applicationLocales = LocaleList.forLanguageTags(choices[i].first) },
+        )
+    }
+}
+
+/** The language picked for the app, in its own words; 跟随手机 when none is. */
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+@Composable
+fun currentLanguageLabel(): String {
+    val locales = LocalContext.current.getSystemService(LocaleManager::class.java)
+    return when (locales.applicationLocales.takeUnless { it.isEmpty }?.get(0)?.language) {
+        "zh" -> "中文"
+        "en" -> "English"
+        else -> stringResource(R.string.language_phone)
     }
 }

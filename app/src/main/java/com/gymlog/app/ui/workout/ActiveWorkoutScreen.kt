@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.workout
 
+import com.gymlog.app.ui.theme.LocalLianjiColors
 import com.gymlog.app.data.video.ExerciseVideo
 import com.gymlog.app.ui.video.ExerciseVideosDialog
 import android.Manifest
@@ -128,12 +129,8 @@ fun ActiveWorkoutScreen(
     onFinish: () -> Unit,
     onDelete: () -> Unit = onFinish
 ) {
-    val context = LocalContext.current
-    // Light or dark as Settings says, read when the workout opens.
-    val look = remember { AppSettings(context).workoutLook }
-    WorkoutTheme(look) {
-        ActiveWorkoutBody(workoutId, resumeSessionId, freeWorkout, onFinish, onDelete)
-    }
+    // Light or dark comes from the app's theme (Settings → 外观).
+    ActiveWorkoutBody(workoutId, resumeSessionId, freeWorkout, onFinish, onDelete)
 }
 
 @Composable
@@ -145,7 +142,7 @@ private fun ActiveWorkoutBody(
     onDelete: () -> Unit
 ) {
     val context = LocalContext.current
-    val colors = LocalWorkoutColors.current
+    val colors = LocalLianjiColors.current
     val db = remember { GymLogDatabase.getDatabase(context) }
     val sessionDao = db.workoutSessionDao()
     val workoutDao = db.workoutDao()

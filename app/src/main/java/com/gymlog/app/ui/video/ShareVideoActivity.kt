@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.video
 
+import com.gymlog.app.ui.common.LianjiTopBar
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -24,7 +25,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -89,7 +89,7 @@ private fun ShareVideoScreen(shared: String, onDone: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            LianjiTopBar(
                 title = { Text(tr("加到哪个动作？", "Add it to which exercise?")) },
                 navigationIcon = {
                     IconButton(onClick = onDone) { Icon(Icons.Default.Close, contentDescription = tr("关闭", "Close")) }

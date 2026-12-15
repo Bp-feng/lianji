@@ -1,5 +1,9 @@
 package com.gymlog.app.ui.library
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.material3.TopAppBarDefaults
+import com.gymlog.app.ui.common.BarBack
+import com.gymlog.app.ui.common.LianjiTopBar
 import androidx.compose.material.icons.outlined.SmartDisplay
 import com.gymlog.app.data.tr
 import com.gymlog.app.data.video.ExerciseVideo
@@ -22,7 +26,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -62,14 +65,15 @@ fun LibraryDetailScreen(libraryId: String, onNavigateBack: () -> Unit) {
 
     val entry = library?.get(libraryId)
 
+    val barScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
+        modifier = Modifier.nestedScroll(barScroll.nestedScrollConnection),
         topBar = {
-            TopAppBar(
+            LianjiTopBar(
+                scrollBehavior = barScroll,
                 title = { Text(entry?.let { exerciseTerm(it.name) } ?: stringResource(R.string.library_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
-                    }
+                    BarBack(onNavigateBack)
                 },
                 actions = {
                     if (entry != null) {

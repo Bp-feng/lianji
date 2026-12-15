@@ -1,5 +1,46 @@
 package com.gymlog.app.ui.settings
 
+import com.gymlog.app.ui.theme.LocalLianjiColors
+import com.gymlog.app.ui.theme.AppLookState
+import com.gymlog.app.ui.theme.AppAccent
+import com.gymlog.app.ui.theme.Accent
+import com.gymlog.app.ui.common.Tints
+import com.gymlog.app.ui.common.Section
+import com.gymlog.app.ui.common.RowText
+import com.gymlog.app.ui.common.RoundIconButton
+import com.gymlog.app.ui.common.PagePadding
+import com.gymlog.app.ui.common.PageHeader
+import com.gymlog.app.ui.common.ListRow
+import com.gymlog.app.ui.common.LianjiSwitch
+import com.gymlog.app.ui.common.LianjiCard
+import com.gymlog.app.ui.common.ItemCard
+import com.gymlog.app.ui.common.IconSquare
+import com.gymlog.app.data.sync.SyncManager
+import com.gymlog.app.data.tr
+import com.gymlog.app.data.AppLook
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.runtime.collectAsState
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.OndemandVideo
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.AnimatedContent
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.core.net.toUri
@@ -193,166 +234,270 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
     // Stay put while an export or import runs, so the user sees how it ended.
     BackHandler(enabled = busy) {}
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.settings_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack, enabled = !busy) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+    // Settings is a list of groups; each row opens a page of its own (openGym's Settings).
+    var page by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
+    BackHandler(enabled = page != null && !busy) { page = null }
+    val look by AppLookState.flow(context).collectAsState()
+    val accent by AppAccent.flow(context).collectAsState()
+    val sync by SyncManager.status.collectAsState()
+    val c = LocalLianjiColors.current
+    val settingsTitle = stringResource(R.string.settings_title)
+
+    Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { padding ->
+        AnimatedContent(
+            targetState = page,
+            transitionSpec = {
+                if (targetState != null) slideInHorizontally { it } togetherWith slideOutHorizontally { -it / 3 }
+                else slideInHorizontally { -it / 3 } togetherWith slideOutHorizontally { it }
+            },
+            label = "settings page",
+            modifier = Modifier.padding(padding),
+        ) { shown ->
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .background(c.page)
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = PagePadding, end = PagePadding, bottom = 32.dp),
+            ) {
+                val back = { page = null }
+                Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    when (shown) {
+                        null -> {
+                            PageHeader(
+                                title = settingsTitle,
+                                backLabel = stringResource(R.string.nav_calendar),
+                                onBack = { if (!busy) onNavigateBack() },
+                            )
+                            ItemCard(onClick = { page = SettingsPage.ACCOUNT }) {
+                                IconSquare(Icons.Default.Person, tint = if (sync.signedIn) Tints.Green else Tints.Gray, size = 40.dp)
+                                RowText(
+                                    stringResource(R.string.sync_title),
+                                    if (sync.signedIn) sync.email.orEmpty() else tr("未登录 · 登录后数据存到云端", "Signed out · sign in to keep your data in the cloud"),
+                                    titleWeight = FontWeight.Medium,
+                                )
+                            }
+                            Section(title = tr("训练", "Training")) {
+                                ListRow(
+                                    stringResource(R.string.settings_rest_section),
+                                    icon = Icons.Default.Timer, iconTint = Tints.Orange,
+                                    value = formatMMSS(defaultRest), chevron = true,
+                                    onClick = { page = SettingsPage.REST },
+                                )
+                                ListRow(
+                                    tr("训练中", "During a workout"),
+                                    subtitle = tr("进阶规则、热身组、纪录、有氧体重", "Progression, warm-ups, records, weight for cardio"),
+                                    icon = Icons.Default.FitnessCenter, iconTint = Tints.Blue,
+                                    chevron = true, divider = true,
+                                    onClick = { page = SettingsPage.TRAINING },
+                                )
+                            }
+                            Section(title = stringResource(R.string.settings_appearance)) {
+                                ListRow(
+                                    tr("配色与主题颜色", "Colours"),
+                                    icon = Icons.Default.Palette, iconTint = Tints.Purple,
+                                    value = (look ?: AppLook.SYSTEM).label + " · " + stringResource((accent ?: Accent.BLUE).label),
+                                    chevron = true,
+                                    onClick = { page = SettingsPage.LOOK },
+                                )
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                    ListRow(
+                                        tr("语言", "Language"),
+                                        icon = Icons.Default.Language, iconTint = Tints.Teal,
+                                        value = currentLanguageLabel(), chevron = true, divider = true,
+                                        onClick = { page = SettingsPage.LOOK },
+                                    )
+                                }
+                            }
+                            Section(title = tr("个人", "You")) {
+                                ListRow(
+                                    stringResource(R.string.settings_lianji),
+                                    subtitle = tr("身高、年龄、目标、伤病", "Height, age, goals, injuries"),
+                                    icon = Icons.Default.Badge, iconTint = Tints.Pink,
+                                    chevron = true,
+                                    onClick = onOpenProfile,
+                                )
+                            }
+                            Section(title = tr("数据", "Data")) {
+                                ListRow(
+                                    tr("备份与导入", "Backup and import"),
+                                    icon = Icons.Default.Archive, iconTint = Tints.Gray,
+                                    chevron = true,
+                                    onClick = { page = SettingsPage.DATA },
+                                )
+                                ListRow(
+                                    tr("练迹网页版", "练迹 on the web"),
+                                    subtitle = tr("电脑上用浏览器打开，登录同一个账号", "In a computer's browser, with the same account"),
+                                    icon = Icons.Default.Public, iconTint = Tints.Indigo,
+                                    divider = true,
+                                    onClick = {
+                                        try {
+                                            context.startActivity(Intent(Intent.ACTION_VIEW, LIANJI_SITE.toUri()))
+                                        } catch (_: ActivityNotFoundException) {
+                                        }
+                                    },
+                                    trailing = {
+                                        Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = c.label3, modifier = Modifier.size(18.dp))
+                                    },
+                                )
+                                // Trying out follow-along videos (YouTube, B站) before they go into the exercises.
+                                ListRow(
+                                    tr("跟练视频试验", "Follow-along video test"),
+                                    icon = Icons.Default.OndemandVideo, iconTint = Tints.Red,
+                                    chevron = true, divider = true,
+                                    onClick = onOpenVideoTest,
+                                )
+                            }
+                            Text(
+                                stringResource(R.string.settings_version, appVersion),
+                                color = c.label3,
+                                fontSize = 13.sp,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+
+                        SettingsPage.ACCOUNT -> {
+                            PageHeader(title = stringResource(R.string.sync_title), backLabel = settingsTitle, onBack = back)
+                            LianjiCard {
+                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { AccountSyncSection() }
+                            }
+                        }
+
+                        SettingsPage.REST -> {
+                            PageHeader(title = stringResource(R.string.settings_rest_section), backLabel = settingsTitle, onBack = back)
+                            Section {
+                                SecondsStepper(
+                                    title = stringResource(R.string.settings_default_rest),
+                                    hint = stringResource(R.string.settings_default_rest_hint),
+                                    seconds = defaultRest,
+                                    range = MIN_REST_SECONDS..MAX_REST_SECONDS,
+                                    onChange = { defaultRest = it; settings.defaultRestSeconds = it },
+                                )
+                                SecondsStepper(
+                                    title = stringResource(R.string.settings_rest_extend),
+                                    hint = stringResource(R.string.settings_rest_extend_hint),
+                                    seconds = restExtend,
+                                    range = MIN_REST_EXTEND_SECONDS..MAX_REST_EXTEND_SECONDS,
+                                    onChange = { restExtend = it; settings.restExtendSeconds = it },
+                                    divider = true,
+                                )
+                            }
+                            Section {
+                                SettingSwitch(
+                                    title = stringResource(R.string.settings_capsule),
+                                    hint = stringResource(R.string.settings_capsule_hint),
+                                    checked = restCapsule,
+                                    onCheckedChange = { restCapsule = it; settings.restCapsule = it },
+                                )
+                                SettingSwitch(
+                                    title = stringResource(R.string.settings_sound),
+                                    hint = stringResource(R.string.settings_sound_hint),
+                                    checked = restSound,
+                                    onCheckedChange = { restSound = it; settings.restSound = it },
+                                    divider = true,
+                                )
+                                if (restSound) {
+                                    ListRow(
+                                        stringResource(R.string.settings_sound_choice),
+                                        value = stringResource(alertSound.label),
+                                        chevron = true, divider = true,
+                                        onClick = { showSoundDialog = true },
+                                    )
+                                    SettingSwitch(
+                                        title = stringResource(R.string.settings_sound_silent),
+                                        hint = stringResource(R.string.settings_sound_silent_hint),
+                                        checked = soundInSilentMode,
+                                        onCheckedChange = { soundInSilentMode = it; settings.soundInSilentMode = it },
+                                        divider = true,
+                                    )
+                                }
+                                SettingSwitch(
+                                    title = stringResource(R.string.settings_keep_screen_on),
+                                    hint = null,
+                                    checked = keepScreenOn,
+                                    onCheckedChange = { keepScreenOn = it; settings.keepScreenOn = it },
+                                    divider = true,
+                                )
+                            }
+                            LianjiCard { TimerAlertsSection(showLiveUpdates = restCapsule) }
+                        }
+
+                        SettingsPage.TRAINING -> {
+                            PageHeader(title = tr("训练中", "During a workout"), backLabel = settingsTitle, onBack = back)
+                            Section { TrainingSection() }
+                            Section(title = stringResource(R.string.settings_cardio), footer = stringResource(R.string.settings_body_weight_hint)) {
+                                OutlinedTextField(
+                                    value = weightText,
+                                    onValueChange = { v ->
+                                        if (v.length <= 5 && v.all { it.isDigit() || it == '.' || it == ',' }) {
+                                            weightText = v
+                                            weightTyped = true
+                                            val kg = parseDecimal(v)
+                                            // Today's weight in the body log (练迹's 身体数据); uploaded once typing stops.
+                                            if (v.isBlank() || BodyWeights.valid(kg)) scope.launch { BodyWeights.setToday(context, kg) }
+                                            com.gymlog.app.data.sync.SyncManager.requestSync(20_000)
+                                        }
+                                    },
+                                    label = { Text(stringResource(R.string.settings_body_weight)) },
+                                    suffix = { Text("kg") },
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                )
+                            }
+                        }
+
+                        SettingsPage.LOOK -> {
+                            PageHeader(title = stringResource(R.string.settings_appearance), backLabel = settingsTitle, onBack = back)
+                            Section(
+                                title = tr("配色", "Light or dark"),
+                                footer = tr(
+                                    "整个 App 都跟着变。深色是黑底深灰卡片，在健身房里不刺眼；跟随手机就是看系统有没有开深色模式。",
+                                    "The whole app follows it. Dark is a black page with dark-grey cards, easy on the eyes in the gym; as the phone follows the system's dark mode.",
+                                ),
+                            ) {
+                                AppLook.entries.forEachIndexed { i, option ->
+                                    val picked = (look ?: AppLook.SYSTEM) == option
+                                    ListRow(
+                                        option.label,
+                                        divider = i > 0,
+                                        onClick = { AppLookState.set(context, option) },
+                                        trailing = {
+                                            if (picked) Icon(Icons.Default.Check, contentDescription = tr("已选", "Picked"), tint = c.accentInk, modifier = Modifier.size(22.dp))
+                                        },
+                                    )
+                                }
+                            }
+                            LianjiCard {
+                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { AccentSection() }
+                            }
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                LianjiCard { LanguageSetting() }
+                            }
+                        }
+
+                        SettingsPage.DATA -> {
+                            PageHeader(title = tr("备份与导入", "Backup and import"), backLabel = settingsTitle, onBack = back)
+                            Section(footer = stringResource(R.string.settings_backup_text)) {
+                                ListRow(
+                                    stringResource(R.string.settings_export),
+                                    icon = Icons.Default.FileUpload, iconTint = Tints.Blue,
+                                    onClick = if (busy) null else { { launchPicker { exportLauncher.launch(backupFileName(LocalDate.now())) } } },
+                                )
+                                ListRow(
+                                    stringResource(R.string.settings_import),
+                                    icon = Icons.Default.FileDownload, iconTint = Tints.Green,
+                                    divider = true,
+                                    // Some file managers label .json as text/plain or octet-stream.
+                                    onClick = if (busy) null else { { launchPicker { importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) } } },
+                                )
+                            }
+                            if (busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
                     }
-                },
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbar) },
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp)
-                .fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            AccentSection()
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) LanguageSetting()
-
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-
-            // Rest timer
-            Text(stringResource(R.string.settings_rest_section), style = MaterialTheme.typography.titleMedium)
-            SecondsStepper(
-                title = stringResource(R.string.settings_default_rest),
-                hint = stringResource(R.string.settings_default_rest_hint),
-                seconds = defaultRest,
-                range = MIN_REST_SECONDS..MAX_REST_SECONDS,
-                onChange = { defaultRest = it; settings.defaultRestSeconds = it },
-            )
-            SecondsStepper(
-                title = stringResource(R.string.settings_rest_extend),
-                hint = stringResource(R.string.settings_rest_extend_hint),
-                seconds = restExtend,
-                range = MIN_REST_EXTEND_SECONDS..MAX_REST_EXTEND_SECONDS,
-                onChange = { restExtend = it; settings.restExtendSeconds = it },
-            )
-            SettingSwitch(
-                title = stringResource(R.string.settings_capsule),
-                hint = stringResource(R.string.settings_capsule_hint),
-                checked = restCapsule,
-                onCheckedChange = { restCapsule = it; settings.restCapsule = it },
-            )
-            SettingSwitch(
-                title = stringResource(R.string.settings_sound),
-                hint = stringResource(R.string.settings_sound_hint),
-                checked = restSound,
-                onCheckedChange = { restSound = it; settings.restSound = it },
-            )
-            if (restSound) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { showSoundDialog = true }
-                        .padding(vertical = 4.dp),
-                ) {
-                    Text(
-                        stringResource(R.string.settings_sound_choice),
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        stringResource(alertSound.label),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
                 }
-                SettingSwitch(
-                    title = stringResource(R.string.settings_sound_silent),
-                    hint = stringResource(R.string.settings_sound_silent_hint),
-                    checked = soundInSilentMode,
-                    onCheckedChange = { soundInSilentMode = it; settings.soundInSilentMode = it },
-                )
             }
-            SettingSwitch(
-                title = stringResource(R.string.settings_keep_screen_on),
-                hint = null,
-                checked = keepScreenOn,
-                onCheckedChange = { keepScreenOn = it; settings.keepScreenOn = it },
-            )
-
-            TimerAlertsSection(showLiveUpdates = restCapsule)
-
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-
-            TrainingSection()
-
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-
-            AccountSyncSection()
-
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-
-            // Cardio
-            Text(stringResource(R.string.settings_cardio), style = MaterialTheme.typography.titleMedium)
-            OutlinedTextField(
-                value = weightText,
-                onValueChange = { v ->
-                    if (v.length <= 5 && v.all { it.isDigit() || it == '.' || it == ',' }) {
-                        weightText = v
-                        weightTyped = true
-                        val kg = parseDecimal(v)
-                        // Today's weight in the body log (练迹's 身体数据); uploaded once typing stops.
-                        if (v.isBlank() || BodyWeights.valid(kg)) scope.launch { BodyWeights.setToday(context, kg) }
-                        com.gymlog.app.data.sync.SyncManager.requestSync(20_000)
-                    }
-                },
-                label = { Text(stringResource(R.string.settings_body_weight)) },
-                supportingText = { Text(stringResource(R.string.settings_body_weight_hint)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-
-            // Backup
-            Text(stringResource(R.string.settings_backup), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.settings_backup_text), style = MaterialTheme.typography.bodyMedium)
-            Button(
-                onClick = { launchPicker { exportLauncher.launch(backupFileName(LocalDate.now())) } },
-                enabled = !busy,
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.settings_export)) }
-            OutlinedButton(
-                // Some file managers label .json as text/plain or octet-stream.
-                onClick = { launchPicker { importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) } },
-                enabled = !busy,
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.settings_import)) }
-
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-
-            // Profile and goals (ProfileScreen); the 练迹 web app shows the same data on a computer.
-            Text(stringResource(R.string.settings_lianji), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.settings_lianji_text), style = MaterialTheme.typography.bodyMedium)
-            Button(onClick = onOpenProfile, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.settings_profile_open))
-            }
-            TextButton(
-                onClick = {
-                    try {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, LIANJI_SITE.toUri()))
-                    } catch (_: ActivityNotFoundException) {
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.settings_open_web)) }
-            // Trying out follow-along videos (YouTube, B站) before they go into the exercises.
-            TextButton(onClick = onOpenVideoTest, modifier = Modifier.fillMaxWidth()) {
-                Text(com.gymlog.app.data.tr("跟练视频试验", "Follow-along video test"))
-            }
-            if (busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            Text(stringResource(R.string.settings_version, appVersion), style = MaterialTheme.typography.bodySmall)
         }
     }
 
@@ -436,35 +581,50 @@ private fun AlertSoundDialog(selected: AlertSound, onSelect: (AlertSound) -> Uni
     )
 }
 
+/** A row with a switch; the whole row flips it. */
 @Composable
-internal fun SettingSwitch(title: String, hint: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            if (hint != null) {
-                Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
-    }
+internal fun SettingSwitch(title: String, hint: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit, divider: Boolean = false) {
+    ListRow(
+        title,
+        subtitle = hint,
+        divider = divider,
+        onClick = { onCheckedChange(!checked) },
+        trailing = { LianjiSwitch(checked, onCheckedChange) },
+    )
 }
 
 /** A time in [range], changed with − and + in [REST_STEP_SECONDS] steps. */
 @Composable
-private fun SecondsStepper(title: String, hint: String, seconds: Int, range: IntRange, onChange: (Int) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        IconButton(
-            onClick = { onChange((seconds - REST_STEP_SECONDS).coerceAtLeast(range.first)) },
-            enabled = seconds > range.first,
-        ) { Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.settings_rest_shorter)) }
-        Text(formatMMSS(seconds), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        IconButton(
-            onClick = { onChange((seconds + REST_STEP_SECONDS).coerceAtMost(range.last)) },
-            enabled = seconds < range.last,
-        ) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.settings_rest_longer)) }
-    }
+private fun SecondsStepper(title: String, hint: String, seconds: Int, range: IntRange, onChange: (Int) -> Unit, divider: Boolean = false) {
+    val c = LocalLianjiColors.current
+    ListRow(
+        title,
+        subtitle = hint,
+        divider = divider,
+        trailing = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RoundIconButton(
+                    Icons.Default.Remove, stringResource(R.string.settings_rest_shorter),
+                    { onChange((seconds - REST_STEP_SECONDS).coerceAtLeast(range.first)) },
+                    enabled = seconds > range.first, container = c.fill, modifier = Modifier.size(32.dp),
+                )
+                Text(
+                    formatMMSS(seconds),
+                    color = c.label,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"),
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                )
+                RoundIconButton(
+                    Icons.Default.Add, stringResource(R.string.settings_rest_longer),
+                    { onChange((seconds + REST_STEP_SECONDS).coerceAtMost(range.last)) },
+                    enabled = seconds < range.last, container = c.fill, modifier = Modifier.size(32.dp),
+                )
+            }
+        },
+    )
 }
+
+/** The pages under Settings. */
+private enum class SettingsPage { ACCOUNT, REST, TRAINING, LOOK, DATA }

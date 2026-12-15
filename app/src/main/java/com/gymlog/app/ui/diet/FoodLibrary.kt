@@ -1,5 +1,8 @@
 package com.gymlog.app.ui.diet
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.material3.TopAppBarDefaults
+import com.gymlog.app.ui.common.LianjiTopBar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -37,7 +40,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -104,9 +106,12 @@ fun FoodLibraryDialog(vm: DietViewModel, onDismiss: () -> Unit) {
     LaunchedEffect(query, shown) { listState.scrollToItem(0) }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        val barScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
         Scaffold(
+            modifier = Modifier.nestedScroll(barScroll.nestedScrollConnection),
             topBar = {
-                TopAppBar(
+                LianjiTopBar(
+                    scrollBehavior = barScroll,
                     title = { Text(tr("食材库", "Food library")) },
                     navigationIcon = { IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, contentDescription = tr("关闭", "Close")) } },
                     actions = {
@@ -117,22 +122,17 @@ fun FoodLibraryDialog(vm: DietViewModel, onDismiss: () -> Unit) {
             snackbarHost = { SnackbarHost(snackbar) },
         ) { padding ->
             Column(Modifier.padding(padding).fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
+                com.gymlog.app.ui.common.SearchField(
                     query, { query = it },
-                    placeholder = { Text(tr("搜食物，例如：牛肉、鸡蛋、fesa", "Search, such as beef or egg")) },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Default.Close, contentDescription = tr("清空", "Clear")) }
-                    },
-                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    placeholder = tr("搜食物，例如：牛肉、鸡蛋、fesa", "Search, such as beef or egg"),
                 )
                 if (query.isBlank()) {
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(
+                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        com.gymlog.app.ui.common.Chip(
+                            tr("我的", "Mine") + if (mineCount > 0) " $mineCount" else "",
                             selected = shown == FoodDb.MINE_GROUP, onClick = { group = FoodDb.MINE_GROUP },
-                            label = { Text(tr("我的", "Mine") + if (mineCount > 0) " $mineCount" else "") },
                         )
-                        db.groups.forEach { g -> FilterChip(selected = shown == g, onClick = { group = g }, label = { Text(term(g)) }) }
+                        db.groups.forEach { g -> com.gymlog.app.ui.common.Chip(term(g), selected = shown == g, onClick = { group = g }) }
                     }
                 }
                 LazyColumn(Modifier.weight(1f), state = listState) {
@@ -379,7 +379,7 @@ private fun MyFoodEditor(start: EditStart, db: FoodDb, mine: List<MyFood>, onSav
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Scaffold(
             topBar = {
-                TopAppBar(
+                LianjiTopBar(
                     title = { Text(if (initial != null) tr("修改食物", "Edit food") else tr("新建食物", "New food")) },
                     navigationIcon = { IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, contentDescription = tr("取消", "Cancel")) } },
                     actions = { TextButton(onClick = ::save) { Text(tr("保存", "Save")) } },

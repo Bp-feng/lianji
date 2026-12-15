@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.video
 
+import com.gymlog.app.ui.common.LianjiTopBar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,7 +26,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -86,7 +86,7 @@ fun ExerciseVideosDialog(owner: String, exerciseName: String, onDismiss: () -> U
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Scaffold(
             topBar = {
-                TopAppBar(
+                LianjiTopBar(
                     title = {
                         Column {
                             Text(tr("跟练视频", "Follow-along videos"))

@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.workout
 
+import com.gymlog.app.ui.theme.LocalLianjiColors
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -169,7 +170,7 @@ fun CompactExerciseCard(
     collapsed: Boolean = false,
     onExpand: () -> Unit = {},
 ) {
-    val c = LocalWorkoutColors.current
+    val c = LocalLianjiColors.current
     val supersetText = superset?.let {
         val place = stringResource(R.string.superset_place, it.letter.toString(), it.position, it.size)
         if (it.isNext) stringResource(R.string.superset_turn, place) else place
@@ -270,7 +271,7 @@ private fun CollapsedExercise(
     superset: String?,
     onExpand: () -> Unit
 ) {
-    val c = LocalWorkoutColors.current
+    val c = LocalLianjiColors.current
     val done = sets.count { it.status != SetStatus.PENDING }
     val finished = sets.isNotEmpty() && done == sets.size
     Row(
@@ -332,7 +333,7 @@ private fun ExerciseHeader(
     onEditRule: (() -> Unit)?,
     onEditWarmups: (() -> Unit)?
 ) {
-    val c = LocalWorkoutColors.current
+    val c = LocalLianjiColors.current
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Text(
             exercise.displayName(),
@@ -372,7 +373,7 @@ private fun ExerciseHeader(
 /** A small rounded label; [accent] for the ones that stand out, [onClick] for one that opens something. */
 @Composable
 private fun Tag(text: String, accent: Boolean = false, icon: ImageVector? = null, onClick: (() -> Unit)? = null) {
-    val c = LocalWorkoutColors.current
+    val c = LocalLianjiColors.current
     val color = if (accent) c.accent else c.label2
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -445,7 +446,7 @@ private fun LastPerformanceLine(exercise: Exercise, last: LastPerformance) {
     val parts = runs.map { setRunText(exercise, it) }
     Text(
         stringResource(R.string.last_time, date, parts.joinToString(stringResource(R.string.last_separator))),
-        color = LocalWorkoutColors.current.label2,
+        color = LocalLianjiColors.current.label2,
         fontSize = 13.sp,
         lineHeight = 18.sp,
         modifier = Modifier.padding(top = 6.dp)
@@ -497,7 +498,7 @@ private fun WeightExerciseContent(
     onEditWarmups: (() -> Unit)?,
     offerWarmups: Boolean
 ) {
-    val c = LocalWorkoutColors.current
+    val c = LocalLianjiColors.current
     // The next set to do: the suggestion is held against it, and the record hint goes under it.
     val next = sets.indexOfFirst { it.status == SetStatus.PENDING }
     val reference = sets.getOrNull(next) ?: sets.lastOrNull()
@@ -669,7 +670,7 @@ private fun Stepper(
     plusLabel: String,
     modifier: Modifier
 ) {
-    val c = LocalWorkoutColors.current
+    val c = LocalLianjiColors.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -699,7 +700,7 @@ private fun Stepper(
 
 @Composable
 private fun StepButton(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
-    val c = LocalWorkoutColors.current
+    val c = LocalLianjiColors.current
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -715,7 +716,7 @@ private fun StepButton(icon: ImageVector, label: String, enabled: Boolean, onCli
 /** The set's number: filled once done, ringed when it's the next one. */
 @Composable
 private fun SetNumber(number: Int, done: Boolean, isNext: Boolean) {
-    val c = LocalWorkoutColors.current
+    val c = LocalLianjiColors.current
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -740,7 +741,7 @@ private fun SetNumber(number: Int, done: Boolean, isNext: Boolean) {
 /** The circle that logs a set: an empty ring to do, then filled in the colour of how it went. */
 @Composable
 private fun SetTick(number: Int, status: SetStatus, onClick: () -> Unit) {
-    val c = LocalWorkoutColors.current
+    val c = LocalLianjiColors.current
     val fill = when (status) {
         SetStatus.PENDING -> Color.Transparent
         SetStatus.EASY -> SetEasyColor
@@ -789,7 +790,7 @@ private fun SetTick(number: Int, status: SetStatus, onClick: () -> Unit) {
 /** Under a set that beat records: "新纪录 · 最大重量 · 预估 1RM". */
 @Composable
 private fun RecordLine(kinds: List<RecordKind>) {
-    val c = LocalWorkoutColors.current
+    val c = LocalLianjiColors.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.padding(start = NUMBER_SIZE + SET_GAP, top = 4.dp)
@@ -817,7 +818,7 @@ private fun RecordLine(kinds: List<RecordKind>) {
 /** Under the next set: how close it is to a record. */
 @Composable
 private fun HintLine(text: String) {
-    val c = LocalWorkoutColors.current
+    val c = LocalLianjiColors.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.padding(start = NUMBER_SIZE + SET_GAP, top = 4.dp)
@@ -830,7 +831,7 @@ private fun HintLine(text: String) {
 
 @Composable
 private fun AddSetButton(onAddSet: () -> Unit) {
-    val c = LocalWorkoutColors.current
+    val c = LocalLianjiColors.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -854,7 +855,7 @@ private fun WarmupRow(
     onTapped: (WarmupSet) -> Unit,
     onEdit: () -> Unit
 ) {
-    val c = LocalWorkoutColors.current
+    val c = LocalLianjiColors.current
     val change = tr("改热身组", "Change warm-ups")
     if (warmups.isEmpty()) {
         Row(

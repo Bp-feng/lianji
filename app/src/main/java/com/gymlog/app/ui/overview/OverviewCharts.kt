@@ -208,7 +208,15 @@ fun WeightTrendChart(c: WeightChart) {
             if (c.points.size > 1) {
                 val p = Path()
                 c.points.forEachIndexed { i, pt -> if (i == 0) p.moveTo(x(pt.x), y(pt.avg)) else p.lineTo(x(pt.x), y(pt.avg)) }
-                drawPath(p, line, style = Stroke(width = 2.5.dp.toPx()))
+                // The area under the mean, fading down (openGym's charts).
+                val area = Path().apply {
+                    addPath(p)
+                    lineTo(x(c.points.last().x), topPad + ih)
+                    lineTo(x(c.points.first().x), topPad + ih)
+                    close()
+                }
+                drawPath(area, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(line.copy(alpha = 0.28f), line.copy(alpha = 0f)), startY = topPad, endY = topPad + ih))
+                drawPath(p, line, style = Stroke(width = 2.5.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
             }
             val px = x(c.points[picked].x)
             drawLine(grid, Offset(px, topPad), Offset(px, topPad + ih), strokeWidth = 2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f)))
@@ -278,7 +286,7 @@ fun PlatePicture(plates: List<Double>) {
 /** One muscle group's sets on a 0–scale track, the 10–20 band behind (renderGroups). */
 @Composable
 fun GroupBarRow(b: GroupBar, scale: Int) {
-    val band = Color(0xFFCDEBD3)
+    val band = Color(0xFF30C158).copy(alpha = if (com.gymlog.app.ui.theme.LocalLianjiColors.current.dark) 0.28f else 0.22f)
     val fill = when (b.state) {
         1 -> MaterialTheme.colorScheme.error
         0 -> Color(0xFF2E9E4F)

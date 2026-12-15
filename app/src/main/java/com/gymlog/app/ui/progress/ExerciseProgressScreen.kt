@@ -1,5 +1,11 @@
 package com.gymlog.app.ui.progress
 
+import androidx.compose.foundation.layout.Arrangement
+import com.gymlog.app.ui.common.LianjiCard
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.material3.TopAppBarDefaults
+import com.gymlog.app.ui.common.BarBack
+import com.gymlog.app.ui.common.LianjiTopBar
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -15,7 +21,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -98,14 +103,15 @@ fun ExerciseProgressScreen(exerciseId: Long, onNavigateBack: () -> Unit, onOpenG
         }
     }
 
+    val barScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
+        modifier = Modifier.nestedScroll(barScroll.nestedScrollConnection),
         topBar = {
-            TopAppBar(
+            LianjiTopBar(
+                scrollBehavior = barScroll,
                 title = { Text(exercise?.displayName() ?: stringResource(R.string.progress_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
-                    }
+                    BarBack(onNavigateBack)
                 },
                 actions = {
                     val guide = library?.get(exercise?.libraryId)
@@ -122,7 +128,7 @@ fun ExerciseProgressScreen(exerciseId: Long, onNavigateBack: () -> Unit, onOpenG
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .padding(16.dp)
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
         ) {
             val ex = exercise ?: return@Scaffold
             val hasData = when {
@@ -143,14 +149,14 @@ fun ExerciseProgressScreen(exerciseId: Long, onNavigateBack: () -> Unit, onOpenG
                 return@Scaffold
             }
 
-            chartData?.let { ProgressChart(it, modelProducer) }
+            chartData?.let { LianjiCard(padding = 12.dp) { ProgressChart(it, modelProducer) } }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             val dateFormatter = rememberDateFormatter(R.string.pattern_short_date)
             val style = MaterialTheme.typography.bodyLarge
 
-            when {
+            LianjiCard { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { when {
                 ex.type == ExerciseType.TIMED && holdProgress.isNotEmpty() -> {
                     val latest = holdProgress.last()
                     val best = holdProgress.maxBy { it.maxDuration }
@@ -243,7 +249,7 @@ fun ExerciseProgressScreen(exerciseId: Long, onNavigateBack: () -> Unit, onOpenG
                         style = style
                     )
                 }
-            }
+            } } }
         }
     }
 }

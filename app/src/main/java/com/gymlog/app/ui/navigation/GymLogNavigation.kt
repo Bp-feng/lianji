@@ -1,6 +1,5 @@
 package com.gymlog.app.ui.navigation
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,13 +10,15 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.automirrored.filled.ListAlt
+import androidx.compose.material.icons.automirrored.outlined.ListAlt
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
@@ -29,9 +30,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -43,6 +45,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.gymlog.app.R
+import com.gymlog.app.data.GymLogDatabase
+import com.gymlog.app.ui.theme.LocalLianjiColors
 import com.gymlog.app.data.backup.DataReplaced
 import com.gymlog.app.ui.calendar.CalendarScreen
 import com.gymlog.app.ui.coach.CoachScreen
@@ -60,8 +64,6 @@ import com.gymlog.app.ui.workout.ActiveWorkoutScreen
 import com.gymlog.app.ui.workout.WorkoutPickerScreen
 import com.gymlog.app.ui.workouts.EditWorkoutScreen
 import com.gymlog.app.ui.workouts.WorkoutListScreen
-
-data class BottomNavItem(val screen: Screen, @StringRes val label: Int, val icon: ImageVector)
 
 /** Switches bottom tabs the way the bar does: one copy of each, its back stack kept. */
 private fun NavController.openTab(route: String) = navigate(route) {
@@ -101,22 +103,31 @@ fun GymLogNavigation(
     }
 
     // Every page is the app's own (the 练迹 web app is for the computer; both read the same cloud data).
-    val bottomNavItems = listOf(
-        BottomNavItem(Screen.Calendar, R.string.nav_calendar, Icons.Default.DateRange),
-        BottomNavItem(Screen.Workouts, R.string.nav_workouts, Icons.AutoMirrored.Filled.List),
-        BottomNavItem(Screen.Overview, R.string.nav_overview, Icons.Default.Insights),
-        BottomNavItem(Screen.Diet, R.string.nav_diet, Icons.Default.Restaurant),
+    // The round start button sits between the second and third.
+    val tabs = listOf(
+        TabSpec(Screen.Calendar.route, stringResource(R.string.nav_calendar), Icons.Filled.CalendarMonth, Icons.Outlined.CalendarMonth),
+        TabSpec(Screen.Workouts.route, stringResource(R.string.nav_workouts), Icons.AutoMirrored.Filled.ListAlt, Icons.AutoMirrored.Outlined.ListAlt),
+        TabSpec(Screen.Overview.route, stringResource(R.string.nav_overview), Icons.Filled.Insights, Icons.Outlined.Insights),
+        TabSpec(Screen.Diet.route, stringResource(R.string.nav_diet), Icons.Filled.Restaurant, Icons.Outlined.Restaurant),
         // No 教练 tab: the user rarely uses it, so it opens from the overview's top button.
     )
+    val context = LocalContext.current
+    val live by remember { GymLogDatabase.getDatabase(context).workoutSessionDao().observeInProgressSession() }
+        .collectAsState(initial = null)
+    fun start() {
+        val going = live
+        if (going != null) navController.navigate(Screen.ResumeWorkout.createRoute(going.id)) { launchSingleTop = true }
+        else navController.navigate(Screen.WorkoutPicker.route) { launchSingleTop = true }
+    }
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-    val showBottomBar = currentRoute in bottomNavItems.map { it.screen.route }
+    val showBottomBar = currentRoute in tabs.map { it.route }
     // A short screen (a phone on its side): the tabs go down the left edge instead, or the bar
     // would take a quarter of the height and leave the pages a strip.
     val sideRail = LocalConfiguration.current.screenHeightDp < SIDE_RAIL_BELOW_DP
     val currentDestination = navBackStackEntry?.destination
-    fun isOpen(item: BottomNavItem) = currentDestination?.hierarchy?.any { it.route == item.screen.route } == true
+    fun isOpen(tab: TabSpec) = currentDestination?.hierarchy?.any { it.route == tab.route } == true
 
     Scaffold(
         // Each screen's own Scaffold/TopAppBar handles the status bar (the app is edge-to-edge
@@ -125,29 +136,27 @@ fun GymLogNavigation(
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
             if (showBottomBar && !sideRail) {
-                NavigationBar {
-                    bottomNavItems.forEach { item ->
-                        NavigationBarItem(
-                            icon = { Icon(item.icon, contentDescription = stringResource(item.label)) },
-                            label = { Text(stringResource(item.label)) },
-                            selected = isOpen(item),
-                            onClick = { navController.openTab(item.screen.route) }
-                        )
-                    }
-                }
+                LianjiTabBar(
+                    tabs = tabs,
+                    isOpen = ::isOpen,
+                    onTab = { navController.openTab(it.route) },
+                    live = live,
+                    onStart = ::start,
+                )
             }
         }
     ) { innerPadding ->
         Row(Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)) {
             if (showBottomBar && sideRail) {
-                NavigationRail {
+                NavigationRail(containerColor = LocalLianjiColors.current.bar) {
                     Spacer(Modifier.weight(1f))
-                    bottomNavItems.forEach { item ->
+                    tabs.forEachIndexed { i, tab ->
+                        if (i == tabs.size / 2) StartButton(live, ::start)
                         NavigationRailItem(
-                            icon = { Icon(item.icon, contentDescription = stringResource(item.label)) },
-                            label = { Text(stringResource(item.label)) },
-                            selected = isOpen(item),
-                            onClick = { navController.openTab(item.screen.route) },
+                            icon = { Icon(if (isOpen(tab)) tab.icon else tab.iconOff, contentDescription = tab.label) },
+                            label = { Text(tab.label) },
+                            selected = isOpen(tab),
+                            onClick = { navController.openTab(tab.route) },
                         )
                     }
                     Spacer(Modifier.weight(1f))

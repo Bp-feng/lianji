@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.library
 
+import com.gymlog.app.ui.common.LianjiTopBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,7 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -148,7 +148,7 @@ fun ExerciseGuideDialog(entry: LibraryEntry, library: ExerciseLibrary, onDismiss
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Scaffold(
             topBar = {
-                TopAppBar(
+                LianjiTopBar(
                     title = { Text(stringResource(R.string.guide_title)) },
                     navigationIcon = {
                         IconButton(onClick = onDismiss) {

@@ -12,6 +12,17 @@ interface WorkoutDao {
     @Query("SELECT * FROM workouts ORDER BY name ASC")
     fun getAll(): Flow<List<Workout>>
 
+    /** Each plan with how many exercises it has and when it was last finished, for the 计划 page. */
+    @Query(
+        """
+        SELECT w.id AS id, w.name AS name,
+            (SELECT COUNT(*) FROM workout_exercises we WHERE we.workoutId = w.id) AS exerciseCount,
+            (SELECT MAX(s.date) FROM workout_sessions s WHERE s.workoutId = w.id AND s.status = 'COMPLETED') AS lastDone
+        FROM workouts w ORDER BY w.name ASC
+        """
+    )
+    fun getAllWithStats(): Flow<List<WorkoutStats>>
+
     @Query("SELECT * FROM workouts WHERE id = :id")
     suspend fun getById(id: Long): Workout?
 
@@ -33,3 +44,5 @@ interface WorkoutDao {
     @Query("DELETE FROM workout_exercises WHERE workoutId = :workoutId")
     suspend fun deleteAllExercisesForWorkout(workoutId: Long)
 }
+
+data class WorkoutStats(val id: Long, val name: String, val exerciseCount: Int, val lastDone: java.time.LocalDate?)

@@ -47,7 +47,6 @@ fun AccentSection() {
     // The rainbow's swatch shows its seven colours round the circle.
     val rainbow = Brush.sweepGradient(RainbowWeek.map { it.primary } + RainbowWeek.first().primary)
 
-    Text(stringResource(R.string.settings_appearance), style = MaterialTheme.typography.titleMedium)
     Column {
         Text(stringResource(R.string.settings_accent), style = MaterialTheme.typography.bodyLarge)
         Text(
