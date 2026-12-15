@@ -61,6 +61,13 @@ import com.gymlog.app.data.CardioFixedDimension
 import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseSet
 import com.gymlog.app.data.ExerciseType
+import com.gymlog.app.data.progression.ExerciseProgression
+import com.gymlog.app.data.progression.Prescription
+import com.gymlog.app.data.progression.ProgressionConfig
+import com.gymlog.app.data.progression.ProgressionRule
+import com.gymlog.app.data.progression.SessionRead
+import com.gymlog.app.data.progression.nextPrescription
+import com.gymlog.app.data.progression.sessionsOf
 import com.gymlog.app.data.records.RecordBaseline
 import com.gymlog.app.data.records.entryRecords
 import com.gymlog.app.data.records.plus
@@ -89,7 +96,6 @@ import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.data.library.LibraryEntry
 import com.gymlog.app.data.restSecondsFor
 import com.gymlog.app.data.restTimesFor
-import com.gymlog.app.data.suggestWeight
 import com.gymlog.app.data.workoutFlow
 import com.gymlog.app.service.LogSetReceiver
 import com.gymlog.app.service.RestTimerService
@@ -150,6 +156,14 @@ fun ActiveWorkoutScreen(
     val recordMarks = remember { settings.recordMarks }
     val recordHints = remember { settings.recordHints }
     val snackbar = remember { SnackbarHostState() }
+    // Each exercise's own progression rule (none: the default from Settings) and the sessions it reads.
+    val progressionDao = db.progressionDao()
+    val ownRules by remember { progressionDao.watchAll() }.collectAsState(initial = emptyList())
+    val defaultRule = remember { settings.defaultProgression }
+    var historyByExercise by remember { mutableStateOf<Map<Long, List<SessionRead>>>(emptyMap()) }
+    // The reps the plan asks for, where it does: double progression's range tops out there by default.
+    var planRepsByExercise by remember { mutableStateOf<Map<Long, Int>>(emptyMap()) }
+    var ruleFor by remember { mutableStateOf<Exercise?>(null) }
     var showAddPicker by remember { mutableStateOf(false) }
     var pendingAdd by remember { mutableStateOf<PendingAdd?>(null) }
     var showReorder by remember { mutableStateOf(false) }
@@ -228,6 +242,16 @@ fun ActiveWorkoutScreen(
                 current?.startedAt ?: Instant.now()
             )
             baselineByExercise = baselineByExercise + (exercise.id to recordBaseline(history))
+            val dated = sessionDao.getDatedSetsBefore(
+                exercise.id,
+                currentSessionId,
+                current?.date ?: LocalDate.now(),
+                current?.startedAt ?: Instant.now()
+            )
+            historyByExercise = historyByExercise + (exercise.id to sessionsOf(dated))
+            current?.workoutId
+                ?.let { wid -> workoutDao.getExercisesForWorkout(wid).firstOrNull { it.exerciseId == exercise.id }?.targetReps }
+                ?.let { planRepsByExercise = planRepsByExercise + (exercise.id to it) }
         }
         val session = sessionDao.getPreviousSessionForExercise(exercise.id, currentSessionId) ?: return null
         val last = LastPerformance(session.date, sessionDao.getSetsForExercise(session.id, exercise.id))
@@ -235,14 +259,28 @@ fun ActiveWorkoutScreen(
         return last
     }
 
-    fun suggestedWeight(exercise: Exercise, last: LastPerformance?): Double? = last?.let {
-        suggestWeight(it.sets, it.date, incrementKg = exercise.weightIncrementKg)
+    /** What [exercise]'s rule ([own], else the default) suggests from the sessions loaded for it. */
+    fun prescriptionWith(exercise: Exercise, own: ExerciseProgression?): Prescription? {
+        if (exercise.type != ExerciseType.WEIGHT) return null
+        val cfg = ProgressionConfig(
+            rule = ProgressionRule.fromStored(own?.rule) ?: defaultRule,
+            repsMin = own?.repsMin,
+            repsMax = own?.repsMax,
+            planReps = planRepsByExercise[exercise.id],
+            incrementKg = exercise.weightIncrementKg
+        )
+        return nextPrescription(cfg, historyByExercise[exercise.id].orEmpty())
     }
+
+    /** The same, reading the rule from the database: at the start the rules may not have arrived yet. */
+    suspend fun prescriptionNow(exercise: Exercise): Prescription? =
+        prescriptionWith(exercise, progressionDao.get(exercise.id))
 
     /** Sets for an exercise with no plan behind it, not yet saved. */
     suspend fun setsWithoutPlan(exercise: Exercise, sid: Long, count: Int? = null): List<ExerciseSet> {
         val last = loadLastTime(exercise, sid)
-        val targets = targetsWithoutPlan(exercise, last?.sets.orEmpty(), suggestedWeight(exercise, last))
+        val p = prescriptionNow(exercise)
+        val targets = targetsWithoutPlan(exercise, last?.sets.orEmpty(), p?.weightKg, p?.reps)
         return newSets(
             exercise,
             sid,
@@ -260,7 +298,8 @@ fun ActiveWorkoutScreen(
     fun pickToAdd(exercise: Exercise) {
         scope.launch {
             val last = loadLastTime(exercise, sessionId ?: NO_SESSION)
-            pendingAdd = PendingAdd(exercise, targetsWithoutPlan(exercise, last?.sets.orEmpty(), suggestedWeight(exercise, last)))
+            val p = prescriptionNow(exercise)
+            pendingAdd = PendingAdd(exercise, targetsWithoutPlan(exercise, last?.sets.orEmpty(), p?.weightKg, p?.reps))
         }
     }
 
@@ -377,15 +416,15 @@ fun ActiveWorkoutScreen(
             // An exercise can only be in a workout once (older plans could list one twice).
             for (te in workoutExercises.distinctBy { it.exerciseId }) {
                 val exercise = exerciseDao.getById(te.exerciseId) ?: continue
-                val last = loadLastTime(exercise, newSessionId)
+                loadLastTime(exercise, newSessionId)
                 val targets = SetTargets(
                     count = te.targetSets,
                     reps = te.targetReps,
-                    // The weight set in the plan is the user's: it isn't swapped for the suggestion
-                    // from last time (it used to be), which only fills in when the plan has none and
+                    // The weight set in the plan is the user's: it isn't swapped for the progression
+                    // rule's suggestion (it used to be), which only fills in when the plan has none and
                     // is otherwise offered on the card.
                     weightKg = if (exercise.type == ExerciseType.WEIGHT) {
-                        te.targetWeightKg ?: suggestedWeight(exercise, last)
+                        te.targetWeightKg ?: prescriptionNow(exercise)?.weightKg
                     } else {
                         null
                     },
@@ -594,8 +633,22 @@ fun ActiveWorkoutScreen(
                         exercise = exercise,
                         sets = sets,
                         bodyWeightKg = bodyWeightKg,
-                        suggestedWeightKg = if (exercise.type == ExerciseType.WEIGHT) {
-                            suggestedWeight(exercise, lastByExercise[exercise.id])
+                        prescription = prescriptionWith(exercise, ownRules.firstOrNull { it.exerciseId == exercise.id }),
+                        onApplyPrescription = { p ->
+                            // Only sets still to do, as with the +/- buttons.
+                            scope.launch {
+                                workoutState.getExerciseSetsCopy(exercise.id).forEachIndexed { index, s ->
+                                    if (s.status != SetStatus.PENDING) return@forEachIndexed
+                                    val updated = s.copy(weightKg = p.weightKg ?: s.weightKg, repsCompleted = p.reps ?: s.repsCompleted)
+                                    if (updated != s) {
+                                        workoutState.updateSet(exercise.id, index, updated)
+                                        sessionDao.updateSet(updated)
+                                    }
+                                }
+                            }
+                        },
+                        onEditRule = if (exercise.type == ExerciseType.WEIGHT) {
+                            { ruleFor = exercise }
                         } else {
                             null
                         },
@@ -788,6 +841,22 @@ fun ActiveWorkoutScreen(
             library?.let { lib ->
                 ExerciseGuideDialog(entry, lib, onDismiss = { guideEntry = null })
             }
+        }
+
+        ruleFor?.let { exercise ->
+            ProgressionRuleDialog(
+                exerciseId = exercise.id,
+                exerciseName = exercise.displayName(),
+                current = ownRules.firstOrNull { it.exerciseId == exercise.id },
+                defaultRule = defaultRule,
+                // What the rule reads as the top of the range when none is set (Progression.kt).
+                fallbackTop = planRepsByExercise[exercise.id] ?: historyByExercise[exercise.id]?.lastOrNull()?.high?.takeIf { it > 0 },
+                onSave = { row ->
+                    ruleFor = null
+                    scope.launch { if (row == null) progressionDao.clear(exercise.id) else progressionDao.save(row) }
+                },
+                onDismiss = { ruleFor = null }
+            )
         }
 
         videosFor?.let { exercise ->

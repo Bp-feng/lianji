@@ -85,5 +85,11 @@ object BackupCodec {
             require(it.sessionId in sessions, "set ${it.id} -> missing session ${it.sessionId}")
             require(it.exerciseId in exercises, "set ${it.id} -> missing exercise ${it.exerciseId}")
         }
+        d.progression?.forEach {
+            require(it.exerciseId in exercises, "progression rule -> missing exercise ${it.exerciseId}")
+        }
+        d.progression?.let { rules ->
+            require(rules.size == rules.map { it.exerciseId }.toSet().size, "two progression rules for one exercise")
+        }
     }
 }

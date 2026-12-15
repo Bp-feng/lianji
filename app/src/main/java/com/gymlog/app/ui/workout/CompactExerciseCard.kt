@@ -59,6 +59,7 @@ import com.gymlog.app.data.tr
 import com.gymlog.app.data.ExerciseSet
 import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.SetStatus
+import com.gymlog.app.data.progression.Prescription
 import com.gymlog.app.data.records.RecordKind
 import com.gymlog.app.data.displayName
 import com.gymlog.app.ui.calendar.rememberDateFormatter
@@ -101,8 +102,12 @@ fun CompactExerciseCard(
     onRemove: () -> Unit = {},
     /** From Settings, for cardio kcal estimates. */
     bodyWeightKg: Double? = null,
-    /** Weight exercises: the weight last time's sets suggest, offered when it differs from the one set. */
-    suggestedWeightKg: Double? = null,
+    /** Weight exercises: what the progression rule suggests (Progression.kt), offered when it differs from what is set. */
+    prescription: Prescription? = null,
+    /** Puts the suggestion's weight and reps on the sets still to do. */
+    onApplyPrescription: (Prescription) -> Unit = {},
+    /** Weight exercises: opens the exercise's progression rule; null hides it. */
+    onEditRule: (() -> Unit)? = null,
     /** Weight exercises: the records each set beat (SetRecords.kt), by index; empty for none. */
     records: List<List<RecordKind>> = emptyList(),
     /** Weight exercises: how close the next set is to a record, or null. */
@@ -114,7 +119,7 @@ fun CompactExerciseCard(
     onToggleJoin: () -> Unit = {}
 ) {
     val header: @Composable (String?) -> Unit = { summary ->
-        ExerciseHeader(exercise, sets, summary, lastPerformance, onShowGuide, onShowVideos, hasVideos, onSwap, onRemove, joinedToNext, onToggleJoin)
+        ExerciseHeader(exercise, sets, summary, lastPerformance, onShowGuide, onShowVideos, hasVideos, onSwap, onRemove, joinedToNext, onToggleJoin, onEditRule)
     }
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -148,7 +153,9 @@ fun CompactExerciseCard(
                     onRepsChangedForRemaining = onRepsChangedForRemaining,
                     onAddSet = onAddSet,
                     header = header,
-                    suggestedWeightKg = suggestedWeightKg,
+                    prescription = prescription,
+                    onApplyPrescription = onApplyPrescription,
+                    onEditRule = onEditRule,
                     records = records,
                     recordHint = recordHint
                 )
@@ -189,7 +196,8 @@ private fun ExerciseHeader(
     onSwap: () -> Unit,
     onRemove: () -> Unit,
     joinedToNext: Boolean?,
-    onToggleJoin: () -> Unit
+    onToggleJoin: () -> Unit,
+    onEditRule: (() -> Unit)?
 ) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         ExerciseTitle(exercise, onShowGuide, onShowVideos, hasVideos, Modifier.weight(1f))
@@ -202,7 +210,7 @@ private fun ExerciseHeader(
         }
         // Finished sets are the record of what was done, so only what's still to do can change.
         if (sets.any { it.status == SetStatus.PENDING }) {
-            ExerciseMenu(hasFinishedSets = sets.any { it.status != SetStatus.PENDING }, onSwap, onRemove, joinedToNext, onToggleJoin)
+            ExerciseMenu(hasFinishedSets = sets.any { it.status != SetStatus.PENDING }, onSwap, onRemove, joinedToNext, onToggleJoin, onEditRule)
         }
     }
     if (lastPerformance != null) {
@@ -216,7 +224,8 @@ private fun ExerciseMenu(
     onSwap: () -> Unit,
     onRemove: () -> Unit,
     joinedToNext: Boolean?,
-    onToggleJoin: () -> Unit
+    onToggleJoin: () -> Unit,
+    onEditRule: (() -> Unit)?
 ) {
     var open by remember { mutableStateOf(false) }
     Box {
@@ -234,6 +243,15 @@ private fun ExerciseMenu(
                     onClick = {
                         open = false
                         onToggleJoin()
+                    }
+                )
+            }
+            if (onEditRule != null) {
+                DropdownMenuItem(
+                    text = { Text(tr("进阶规则…", "Progression rule…")) },
+                    onClick = {
+                        open = false
+                        onEditRule()
                     }
                 )
             }
@@ -344,7 +362,9 @@ private fun WeightExerciseContent(
     onRepsChangedForRemaining: (Int) -> Unit,
     onAddSet: () -> Unit,
     header: @Composable (summary: String?) -> Unit,
-    suggestedWeightKg: Double?,
+    prescription: Prescription?,
+    onApplyPrescription: (Prescription) -> Unit,
+    onEditRule: (() -> Unit)?,
     records: List<List<RecordKind>>,
     recordHint: String?
 ) {
@@ -359,16 +379,34 @@ private fun WeightExerciseContent(
     // Row 1: exercise name + summary
     header("${sets.size}×$targetReps · ${stringResource(R.string.weight_kg, formatKg(currentWeight))}")
 
-    // Last time's suggestion (a little more after easy sets, less after failed ones), only offered:
-    // the weight stays as set until this is tapped, and then the offer goes.
-    if (suggestedWeightKg != null && hasPending && suggestedWeightKg != currentWeight) {
+    // The progression rule's suggestion, only offered: the weight and reps stay as set until it is
+    // tapped. Its reason is always there; tapping that opens the rule.
+    if (prescription != null && hasPending) {
+        val weight = prescription.weightKg?.takeIf { it != currentWeight }
+        val reps = prescription.reps?.takeIf { it != targetReps }
+        if (weight != null || reps != null) {
+            val what = when {
+                weight != null && reps != null -> tr("${formatKg(weight)} kg × $reps 次", "${formatKg(weight)} kg × $reps")
+                weight != null -> "${formatKg(weight)} kg"
+                else -> tr("每组 $reps 次", "$reps reps")
+            }
+            Text(
+                // A space before a number in Chinese ("建议这次 15 kg"), none before 每组.
+                tr("建议这次${if (weight != null) " " else ""}$what，点一下换上", "Try $what this time: tap to use it"),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .clickable { onApplyPrescription(prescription) }
+                    .padding(top = 4.dp)
+            )
+        }
         Text(
-            stringResource(R.string.card_suggest_weight, stringResource(R.string.weight_kg, formatKg(suggestedWeightKg))),
+            "${prescription.rule.label}：${prescription.why}",
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
-                .clickable { onWeightChangedForRemaining(suggestedWeightKg) }
-                .padding(vertical = 4.dp)
+                .then(if (onEditRule != null) Modifier.clickable(onClick = onEditRule) else Modifier)
+                .padding(vertical = 2.dp)
         )
     }
 

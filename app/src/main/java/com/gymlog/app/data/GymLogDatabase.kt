@@ -16,6 +16,8 @@ import com.gymlog.app.data.lianji.LianjiDao
 import com.gymlog.app.data.lianji.LianjiSchema
 import com.gymlog.app.data.lianji.MealItem
 import com.gymlog.app.data.lianji.Profile
+import com.gymlog.app.data.progression.ExerciseProgression
+import com.gymlog.app.data.progression.ExerciseProgressionDao
 import com.gymlog.app.data.sync.SyncDao
 import com.gymlog.app.data.sync.SyncId
 import com.gymlog.app.data.sync.SyncSchema
@@ -25,7 +27,7 @@ import com.gymlog.app.data.video.ExerciseVideo
 import com.gymlog.app.data.video.ExerciseVideoDao
 
 /** Bump together with a new entry in [GymLogDatabase.ALL_MIGRATIONS]. */
-const val DATABASE_VERSION = 16
+const val DATABASE_VERSION = 17
 
 @Database(
     entities = [
@@ -43,6 +45,7 @@ const val DATABASE_VERSION = 16
         Profile::class,
         ExerciseVideo::class,
         MyFood::class,
+        ExerciseProgression::class,
     ],
     version = DATABASE_VERSION,
     exportSchema = true
@@ -57,6 +60,7 @@ abstract class GymLogDatabase : RoomDatabase() {
     abstract fun lianjiDao(): LianjiDao
     abstract fun videoDao(): ExerciseVideoDao
     abstract fun myFoodDao(): MyFoodDao
+    abstract fun progressionDao(): ExerciseProgressionDao
 
     companion object {
         @Volatile
@@ -152,6 +156,13 @@ abstract class GymLogDatabase : RoomDatabase() {
             }
         }
 
+        // Each exercise's own progression rule (Progression.kt); on this phone and in the backup file.
+        private val MIGRATION_16_17 = object : Migration(16, 17) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                ExerciseProgression.migration16to17.forEach(db::execSQL)
+            }
+        }
+
         private val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 // Rename tables
@@ -175,7 +186,7 @@ abstract class GymLogDatabase : RoomDatabase() {
         // Every version bump needs its own Migration here. There is deliberately no
         // fallbackToDestructiveMigration: a missing migration must crash (and be fixed in an
         // update) rather than silently wipe the user's whole training history.
-        internal val ALL_MIGRATIONS = arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16)
+        internal val ALL_MIGRATIONS = arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17)
 
         fun getDatabase(context: Context): GymLogDatabase {
             return INSTANCE ?: synchronized(this) {

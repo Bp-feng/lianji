@@ -37,6 +37,7 @@ SOFTWARE.
 部分训练逻辑移植自 [openGym](https://github.com/DuarteSantos8/openGym)（Copyright (C) 2026 Duarte Santos，GNU AGPL v3.0），按各文件开头的说明改写成 Kotlin：
 
 - 组上的纪录（`app/src/main/java/com/gymlog/app/data/records/SetRecords.kt`），来自 `frontend/src/lib/set-records.js`。
+- 线性加重、双重进阶、卡住计数和按 Epley 选减重（`app/src/main/java/com/gymlog/app/data/progression/Progression.kt`），来自 `frontend/src/lib/progression.ts`。
 
 openGym 的动作图片和动画（© Gym visual）不在 AGPL 范围内，Fit **没有使用**其中任何一张。
 

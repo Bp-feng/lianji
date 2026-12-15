@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import com.gymlog.app.data.progression.DatedSet
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 import java.time.LocalDate
@@ -99,6 +100,18 @@ interface WorkoutSessionDao {
           AND (ws.date < :date OR (ws.date = :date AND ws.startedAt < :startedAt))
     """)
     suspend fun getSetsBefore(exerciseId: Long, sessionId: Long, date: LocalDate, startedAt: Instant): List<ExerciseSet>
+
+    /**
+     * Every set of [exerciseId], done or not, from the finished workouts before the one with
+     * [sessionId], with each workout's day and start: what its progression rule reads (Progression.kt).
+     */
+    @Query("""
+        SELECT es.*, ws.date AS date, ws.startedAt AS startedAt FROM exercise_sets es
+        INNER JOIN workout_sessions ws ON es.sessionId = ws.id
+        WHERE es.exerciseId = :exerciseId AND ws.id != :sessionId AND ws.status = 'COMPLETED'
+          AND (ws.date < :date OR (ws.date = :date AND ws.startedAt < :startedAt))
+    """)
+    suspend fun getDatedSetsBefore(exerciseId: Long, sessionId: Long, date: LocalDate, startedAt: Instant): List<DatedSet>
 
     /** Like [getLastSessionForExercise], ignoring the workout in progress, which may already have done sets. */
     @Query("""

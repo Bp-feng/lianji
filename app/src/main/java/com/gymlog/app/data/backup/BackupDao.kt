@@ -11,6 +11,7 @@ import com.gymlog.app.data.Workout
 import com.gymlog.app.data.WorkoutExercise
 import com.gymlog.app.data.WorkoutSession
 import com.gymlog.app.data.food.MyFood
+import com.gymlog.app.data.progression.ExerciseProgression
 import com.gymlog.app.data.lianji.BodyLog
 import com.gymlog.app.data.lianji.CoachNote
 import com.gymlog.app.data.lianji.MealItem
@@ -33,6 +34,9 @@ abstract class BackupDao : BackupStore {
     @Query("SELECT * FROM my_foods ORDER BY id") abstract suspend fun allMyFoods(): List<MyFood>
     @Query("DELETE FROM my_foods") abstract suspend fun deleteAllMyFoods()
     @Insert abstract suspend fun insertMyFoods(items: List<MyFood>)
+    @Query("SELECT * FROM exercise_progression ORDER BY exerciseId") abstract suspend fun allProgression(): List<ExerciseProgression>
+    @Query("DELETE FROM exercise_progression") abstract suspend fun deleteAllProgression()
+    @Insert abstract suspend fun insertProgression(items: List<ExerciseProgression>)
     @Query("DELETE FROM coach_notes") abstract suspend fun deleteAllCoachNotes()
 
     /** Every day goes (its deletion uploads); the file's days come back on top. */
@@ -67,6 +71,7 @@ abstract class BackupDao : BackupStore {
         allExercises(), allWorkouts(), allWorkoutExercises(), allSessions(), allSets(),
         LianjiBackup(allMeals(), allBodyLogs(), profileRow(), allCoachNotes()),
         allMyFoods(),
+        allProgression(),
     )
 
     // Children deleted before parents and parents inserted before children, so foreign keys
@@ -75,6 +80,10 @@ abstract class BackupDao : BackupStore {
     override suspend fun replaceAll(data: BackupData) {
         // Checked inside the transaction so nothing can start a workout between check and wipe.
         if (hasWorkoutInProgress()) throw BackupException.WorkoutInProgress()
+        // Deleting the exercises takes their rules with them: a file from before the rules keeps the
+        // phone's, each only for an exercise of the same id and name in the file (another phone's ids differ).
+        val keptRules = if (data.progression == null) allProgression() else emptyList()
+        val namesBefore = if (data.progression == null) allExercises().associate { it.id to it.name } else emptyMap()
         deleteAllSets()
         deleteAllSessions()
         deleteAllWorkoutExercises()
@@ -101,5 +110,10 @@ abstract class BackupDao : BackupStore {
             deleteAllMyFoods()
             insertMyFoods(it)
         }
+        val fileNames = data.exercises.associate { it.id to it.name }
+        deleteAllProgression()
+        insertProgression(
+            data.progression ?: keptRules.filter { r -> fileNames[r.exerciseId]?.let { it == namesBefore[r.exerciseId] } == true }
+        )
     }
 }

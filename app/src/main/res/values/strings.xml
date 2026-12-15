@@ -117,7 +117,6 @@
     <!-- Short, or the last + of the row has no room. -->
     <string name="card_remaining_sets">To do</string>
     <string name="card_reps">×%1$d</string>
-    <string name="card_suggest_weight">From last time, try %1$s this time: tap to use it</string>
     <string name="card_add_set">Add set</string>
     <string name="card_set_n">Set %1$d</string>
     <string name="modal_set_n">Set %1$d</string>

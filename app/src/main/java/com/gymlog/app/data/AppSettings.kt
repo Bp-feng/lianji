@@ -2,6 +2,7 @@ package com.gymlog.app.data
 
 import android.content.Context
 import androidx.core.content.edit
+import com.gymlog.app.data.progression.ProgressionRule
 
 /**
  * Small user preferences in SharedPreferences. They are device settings, not training data,
@@ -59,6 +60,11 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean(KEY_RECORD_MARKS, true)
         set(value) = prefs.edit { putBoolean(KEY_RECORD_MARKS, value) }
 
+    /** The progression rule of an exercise without one of its own (Progression.kt). */
+    var defaultProgression: ProgressionRule
+        get() = ProgressionRule.fromStored(prefs.getString(KEY_DEFAULT_PROGRESSION, null)) ?: ProgressionRule.FEEL
+        set(value) = prefs.edit { putString(KEY_DEFAULT_PROGRESSION, value.name) }
+
     /** Before a set, say how close it is to a record. */
     var recordHints: Boolean
         get() = prefs.getBoolean(KEY_RECORD_HINTS, true)
@@ -76,5 +82,6 @@ class AppSettings(context: Context) {
         const val KEY_ACCENT = "accent"
         const val KEY_RECORD_MARKS = "record_marks"
         const val KEY_RECORD_HINTS = "record_hints"
+        const val KEY_DEFAULT_PROGRESSION = "default_progression"
     }
 }

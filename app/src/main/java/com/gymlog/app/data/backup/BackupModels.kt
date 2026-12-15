@@ -10,6 +10,7 @@ import com.gymlog.app.data.Workout
 import com.gymlog.app.data.WorkoutExercise
 import com.gymlog.app.data.WorkoutSession
 import com.gymlog.app.data.food.MyFood
+import com.gymlog.app.data.progression.ExerciseProgression
 import com.gymlog.app.data.lianji.BodyLog
 import com.gymlog.app.data.lianji.CoachNote
 import com.gymlog.app.data.lianji.MealItem
@@ -32,6 +33,8 @@ data class BackupData(
     val lianji: LianjiBackup? = null,
     /** The user's own foods in the food library; null for a file from before them, which leaves them as they are. */
     val myFoods: List<MyFood>? = null,
+    /** Each exercise's own progression rule; null for a file from before them, which keeps the phone's. */
+    val progression: List<ExerciseProgression>? = null,
 )
 
 /**
@@ -66,6 +69,17 @@ data class BackupFile(
     val coachNotes: List<CoachNoteDto>? = null,
     // Added with database version 16; older files have none, and an import keeps the phone's.
     val myFoods: List<MyFoodDto>? = null,
+    // Added with database version 17, the same way.
+    val progression: List<ProgressionDto>? = null,
+)
+
+/** An exercise's own progression rule (a ProgressionRule's name) and rep range. */
+@Serializable
+data class ProgressionDto(
+    val exerciseId: Long,
+    val rule: String,
+    val repsMin: Int? = null,
+    val repsMax: Int? = null,
 )
 
 @Serializable
@@ -239,6 +253,7 @@ fun BackupData.toFile(exportedAt: Instant, appVersion: String) = BackupFile(
     myFoods = myFoods?.map {
         MyFoodDto(it.id, it.name, it.foodGroup, it.aka, it.kcal, it.p, it.c, it.f, it.fiber, it.sugar, it.na, it.portions, it.createdAt, it.updatedAt)
     },
+    progression = progression?.map { ProgressionDto(it.exerciseId, it.rule, it.repsMin, it.repsMax) },
 )
 
 /** Throws [java.time.DateTimeException] if a date or instant string is malformed. */
@@ -285,4 +300,5 @@ fun BackupFile.toData() = BackupData(
     myFoods = myFoods?.map {
         MyFood(it.id, it.name, it.group, it.aka, it.kcal, it.p, it.c, it.f, it.fiber, it.sugar, it.na, it.portions, it.createdAt, it.updatedAt)
     },
+    progression = progression?.map { ExerciseProgression(it.exerciseId, it.rule, it.repsMin, it.repsMax) },
 )

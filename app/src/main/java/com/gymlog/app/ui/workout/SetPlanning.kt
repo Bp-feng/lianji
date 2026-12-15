@@ -59,15 +59,16 @@ private const val DEFAULT_LEGACY_CARDIO_DURATION_SEC = 600
 
 /**
  * Targets for an exercise added to a workout with no plan to say what to do: repeat last time
- * (at [suggestedWeightKg], if there is a suggestion), or sensible defaults if it's the first time.
+ * (at [suggestedWeightKg] and [suggestedReps], if the progression rule suggests them), or sensible
+ * defaults if it's the first time.
  */
-fun targetsWithoutPlan(exercise: Exercise, lastSets: List<ExerciseSet>, suggestedWeightKg: Double?): SetTargets {
+fun targetsWithoutPlan(exercise: Exercise, lastSets: List<ExerciseSet>, suggestedWeightKg: Double?, suggestedReps: Int? = null): SetTargets {
     val done = lastSets.filter { it.status != SetStatus.PENDING }
     return when (exercise.type) {
         ExerciseType.WEIGHT -> SetTargets(
             count = done.size.takeIf { it > 0 } ?: DEFAULT_SET_COUNT,
             // The best set, since a set cut short says less about the target than a full one.
-            reps = done.mapNotNull { it.repsCompleted }.maxOrNull() ?: DEFAULT_REPS,
+            reps = suggestedReps ?: done.mapNotNull { it.repsCompleted }.maxOrNull() ?: DEFAULT_REPS,
             weightKg = suggestedWeightKg
         )
         ExerciseType.TIMED -> SetTargets(
