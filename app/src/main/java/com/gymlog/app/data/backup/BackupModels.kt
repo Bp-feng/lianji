@@ -11,6 +11,7 @@ import com.gymlog.app.data.WorkoutExercise
 import com.gymlog.app.data.WorkoutSession
 import com.gymlog.app.data.food.MyFood
 import com.gymlog.app.data.progression.ExerciseProgression
+import com.gymlog.app.data.warmup.WarmupSet
 import com.gymlog.app.data.lianji.BodyLog
 import com.gymlog.app.data.lianji.CoachNote
 import com.gymlog.app.data.lianji.MealItem
@@ -35,6 +36,8 @@ data class BackupData(
     val myFoods: List<MyFood>? = null,
     /** Each exercise's own progression rule; null for a file from before them, which keeps the phone's. */
     val progression: List<ExerciseProgression>? = null,
+    /** Warm-up sets; null for a file from before them (its workouts then have none). */
+    val warmups: List<WarmupSet>? = null,
 )
 
 /**
@@ -71,6 +74,21 @@ data class BackupFile(
     val myFoods: List<MyFoodDto>? = null,
     // Added with database version 17, the same way.
     val progression: List<ProgressionDto>? = null,
+    // Added with database version 18.
+    val warmups: List<WarmupDto>? = null,
+)
+
+/** A warm-up set before an exercise's work sets in a workout. */
+@Serializable
+data class WarmupDto(
+    val id: Long,
+    val sessionId: Long,
+    val exerciseId: Long,
+    val position: Int,
+    val weightKg: Double,
+    val reps: Int,
+    val done: Boolean,
+    val auto: Boolean = false,
 )
 
 /** An exercise's own progression rule (a ProgressionRule's name) and rep range. */
@@ -254,6 +272,7 @@ fun BackupData.toFile(exportedAt: Instant, appVersion: String) = BackupFile(
         MyFoodDto(it.id, it.name, it.foodGroup, it.aka, it.kcal, it.p, it.c, it.f, it.fiber, it.sugar, it.na, it.portions, it.createdAt, it.updatedAt)
     },
     progression = progression?.map { ProgressionDto(it.exerciseId, it.rule, it.repsMin, it.repsMax) },
+    warmups = warmups?.map { WarmupDto(it.id, it.sessionId, it.exerciseId, it.position, it.weightKg, it.reps, it.done, it.auto) },
 )
 
 /** Throws [java.time.DateTimeException] if a date or instant string is malformed. */
@@ -301,4 +320,5 @@ fun BackupFile.toData() = BackupData(
         MyFood(it.id, it.name, it.group, it.aka, it.kcal, it.p, it.c, it.f, it.fiber, it.sugar, it.na, it.portions, it.createdAt, it.updatedAt)
     },
     progression = progression?.map { ExerciseProgression(it.exerciseId, it.rule, it.repsMin, it.repsMax) },
+    warmups = warmups?.map { WarmupSet(it.id, it.sessionId, it.exerciseId, it.position, it.weightKg, it.reps, it.done, it.auto) },
 )

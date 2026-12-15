@@ -61,6 +61,10 @@ import androidx.compose.ui.unit.dp
 import com.gymlog.app.R
 import com.gymlog.app.data.lianji.BodyWeights
 import com.gymlog.app.data.AppSettings
+import com.gymlog.app.data.tr
+import com.gymlog.app.data.library.ExerciseLibrary
+import com.gymlog.app.data.warmup.warmupKind
+import com.gymlog.app.data.warmup.warmupLabel
 import com.gymlog.app.data.records.RecordKind
 import com.gymlog.app.data.records.entryRecords
 import com.gymlog.app.data.records.recordBaseline
@@ -115,6 +119,8 @@ fun WorkoutDetailScreen(
     }
     // The records each set beat when it was done, held against the workouts before this one.
     var recordsByExercise by remember { mutableStateOf<Map<Long, List<List<RecordKind>>>>(emptyMap()) }
+    // The warm-ups done before each exercise's sets (Warmups.kt), shown apart and counted nowhere.
+    var warmupsByExercise by remember { mutableStateOf<Map<Long, String>>(emptyMap()) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showReopenBlockedDialog by remember { mutableStateOf(false) }
@@ -139,6 +145,13 @@ fun WorkoutDetailScreen(
             val exercise = exerciseDao.getById(exerciseId)
             exercise?.let { it to exerciseSets }
         }
+        val library = ExerciseLibrary.load(context)
+        warmupsByExercise = db.warmupDao().forSession(sessionId).filter { it.done }.groupBy { it.exerciseId }
+            .mapNotNull { (id, rows) ->
+                val exercise = exerciseGroups.firstOrNull { it.first.id == id }?.first ?: return@mapNotNull null
+                val kind = warmupKind(exercise, library[exercise.libraryId])
+                id to rows.joinToString(" · ") { warmupLabel(it, kind) }
+            }.toMap()
         if (AppSettings(context).recordMarks) {
             recordsByExercise = exerciseGroups.filter { it.first.type == ExerciseType.WEIGHT }.associate { (exercise, exerciseSets) ->
                 val base = recordBaseline(sessionDao.getSetsBefore(exercise.id, s.id, s.date, s.startedAt))
@@ -419,7 +432,8 @@ fun WorkoutDetailScreen(
                     sets = sets,
                     weightKg = bodyWeightKg,
                     onTick = onTick,
-                    records = recordsByExercise[exercise.id].orEmpty()
+                    records = recordsByExercise[exercise.id].orEmpty(),
+                    warmups = warmupsByExercise[exercise.id]
                 )
             }
         }
@@ -463,7 +477,9 @@ private fun ExerciseDetailCard(
     weightKg: Double?,
     onTick: ((ExerciseSet) -> Unit)? = null,
     /** The records each set beat, by index (weight exercises). */
-    records: List<List<RecordKind>> = emptyList()
+    records: List<List<RecordKind>> = emptyList(),
+    /** The warm-ups done first, as "空杆×10 · 40×5", or null. */
+    warmups: String? = null
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
@@ -471,6 +487,13 @@ private fun ExerciseDetailCard(
                 text = exercise.displayName(),
                 style = MaterialTheme.typography.titleMedium
             )
+            if (warmups != null) {
+                Text(
+                    tr("热身 $warmups", "Warm-up $warmups"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             Spacer(modifier = Modifier.height(8.dp))
 
             // Column headers

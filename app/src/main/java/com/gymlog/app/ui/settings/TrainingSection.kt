@@ -5,8 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.gymlog.app.data.AppSettings
 import com.gymlog.app.data.tr
+import com.gymlog.app.data.warmup.WarmupAuto
 import com.gymlog.app.ui.workout.DefaultRuleDialog
 
 /** Settings → 训练中: what the workout cards point out. */
@@ -29,6 +33,44 @@ fun TrainingSection() {
     var recordHints by remember { mutableStateOf(settings.recordHints) }
     var defaultRule by remember { mutableStateOf(settings.defaultProgression) }
     var showRuleDialog by remember { mutableStateOf(false) }
+    var warmupAuto by remember { mutableStateOf(settings.warmupAuto) }
+    var showWarmupDialog by remember { mutableStateOf(false) }
+
+    if (showWarmupDialog) {
+        AlertDialog(
+            onDismissRequest = { showWarmupDialog = false },
+            title = { Text(tr("自动加热身组", "Warm-ups by themselves")) },
+            text = {
+                Column {
+                    Text(
+                        tr(
+                            "开练时按正式重量排好热身组：大重量复合动作从空杆开始爬几组，小重量孤立动作一组或不加。热身组不计入训练量、纪录和进阶，只存在这台手机和备份里。不自动加时也可以在卡片菜单里自己加。",
+                            "When a workout starts, lay out warm-ups from the work weight: a heavy compound lift climbs from the empty bar, a light isolation lift gets one or none. Warm-ups don't count towards volume, records or progression, and stay on this phone and in backups. Without this you can still add them from the card's menu.",
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    WarmupAuto.entries.forEach { option ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    warmupAuto = option
+                                    settings.warmupAuto = option
+                                    showWarmupDialog = false
+                                }
+                                .padding(vertical = 2.dp),
+                        ) {
+                            RadioButton(selected = option == warmupAuto, onClick = null)
+                            Text(option.label, modifier = Modifier.padding(start = 8.dp))
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showWarmupDialog = false }) { Text(tr("关闭", "Close")) } },
+        )
+    }
 
     if (showRuleDialog) {
         DefaultRuleDialog(
@@ -56,10 +98,27 @@ fun TrainingSection() {
         }
         Text(defaultRule.label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
     }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { showWarmupDialog = true }
+            .padding(vertical = 4.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(tr("自动加热身组", "Warm-ups by themselves"), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                tr("按正式重量排好，不计入训练量和纪录。", "Laid out from the work weight; they don't count towards volume or records."),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(warmupAuto.label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
+    }
     SettingSwitch(
         title = tr("标出新纪录", "Mark new records"),
         hint = tr(
-            "一组做完就标出破了哪项纪录：最大重量、该重量最多次数、预估 1RM、单组容量。",
+            "一组做完就标出破了哪项纪录：最大重量、该重量最多次数、预估 1RM、单组容量。热身组不算。",
             "When a set is ticked, mark the records it beats: heaviest, most reps at the weight, e1RM, biggest set.",
         ),
         checked = recordMarks,

@@ -69,6 +69,11 @@ import com.gymlog.app.data.progression.SessionRead
 import com.gymlog.app.data.progression.nextPrescription
 import com.gymlog.app.data.progression.sessionsOf
 import com.gymlog.app.data.records.RecordBaseline
+import com.gymlog.app.data.warmup.WarmupAuto
+import com.gymlog.app.data.warmup.WarmupKind
+import com.gymlog.app.data.warmup.autoWarmups
+import com.gymlog.app.data.warmup.warmupBlock
+import com.gymlog.app.data.warmup.warmupKind
 import com.gymlog.app.data.records.entryRecords
 import com.gymlog.app.data.records.plus
 import com.gymlog.app.data.records.recordBaseline
@@ -101,6 +106,7 @@ import com.gymlog.app.service.LogSetReceiver
 import com.gymlog.app.service.RestTimerService
 import com.gymlog.app.ui.exercises.ExercisePickerDialog
 import com.gymlog.app.ui.library.ExerciseGuideDialog
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -164,6 +170,12 @@ fun ActiveWorkoutScreen(
     // The reps the plan asks for, where it does: double progression's range tops out there by default.
     var planRepsByExercise by remember { mutableStateOf<Map<Long, Int>>(emptyMap()) }
     var ruleFor by remember { mutableStateOf<Exercise?>(null) }
+    // Warm-up sets (Warmups.kt): a table of their own, so nothing that reads the sets counts them.
+    val warmupDao = db.warmupDao()
+    val warmupAuto = remember { settings.warmupAuto }
+    val warmupRows by remember(sessionId) { sessionId?.let { warmupDao.watch(it) } ?: flowOf(emptyList()) }
+        .collectAsState(initial = emptyList())
+    var warmupFor by remember { mutableStateOf<Exercise?>(null) }
     var showAddPicker by remember { mutableStateOf(false) }
     var pendingAdd by remember { mutableStateOf<PendingAdd?>(null) }
     var showReorder by remember { mutableStateOf(false) }
@@ -276,6 +288,35 @@ fun ActiveWorkoutScreen(
     suspend fun prescriptionNow(exercise: Exercise): Prescription? =
         prescriptionWith(exercise, progressionDao.get(exercise.id))
 
+    suspend fun kindOf(exercise: Exercise): WarmupKind = warmupKind(exercise, ExerciseLibrary.load(context)[exercise.libraryId])
+
+    /** The weight the work sets are at: the next one still to do, else the last. */
+    fun workWeight(exerciseId: Long): Double {
+        val sets = workoutState.getExerciseSetsCopy(exerciseId)
+        return (sets.firstOrNull { it.status == SetStatus.PENDING } ?: sets.lastOrNull())?.weightKg ?: 0.0
+    }
+
+    /** A new exercise's warm-ups, when Settings gives it them by itself. */
+    suspend fun autoWarmupsFor(exercise: Exercise, sid: Long) {
+        if (exercise.type != ExerciseType.WEIGHT) return
+        val kind = kindOf(exercise)
+        if (!autoWarmups(warmupAuto, kind) || warmupDao.forExercise(sid, exercise.id).isNotEmpty()) return
+        warmupDao.replace(sid, exercise.id, warmupBlock(workWeight(exercise.id), kind, exercise.weightIncrementKg))
+    }
+
+    /** The work weight changed: warm-ups still as the ramp made them, none done yet, follow it. */
+    suspend fun rerampWarmups(exercise: Exercise) {
+        val sid = sessionId ?: return
+        val rows = warmupDao.forExercise(sid, exercise.id)
+        if (rows.isEmpty() || rows.any { !it.auto || it.done }) return
+        warmupDao.replace(sid, exercise.id, warmupBlock(workWeight(exercise.id), kindOf(exercise), exercise.weightIncrementKg))
+    }
+
+    /** What's left of [exerciseId] went: its warm-ups not done go too, all of them if no work set was done. */
+    suspend fun dropWarmups(sid: Long, exerciseId: Long, anyDone: Boolean) {
+        if (anyDone) warmupDao.dropUndoneFor(sid, exerciseId) else warmupDao.clear(sid, exerciseId)
+    }
+
     /** Sets for an exercise with no plan behind it, not yet saved. */
     suspend fun setsWithoutPlan(exercise: Exercise, sid: Long, count: Int? = null): List<ExerciseSet> {
         val last = loadLastTime(exercise, sid)
@@ -316,6 +357,7 @@ fun ActiveWorkoutScreen(
             val sets = newSets(exercise, sid, targets, sessionDao.getLastCompletedSet(exercise.id))
                 .map { it.copy(id = sessionDao.insertSet(it)) }
             workoutState.addExercise(exercise, sets)
+            autoWarmupsFor(exercise, sid)
             if (restSeconds != null) {
                 restByExercise = restByExercise + (exercise.id to restSeconds)
                 extras.setRest(sid, exercise.id, restSeconds)
@@ -334,12 +376,15 @@ fun ActiveWorkoutScreen(
     fun swapExercise(oldExerciseId: Long, exercise: Exercise) {
         scope.launch {
             val sid = sessionId ?: return@launch
-            val pending = workoutState.getExerciseSetsCopy(oldExerciseId).filter { it.status == SetStatus.PENDING }
+            val before = workoutState.getExerciseSetsCopy(oldExerciseId)
+            val pending = before.filter { it.status == SetStatus.PENDING }
             if (pending.isEmpty()) return@launch
             val sets = setsWithoutPlan(exercise, sid, count = pending.size)
                 .zip(pending) { new, old -> new.copy(id = old.id) }
             sets.forEach { sessionDao.updateSet(it) }
             workoutState.replacePending(oldExerciseId, exercise, sets)
+            dropWarmups(sid, oldExerciseId, anyDone = before.size > pending.size)
+            autoWarmupsFor(exercise, sid)
             // The new exercise takes the old one's turn in its superset.
             groupOf[oldExerciseId]?.let { changeGroups(groupOf + (exercise.id to it)) }
             saveOrder()
@@ -348,9 +393,9 @@ fun ActiveWorkoutScreen(
 
     fun removeExercise(exerciseId: Long) {
         scope.launch {
-            workoutState.getExerciseSetsCopy(exerciseId)
-                .filter { it.status == SetStatus.PENDING }
-                .forEach { sessionDao.deleteSet(it.id) }
+            val before = workoutState.getExerciseSetsCopy(exerciseId)
+            before.filter { it.status == SetStatus.PENDING }.forEach { sessionDao.deleteSet(it.id) }
+            sessionId?.let { dropWarmups(it, exerciseId, anyDone = before.any { s -> s.status != SetStatus.PENDING }) }
             workoutState.removePending(exerciseId)
             // Nothing left: don't keep an empty workout around to be resumed on the next launch.
             if (workoutState.exercises.isEmpty()) {
@@ -436,6 +481,7 @@ fun ActiveWorkoutScreen(
                 val sets = newSets(exercise, newSessionId, targets, sessionDao.getLastCompletedSet(te.exerciseId))
                     .map { it.copy(id = sessionDao.insertSet(it)) }
                 workoutState.addExercise(exercise, sets)
+                autoWarmupsFor(exercise, newSessionId)
             }
             isLoading = false
         }
@@ -487,6 +533,8 @@ fun ActiveWorkoutScreen(
                     RestTimerService.stop(context)
                     scope.launch {
                         sessionId?.let { sid ->
+                            // A warm-up not ticked is not kept.
+                            warmupDao.dropUndone(sid)
                             val session = sessionDao.getById(sid)
                             if (session != null) {
                                 sessionDao.update(
@@ -645,6 +693,7 @@ fun ActiveWorkoutScreen(
                                         sessionDao.updateSet(updated)
                                     }
                                 }
+                                rerampWarmups(exercise)
                             }
                         },
                         onEditRule = if (exercise.type == ExerciseType.WEIGHT) {
@@ -708,6 +757,7 @@ fun ActiveWorkoutScreen(
                                         sessionDao.updateSet(updated)
                                     }
                                 }
+                                rerampWarmups(exercise)
                             }
                         },
                         onSetUpdated = { setIndex, updatedSet ->
@@ -769,7 +819,16 @@ fun ActiveWorkoutScreen(
                         hasVideos = ExerciseVideo.ownerOf(exercise) in videoOwners,
                         lastPerformance = lastByExercise[exercise.id],
                         onSwap = { swappingExerciseId = exercise.id },
-                        onRemove = { removeExercise(exercise.id) }
+                        onRemove = { removeExercise(exercise.id) },
+                        warmups = warmupRows.filter { it.exerciseId == exercise.id },
+                        warmupKind = library?.let { warmupKind(exercise, it[exercise.libraryId]) },
+                        onWarmupTapped = { w -> scope.launch { warmupDao.update(w.copy(done = !w.done)) } },
+                        onEditWarmups = if (exercise.type == ExerciseType.WEIGHT) {
+                            { warmupFor = exercise }
+                        } else {
+                            null
+                        },
+                        offerWarmups = warmupAuto != WarmupAuto.OFF
                     )
                 }
                 item(key = "add-exercise") {
@@ -841,6 +900,22 @@ fun ActiveWorkoutScreen(
             library?.let { lib ->
                 ExerciseGuideDialog(entry, lib, onDismiss = { guideEntry = null })
             }
+        }
+
+        warmupFor?.let { exercise ->
+            val sid = sessionId
+            WarmupDialog(
+                exerciseName = exercise.displayName(),
+                workKg = workWeight(exercise.id),
+                kind = warmupKind(exercise, library?.get(exercise.libraryId)),
+                stepKg = exercise.weightIncrementKg,
+                rows = warmupRows.filter { it.exerciseId == exercise.id },
+                onSave = { rows, auto ->
+                    warmupFor = null
+                    if (sid != null) scope.launch { warmupDao.replace(sid, exercise.id, rows.map { it.copy(auto = auto) }) }
+                },
+                onDismiss = { warmupFor = null }
+            )
         }
 
         ruleFor?.let { exercise ->

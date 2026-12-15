@@ -12,6 +12,7 @@ import com.gymlog.app.data.WorkoutExercise
 import com.gymlog.app.data.WorkoutSession
 import com.gymlog.app.data.food.MyFood
 import com.gymlog.app.data.progression.ExerciseProgression
+import com.gymlog.app.data.warmup.WarmupSet
 import com.gymlog.app.data.lianji.BodyLog
 import com.gymlog.app.data.lianji.CoachNote
 import com.gymlog.app.data.lianji.MealItem
@@ -37,6 +38,9 @@ abstract class BackupDao : BackupStore {
     @Query("SELECT * FROM exercise_progression ORDER BY exerciseId") abstract suspend fun allProgression(): List<ExerciseProgression>
     @Query("DELETE FROM exercise_progression") abstract suspend fun deleteAllProgression()
     @Insert abstract suspend fun insertProgression(items: List<ExerciseProgression>)
+    @Query("SELECT * FROM warmup_sets ORDER BY id") abstract suspend fun allWarmups(): List<WarmupSet>
+    @Insert abstract suspend fun insertWarmups(items: List<WarmupSet>)
+    @Query("DELETE FROM warmup_sets") abstract suspend fun deleteAllWarmups()
     @Query("DELETE FROM coach_notes") abstract suspend fun deleteAllCoachNotes()
 
     /** Every day goes (its deletion uploads); the file's days come back on top. */
@@ -72,6 +76,7 @@ abstract class BackupDao : BackupStore {
         LianjiBackup(allMeals(), allBodyLogs(), profileRow(), allCoachNotes()),
         allMyFoods(),
         allProgression(),
+        allWarmups(),
     )
 
     // Children deleted before parents and parents inserted before children, so foreign keys
@@ -80,10 +85,14 @@ abstract class BackupDao : BackupStore {
     override suspend fun replaceAll(data: BackupData) {
         // Checked inside the transaction so nothing can start a workout between check and wipe.
         if (hasWorkoutInProgress()) throw BackupException.WorkoutInProgress()
-        // Deleting the exercises takes their rules with them: a file from before the rules keeps the
-        // phone's, each only for an exercise of the same id and name in the file (another phone's ids differ).
+        // Deleting the exercises and workouts takes their rules and warm-ups with them. A file from
+        // before those keeps the phone's, each only where the file has the same exercise (id and name)
+        // and the same workout (id and start): another phone's ids mean other things.
         val keptRules = if (data.progression == null) allProgression() else emptyList()
-        val namesBefore = if (data.progression == null) allExercises().associate { it.id to it.name } else emptyMap()
+        val keptWarmups = if (data.warmups == null) allWarmups() else emptyList()
+        val namesBefore = allExercises().associate { it.id to it.name }
+        val startsBefore = if (data.warmups == null) allSessions().associate { it.id to it.startedAt } else emptyMap()
+        deleteAllWarmups()
         deleteAllSets()
         deleteAllSessions()
         deleteAllWorkoutExercises()
@@ -94,6 +103,13 @@ abstract class BackupDao : BackupStore {
         insertWorkoutExercises(data.workoutExercises)
         insertSessions(data.sessions)
         insertSets(data.sets)
+        val fileNames = data.exercises.associate { it.id to it.name }
+        fun sameExercise(id: Long) = fileNames[id]?.let { it == namesBefore[id] } == true
+        val fileStarts = data.sessions.associate { it.id to it.startedAt }
+        insertWarmups(
+            data.warmups
+                ?: keptWarmups.filter { w -> sameExercise(w.exerciseId) && fileStarts[w.sessionId]?.let { it == startsBefore[w.sessionId] } == true }
+        )
         // 练迹's data only when the file has it (version 2); a version 1 file leaves it alone.
         data.lianji?.let { l ->
             val now = System.currentTimeMillis()
@@ -110,10 +126,7 @@ abstract class BackupDao : BackupStore {
             deleteAllMyFoods()
             insertMyFoods(it)
         }
-        val fileNames = data.exercises.associate { it.id to it.name }
         deleteAllProgression()
-        insertProgression(
-            data.progression ?: keptRules.filter { r -> fileNames[r.exerciseId]?.let { it == namesBefore[r.exerciseId] } == true }
-        )
+        insertProgression(data.progression ?: keptRules.filter { sameExercise(it.exerciseId) })
     }
 }

@@ -3,6 +3,7 @@ package com.gymlog.app.ui.workout
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -18,6 +19,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.ThumbUp
@@ -27,6 +29,7 @@ import androidx.compose.material.icons.outlined.SmartDisplay
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -45,6 +48,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -61,6 +66,9 @@ import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.SetStatus
 import com.gymlog.app.data.progression.Prescription
 import com.gymlog.app.data.records.RecordKind
+import com.gymlog.app.data.warmup.WarmupKind
+import com.gymlog.app.data.warmup.WarmupSet
+import com.gymlog.app.data.warmup.warmupLabel
 import com.gymlog.app.data.displayName
 import com.gymlog.app.ui.calendar.rememberDateFormatter
 import com.gymlog.app.ui.common.HOLD_STEP_SECONDS
@@ -112,6 +120,15 @@ fun CompactExerciseCard(
     records: List<List<RecordKind>> = emptyList(),
     /** Weight exercises: how close the next set is to a record, or null. */
     recordHint: String? = null,
+    /** Weight exercises: the warm-up sets before the work sets (Warmups.kt). */
+    warmups: List<WarmupSet> = emptyList(),
+    warmupKind: WarmupKind? = null,
+    /** Ticks a warm-up done, or back. */
+    onWarmupTapped: (WarmupSet) -> Unit = {},
+    /** Opens the warm-ups to add or change them; null hides them. */
+    onEditWarmups: (() -> Unit)? = null,
+    /** With none, offer a button to add them before the first set (else they're only in the menu). */
+    offerWarmups: Boolean = false,
     /** Set when it's done in turn with other exercises. */
     superset: SupersetTag? = null,
     /** Whether it's in a superset with the exercise after it; null when there is none after it. */
@@ -119,7 +136,7 @@ fun CompactExerciseCard(
     onToggleJoin: () -> Unit = {}
 ) {
     val header: @Composable (String?) -> Unit = { summary ->
-        ExerciseHeader(exercise, sets, summary, lastPerformance, onShowGuide, onShowVideos, hasVideos, onSwap, onRemove, joinedToNext, onToggleJoin, onEditRule)
+        ExerciseHeader(exercise, sets, summary, lastPerformance, onShowGuide, onShowVideos, hasVideos, onSwap, onRemove, joinedToNext, onToggleJoin, onEditRule, onEditWarmups)
     }
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -157,7 +174,12 @@ fun CompactExerciseCard(
                     onApplyPrescription = onApplyPrescription,
                     onEditRule = onEditRule,
                     records = records,
-                    recordHint = recordHint
+                    recordHint = recordHint,
+                    warmups = warmups,
+                    warmupKind = warmupKind,
+                    onWarmupTapped = onWarmupTapped,
+                    onEditWarmups = onEditWarmups,
+                    offerWarmups = offerWarmups
                 )
             } else if (exercise.cardioFixedDimension != null) {
                 NewCardioExerciseContent(
@@ -197,7 +219,8 @@ private fun ExerciseHeader(
     onRemove: () -> Unit,
     joinedToNext: Boolean?,
     onToggleJoin: () -> Unit,
-    onEditRule: (() -> Unit)?
+    onEditRule: (() -> Unit)?,
+    onEditWarmups: (() -> Unit)?
 ) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         ExerciseTitle(exercise, onShowGuide, onShowVideos, hasVideos, Modifier.weight(1f))
@@ -210,7 +233,7 @@ private fun ExerciseHeader(
         }
         // Finished sets are the record of what was done, so only what's still to do can change.
         if (sets.any { it.status == SetStatus.PENDING }) {
-            ExerciseMenu(hasFinishedSets = sets.any { it.status != SetStatus.PENDING }, onSwap, onRemove, joinedToNext, onToggleJoin, onEditRule)
+            ExerciseMenu(hasFinishedSets = sets.any { it.status != SetStatus.PENDING }, onSwap, onRemove, joinedToNext, onToggleJoin, onEditRule, onEditWarmups)
         }
     }
     if (lastPerformance != null) {
@@ -225,7 +248,8 @@ private fun ExerciseMenu(
     onRemove: () -> Unit,
     joinedToNext: Boolean?,
     onToggleJoin: () -> Unit,
-    onEditRule: (() -> Unit)?
+    onEditRule: (() -> Unit)?,
+    onEditWarmups: (() -> Unit)?
 ) {
     var open by remember { mutableStateOf(false) }
     Box {
@@ -252,6 +276,15 @@ private fun ExerciseMenu(
                     onClick = {
                         open = false
                         onEditRule()
+                    }
+                )
+            }
+            if (onEditWarmups != null) {
+                DropdownMenuItem(
+                    text = { Text(tr("热身组…", "Warm-up sets…")) },
+                    onClick = {
+                        open = false
+                        onEditWarmups()
                     }
                 )
             }
@@ -366,7 +399,12 @@ private fun WeightExerciseContent(
     onApplyPrescription: (Prescription) -> Unit,
     onEditRule: (() -> Unit)?,
     records: List<List<RecordKind>>,
-    recordHint: String?
+    recordHint: String?,
+    warmups: List<WarmupSet>,
+    warmupKind: WarmupKind?,
+    onWarmupTapped: (WarmupSet) -> Unit,
+    onEditWarmups: (() -> Unit)?,
+    offerWarmups: Boolean
 ) {
     // The +/- buttons move the sets still to do; show the reps and weight of the next one.
     val hasPending = sets.any { it.status == SetStatus.PENDING }
@@ -489,6 +527,12 @@ private fun WeightExerciseContent(
         }
     }
 
+    // The warm-ups, before the work sets: ticked apart from them and counted nowhere. With warm-ups on
+    // in Settings an exercise without any offers them until its first work set; else they're in the menu.
+    if (onEditWarmups != null && (warmups.isNotEmpty() || (offerWarmups && sets.none { it.status != SetStatus.PENDING }))) {
+        WarmupRow(warmups, warmupKind, onWarmupTapped, onEditWarmups)
+    }
+
     Spacer(modifier = Modifier.height(8.dp))
 
     // Row 3: set circles + add set
@@ -525,6 +569,56 @@ private fun WeightExerciseContent(
             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(4.dp))
             Text(stringResource(R.string.card_add_set))
+        }
+    }
+}
+
+/** "热身" and a chip for each warm-up, ticked by a tap; or, with none, a button to add them. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WarmupRow(
+    warmups: List<WarmupSet>,
+    kind: WarmupKind?,
+    onTapped: (WarmupSet) -> Unit,
+    onEdit: () -> Unit
+) {
+    if (warmups.isEmpty()) {
+        TextButton(onClick = onEdit, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
+            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(tr("热身组", "Warm-ups"), style = MaterialTheme.typography.labelLarge)
+        }
+        return
+    }
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.Center,
+        itemVerticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+    ) {
+        Text(
+            tr("热身", "Warm-up"),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        // Done is the filled chip: a tick beside it would widen the chip and send the row onto two lines.
+        warmups.forEach { w ->
+            FilterChip(
+                selected = w.done,
+                onClick = { onTapped(w) },
+                label = { Text(warmupLabel(w, kind), style = MaterialTheme.typography.labelMedium) },
+                modifier = Modifier
+                    .height(30.dp)
+                    .semantics { stateDescription = if (w.done) tr("做完了", "Done") else tr("还没做", "Not done") }
+            )
+        }
+        IconButton(onClick = onEdit, modifier = Modifier.size(30.dp)) {
+            Icon(
+                Icons.Default.Edit,
+                contentDescription = tr("改热身组", "Change warm-ups"),
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

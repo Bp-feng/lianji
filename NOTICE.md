@@ -38,6 +38,7 @@ SOFTWARE.
 
 - 组上的纪录（`app/src/main/java/com/gymlog/app/data/records/SetRecords.kt`），来自 `frontend/src/lib/set-records.js`。
 - 线性加重、双重进阶、卡住计数和按 Epley 选减重（`app/src/main/java/com/gymlog/app/data/progression/Progression.kt`），来自 `frontend/src/lib/progression.ts`。
+- 热身组的分档和取整（`app/src/main/java/com/gymlog/app/data/warmup/Warmups.kt`），来自 `frontend/src/lib/warmup-ramp.js` 和 `frontend/src/lib/warmup-snap.js`；复合/孤立动作的判断词表也来自 `warmup-ramp.js`。
 
 openGym 的动作图片和动画（© Gym visual）不在 AGPL 范围内，Fit **没有使用**其中任何一张。
 

@@ -56,6 +56,7 @@ object BackupCodec {
         unique("workoutExercises", d.workoutExercises.map { it.id })
         unique("sessions", d.sessions.map { it.id })
         unique("sets", d.sets.map { it.id })
+        d.warmups?.let { unique("warmups", it.map { w -> w.id }) }
         d.lianji?.let { l ->
             unique("meals", l.meals.map { it.id })
             unique("coachNotes", l.coachNotes.map { it.id })
@@ -87,6 +88,10 @@ object BackupCodec {
         }
         d.progression?.forEach {
             require(it.exerciseId in exercises, "progression rule -> missing exercise ${it.exerciseId}")
+        }
+        d.warmups?.forEach {
+            require(it.sessionId in sessions, "warm-up ${it.id} -> missing session ${it.sessionId}")
+            require(it.exerciseId in exercises, "warm-up ${it.id} -> missing exercise ${it.exerciseId}")
         }
         d.progression?.let { rules ->
             require(rules.size == rules.map { it.exerciseId }.toSet().size, "two progression rules for one exercise")
