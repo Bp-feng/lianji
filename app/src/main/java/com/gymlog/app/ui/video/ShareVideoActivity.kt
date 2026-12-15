@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.video
 
+import com.gymlog.app.ui.common.LianjiField
 import com.gymlog.app.ui.common.LianjiTopBar
 import android.content.Intent
 import android.os.Bundle
@@ -22,7 +23,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -112,7 +112,7 @@ private fun ShareVideoScreen(shared: String, onDone: () -> Unit) {
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    OutlinedTextField(
+                    LianjiField(
                         value = query,
                         onValueChange = { query = it },
                         label = { Text(tr("找动作", "Find an exercise")) },

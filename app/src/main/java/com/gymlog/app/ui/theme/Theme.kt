@@ -68,7 +68,7 @@ fun GymLogTheme(content: @Composable () -> Unit) {
     val colors = remember(palette, dark) { lianjiColors(palette.primary, dark) }
     val scheme = remember(palette, colors) { if (dark) darkSchemeFor(colors, palette) else lightSchemeFor(palette, colors) }
     SystemBarIcons(light = !dark)
-    MaterialTheme(colorScheme = scheme) {
+    MaterialTheme(colorScheme = scheme, shapes = LianjiShapes) {
         CompositionLocalProvider(LocalLianjiColors provides colors, content = content)
     }
 }

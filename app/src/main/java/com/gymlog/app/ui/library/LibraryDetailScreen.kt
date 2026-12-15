@@ -1,5 +1,8 @@
 package com.gymlog.app.ui.library
 
+import com.gymlog.app.ui.common.hairlineTop
+import com.gymlog.app.ui.theme.LocalLianjiColors
+import com.gymlog.app.ui.common.SoftButton
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.TopAppBarDefaults
 import com.gymlog.app.ui.common.BarBack
@@ -20,7 +23,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -81,7 +83,7 @@ fun LibraryDetailScreen(libraryId: String, onNavigateBack: () -> Unit) {
                             Icon(
                                 Icons.Outlined.SmartDisplay,
                                 contentDescription = tr("跟练视频", "Follow-along videos"),
-                                tint = if (hasVideos) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = if (hasVideos) LocalLianjiColors.current.accentInk else LocalLianjiColors.current.label2,
                             )
                         }
                     }
@@ -91,10 +93,12 @@ fun LibraryDetailScreen(libraryId: String, onNavigateBack: () -> Unit) {
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             if (entry != null) {
-                Surface(tonalElevation = 3.dp) {
+                val c = LocalLianjiColors.current
+                Surface(color = c.bar) {
                     Column(
                         Modifier
                             .fillMaxWidth()
+                            .hairlineTop(c.sep)
                             .navigationBarsPadding()
                             .padding(horizontal = 16.dp, vertical = 12.dp)
                     ) {
@@ -106,7 +110,7 @@ fun LibraryDetailScreen(libraryId: String, onNavigateBack: () -> Unit) {
                                 modifier = Modifier.padding(bottom = 8.dp)
                             )
                             // Adding twice is useful for cardio, e.g. "treadmill - 5k" and "- 30min".
-                            OutlinedButton(onClick = { showAddDialog = true }, modifier = Modifier.fillMaxWidth()) {
+                            SoftButton(onClick = { showAddDialog = true }, modifier = Modifier.fillMaxWidth()) {
                                 Text(stringResource(R.string.library_add_another))
                             }
                         } else {
@@ -121,7 +125,7 @@ fun LibraryDetailScreen(libraryId: String, onNavigateBack: () -> Unit) {
     ) { padding ->
         val lib = library ?: return@Scaffold
         if (entry == null) return@Scaffold
-        ExerciseGuideContent(entry, lib, Modifier.padding(padding).fillMaxSize())
+        ExerciseGuideContent(entry, lib, Modifier.padding(padding).fillMaxSize(), showName = false)
     }
 
     if (showVideos && entry != null) {

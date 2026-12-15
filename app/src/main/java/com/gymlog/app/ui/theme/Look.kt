@@ -3,7 +3,9 @@ package com.gymlog.app.ui.theme
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -12,6 +14,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.gymlog.app.data.AppLook
 import com.gymlog.app.data.AppSettings
@@ -104,6 +107,15 @@ fun lianjiColors(accent: Color, dark: Boolean): LianjiColors = if (dark) {
     )
 }
 
+/** Rounder than Material's small parts, less round than its dialogs and sheets (28 dp). */
+internal val LianjiShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(20.dp),
+)
+
 /** Light until [GymLogTheme] says otherwise (previews). */
 val LocalLianjiColors = staticCompositionLocalOf { lianjiColors(LianjiBlue, dark = false) }
 
@@ -163,7 +175,8 @@ internal fun darkSchemeFor(c: LianjiColors, p: Palette): ColorScheme {
         surfaceContainerLowest = Color.Black,
         surfaceContainerLow = Color(0xFF0E0E10),
         surfaceContainer = c.card,
-        surfaceContainerHigh = c.fill,
+        // Dialogs: the card's grey, so the grey fields inside them show.
+        surfaceContainerHigh = c.card,
         // Material's cards are filled with this: dark grey on the black page.
         surfaceContainerHighest = c.card,
     )

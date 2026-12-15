@@ -1,5 +1,12 @@
 package com.gymlog.app.ui.exercises
 
+import com.gymlog.app.ui.common.PageDialog
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.gymlog.app.ui.common.GroupTitle
+import com.gymlog.app.ui.common.groupedRow
+import com.gymlog.app.ui.library.ThumbRow
+import com.gymlog.app.ui.library.ThumbRowInset
+import com.gymlog.app.ui.library.NoThumb
 import com.gymlog.app.ui.common.LianjiTopBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -91,7 +98,7 @@ fun ExercisePickerDialog(
         }
     }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    PageDialog(onDismissRequest = onDismiss) {
         Scaffold(
             topBar = {
                 LianjiTopBar(
@@ -144,17 +151,17 @@ fun ExercisePickerDialog(
                     return@Column
                 }
 
-                LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
+                LazyColumn(state = listState, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
                     if (myMatches.isNotEmpty()) {
-                        item(key = "header-mine") { SectionHeader(stringResource(R.string.picker_section_mine)) }
-                        items(myMatches, key = { "mine-${it.id}" }) { exercise ->
-                            MyExerciseRow(exercise, lib[exercise.libraryId]) { onPick(exercise) }
+                        item(key = "header-mine") { GroupTitle(stringResource(R.string.picker_section_mine)) }
+                        itemsIndexed(myMatches, key = { _, it -> "mine-${it.id}" }) { i, exercise ->
+                            MyExerciseRow(exercise, lib[exercise.libraryId], Modifier.groupedRow(i, myMatches.size, inset = ThumbRowInset)) { onPick(exercise) }
                         }
                     }
                     if (libraryMatches.isNotEmpty()) {
-                        item(key = "header-library") { SectionHeader(stringResource(R.string.library_title)) }
-                        items(libraryMatches, key = { "library-${it.id}" }) { entry ->
-                            LibraryRow(entry, added = false) { pickFromLibrary(entry) }
+                        item(key = "header-library") { GroupTitle(stringResource(R.string.library_title)) }
+                        itemsIndexed(libraryMatches, key = { _, it -> "library-${it.id}" }) { i, entry ->
+                            LibraryRow(entry, added = false, onClick = { pickFromLibrary(entry) }, modifier = Modifier.groupedRow(i, libraryMatches.size, inset = ThumbRowInset))
                         }
                     }
                 }
@@ -177,41 +184,12 @@ fun ExercisePickerDialog(
 }
 
 @Composable
-private fun SectionHeader(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-    )
-}
-
-@Composable
-private fun MyExerciseRow(exercise: Exercise, guide: LibraryEntry?, onClick: () -> Unit) {
-    ListItem(
-        headlineContent = { Text(exercise.displayName()) },
-        supportingContent = {
-            Text(exercise.type.label(), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        },
-        leadingContent = {
-            val thumbModifier = Modifier
-                .size(width = 80.dp, height = 60.dp)
-                .clip(MaterialTheme.shapes.small)
-            if (guide != null) {
-                LibraryThumbnail(guide, thumbModifier)
-            } else {
-                Box(
-                    thumbModifier.background(MaterialTheme.colorScheme.surfaceVariant),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Default.FitnessCenter,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        },
-        modifier = Modifier.clickable(onClick = onClick)
+private fun MyExerciseRow(exercise: Exercise, guide: LibraryEntry?, modifier: Modifier, onClick: () -> Unit) {
+    ThumbRow(
+        title = exercise.displayName(),
+        subtitle = exercise.type.label(),
+        thumb = { if (guide != null) LibraryThumbnail(guide, it) else NoThumb(it) },
+        modifier = modifier,
+        onClick = onClick
     )
 }

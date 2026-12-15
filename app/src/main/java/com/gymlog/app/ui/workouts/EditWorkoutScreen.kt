@@ -17,16 +17,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -63,6 +58,38 @@ import com.gymlog.app.data.supersets
 import com.gymlog.app.ui.common.formatMMSS
 import com.gymlog.app.ui.exercises.ExercisePickerDialog
 import com.gymlog.app.ui.workout.parseDecimal
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AddCircleOutline
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import com.gymlog.app.data.tr
+import com.gymlog.app.ui.common.ItemCard
+import com.gymlog.app.ui.common.LianjiCard
+import com.gymlog.app.ui.common.ListRow
+import com.gymlog.app.ui.common.NoteField
+import com.gymlog.app.ui.common.PageContentPadding
+import com.gymlog.app.ui.common.RoundIconButton
+import com.gymlog.app.ui.common.Section
+import com.gymlog.app.ui.common.Tag
+import com.gymlog.app.ui.theme.LocalLianjiColors
 import kotlinx.coroutines.launch
 
 data class WorkoutExerciseEntry(
@@ -212,39 +239,37 @@ fun EditWorkoutScreen(workoutId: Long?, onNavigateBack: () -> Unit) {
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            contentPadding = PageContentPadding,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             item {
-                OutlinedTextField(
-                    value = workoutName,
-                    onValueChange = { workoutName = it },
-                    label = { Text(stringResource(R.string.edit_workout_name)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(modifier = Modifier.height(16.dp))
+                Section(title = stringResource(R.string.edit_workout_name)) {
+                    NoteField(
+                        value = workoutName,
+                        onValueChange = { workoutName = it },
+                        placeholder = tr("比如：推日 A", "e.g. Push day A"),
+                        singleLine = true,
+                        textStyle = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
+                    )
+                }
+                Spacer(modifier = Modifier.height(6.dp))
             }
 
             itemsIndexed(exerciseEntries) { index, entry ->
                 val order = exerciseEntries.map { it.exerciseId }
                 val inTurn = supersets(order, groupOf)
                 val group = inTurn.indexOfFirst { entry.exerciseId in it }
-                if (group >= 0) {
-                    Text(
-                        stringResource(
-                            R.string.superset_place,
-                            ('A' + group).toString(),
-                            inTurn[group].indexOf(entry.exerciseId) + 1,
-                            inTurn[group].size
-                        ),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 12.dp, bottom = 4.dp)
+                val place = if (group >= 0) {
+                    stringResource(
+                        R.string.superset_place,
+                        ('A' + group).toString(),
+                        inTurn[group].indexOf(entry.exerciseId) + 1,
+                        inTurn[group].size
                     )
-                }
+                } else null
                 ExerciseEntryCard(
                     entry = entry,
+                    superset = place,
                     defaultRestSeconds = defaultRestSeconds,
                     onUpdate = { updated -> exerciseEntries[index] = updated },
                     onRemove = { exerciseEntries.removeAt(index) },
@@ -257,20 +282,34 @@ fun EditWorkoutScreen(workoutId: Long?, onNavigateBack: () -> Unit) {
                 )
                 if (index < exerciseEntries.lastIndex) {
                     val joined = isJoinedToNext(order, groupOf, entry.exerciseId)
-                    TextButton(
-                        onClick = {
-                            groupOf = if (joined) splitAfter(order, groupOf, entry.exerciseId) else joinNext(order, groupOf, entry.exerciseId)
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(if (joined) R.string.superset_split else R.string.superset_join))
-                    }
+                    val c = LocalLianjiColors.current
+                    Text(
+                        stringResource(if (joined) R.string.superset_split else R.string.superset_join),
+                        color = c.accentInk,
+                        fontSize = 13.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(role = Role.Button) {
+                                groupOf = if (joined) splitAfter(order, groupOf, entry.exerciseId) else joinNext(order, groupOf, entry.exerciseId)
+                            }
+                            .padding(vertical = 6.dp)
+                    )
                 }
             }
 
             item {
-                TextButton(onClick = { showExercisePicker = true }) {
-                    Text(stringResource(R.string.edit_workout_add_exercise))
+                val c = LocalLianjiColors.current
+                ItemCard(onClick = { showExercisePicker = true }, chevron = false) {
+                    Icon(Icons.Default.AddCircleOutline, contentDescription = null, tint = c.accentInk)
+                    Text(
+                        stringResource(R.string.edit_workout_add_exercise).removePrefix("+ "),
+                        color = c.accentInk,
+                        fontSize = 17.sp,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
         }
@@ -311,6 +350,8 @@ private fun defaultEntryFor(exercise: Exercise): WorkoutExerciseEntry {
 @Composable
 private fun ExerciseEntryCard(
     entry: WorkoutExerciseEntry,
+    /** "超级组 A · 1/2" when it is done in turn with others. */
+    superset: String?,
     defaultRestSeconds: Int,
     onUpdate: (WorkoutExerciseEntry) -> Unit,
     onRemove: () -> Unit,
@@ -319,153 +360,190 @@ private fun ExerciseEntryCard(
     /** Null when it's already last. */
     onMoveDown: (() -> Unit)?
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    entry.exerciseName,
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(onClick = { onMoveUp?.invoke() }, enabled = onMoveUp != null) {
-                    Icon(Icons.Default.ArrowUpward, contentDescription = stringResource(R.string.edit_workout_move_up))
-                }
-                IconButton(onClick = { onMoveDown?.invoke() }, enabled = onMoveDown != null) {
-                    Icon(Icons.Default.ArrowDownward, contentDescription = stringResource(R.string.edit_workout_move_down))
-                }
-                IconButton(onClick = onRemove) {
-                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.edit_workout_remove))
-                }
+    val c = LocalLianjiColors.current
+    var menu by remember { mutableStateOf(false) }
+    LianjiCard(padding = 0.dp) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 10.dp, top = 12.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(entry.exerciseName, color = c.label, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, lineHeight = 24.sp)
+                if (superset != null) Tag(superset, accent = true, modifier = Modifier.padding(top = 4.dp))
             }
-            Spacer(modifier = Modifier.height(8.dp))
-
-            if (entry.exerciseType == ExerciseType.WEIGHT) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SetsField(entry, onUpdate, Modifier.weight(1f))
-                    OutlinedTextField(
-                        value = entry.targetReps?.toString() ?: "",
-                        onValueChange = { onUpdate(entry.copy(targetReps = it.toIntOrNull())) },
-                        label = { Text(stringResource(R.string.field_reps)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1f),
-                        singleLine = true
+            Box {
+                RoundIconButton(Icons.Default.MoreHoriz, tr("更多", "More"), { menu = true }, container = c.fill)
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.edit_workout_move_up)) },
+                        leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
+                        enabled = onMoveUp != null,
+                        onClick = { menu = false; onMoveUp?.invoke() }
                     )
-                    PlanNumberField(
-                        value = entry.targetWeightKg,
-                        parse = { parseDecimal(it)?.takeIf { kg -> kg >= 0.0 } },
-                        onValue = { onUpdate(entry.copy(targetWeightKg = it)) },
-                        label = stringResource(R.string.field_kg),
-                        modifier = Modifier.weight(1f),
-                        decimal = true,
-                        format = { if (it == it.toLong().toDouble()) it.toLong().toString() else it.toString() }
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.edit_workout_move_down)) },
+                        leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
+                        enabled = onMoveDown != null,
+                        onClick = { menu = false; onMoveDown?.invoke() }
                     )
-                }
-            } else if (entry.exerciseType == ExerciseType.TIMED) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SetsField(entry, onUpdate, Modifier.weight(1f))
-                    OutlinedTextField(
-                        value = entry.targetDurationSec?.toString() ?: "",
-                        onValueChange = {
-                            onUpdate(entry.copy(targetDurationSec = it.toIntOrNull()?.takeIf { s -> s > 0 }))
-                        },
-                        label = { Text(stringResource(R.string.field_hold_seconds)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1f),
-                        singleLine = true
-                    )
-                }
-            } else if (entry.cardioFixedDimension != null) {
-                // New-style cardio: only sets field
-                SetsField(entry, onUpdate, Modifier.fillMaxWidth())
-            } else {
-                // Legacy cardio
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = entry.targetDistanceM?.toString() ?: "",
-                        onValueChange = {
-                            onUpdate(entry.copy(targetDistanceM = it.toIntOrNull()))
-                        },
-                        label = { Text(stringResource(R.string.field_meters)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1f),
-                        singleLine = true
-                    )
-                    OutlinedTextField(
-                        value = entry.targetDurationSec?.toString() ?: "",
-                        onValueChange = {
-                            onUpdate(entry.copy(targetDurationSec = it.toIntOrNull()))
-                        },
-                        label = { Text(stringResource(R.string.field_seconds)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1f),
-                        singleLine = true
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.edit_workout_remove), color = Color(0xFFFF3B30)) },
+                        leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = Color(0xFFFF3B30)) },
+                        onClick = { menu = false; onRemove() }
                     )
                 }
             }
+        }
 
-            // Rest after each set of this exercise; empty means the Settings default.
-            Spacer(modifier = Modifier.height(8.dp))
-            OutlinedTextField(
-                value = entry.restSeconds?.toString() ?: "",
-                onValueChange = { onUpdate(entry.copy(restSeconds = parseExerciseRest(it))) },
-                label = { Text(stringResource(R.string.field_rest_seconds)) },
-                placeholder = { Text(stringResource(R.string.field_rest_default, formatMMSS(defaultRestSeconds))) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+        if (entry.exerciseType == ExerciseType.WEIGHT) {
+            SetsRow(entry, onUpdate)
+            PlanNumberRow(
+                title = stringResource(R.string.field_reps),
+                value = entry.targetReps,
+                parse = { it.trim().toIntOrNull()?.takeIf { n -> n > 0 } },
+                onValue = { onUpdate(entry.copy(targetReps = it)) },
+                step = { v, d -> ((v ?: 8) + d).coerceAtLeast(1) },
+                canMinus = (entry.targetReps ?: 0) > 1
+            )
+            PlanNumberRow(
+                title = tr("重量（kg）", "Weight (kg)"),
+                value = entry.targetWeightKg,
+                parse = { parseDecimal(it)?.takeIf { kg -> kg >= 0.0 } },
+                onValue = { onUpdate(entry.copy(targetWeightKg = it)) },
+                step = { v, d -> ((v ?: 0.0) + d * 2.5).coerceAtLeast(0.0) },
+                canMinus = (entry.targetWeightKg ?: 0.0) > 0.0,
+                decimal = true,
+                format = { if (it == it.toLong().toDouble()) it.toLong().toString() else it.toString() }
+            )
+        } else if (entry.exerciseType == ExerciseType.TIMED) {
+            SetsRow(entry, onUpdate)
+            PlanNumberRow(
+                title = stringResource(R.string.field_hold_seconds),
+                value = entry.targetDurationSec,
+                parse = { it.trim().toIntOrNull()?.takeIf { s -> s > 0 } },
+                onValue = { onUpdate(entry.copy(targetDurationSec = it)) },
+                step = { v, d -> ((v ?: DEFAULT_HOLD_SECONDS) + d * 5).coerceAtLeast(5) },
+                canMinus = (entry.targetDurationSec ?: 0) > 5
+            )
+        } else if (entry.cardioFixedDimension != null) {
+            // New-style cardio: only the sets
+            SetsRow(entry, onUpdate)
+        } else {
+            // Legacy cardio
+            PlanNumberRow(
+                title = stringResource(R.string.field_meters),
+                value = entry.targetDistanceM,
+                parse = { it.trim().toIntOrNull() },
+                onValue = { onUpdate(entry.copy(targetDistanceM = it)) },
+                step = { v, d -> ((v ?: 0) + d * 100).coerceAtLeast(0) },
+                canMinus = (entry.targetDistanceM ?: 0) > 0
+            )
+            PlanNumberRow(
+                title = stringResource(R.string.field_seconds),
+                value = entry.targetDurationSec,
+                parse = { it.trim().toIntOrNull() },
+                onValue = { onUpdate(entry.copy(targetDurationSec = it)) },
+                step = { v, d -> ((v ?: 0) + d * 60).coerceAtLeast(0) },
+                canMinus = (entry.targetDurationSec ?: 0) > 0
             )
         }
+
+        // Rest after each set of this exercise; empty means the Settings default.
+        PlanNumberRow(
+            title = stringResource(R.string.field_rest_seconds),
+            subtitle = if (entry.restSeconds == null) stringResource(R.string.field_rest_default, formatMMSS(defaultRestSeconds)) else null,
+            value = entry.restSeconds,
+            parse = { parseExerciseRest(it) },
+            onValue = { onUpdate(entry.copy(restSeconds = it)) },
+            step = { v, d -> parseExerciseRest(((v ?: defaultRestSeconds) + d * 15).toString()) },
+            canMinus = (entry.restSeconds ?: defaultRestSeconds) > 15,
+            placeholder = defaultRestSeconds.toString()
+        )
+        Spacer(Modifier.height(4.dp))
     }
 }
 
 /** The plan's sets count. Emptied, it stays empty to type in; left empty, it goes back to the last count. */
 @Composable
-private fun SetsField(entry: WorkoutExerciseEntry, onUpdate: (WorkoutExerciseEntry) -> Unit, modifier: Modifier) {
-    PlanNumberField(
+private fun SetsRow(entry: WorkoutExerciseEntry, onUpdate: (WorkoutExerciseEntry) -> Unit) {
+    PlanNumberRow(
+        title = stringResource(R.string.field_sets),
         value = entry.targetSets,
         parse = { it.trim().toIntOrNull()?.takeIf { n -> n > 0 } },
         onValue = { n -> if (n != null) onUpdate(entry.copy(targetSets = n)) },
-        label = stringResource(R.string.field_sets),
-        modifier = modifier
+        step = { v, d -> ((v ?: 3) + d).coerceAtLeast(1) },
+        canMinus = entry.targetSets > 1
     )
 }
 
 /**
- * A number in the plan, edited as text. The text stays as typed, so it can be emptied and a
- * decimal point isn't dropped while the decimals are still to come (the field used to show the
- * stored number, so "22." became "22" and an emptied sets count came straight back). [parse] reads
- * the text, null when it's empty or not a number; [onValue] gets null only for an emptied field,
- * text that isn't a number leaves the value as it was. [value] replaces the text only when the two
- * no longer agree, as when a card moves, or when the field is left with text that doesn't give it
- * (an emptied sets count shows its count again), so what's shown is what gets saved. Nothing is
- * shown greyed in an emptied field: the user found a grey 3 there confusing.
+ * A number in the plan: a row with − and + round it, and the number itself typed in. The text
+ * stays as typed, so it can be emptied and a decimal point isn't dropped while the decimals are
+ * still to come (the field used to show the stored number, so "22." became "22" and an emptied
+ * sets count came straight back). [parse] reads the text, null when it's empty or not a number;
+ * [onValue] gets null only for an emptied field, text that isn't a number leaves the value as it
+ * was. [value] replaces the text only when the two no longer agree, as when a card moves or − / +
+ * is tapped, or when the field is left with text that doesn't give it (an emptied sets count shows
+ * its count again), so what's shown is what gets saved. Nothing is shown greyed in an emptied
+ * field (the user found a grey 3 there confusing), except [placeholder] where empty means a default.
  */
 @Composable
-private fun <T : Any> PlanNumberField(
+private fun <T : Any> PlanNumberRow(
+    title: String,
     value: T?,
     parse: (String) -> T?,
     onValue: (T?) -> Unit,
-    label: String,
-    modifier: Modifier = Modifier,
+    /** The value one step down (−1) or up (+1). */
+    step: (T?, Int) -> T?,
+    canMinus: Boolean,
+    subtitle: String? = null,
+    placeholder: String = "",
     decimal: Boolean = false,
     format: (T) -> String = { it.toString() }
 ) {
+    val c = LocalLianjiColors.current
     val shown = value?.let(format) ?: ""
     var text by remember { mutableStateOf(shown) }
     LaunchedEffect(value) { if (parse(text) != value) text = shown }
-    OutlinedTextField(
-        value = text,
-        onValueChange = {
-            text = it
-            val v = parse(it)
-            if (v != null || it.isBlank()) onValue(v)
+    ListRow(
+        title,
+        subtitle = subtitle,
+        divider = true,
+        trailing = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RoundIconButton(
+                    Icons.Default.Remove, tr("减少", "Less"), { onValue(step(value, -1)) },
+                    enabled = canMinus, container = c.fill, modifier = Modifier.size(32.dp)
+                )
+                Box(Modifier.width(64.dp), contentAlignment = Alignment.Center) {
+                    if (text.isEmpty() && placeholder.isNotEmpty()) {
+                        Text(placeholder, color = c.label3, fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1)
+                    }
+                    BasicTextField(
+                        value = text,
+                        onValueChange = {
+                            text = it
+                            val v = parse(it)
+                            if (v != null || it.isBlank()) onValue(v)
+                        },
+                        singleLine = true,
+                        textStyle = TextStyle(
+                            color = c.label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+                            textAlign = TextAlign.Center, fontFeatureSettings = "tnum"
+                        ),
+                        cursorBrush = SolidColor(c.accent),
+                        keyboardOptions = KeyboardOptions(keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics { contentDescription = title }
+                            .onFocusChanged { if (!it.isFocused && parse(text) != value) text = shown }
+                    )
+                }
+                RoundIconButton(
+                    Icons.Default.Add, tr("增加", "More"), { onValue(step(value, 1)) },
+                    container = c.fill, modifier = Modifier.size(32.dp)
+                )
+            }
         },
-        label = { Text(label) },
-        keyboardOptions = KeyboardOptions(keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number),
-        modifier = modifier.onFocusChanged { if (!it.isFocused && parse(text) != value) text = shown },
-        singleLine = true
     )
 }

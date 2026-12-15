@@ -1,5 +1,29 @@
 package com.gymlog.app.ui.calendar
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.gymlog.app.ui.common.AccentPill
+import com.gymlog.app.ui.common.CardHead
+import com.gymlog.app.ui.common.CardLabel
+import com.gymlog.app.ui.common.LianjiCard
+import com.gymlog.app.ui.common.ListRow
+import com.gymlog.app.ui.common.NoteField
+import com.gymlog.app.ui.common.NumberStrip
+import com.gymlog.app.ui.common.PageContentPadding
+import com.gymlog.app.ui.common.Section
+import com.gymlog.app.ui.common.Tints
+import com.gymlog.app.ui.common.hairlineTop
+import com.gymlog.app.ui.theme.LocalLianjiColors
+import kotlin.math.roundToLong
+import com.gymlog.app.ui.common.LianjiField
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.TopAppBarDefaults
 import com.gymlog.app.ui.common.LianjiTopBar
@@ -90,7 +114,6 @@ import com.gymlog.app.ui.common.RpeChips
 import com.gymlog.app.ui.common.SESSION_RPE_VALUES
 import com.gymlog.app.ui.common.formatRpe
 import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedTextField
 import com.gymlog.app.ui.common.formatMMSS
 import com.gymlog.app.ui.common.holdText
 import kotlinx.coroutines.launch
@@ -253,7 +276,7 @@ fun WorkoutDetailScreen(
             onDismissRequest = { showDurationDialog = false },
             title = { Text(stringResource(R.string.detail_duration_title)) },
             text = {
-                OutlinedTextField(
+                LianjiField(
                     value = minutesText,
                     onValueChange = { v -> if (v.length <= 4 && v.all(Char::isDigit)) minutesText = v },
                     label = { Text(stringResource(R.string.detail_duration_minutes)) },
@@ -306,7 +329,8 @@ fun WorkoutDetailScreen(
         topBar = {
             LianjiTopBar(
                 scrollBehavior = barScroll,
-                title = { Text(stringResource(R.string.detail_title)) },
+                // The plan's name (or the web's title) as the page's title.
+                title = { Text(workoutName ?: if (session == null) "" else stringResource(R.string.detail_workout_fallback)) },
                 navigationIcon = {
                     BarBack(onNavigateBack)
                 },
@@ -344,67 +368,54 @@ fun WorkoutDetailScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PageContentPadding,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Header
+            // When, how long, and the sets and volume
             item {
-                Column {
-                    Text(
-                        text = workoutName ?: stringResource(R.string.detail_workout_fallback),
-                        style = MaterialTheme.typography.headlineSmall
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        // Tap to move the workout to another day (logged late, or on the wrong day).
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.clickable(onClickLabel = stringResource(R.string.detail_change_date)) {
-                                showDatePicker = true
-                            }
-                        ) {
-                            Text(
-                                text = currentSession.date.format(dayFormatter),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Icon(
-                                Icons.Default.EditCalendar,
-                                contentDescription = stringResource(R.string.detail_change_date),
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                        Text(
-                            text = currentSession.status.label(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                val weightSets = exerciseGroups.filter { it.first.type == ExerciseType.WEIGHT }.flatMap { it.second }
+                val allSets = exerciseGroups.flatMap { it.second }
+                val done = allSets.count { it.status != SetStatus.PENDING }
+                val volume = weightSets.filter { it.status != SetStatus.PENDING }
+                    .sumOf { (it.weightKg ?: 0.0) * (it.repsCompleted ?: 0) }
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    NumberStrip(
+                        listOf(
+                            tr("组数", "Sets") to "$done / ${allSets.size}",
+                            tr("训练量", "Volume") to "%,d kg".format(volume.roundToLong()),
+                            tr("动作", "Exercises") to "${exerciseGroups.size}",
                         )
-                    }
-                    // How long it lasted; tap to correct it.
-                    if (currentSession.status == SessionStatus.COMPLETED) {
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.clickable(onClickLabel = stringResource(R.string.detail_duration_edit)) {
-                                showDurationDialog = true
-                            }
-                        ) {
-                            Text(
-                                text = currentSession.durationMin?.let { stringResource(R.string.detail_duration, durationText(it)) }
+                    )
+                    Section {
+                        // Tap to move the workout to another day (logged late, or on the wrong day).
+                        ListRow(
+                            tr("日期", "Date"),
+                            icon = Icons.Default.EditCalendar,
+                            iconTint = Tints.Red,
+                            value = currentSession.date.format(dayFormatter),
+                            chevron = true,
+                            onClick = { showDatePicker = true }
+                        )
+                        // How long it lasted; tap to correct it.
+                        if (currentSession.status == SessionStatus.COMPLETED) {
+                            ListRow(
+                                tr("时长", "Duration"),
+                                icon = Icons.Default.Timer,
+                                iconTint = Tints.Orange,
+                                value = currentSession.durationMin?.let { durationText(it) }
                                     ?: stringResource(R.string.detail_duration_unknown),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Icon(
-                                Icons.Default.Edit,
-                                contentDescription = stringResource(R.string.detail_duration_edit),
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(16.dp)
+                                chevron = true,
+                                divider = true,
+                                onClick = { showDurationDialog = true }
                             )
                         }
+                        ListRow(
+                            tr("状态", "Status"),
+                            icon = Icons.Default.CheckCircle,
+                            iconTint = if (currentSession.status == SessionStatus.COMPLETED) Tints.Green else Tints.Gray,
+                            value = currentSession.status.label(),
+                            divider = true
+                        )
                     }
                 }
             }
@@ -443,31 +454,28 @@ fun WorkoutDetailScreen(
 
 @Composable
 private fun SessionFeelCard(session: WorkoutSession, onSave: (notes: String?, rpe: Double?) -> Unit) {
+    val c = LocalLianjiColors.current
     var notes by remember(session.id, session.notes) { mutableStateOf(session.notes ?: "") }
     var rpe by remember(session.id, session.rpe) { mutableStateOf(session.rpe) }
     val changed = notes.trim() != (session.notes ?: "").trim() || rpe != session.rpe
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.detail_feel_title), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(R.string.detail_session_rpe),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            RpeChips(SESSION_RPE_VALUES, rpe, { rpe = it })
-            OutlinedTextField(
-                value = notes,
-                onValueChange = { if (it.length <= 2000) notes = it },
-                label = { Text(stringResource(R.string.detail_notes)) },
-                minLines = 2,
-                modifier = Modifier.fillMaxWidth()
-            )
-            if (changed) {
-                Button(onClick = { onSave(notes.trim().ifEmpty { null }, rpe) }) {
-                    Text(stringResource(R.string.action_save))
-                }
-            }
-        }
+    LianjiCard {
+        CardHead(
+            stringResource(R.string.detail_feel_title),
+            action = if (changed) {
+                { AccentPill(stringResource(R.string.action_save), { onSave(notes.trim().ifEmpty { null }, rpe) }) }
+            } else null
+        )
+        Spacer(Modifier.height(12.dp))
+        CardLabel(stringResource(R.string.detail_session_rpe))
+        RpeChips(SESSION_RPE_VALUES, rpe, { rpe = it })
+        Spacer(Modifier.height(12.dp))
+        NoteField(
+            value = notes,
+            onValueChange = { if (it.length <= 2000) notes = it },
+            placeholder = stringResource(R.string.detail_notes),
+            minLines = 2,
+            modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(c.fill)
+        )
     }
 }
 
@@ -482,275 +490,82 @@ private fun ExerciseDetailCard(
     /** The warm-ups done first, as "空杆×10 · 40×5", or null. */
     warmups: String? = null
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text(
-                text = exercise.displayName(),
-                style = MaterialTheme.typography.titleMedium
-            )
+    val c = LocalLianjiColors.current
+    LianjiCard(padding = 0.dp) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)) {
+            Text(exercise.displayName(), color = c.label, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, lineHeight = 24.sp)
             if (warmups != null) {
-                Text(
-                    tr("热身 $warmups", "Warm-up $warmups"),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Column headers
-            if (exercise.type == ExerciseType.WEIGHT) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "#",
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.width(28.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        stringResource(R.string.col_weight),
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.weight(1f),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        stringResource(R.string.col_reps),
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.width(40.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.width(24.dp))
-                }
-            } else if (exercise.type == ExerciseType.TIMED) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "#",
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.width(28.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        stringResource(R.string.col_duration),
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.weight(1f),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.width(24.dp))
-                }
-            } else if (exercise.cardioFixedDimension != null) {
-                // New-style cardio: single tracked dimension header
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "#",
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.width(28.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        stringResource(
-                            when (exercise.cardioFixedDimension) {
-                                CardioFixedDimension.DISTANCE -> R.string.col_time
-                                CardioFixedDimension.TIME -> R.string.col_distance
-                            }
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.weight(1f),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.width(24.dp))
-                }
-            } else {
-                // Legacy cardio
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "#",
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.width(28.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        stringResource(R.string.col_distance),
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.weight(1f),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        stringResource(R.string.col_duration),
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.weight(1f),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.width(24.dp))
-                }
-            }
-
-            HorizontalDivider()
-            Spacer(modifier = Modifier.height(4.dp))
-
-            sets.forEachIndexed { index, set ->
-                if (exercise.type == ExerciseType.WEIGHT) {
-                    WeightSetDetailRow(set, onTick, records.getOrNull(index).orEmpty())
-                } else if (exercise.type == ExerciseType.TIMED) {
-                    TimedSetDetailRow(set, onTick)
-                } else if (exercise.cardioFixedDimension != null) {
-                    NewCardioSetDetailRow(set, exercise.cardioFixedDimension, onTick)
-                    CardioExtrasDetail(exercise, set, weightKg)
-                } else {
-                    CardioSetDetailRow(set, onTick)
-                    if (exercise.type == ExerciseType.CARDIO) CardioExtrasDetail(exercise, set, weightKg)
-                }
+                Text(tr("热身 $warmups", "Warm-up $warmups"), color = c.label2, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
             }
         }
+        sets.forEachIndexed { index, set ->
+            when {
+                exercise.type == ExerciseType.WEIGHT -> SetLine(
+                    set, onTick,
+                    main = (set.weightKg?.let { stringResource(R.string.weight_kg, formatKg(it)) } ?: "-") + " × " + (set.repsCompleted?.toString() ?: "-"),
+                    extra = set.rpe?.let { stringResource(R.string.set_rpe_short, formatRpe(it)) },
+                    records = records.getOrNull(index).orEmpty(),
+                )
+                exercise.type == ExerciseType.TIMED -> SetLine(set, onTick, main = holdText(set.durationSec))
+                exercise.cardioFixedDimension != null -> SetLine(
+                    set, onTick,
+                    main = when (exercise.cardioFixedDimension) {
+                        CardioFixedDimension.DISTANCE -> formatMMSS(set.durationSec)
+                        CardioFixedDimension.TIME -> set.distanceM?.let { stringResource(R.string.distance_m, it.toString()) } ?: "-"
+                    },
+                    below = { CardioExtrasDetail(exercise, set, weightKg) },
+                )
+                else -> SetLine(
+                    set, onTick,
+                    main = (set.distanceM?.let { stringResource(R.string.distance_m, it.toString()) } ?: "-") + " · " + formatDuration(set.durationSec),
+                    below = if (exercise.type == ExerciseType.CARDIO) ({ CardioExtrasDetail(exercise, set, weightKg) }) else null,
+                )
+            }
+        }
+        Spacer(Modifier.height(6.dp))
     }
 }
 
+/** One set of a finished workout: its number in a grey dot, what was done, how it went. */
 @Composable
-private fun WeightSetDetailRow(set: ExerciseSet, onTick: ((ExerciseSet) -> Unit)?, records: List<RecordKind> = emptyList()) {
-    Row(
-        modifier = Modifier
+private fun SetLine(
+    set: ExerciseSet,
+    onTick: ((ExerciseSet) -> Unit)?,
+    main: String,
+    extra: String? = null,
+    records: List<RecordKind> = emptyList(),
+    below: (@Composable () -> Unit)? = null,
+) {
+    val c = LocalLianjiColors.current
+    Column(
+        Modifier
             .fillMaxWidth()
+            .hairlineTop(c.sep, 54.dp)
             .tickOff(set, onTick)
-            .padding(vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 16.dp, vertical = 9.dp)
     ) {
-        Text(
-            "${set.setNumber}",
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.width(28.dp)
-        )
-        Text(
-            set.weightKg?.let { stringResource(R.string.weight_kg, formatKg(it)) } ?: "-",
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f)
-        )
-        Text(
-            "${set.repsCompleted ?: "-"}",
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.width(40.dp)
-        )
-        Text(
-            set.rpe?.let { stringResource(R.string.set_rpe_short, formatRpe(it)) } ?: "",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(56.dp)
-        )
-        SetStatusIcon(
-            status = set.status,
-            modifier = Modifier.size(24.dp)
-        )
-    }
-    if (records.isNotEmpty()) {
-        Text(
-            "🏆 " + recordsLine(records),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 28.dp, bottom = 2.dp)
-        )
-    }
-}
-
-@Composable
-private fun TimedSetDetailRow(set: ExerciseSet, onTick: ((ExerciseSet) -> Unit)?) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .tickOff(set, onTick)
-            .padding(vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            "${set.setNumber}",
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.width(28.dp)
-        )
-        Text(
-            holdText(set.durationSec),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f)
-        )
-        SetStatusIcon(
-            status = set.status,
-            modifier = Modifier.size(24.dp)
-        )
-    }
-}
-
-@Composable
-private fun NewCardioSetDetailRow(set: ExerciseSet, fixedDimension: CardioFixedDimension, onTick: ((ExerciseSet) -> Unit)?) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .tickOff(set, onTick)
-            .padding(vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            "${set.setNumber}",
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.width(28.dp)
-        )
-        Text(
-            when (fixedDimension) {
-                CardioFixedDimension.DISTANCE -> formatMMSS(set.durationSec)
-                CardioFixedDimension.TIME -> set.distanceM?.let { stringResource(R.string.distance_m, it.toString()) } ?: "-"
-            },
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f)
-        )
-        SetStatusIcon(
-            status = set.status,
-            modifier = Modifier.size(24.dp)
-        )
-    }
-}
-
-@Composable
-private fun CardioSetDetailRow(set: ExerciseSet, onTick: ((ExerciseSet) -> Unit)?) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .tickOff(set, onTick)
-            .padding(vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            "${set.setNumber}",
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.width(28.dp)
-        )
-        Text(
-            set.distanceM?.let { stringResource(R.string.distance_m, it.toString()) } ?: "-",
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f)
-        )
-        Text(
-            formatDuration(set.durationSec),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f)
-        )
-        SetStatusIcon(
-            status = set.status,
-            modifier = Modifier.size(24.dp)
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(26.dp).clip(CircleShape).background(c.fill),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("${set.setNumber}", color = c.label2, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(
+                main,
+                color = if (set.status == SetStatus.PENDING) c.label2 else c.label,
+                fontSize = 17.sp,
+                style = TextStyle(fontFeatureSettings = "tnum"),
+                modifier = Modifier.weight(1f)
+            )
+            if (extra != null) Text(extra, color = c.label2, fontSize = 13.sp, modifier = Modifier.padding(end = 10.dp))
+            SetStatusIcon(status = set.status, modifier = Modifier.size(22.dp))
+        }
+        if (records.isNotEmpty()) {
+            Text("🏆 " + recordsLine(records), color = c.gold, fontSize = 13.sp, modifier = Modifier.padding(start = 38.dp, top = 2.dp))
+        }
+        if (below != null) Box(Modifier.padding(start = 10.dp)) { below() }
     }
 }
 
@@ -767,7 +582,7 @@ private fun SetStatusIcon(status: SetStatus, modifier: Modifier = Modifier) {
         SetStatus.EASY -> Icon(
             Icons.Default.ThumbUp,
             contentDescription = stringResource(R.string.status_easy),
-            tint = MaterialTheme.colorScheme.primary,
+            tint = LocalLianjiColors.current.accentInk,
             modifier = modifier
         )
         SetStatus.HARD -> Icon(

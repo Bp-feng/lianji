@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.video
 
+import com.gymlog.app.ui.common.SoftButton
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -15,7 +16,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,7 +54,7 @@ fun BiliAccountCard(account: BiliApi.Account?, onLogin: () -> Unit, onLogout: ()
                 }
                 else -> {
                     Text(tr("已登录：", "Signed in: ") + account.name + if (account.vip) " · 大会员" else "")
-                    OutlinedButton(onClick = onLogout) { Text(tr("退出登录", "Sign out")) }
+                    SoftButton(onClick = onLogout) { Text(tr("退出登录", "Sign out")) }
                 }
             }
             Text(
@@ -122,7 +122,7 @@ fun BiliLoginDialog(api: BiliApi, onDone: () -> Unit, onDismiss: () -> Unit) {
                 )
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 if (qr != null && state == BiliApi.QrState.Waiting) {
-                    OutlinedButton(onClick = {
+                    SoftButton(onClick = {
                         // B站's app opens bilibili://browser links in its own browser, signed in, where the page asks to confirm.
                         val inApp = "bilibili://browser?url=" + URLEncoder.encode(qr.url, "UTF-8")
                         if (!openLink(context, inApp)) error = tr("没找到 B站 App", "The B站 app is not installed")

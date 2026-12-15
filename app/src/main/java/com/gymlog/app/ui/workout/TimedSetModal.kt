@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.workout
 
+import com.gymlog.app.ui.common.SoftButton
 import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -30,7 +31,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -227,7 +227,7 @@ fun TimedSetModal(
 
                     HoldPhase.RUNNING, HoldPhase.PAUSED -> {
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                            OutlinedButton(
+                            SoftButton(
                                 onClick = {
                                     now = SystemClock.elapsedRealtime()
                                     if (phase == HoldPhase.RUNNING) {
@@ -247,7 +247,7 @@ fun TimedSetModal(
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(stringResource(if (running) R.string.timer_pause else R.string.timer_resume))
                             }
-                            OutlinedButton(
+                            SoftButton(
                                 onClick = {
                                     now = SystemClock.elapsedRealtime()
                                     if (phase == HoldPhase.RUNNING) {

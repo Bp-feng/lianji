@@ -1,5 +1,18 @@
 package com.gymlog.app.ui.library
 
+import com.gymlog.app.ui.common.PageDialog
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.sp
+import com.gymlog.app.ui.common.CardShape
+import com.gymlog.app.ui.common.Section
+import com.gymlog.app.ui.common.hairlineTop
+import com.gymlog.app.ui.theme.LocalLianjiColors
 import com.gymlog.app.ui.common.LianjiTopBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,114 +51,109 @@ import com.gymlog.app.data.library.LibraryKind
 import com.gymlog.app.data.term
 import com.gymlog.app.data.tr
 
-/** Frames, facts, steps and tips for one library entry. Scrolls on its own. */
+/**
+ * Frames, facts, steps and tips for one library entry, on cards. Scrolls on its own. [showName]:
+ * false where the page's title already is the name.
+ */
 @Composable
-fun ExerciseGuideContent(entry: LibraryEntry, library: ExerciseLibrary, modifier: Modifier = Modifier) {
-    Column(modifier.verticalScroll(rememberScrollState())) {
+fun ExerciseGuideContent(entry: LibraryEntry, library: ExerciseLibrary, modifier: Modifier = Modifier, showName: Boolean = true) {
+    val c = LocalLianjiColors.current
+    Column(
+        modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
         LibraryFrames(
             entry,
             Modifier
                 .fillMaxWidth()
+                .clip(CardShape)
                 .aspectRatio(4f / 3f)
         )
-        Column(Modifier.padding(16.dp)) {
-            Text(exerciseTerm(entry.name), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            if (!inEnglish) {
-                Text(
-                    entry.nameEn,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        if (showName || !inEnglish) {
+            Column(Modifier.padding(horizontal = 4.dp)) {
+                if (showName) Text(exerciseTerm(entry.name), color = c.label, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                if (!inEnglish) Text(entry.nameEn, color = c.label2, fontSize = 14.sp)
             }
-            Spacer(Modifier.height(12.dp))
+        }
 
-            val kind = stringResource(
-                when (entry.kind) {
-                    LibraryKind.STRENGTH -> R.string.guide_kind_strength
-                    LibraryKind.TIMED -> R.string.guide_kind_timed
-                    LibraryKind.CARDIO -> R.string.guide_kind_cardio
-                }
-            )
-            fun list(words: List<String>) = words.joinToString(tr("、", ", ")) { term(it) }
-            Fact(stringResource(R.string.guide_category), "${term(library.categoryName(entry.category))} · $kind")
+        val kind = stringResource(
+            when (entry.kind) {
+                LibraryKind.STRENGTH -> R.string.guide_kind_strength
+                LibraryKind.TIMED -> R.string.guide_kind_timed
+                LibraryKind.CARDIO -> R.string.guide_kind_cardio
+            }
+        )
+        fun list(words: List<String>) = words.joinToString(tr("、", ", ")) { term(it) }
+        Section {
+            Fact(stringResource(R.string.guide_category), "${term(library.categoryName(entry.category))} · $kind", divider = false)
             Fact(stringResource(R.string.guide_equipment), list(entry.equipment))
             Fact(stringResource(R.string.guide_primary_muscles), list(entry.primaryMuscles))
             if (entry.secondaryMuscles.isNotEmpty()) {
                 Fact(stringResource(R.string.guide_secondary_muscles), list(entry.secondaryMuscles))
             }
+        }
 
-            SectionTitle(stringResource(R.string.guide_steps))
+        Section(title = stringResource(R.string.guide_steps)) {
             entry.steps.forEachIndexed { i, step ->
-                Row(Modifier.padding(vertical = 4.dp)) {
-                    Text(
-                        "${i + 1}.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.width(24.dp)
-                    )
-                    Text(step, style = MaterialTheme.typography.bodyLarge)
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .then(if (i > 0) Modifier.hairlineTop(c.sep, 52.dp) else Modifier)
+                        .padding(horizontal = 16.dp, vertical = 11.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Box(
+                        Modifier.size(24.dp).clip(CircleShape).background(c.accentSoft),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text("${i + 1}", color = c.accentInk, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    Text(step, color = c.label, fontSize = 16.sp, lineHeight = 23.sp)
                 }
             }
+        }
 
-            if (entry.tips.isNotEmpty()) {
-                SectionTitle(stringResource(R.string.guide_tips))
-                entry.tips.forEach { tip ->
-                    Surface(
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        shape = MaterialTheme.shapes.medium,
-                        modifier = Modifier
+        if (entry.tips.isNotEmpty()) {
+            Section(title = stringResource(R.string.guide_tips)) {
+                entry.tips.forEachIndexed { i, tip ->
+                    Row(
+                        Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 4.dp)
+                            .then(if (i > 0) Modifier.hairlineTop(c.sep, 52.dp) else Modifier)
+                            .padding(horizontal = 16.dp, vertical = 11.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Text(
-                            tip,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.padding(12.dp)
-                        )
+                        Icon(Icons.Outlined.Lightbulb, contentDescription = null, tint = c.gold, modifier = Modifier.size(24.dp))
+                        Text(tip, color = c.label, fontSize = 15.sp, lineHeight = 21.sp)
                     }
                 }
             }
-
-            Spacer(Modifier.height(20.dp))
-            Text(
-                stringResource(R.string.guide_credit),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
+
+        Text(stringResource(R.string.guide_credit), color = c.label2, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(horizontal = 4.dp))
     }
 }
 
 @Composable
-private fun Fact(label: String, value: String) {
-    Row(Modifier.padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(72.dp)
-        )
-        Text(value, style = MaterialTheme.typography.bodyMedium)
+private fun Fact(label: String, value: String, divider: Boolean = true) {
+    val c = LocalLianjiColors.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .then(if (divider) Modifier.hairlineTop(c.sep, 16.dp) else Modifier)
+            .padding(horizontal = 16.dp, vertical = 11.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(label, color = c.label2, fontSize = 15.sp, modifier = Modifier.width(76.dp))
+        Text(value, color = c.label, fontSize = 15.sp)
     }
-}
-
-@Composable
-private fun SectionTitle(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(top = 20.dp, bottom = 6.dp)
-    )
 }
 
 /** Full-screen guide over the current screen, e.g. mid-workout without leaving the workout. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExerciseGuideDialog(entry: LibraryEntry, library: ExerciseLibrary, onDismiss: () -> Unit) {
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    PageDialog(onDismissRequest = onDismiss) {
         Scaffold(
             topBar = {
                 LianjiTopBar(

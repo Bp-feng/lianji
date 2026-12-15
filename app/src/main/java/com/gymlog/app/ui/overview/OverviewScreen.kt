@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.overview
 
+import com.gymlog.app.ui.common.SoftButton
 import com.gymlog.app.ui.theme.LocalLianjiColors
 import com.gymlog.app.ui.common.Tints
 import com.gymlog.app.ui.common.Tag
@@ -42,7 +43,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -313,7 +313,7 @@ private fun AdviceSection(note: CoachNote?, review: Review, vm: OverviewViewMode
             } else {
                 MarkdownText(review.text)
             }
-            OutlinedButton(onClick = vm::stopReview) { Text(tr("停止", "Stop")) }
+            SoftButton(onClick = vm::stopReview) { Text(tr("停止", "Stop")) }
             return@Section
         }
         if (note != null) {
@@ -324,7 +324,7 @@ private fun AdviceSection(note: CoachNote?, review: Review, vm: OverviewViewMode
                 if (note.text.length >= ADVICE_FOLD_CHARS) TextButton(onClick = { open = !open }) {
                     Text(if (open) tr("收起", "Less") else tr("展开全文", "Read all"))
                 }
-                OutlinedButton(onClick = vm::writeReview) { Text(tr("重新生成", "Rewrite")) }
+                SoftButton(onClick = vm::writeReview) { Text(tr("重新生成", "Rewrite")) }
                 TextButton(onClick = onOpenCoach) { Text(tr("继续追问", "Ask more")) }
             }
         } else {

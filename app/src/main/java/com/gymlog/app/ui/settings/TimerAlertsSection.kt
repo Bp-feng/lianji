@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.settings
 
+import com.gymlog.app.ui.common.SoftButton
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -105,7 +105,7 @@ fun TimerAlertsSection(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        OutlinedButton(onClick = { RestTimerService.start(context, TEST_SECONDS) }) {
+        SoftButton(onClick = { RestTimerService.start(context, TEST_SECONDS) }) {
             Text(stringResource(R.string.alerts_test, TEST_SECONDS))
         }
     }

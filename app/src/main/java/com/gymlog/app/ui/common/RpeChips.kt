@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -28,11 +27,7 @@ fun RpeChips(values: List<Double>, selected: Double?, onSelect: (Double?) -> Uni
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         values.forEach { v ->
-            FilterChip(
-                selected = selected == v,
-                onClick = { onSelect(if (selected == v) null else v) },
-                label = { Text(formatRpe(v)) },
-            )
+            Chip(formatRpe(v), selected = selected == v, onClick = { onSelect(if (selected == v) null else v) }, onCard = true)
         }
     }
 }

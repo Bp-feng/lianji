@@ -1,5 +1,8 @@
 package com.gymlog.app.ui.video
 
+import com.gymlog.app.ui.common.PageDialog
+import com.gymlog.app.ui.common.SoftButton
+import com.gymlog.app.ui.common.LianjiField
 import com.gymlog.app.ui.common.LianjiTopBar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,9 +23,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -83,7 +84,7 @@ fun ExerciseVideosDialog(owner: String, exerciseName: String, onDismiss: () -> U
     }
     val selected = videos?.firstOrNull { it.id == selectedId }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    PageDialog(onDismissRequest = onDismiss) {
         Scaffold(
             topBar = {
                 LianjiTopBar(
@@ -111,7 +112,7 @@ fun ExerciseVideosDialog(owner: String, exerciseName: String, onDismiss: () -> U
                     if (player.title.isNotEmpty()) Text(player.title, style = MaterialTheme.typography.titleSmall)
                     VideoControlsPanel(player, onSignIn = { showLogin = true }) {
                         val pos = player.controls?.status?.positionMs ?: 0L
-                        OutlinedButton(onClick = {
+                        SoftButton(onClick = {
                             scope.launch { dao.update(selected.copy(startSec = (pos / 1000).toInt())) }
                         }) { Text(tr("以后从 ${clock(pos)} 开始", "Start at ${clock(pos)} from now on")) }
                         val a = player.loopA
@@ -119,7 +120,7 @@ fun ExerciseVideosDialog(owner: String, exerciseName: String, onDismiss: () -> U
                         val unsaved = a != null && b != null && b > a &&
                             ((a / 1000).toInt() != selected.loopStartSec || (b / 1000).toInt() != selected.loopEndSec)
                         if (unsaved && a != null && b != null) {
-                            OutlinedButton(onClick = {
+                            SoftButton(onClick = {
                                 scope.launch { dao.update(selected.copy(loopStartSec = (a / 1000).toInt(), loopEndSec = (b / 1000).toInt())) }
                             }) { Text(tr("记住这段循环", "Keep this loop")) }
                         }
@@ -150,7 +151,7 @@ fun ExerciseVideosDialog(owner: String, exerciseName: String, onDismiss: () -> U
                         VideoRow(v, selected = v.id == selectedId, onPlay = { play(v) }, onDelete = { deleting = v })
                     }
                 }
-                OutlinedButton(onClick = { showAdd = true }, modifier = Modifier.fillMaxWidth()) { Text(tr("添加视频", "Add a video")) }
+                SoftButton(onClick = { showAdd = true }, modifier = Modifier.fillMaxWidth()) { Text(tr("添加视频", "Add a video")) }
             }
         }
 
@@ -236,7 +237,7 @@ private fun AddVideoDialog(bili: BiliApi, onDismiss: () -> Unit, onAdd: (VideoTi
         title = { Text(tr("添加视频", "Add a video")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
+                LianjiField(
                     value = link,
                     onValueChange = { link = it; error = null },
                     label = { Text(tr("YouTube 或 B站 链接", "YouTube or B站 link")) },

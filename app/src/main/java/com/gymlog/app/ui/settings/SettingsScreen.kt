@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.settings
 
+import com.gymlog.app.ui.common.LianjiField
 import com.gymlog.app.ui.theme.LocalLianjiColors
 import com.gymlog.app.ui.theme.AppLookState
 import com.gymlog.app.ui.theme.AppAccent
@@ -71,8 +72,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import com.gymlog.app.ui.workout.formatDecimal
@@ -427,7 +426,7 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                             PageHeader(title = tr("训练中", "During a workout"), backLabel = settingsTitle, onBack = back)
                             Section { TrainingSection() }
                             Section(title = stringResource(R.string.settings_cardio), footer = stringResource(R.string.settings_body_weight_hint)) {
-                                OutlinedTextField(
+                                LianjiField(
                                     value = weightText,
                                     onValueChange = { v ->
                                         if (v.length <= 5 && v.all { it.isDigit() || it == '.' || it == ',' }) {

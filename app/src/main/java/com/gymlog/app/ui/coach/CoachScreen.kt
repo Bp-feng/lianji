@@ -1,5 +1,9 @@
 package com.gymlog.app.ui.coach
 
+import com.gymlog.app.ui.common.Chip
+import com.gymlog.app.ui.common.PageDialog
+import com.gymlog.app.ui.common.SoftButton
+import com.gymlog.app.ui.common.LianjiField
 import com.gymlog.app.ui.common.BarBack
 import com.gymlog.app.ui.common.LianjiTopBar
 import androidx.compose.foundation.background
@@ -45,8 +49,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -288,7 +290,7 @@ private fun Composer(
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (showChips) QuickChips(enabled = enabled && !busy, onAsk = onAsk, padding = PaddingValues(horizontal = 12.dp))
             Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.Bottom) {
-                OutlinedTextField(
+                LianjiField(
                     value = input,
                     onValueChange = onInput,
                     placeholder = { Text(tr("问点什么，例如：卧推卡在 70kg 三周了怎么办？", "Ask something, such as: my bench has been stuck at 70 kg for three weeks")) },
@@ -315,7 +317,7 @@ private fun Composer(
 private fun QuickChips(enabled: Boolean, onAsk: (String) -> Unit, padding: PaddingValues) {
     LazyRow(contentPadding = padding, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         items(quickQuestions()) { (label, q) ->
-            AssistChip(onClick = { onAsk(q) }, label = { Text(label) }, enabled = enabled)
+            Chip(label, selected = false, onClick = { onAsk(q) }, onCard = true, enabled = enabled)
         }
     }
 }
@@ -341,7 +343,7 @@ private fun TierPicker(tier: String, onTier: (String) -> Unit) {
 
 @Composable
 private fun PlanDialog(draft: PlanDraft, onSave: () -> Unit, onAgain: () -> Unit, onClose: () -> Unit) {
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    PageDialog(onDismissRequest = onClose) {
         Surface(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(0.94f).heightIn(max = 640.dp)) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(tr("AI 训练计划", "AI training plan"), style = MaterialTheme.typography.titleLarge)
@@ -378,7 +380,7 @@ private fun PlanDialog(draft: PlanDraft, onSave: () -> Unit, onAgain: () -> Unit
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                             TextButton(onClick = onClose) { Text(tr("关闭", "Close")) }
-                            OutlinedButton(onClick = onAgain) { Text(tr("重新生成", "Plan again")) }
+                            SoftButton(onClick = onAgain) { Text(tr("重新生成", "Plan again")) }
                             Button(onClick = onSave) { Text(tr("放进计划", "Add to Plans")) }
                         }
                     }

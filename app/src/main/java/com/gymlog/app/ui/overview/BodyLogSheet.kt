@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.overview
 
+import com.gymlog.app.ui.common.LianjiField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,7 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -87,7 +87,7 @@ fun BodyLogSheet(vm: OverviewViewModel, onDismiss: () -> Unit) {
                 Field(waist, { waist = it }, tr("腰围 cm", "Waist (cm)"), "80", Modifier.weight(1f))
                 Field(steps, { steps = it }, tr("当天步数", "Steps that day"), "8000", Modifier.weight(1f), decimal = false)
             }
-            OutlinedTextField(
+            LianjiField(
                 notes, { notes = it.take(200) }, label = { Text(tr("备注", "Notes")) }, placeholder = { Text(tr("例如：晨起空腹", "Such as: before breakfast")) },
                 singleLine = true, modifier = Modifier.fillMaxWidth(),
             )
@@ -104,7 +104,7 @@ fun BodyLogSheet(vm: OverviewViewModel, onDismiss: () -> Unit) {
 
 @Composable
 private fun Field(value: String, onChange: (String) -> Unit, label: String, hint: String, modifier: Modifier, decimal: Boolean = true) {
-    OutlinedTextField(
+    LianjiField(
         value, onChange, label = { Text(label) }, placeholder = { Text(hint) }, singleLine = true, modifier = modifier,
         keyboardOptions = KeyboardOptions(keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number),
     )

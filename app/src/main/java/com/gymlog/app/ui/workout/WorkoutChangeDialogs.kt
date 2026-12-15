@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.workout
 
+import com.gymlog.app.ui.common.LianjiField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,7 +16,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -121,7 +121,7 @@ fun AddExerciseTargetsDialog(
                         ExerciseType.CARDIO -> Unit
                     }
                 }
-                OutlinedTextField(
+                LianjiField(
                     value = rest,
                     onValueChange = { rest = it },
                     label = { Text(stringResource(R.string.field_rest_seconds)) },
@@ -166,7 +166,7 @@ private fun NumberField(
     modifier: Modifier,
     decimal: Boolean = false
 ) {
-    OutlinedTextField(
+    LianjiField(
         value = value,
         onValueChange = onChange,
         label = { Text(label) },

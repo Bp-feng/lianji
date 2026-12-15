@@ -1,5 +1,7 @@
 package com.gymlog.app.ui.settings
 
+import com.gymlog.app.ui.common.SoftButton
+import com.gymlog.app.ui.common.LianjiField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,8 +10,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -61,7 +61,7 @@ fun AccountSyncSection() {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             Button(onClick = { authMode = false }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.sync_sign_in)) }
-            OutlinedButton(onClick = { authMode = true }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.sync_sign_up)) }
+            SoftButton(onClick = { authMode = true }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.sync_sign_up)) }
         }
     } else {
         Text(stringResource(R.string.sync_signed_in_as, status.email ?: ""), style = MaterialTheme.typography.bodyLarge)
@@ -74,7 +74,7 @@ fun AccountSyncSection() {
             Button(onClick = { SyncManager.requestSync() }, enabled = !status.running && !busy, modifier = Modifier.weight(1f)) {
                 Text(stringResource(if (status.running) R.string.sync_running else R.string.sync_now))
             }
-            OutlinedButton(onClick = { confirmSignOut = true }, enabled = !busy, modifier = Modifier.weight(1f)) {
+            SoftButton(onClick = { confirmSignOut = true }, enabled = !busy, modifier = Modifier.weight(1f)) {
                 Text(stringResource(R.string.sync_sign_out))
             }
         }
@@ -222,7 +222,7 @@ private fun AuthDialog(signUp: Boolean, initialEmail: String, onDismiss: () -> U
         title = { Text(stringResource(if (signUp) R.string.auth_sign_up_title else R.string.auth_sign_in_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
+                LianjiField(
                     value = email,
                     onValueChange = { email = it.trim() },
                     label = { Text(stringResource(R.string.auth_email)) },
@@ -230,7 +230,7 @@ private fun AuthDialog(signUp: Boolean, initialEmail: String, onDismiss: () -> U
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(
+                LianjiField(
                     value = password,
                     onValueChange = { password = it },
                     label = { Text(stringResource(R.string.auth_password)) },
@@ -240,7 +240,7 @@ private fun AuthDialog(signUp: Boolean, initialEmail: String, onDismiss: () -> U
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (signUp) {
-                    OutlinedTextField(
+                    LianjiField(
                         value = again,
                         onValueChange = { again = it },
                         label = { Text(stringResource(R.string.auth_password_again)) },

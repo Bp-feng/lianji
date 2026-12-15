@@ -1,5 +1,7 @@
 package com.gymlog.app.ui.video
 
+import com.gymlog.app.ui.common.Chip
+import com.gymlog.app.ui.common.SoftButton
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -42,11 +44,9 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay10
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -306,7 +306,7 @@ fun VideoControlsPanel(
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.Center) {
             SPEEDS.forEach { s ->
-                FilterChip(selected = state.speed == s, onClick = { state.changeSpeed(s) }, label = { Text("${s}×") })
+                Chip("${s}×", selected = state.speed == s, onClick = { state.changeSpeed(s) }, onCard = true)
             }
         }
 
@@ -330,12 +330,7 @@ fun VideoControlsPanel(
                         state.account?.loggedIn != true -> tr("（需登录）", " (sign in)")
                         else -> tr("（需大会员）", " (大会员)")
                     }
-                    FilterChip(
-                        selected = state.qn == q.qn,
-                        enabled = q.available,
-                        onClick = { state.selectQuality(q.qn) },
-                        label = { Text(q.label + why) },
-                    )
+                    Chip(q.label + why, selected = state.qn == q.qn, onClick = { state.selectQuality(q.qn) }, onCard = true, enabled = q.available)
                 }
             }
             if (state.account?.loggedIn == false) {
@@ -348,8 +343,8 @@ fun VideoControlsPanel(
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(tr("循环", "Loop"), style = MaterialTheme.typography.labelLarge)
-            OutlinedButton(onClick = { state.loopA = status.positionMs }) { Text("A " + (state.loopA?.let(::clock) ?: "--:--")) }
-            OutlinedButton(onClick = { state.loopB = status.positionMs }) { Text("B " + (state.loopB?.let(::clock) ?: "--:--")) }
+            SoftButton(onClick = { state.loopA = status.positionMs }) { Text("A " + (state.loopA?.let(::clock) ?: "--:--")) }
+            SoftButton(onClick = { state.loopB = status.positionMs }) { Text("B " + (state.loopB?.let(::clock) ?: "--:--")) }
             Switch(checked = state.looping, onCheckedChange = { on ->
                 state.looping = on
                 if (on) state.loopA?.let(c::seekTo)

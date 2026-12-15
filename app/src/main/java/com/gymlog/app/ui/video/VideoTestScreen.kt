@@ -1,5 +1,7 @@
 package com.gymlog.app.ui.video
 
+import com.gymlog.app.ui.common.SoftButton
+import com.gymlog.app.ui.common.LianjiField
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.TopAppBarDefaults
 import com.gymlog.app.ui.common.BarBack
@@ -20,8 +22,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -78,7 +78,7 @@ fun VideoTestScreen(onNavigateBack: () -> Unit) {
             modifier = Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            OutlinedTextField(
+            LianjiField(
                 value = link,
                 onValueChange = { link = it },
                 label = { Text(tr("YouTube 或 B站 链接", "YouTube or B站 link")) },
@@ -97,10 +97,10 @@ fun VideoTestScreen(onNavigateBack: () -> Unit) {
             VideoSurface(player)
             if (player.title.isNotEmpty()) Text(player.title, style = MaterialTheme.typography.titleSmall)
             VideoControlsPanel(player, onSignIn = { showLogin = true }) {
-                OutlinedButton(onClick = { player.current?.let { openLink(context, VideoLinks.webUrl(it)) } }) {
+                SoftButton(onClick = { player.current?.let { openLink(context, VideoLinks.webUrl(it)) } }) {
                     Text(tr("在 App 里打开", "Open in its app"))
                 }
-                OutlinedButton(onClick = { playAlertSound(context, AppSettings(context).alertSound, false) }) {
+                SoftButton(onClick = { playAlertSound(context, AppSettings(context).alertSound, false) }) {
                     Text(tr("试提示音", "Test the alert"))
                 }
             }

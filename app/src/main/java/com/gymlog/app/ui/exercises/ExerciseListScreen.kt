@@ -1,5 +1,17 @@
 package com.gymlog.app.ui.exercises
 
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import com.gymlog.app.data.term
+import com.gymlog.app.data.tr
+import com.gymlog.app.ui.common.RoundIconButton
+import com.gymlog.app.ui.library.ThumbRow
+import com.gymlog.app.ui.library.ThumbRowInset
+import com.gymlog.app.ui.library.NoThumb
+import com.gymlog.app.ui.theme.LocalLianjiColors
+import com.gymlog.app.ui.common.Chip
+import com.gymlog.app.ui.common.LianjiField
 import com.gymlog.app.ui.common.groupedRow
 import com.gymlog.app.ui.common.PagePadding
 import com.gymlog.app.ui.common.GroupTitle
@@ -36,14 +48,12 @@ import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -145,7 +155,7 @@ fun ExerciseListScreen(onExerciseClick: (Long) -> Unit, onLibraryClick: () -> Un
                     item(key = "header-$type") { GroupTitle(type.label()) }
                     itemsIndexed(ofType, key = { _, it -> it.id }) { i, exercise ->
                         ExerciseRow(
-                            modifier = Modifier.groupedRow(i, ofType.size, inset = 92.dp),
+                            modifier = Modifier.groupedRow(i, ofType.size, inset = ThumbRowInset),
                             exercise = exercise,
                             guide = library?.get(exercise.libraryId),
                             onClick = { onExerciseClick(exercise.id) },
@@ -206,38 +216,29 @@ private fun ExerciseRow(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    ListItem(
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        // The long English words break with a hyphen.
-        headlineContent = { Text(exercise.displayName(), style = LocalTextStyle.current.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph)) },
-        leadingContent = {
-            val thumbModifier = Modifier
-                .size(width = 64.dp, height = 48.dp)
-                .clip(MaterialTheme.shapes.small)
-            if (guide != null) {
-                LibraryThumbnail(guide, thumbModifier)
-            } else {
-                // Same footprint as a thumbnail so names line up.
-                Box(
-                    thumbModifier.background(MaterialTheme.colorScheme.surfaceVariant),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Default.FitnessCenter,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+    val c = LocalLianjiColors.current
+    var menu by remember { mutableStateOf(false) }
+    ThumbRow(
+        title = exercise.displayName(),
+        subtitle = guide?.let { (it.primaryMuscles + it.equipment).take(3).joinToString(" · ") { m -> term(m) } },
+        thumb = { if (guide != null) LibraryThumbnail(guide, it) else NoThumb(it) },
+        modifier = modifier,
+        onClick = onClick,
+        chevron = false,
+        trailing = {
+            Box {
+                RoundIconButton(Icons.Default.MoreHoriz, tr("更多", "More"), { menu = true }, container = c.fill, modifier = Modifier.size(32.dp))
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.action_edit)) },
+                        leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                        onClick = { menu = false; onEdit() }
                     )
-                }
-            }
-        },
-        modifier = modifier.clickable(onClick = onClick),
-        trailingContent = {
-            Row {
-                IconButton(onClick = onEdit) {
-                    Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.action_edit))
-                }
-                IconButton(onClick = onDelete) {
-                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.action_delete))
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.action_delete), color = Color(0xFFFF3B30)) },
+                        leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = Color(0xFFFF3B30)) },
+                        onClick = { menu = false; onDelete() }
+                    )
                 }
             }
         }
@@ -330,7 +331,7 @@ internal fun ExerciseDialog(
         title = { Text(stringResource(if (isEdit) R.string.exercise_dialog_edit else R.string.exercise_dialog_add)) },
         text = {
             Column {
-                OutlinedTextField(
+                LianjiField(
                     value = typedName,
                     onValueChange = { typedName = it },
                     label = { Text(stringResource(R.string.exercise_name)) },
@@ -341,12 +342,7 @@ internal fun ExerciseDialog(
                 // The type can't change later: existing sets are recorded in that type's fields.
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (type in listOf(ExerciseType.WEIGHT, ExerciseType.TIMED, ExerciseType.CARDIO)) {
-                        FilterChip(
-                            selected = selectedType == type,
-                            onClick = { selectedType = type },
-                            label = { Text(type.label()) },
-                            enabled = !isEdit
-                        )
+                        Chip(type.label(), selected = selectedType == type, onClick = { selectedType = type }, onCard = true, enabled = !isEdit)
                     }
                 }
                 if (selectedType == ExerciseType.TIMED) {
@@ -360,7 +356,7 @@ internal fun ExerciseDialog(
 
                 if (selectedType == ExerciseType.WEIGHT) {
                     Spacer(modifier = Modifier.height(12.dp))
-                    OutlinedTextField(
+                    LianjiField(
                         value = incrementText,
                         onValueChange = { incrementText = it },
                         label = { Text(stringResource(R.string.exercise_increment)) },
@@ -379,16 +375,8 @@ internal fun ExerciseDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(
-                            selected = fixedDimension == CardioFixedDimension.DISTANCE,
-                            onClick = { fixedDimension = CardioFixedDimension.DISTANCE },
-                            label = { Text(stringResource(R.string.exercise_distance)) }
-                        )
-                        FilterChip(
-                            selected = fixedDimension == CardioFixedDimension.TIME,
-                            onClick = { fixedDimension = CardioFixedDimension.TIME },
-                            label = { Text(stringResource(R.string.exercise_time)) }
-                        )
+                        Chip(stringResource(R.string.exercise_distance), selected = fixedDimension == CardioFixedDimension.DISTANCE, onClick = { fixedDimension = CardioFixedDimension.DISTANCE }, onCard = true)
+                        Chip(stringResource(R.string.exercise_time), selected = fixedDimension == CardioFixedDimension.TIME, onClick = { fixedDimension = CardioFixedDimension.TIME }, onCard = true)
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -398,7 +386,7 @@ internal fun ExerciseDialog(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            OutlinedTextField(
+                            LianjiField(
                                 value = fixedValueText,
                                 onValueChange = { fixedValueText = it },
                                 label = {
@@ -408,19 +396,11 @@ internal fun ExerciseDialog(
                                 singleLine = true,
                                 modifier = Modifier.weight(1f)
                             )
-                            FilterChip(
-                                selected = distanceDisplayKm,
-                                onClick = { distanceDisplayKm = true },
-                                label = { Text(stringResource(R.string.unit_km)) }
-                            )
-                            FilterChip(
-                                selected = !distanceDisplayKm,
-                                onClick = { distanceDisplayKm = false },
-                                label = { Text(stringResource(R.string.unit_m)) }
-                            )
+                            Chip(stringResource(R.string.unit_km), selected = distanceDisplayKm, onClick = { distanceDisplayKm = true }, onCard = true)
+                            Chip(stringResource(R.string.unit_m), selected = !distanceDisplayKm, onClick = { distanceDisplayKm = false }, onCard = true)
                         }
                     } else {
-                        OutlinedTextField(
+                        LianjiField(
                             value = fixedValueText,
                             onValueChange = { fixedValueText = it },
                             label = { Text(stringResource(R.string.exercise_duration_minutes)) },
@@ -431,7 +411,7 @@ internal fun ExerciseDialog(
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
+                    LianjiField(
                         value = levelText,
                         onValueChange = { levelText = it },
                         label = { Text(stringResource(R.string.exercise_level)) },

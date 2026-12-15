@@ -1,6 +1,11 @@
 package com.gymlog.app.ui.settings
 
-import com.gymlog.app.ui.common.LianjiCard
+import androidx.compose.ui.unit.sp
+import com.gymlog.app.ui.common.FieldRow
+import com.gymlog.app.ui.common.NoteField
+import com.gymlog.app.ui.common.PickerRow
+import com.gymlog.app.ui.common.Section
+import com.gymlog.app.ui.theme.LocalLianjiColors
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.TopAppBarDefaults
 import com.gymlog.app.ui.common.BarBack
@@ -21,17 +26,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -138,6 +139,19 @@ fun ProfileScreen(onNavigateBack: () -> Unit, vm: ProfileViewModel = viewModel()
                 navigationIcon = {
                     BarBack({ if (dirty) askLeave = true else onNavigateBack() })
                 },
+                actions = {
+                    val f = form
+                    TextButton(
+                        enabled = dirty && f != null,
+                        onClick = {
+                            if (f != null) vm.save(f) {
+                                dirty = false
+                                savedNote = true
+                                scope.launch { snackbar.showSnackbar(tr("资料已保存", "Profile saved")) }
+                            }
+                        },
+                    ) { Text(if (savedNote && !dirty) tr("已保存", "Saved") else tr("保存", "Save")) }
+                },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -149,60 +163,56 @@ fun ProfileScreen(onNavigateBack: () -> Unit, vm: ProfileViewModel = viewModel()
         }
         Column(
             Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Text(
                 tr("这些信息只用来让提示和 AI 建议更贴合你，不会给别人看。", "Only used to fit the tips and the AI's advice to you. Nobody else sees it."),
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = LocalLianjiColors.current.label2, fontSize = 14.sp, lineHeight = 19.sp,
+                modifier = Modifier.padding(horizontal = 4.dp),
             )
-            LianjiCard { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            // The short ones three to a row; the choices with long words get the whole width.
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChoiceField(tr("性别", "Sex"), sexes(), f.sex, { edit(f.copy(sex = it)) }, Modifier.weight(1.4f))
-                NumberField(tr("年龄", "Age"), f.age, "28", { edit(f.copy(age = it)) }, Modifier.weight(0.8f))
-                NumberField(tr("身高 cm", "Height cm"), f.height, "175", { edit(f.copy(height = it)) }, Modifier.weight(1f))
+            Section(title = tr("身体", "Body")) {
+                ChoiceRow(tr("性别", "Sex"), sexes(), f.sex, { edit(f.copy(sex = it)) }, divider = false)
+                NumberRow(tr("年龄", "Age"), f.age, "28", tr("岁", "y"), { edit(f.copy(age = it)) })
+                NumberRow(tr("身高", "Height"), f.height, "175", "cm", { edit(f.copy(height = it)) })
             }
-            ChoiceField(tr("每周计划训练", "Training days a week"), days(), f.days, { edit(f.copy(days = it)) })
-            ChoiceField(tr("训练目标", "Goal"), goals(), f.goal, { edit(f.copy(goal = it)) })
-            ChoiceField(tr("训练经验", "Experience"), levels(), f.level, { edit(f.copy(level = it)) })
-            ChoiceField(
-                tr("日常活动量（不算训练，用来估算每日消耗）", "Daily activity (besides training)"),
-                activities(), f.activity, { edit(f.copy(activity = it)) },
-            )
-            OutlinedTextField(
-                value = f.equipment,
-                onValueChange = { edit(f.copy(equipment = it.take(ProfileForm.EQUIPMENT_MAX))) },
-                label = { Text(tr("可用器械", "Equipment")) },
-                placeholder = { Text(tr("例如：商业健身房全套 / 家里只有哑铃和弹力带", "Such as: a full gym / dumbbells and bands at home")) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = f.injuries,
-                onValueChange = { edit(f.copy(injuries = it.take(ProfileForm.TEXT_MAX))) },
-                label = { Text(tr("伤病或限制", "Injuries and limits")) },
-                placeholder = { Text(tr("例如：右膝半月板做过手术，深蹲不能太低", "Such as: meniscus surgery on the right knee, no deep squats")) },
-                minLines = 2,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = f.notes,
-                onValueChange = { edit(f.copy(notes = it.take(ProfileForm.TEXT_MAX))) },
-                label = { Text(tr("其他想让教练知道的", "Anything else for the coach")) },
-                placeholder = { Text(tr("作息、饮食习惯、想参加的比赛……", "Sleep, eating habits, a race you want to run…")) },
-                minLines = 2,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            } }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = {
-                    vm.save(f) {
-                        dirty = false
-                        savedNote = true
-                        scope.launch { snackbar.showSnackbar(tr("资料已保存", "Profile saved")) }
-                    }
-                }) { Text(tr("保存资料", "Save")) }
-                if (savedNote) Text(tr("已保存", "Saved"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Section(title = tr("训练", "Training")) {
+                ChoiceRow(tr("每周计划训练", "Days a week"), days(), f.days, { edit(f.copy(days = it)) }, divider = false)
+                ChoiceRow(tr("训练目标", "Goal"), goals(), f.goal, { edit(f.copy(goal = it)) })
+                ChoiceRow(tr("训练经验", "Experience"), levels(), f.level, { edit(f.copy(level = it)) })
+            }
+            // The levels are whole sentences: a list to tick rather than a menu.
+            Section(
+                title = tr("日常活动量", "Daily activity"),
+                footer = tr("不算训练，用来估算每日消耗。", "Besides training; used to estimate what you burn each day."),
+            ) {
+                val all = activities().let { l -> if (l.any { it.first == f.activity }) l else l + (f.activity to f.activity) }
+                all.forEachIndexed { i, (v, text) ->
+                    com.gymlog.app.ui.common.ChoiceRow(text, selected = v == f.activity, onClick = { edit(f.copy(activity = v)) }, divider = i > 0)
+                }
+            }
+            Section(title = tr("可用器械", "Equipment")) {
+                NoteField(
+                    value = f.equipment,
+                    onValueChange = { edit(f.copy(equipment = it.take(ProfileForm.EQUIPMENT_MAX))) },
+                    placeholder = tr("例如：商业健身房全套 / 家里只有哑铃和弹力带", "Such as: a full gym / dumbbells and bands at home"),
+                    minLines = 1,
+                )
+            }
+            Section(title = tr("伤病或限制", "Injuries and limits")) {
+                NoteField(
+                    value = f.injuries,
+                    onValueChange = { edit(f.copy(injuries = it.take(ProfileForm.TEXT_MAX))) },
+                    placeholder = tr("例如：右膝半月板做过手术，深蹲不能太低", "Such as: meniscus surgery on the right knee, no deep squats"),
+                    minLines = 2,
+                )
+            }
+            Section(title = tr("其他想让教练知道的", "Anything else for the coach")) {
+                NoteField(
+                    value = f.notes,
+                    onValueChange = { edit(f.copy(notes = it.take(ProfileForm.TEXT_MAX))) },
+                    placeholder = tr("作息、饮食习惯、想参加的比赛……", "Sleep, eating habits, a race you want to run…"),
+                    minLines = 2,
+                )
             }
         }
     }
@@ -221,44 +231,34 @@ fun ProfileScreen(onNavigateBack: () -> Unit, vm: ProfileViewModel = viewModel()
 }
 
 @Composable
-private fun NumberField(label: String, value: String, hint: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = { s -> onChange(s.filter { it.isDigit() || it == '.' || it == ',' }.take(6)) },
-        label = { Text(label) },
-        placeholder = { Text(hint) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        modifier = modifier,
+private fun NumberRow(label: String, value: String, hint: String, unit: String, onChange: (String) -> Unit) {
+    FieldRow(
+        label,
+        value,
+        { s -> onChange(s.filter { it.isDigit() || it == '.' || it == ',' }.take(6)) },
+        placeholder = hint,
+        suffix = unit,
+        keyboardType = KeyboardType.Decimal,
+        divider = true,
+        fieldWidth = 80.dp,
     )
 }
 
 /**
- * A choice like the web page's select. A saved value that isn't one of [choices] (written somewhere
- * else) is still shown, and kept unless another is picked.
+ * A choice like the web page's select, as a row with the value and a menu. A saved value that isn't
+ * one of [choices] (written somewhere else) is still shown, and kept unless another is picked.
  */
 @Composable
-private fun ChoiceField(label: String, choices: List<Choice>, value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier.fillMaxWidth()) {
-    var open by remember { mutableStateOf(false) }
+private fun ChoiceRow(label: String, choices: List<Choice>, value: String, onChange: (String) -> Unit, divider: Boolean = true) {
     val all = if (choices.any { it.first == value }) choices else choices + (value to value)
-    Box(modifier) {
-        OutlinedTextField(
-            value = all.first { it.first == value }.second,
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(label) },
-            trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
-            maxLines = 2,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        // Over the field, so a tap anywhere on it opens the list.
-        Box(Modifier.matchParentSize().clickable { open = true })
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            all.forEach { (v, text) ->
-                DropdownMenuItem(text = { Text(text) }, onClick = { onChange(v); open = false })
-            }
-        }
-    }
+    PickerRow(
+        label,
+        all,
+        all.first { it.first == value },
+        { it.second },
+        { onChange(it.first) },
+        divider = divider,
+    )
 }
 
 /** Keeps the form through a rotation or the app being put away. */

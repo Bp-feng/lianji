@@ -1,5 +1,11 @@
 package com.gymlog.app.ui.common
 
+import androidx.core.view.WindowCompat
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -73,4 +79,31 @@ fun LianjiTopBar(
 @Composable
 fun BarBack(onClick: () -> Unit, label: String = tr("返回", "Back")) {
     androidx.compose.foundation.layout.Box(Modifier.padding(start = 4.dp)) { BackLink(label, onClick) }
+}
+
+/**
+ * A whole page shown over the current one (the food library, the exercise picker): drawn edge to
+ * edge like a page, so no grey band is left behind the status and gesture bars, with the bars'
+ * icons dark or light to match.
+ */
+@Composable
+fun PageDialog(onDismissRequest: () -> Unit, content: @Composable () -> Unit) {
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        val dark = LocalLianjiColors.current.dark
+        val view = LocalView.current
+        val window = (view.parent as? DialogWindowProvider)?.window
+        DisposableEffect(window, dark) {
+            if (window != null) {
+                WindowCompat.getInsetsController(window, view).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
+            }
+            onDispose {}
+        }
+        content()
+    }
 }

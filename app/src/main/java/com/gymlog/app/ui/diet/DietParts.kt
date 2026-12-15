@@ -1,5 +1,8 @@
 package com.gymlog.app.ui.diet
 
+import com.gymlog.app.ui.common.Chip
+import com.gymlog.app.ui.common.SoftButton
+import com.gymlog.app.ui.common.LianjiField
 import androidx.compose.ui.unit.sp
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -36,14 +39,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -174,9 +174,9 @@ private fun FoodForm(fields: FoodFields) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(fields.name, { fields.name = it; fields.error = false }, label = { Text(tr("名称", "Name")) },
+            LianjiField(fields.name, { fields.name = it; fields.error = false }, label = { Text(tr("名称", "Name")) },
                 singleLine = true, modifier = Modifier.weight(1f))
-            OutlinedTextField(fields.unit, { fields.unit = it }, label = { Text(tr("一份", "One serving")) }, placeholder = { Text(term("1 碗")) },
+            LianjiField(fields.unit, { fields.unit = it }, label = { Text(tr("一份", "One serving")) }, placeholder = { Text(term("1 碗")) },
                 singleLine = true, modifier = Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -193,7 +193,7 @@ private fun FoodForm(fields: FoodFields) {
 
 @Composable
 internal fun NumField(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier) {
-    OutlinedTextField(
+    LianjiField(
         value, onChange, label = { Text(label) }, singleLine = true, modifier = modifier,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
     )
@@ -371,25 +371,25 @@ internal fun GramDialog(
                 Text(per100(food), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (onMealChange != null) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        MEALS.forEach { m -> FilterChip(selected = m == meal, onClick = { onMealChange(m) }, label = { Text(term(m)) }) }
+                        MEALS.forEach { m -> Chip(term(m), selected = m == meal, onClick = { onMealChange(m) }, onCard = true) }
                     }
                 }
-                OutlinedTextField(
+                LianjiField(
                     gramsText, { gramsText = it; portion = null }, label = { Text(tr("克数", "Grams")) }, suffix = { Text("g") },
                     singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     food.portions.forEach { p ->
-                        AssistChip(onClick = {
+                        Chip(term(p.label) + " · " + gramText(p.g) + " g", selected = portion == p, onClick = {
                             if (portion == p) count += 1 else { portion = p; count = 1.0 }
                             gramsText = gramText(p.g * count)
-                        }, label = { Text(term(p.label) + " · " + gramText(p.g) + " g") })
+                        }, onCard = true)
                     }
                     listOf(2, 3).forEach { d ->
-                        AssistChip(onClick = {
+                        Chip(if (d == 2) "½" else "⅓", selected = false, onClick = {
                             grams?.let { gramsText = gramText(it / d) }
                             count /= d
-                        }, label = { Text(if (d == 2) "½" else "⅓") })
+                        }, onCard = true)
                     }
                 }
                 if (food.group == "肉" || food.group == "鱼虾") {
@@ -460,7 +460,7 @@ fun AiEstimateCard(vm: DietViewModel) {
                 ),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OutlinedTextField(
+            LianjiField(
                 text, { text = it }, minLines = 2, modifier = Modifier.fillMaxWidth(),
                 placeholder = { Text(tr("午饭：牛肉 150g，西兰花 200g，法棍半根", "Breakfast: egg 2, rolled oats 40 g, whole milk 250 ml")) },
             )
@@ -554,7 +554,7 @@ private fun EstimatePreview(p: Estimate.Preview, meal: String, vm: DietViewModel
         if (p.unknown.isNotEmpty()) {
             Text(tr("食材库里没有：", "Not in the library: ") + p.unknown.joinToString(tr("、", ", ")), style = MaterialTheme.typography.bodySmall)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(onClick = vm::estimateUnknown, enabled = !p.asking) { Text(tr("让 AI 估这几样", "Ask the AI about these")) }
+                SoftButton(onClick = vm::estimateUnknown, enabled = !p.asking) { Text(tr("让 AI 估这几样", "Ask the AI about these")) }
                 if (p.asking) {
                     Spacer(Modifier.width(8.dp))
                     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)

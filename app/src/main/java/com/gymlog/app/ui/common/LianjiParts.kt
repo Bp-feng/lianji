@@ -580,7 +580,7 @@ fun SearchField(value: String, onValueChange: (String) -> Unit, placeholder: Str
 
 /** A pill to pick or filter by; filled with the accent when on. */
 @Composable
-fun Chip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, onCard: Boolean = false) {
+fun Chip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, onCard: Boolean = false, enabled: Boolean = true) {
     val c = LocalLianjiColors.current
     Box(
         contentAlignment = Alignment.Center,
@@ -589,9 +589,9 @@ fun Chip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifie
             .clip(RoundedCornerShape(50))
             .background(if (selected) c.accent else if (onCard) c.fill else c.card)
             .semantics { this.selected = selected }
-            .clickable(role = Role.Tab, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Tab, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 6.dp),
     ) {
-        Text(text, color = if (selected) c.onAccent else c.label, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+        Text(text, color = if (selected) c.onAccent else if (enabled) c.label else c.label3, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
     }
 }

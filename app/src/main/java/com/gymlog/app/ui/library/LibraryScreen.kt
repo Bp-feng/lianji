@@ -1,5 +1,16 @@
 package com.gymlog.app.ui.library
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.FitnessCenter
+import com.gymlog.app.ui.common.Chevron
+import com.gymlog.app.ui.common.RowText
+import com.gymlog.app.ui.common.Tag
+import com.gymlog.app.ui.common.groupedRow
+import com.gymlog.app.ui.theme.LocalLianjiColors
 import com.gymlog.app.ui.common.Chip
 import com.gymlog.app.ui.common.SearchField
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -24,12 +35,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -105,12 +113,13 @@ fun LibraryScreen(onEntryClick: (String) -> Unit, onNavigateBack: () -> Unit) {
                     )
                 }
             } else {
-                LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
-                    items(results, key = { it.id }) { entry ->
+                LazyColumn(state = listState, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp)) {
+                    itemsIndexed(results, key = { _, it -> it.id }) { i, entry ->
                         LibraryRow(
                             entry = entry,
                             added = entry.id in addedIds,
-                            onClick = { onEntryClick(entry.id) }
+                            onClick = { onEntryClick(entry.id) },
+                            modifier = Modifier.groupedRow(i, results.size, inset = ThumbRowInset)
                         )
                     }
                 }
@@ -150,32 +159,54 @@ internal fun LibraryFilters(
 }
 
 @Composable
-internal fun LibraryRow(entry: LibraryEntry, added: Boolean, onClick: () -> Unit) {
-    ListItem(
-        headlineContent = { Text(exerciseTerm(entry.name)) },
-        supportingContent = {
-            Text(
-                (entry.primaryMuscles + entry.equipment).joinToString(" · ") { term(it) },
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        },
-        leadingContent = {
-            LibraryThumbnail(
-                entry,
-                Modifier
-                    .size(width = 80.dp, height = 60.dp)
-                    .clip(MaterialTheme.shapes.small)
-            )
-        },
-        trailingContent = if (added) {
-            {
-                Text(
-                    stringResource(R.string.library_added_badge),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-        } else null,
-        modifier = Modifier.clickable(onClick = onClick)
+internal fun LibraryRow(entry: LibraryEntry, added: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    ThumbRow(
+        title = exerciseTerm(entry.name),
+        subtitle = (entry.primaryMuscles + entry.equipment).joinToString(" · ") { term(it) },
+        thumb = { LibraryThumbnail(entry, it) },
+        modifier = modifier,
+        onClick = onClick,
+        trailing = if (added) {
+            { Tag(stringResource(R.string.library_added_badge), accent = true) }
+        } else null
     )
+}
+
+/** Where a [ThumbRow]'s hairline starts: past the picture. */
+internal val ThumbRowInset = 88.dp
+
+/** A row of a grouped list with a picture at the start (an exercise, a library entry). */
+@Composable
+internal fun ThumbRow(
+    title: String,
+    subtitle: String?,
+    thumb: @Composable (Modifier) -> Unit,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    chevron: Boolean = onClick != null,
+    trailing: @Composable (() -> Unit)? = null,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .heightIn(min = 64.dp)
+            .padding(start = 12.dp, end = 10.dp, top = 8.dp, bottom = 8.dp)
+    ) {
+        thumb(Modifier.size(width = 64.dp, height = 48.dp).clip(RoundedCornerShape(8.dp)))
+        RowText(title, subtitle)
+        trailing?.invoke()
+        if (chevron) Chevron()
+    }
+}
+
+/** In place of a picture: a grey box with a dumbbell, the same size, so names line up. */
+@Composable
+internal fun NoThumb(modifier: Modifier) {
+    val c = LocalLianjiColors.current
+    Box(modifier.background(c.fill), contentAlignment = Alignment.Center) {
+        Icon(Icons.Default.FitnessCenter, contentDescription = null, tint = c.label3)
+    }
 }
