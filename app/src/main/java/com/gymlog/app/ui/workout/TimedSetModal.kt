@@ -1,39 +1,20 @@
 package com.gymlog.app.ui.workout
 
-import com.gymlog.app.ui.common.SoftButton
 import android.os.SystemClock
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Whatshot
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -45,22 +26,30 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gymlog.app.R
 import com.gymlog.app.data.SetStatus
+import com.gymlog.app.data.tr
+import com.gymlog.app.ui.common.CardShape
 import com.gymlog.app.ui.common.HOLD_STEP_SECONDS
+import com.gymlog.app.ui.common.LianjiSheet
 import com.gymlog.app.ui.common.MIN_HOLD_SECONDS
+import com.gymlog.app.ui.common.MenuRow
+import com.gymlog.app.ui.common.QuietButton
+import com.gymlog.app.ui.common.Section
+import com.gymlog.app.ui.common.StepperRow
+import com.gymlog.app.ui.common.WideButton
 import com.gymlog.app.ui.common.formatMMSS
 import com.gymlog.app.ui.common.heldSeconds
 import com.gymlog.app.ui.common.holdSecondsLeft
 import com.gymlog.app.ui.common.holdText
 import com.gymlog.app.ui.common.stepHold
+import com.gymlog.app.ui.theme.LocalLianjiColors
 import com.gymlog.app.ui.theme.SetEasyColor
 import com.gymlog.app.ui.theme.SetHardColor
 import com.gymlog.app.ui.theme.SetPartialColor
@@ -111,200 +100,149 @@ fun TimedSetModal(
     // What gets recorded: the plan if the timer wasn't used, else what was actually held.
     val recordedSeconds = if (phase == HoldPhase.READY) target else heldSeconds(target, elapsedMs())
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.6f))
-            .clickable(
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() }
-            ) {
-                // A stray tap outside must not throw away a hold in progress.
-                if (phase != HoldPhase.RUNNING && phase != HoldPhase.PAUSED) onDismiss()
-            },
-        contentAlignment = Alignment.Center
+    val c = LocalLianjiColors.current
+    val holding = phase == HoldPhase.RUNNING || phase == HoldPhase.PAUSED
+    // A stray tap beside it, or a swipe, must not throw away a hold in progress.
+    LianjiSheet(
+        onDismissRequest = onDismiss,
+        title = info.exerciseName,
+        subtitle = stringResource(R.string.modal_set_n, info.setIndex + 1),
+        dismissible = !holding,
     ) {
-        Surface(
-            shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
+        // The big number: time left while holding, otherwise what will be recorded.
+        val bigSeconds = if (holding) holdSecondsLeft(target, elapsedMs()) else recordedSeconds
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp)
-                .clickable(
-                    indication = null,
-                    interactionSource = remember { MutableInteractionSource() }
-                ) { /* consume click */ }
+                .clip(CardShape)
+                .background(c.card)
+                .padding(vertical = 14.dp)
         ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    info.exerciseName,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    stringResource(R.string.modal_set_n, info.setIndex + 1),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // The big number: time left while holding, otherwise what will be recorded.
-                val bigSeconds = when (phase) {
-                    HoldPhase.RUNNING, HoldPhase.PAUSED -> holdSecondsLeft(target, elapsedMs())
-                    else -> recordedSeconds
-                }
-                Text(
-                    formatMMSS(bigSeconds),
-                    fontSize = 64.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (phase == HoldPhase.DONE) SetEasyColor else MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    when (phase) {
-                        HoldPhase.READY -> stringResource(R.string.modal_duration)
-                        HoldPhase.RUNNING, HoldPhase.PAUSED -> holdText(target)
-                        HoldPhase.DONE -> stringResource(R.string.timer_done)
-                        HoldPhase.STOPPED -> stringResource(R.string.timer_held, holdText(recordedSeconds))
-                    },
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
+            Text(
+                formatMMSS(bigSeconds),
+                fontSize = 56.sp,
+                fontWeight = FontWeight.SemiBold,
+                style = TextStyle(fontFeatureSettings = "tnum"),
+                color = if (phase == HoldPhase.DONE) SetEasyColor else c.label
+            )
+            Text(
                 when (phase) {
-                    HoldPhase.READY -> {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(
-                                onClick = { target = stepHold(target, -HOLD_STEP_SECONDS) },
-                                enabled = target > MIN_HOLD_SECONDS,
-                                modifier = Modifier.size(48.dp)
-                            ) {
-                                Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.card_decrease_duration))
-                            }
-                            Text(
-                                holdText(target),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.widthIn(min = 88.dp)
-                            )
-                            IconButton(
-                                onClick = { target = stepHold(target, HOLD_STEP_SECONDS) },
-                                modifier = Modifier.size(48.dp)
-                            ) {
-                                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.card_increase_duration))
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(12.dp))
-                        BigButton(
-                            text = stringResource(R.string.timer_start),
-                            icon = Icons.Default.PlayArrow,
-                            color = MaterialTheme.colorScheme.primary,
-                            onClick = {
-                                onHoldRun(target)
-                                now = SystemClock.elapsedRealtime()
+                    HoldPhase.READY -> stringResource(R.string.modal_duration)
+                    HoldPhase.RUNNING, HoldPhase.PAUSED -> holdText(target)
+                    HoldPhase.DONE -> stringResource(R.string.timer_done)
+                    HoldPhase.STOPPED -> stringResource(R.string.timer_held, holdText(recordedSeconds))
+                },
+                color = if (phase == HoldPhase.DONE) SetEasyColor else c.label2,
+                fontSize = 15.sp
+            )
+            if (holding) {
+                WorkoutProgressTrack(
+                    (elapsedMs() / 1000f / target.coerceAtLeast(1)).coerceIn(0f, 1f),
+                    Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp)
+                )
+            }
+        }
+
+        when (phase) {
+            HoldPhase.READY -> {
+                Section {
+                    StepperRow(
+                        title = tr("目标时间", "Target"),
+                        value = holdText(target),
+                        onMinus = { target = stepHold(target, -HOLD_STEP_SECONDS) },
+                        onPlus = { target = stepHold(target, HOLD_STEP_SECONDS) },
+                        minusEnabled = target > MIN_HOLD_SECONDS,
+                        valueWidth = 84.dp,
+                    )
+                }
+                WideButton(
+                    stringResource(R.string.timer_start),
+                    {
+                        onHoldRun(target)
+                        now = SystemClock.elapsedRealtime()
+                        runStartedAt = now
+                        phase = HoldPhase.RUNNING
+                    },
+                    icon = Icons.Default.PlayArrow
+                )
+                ResultRows(stringResource(R.string.timer_skip_hint), recordedSeconds, onComplete)
+            }
+
+            HoldPhase.RUNNING, HoldPhase.PAUSED -> {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    val running = phase == HoldPhase.RUNNING
+                    WideButton(
+                        stringResource(if (running) R.string.timer_pause else R.string.timer_resume),
+                        {
+                            now = SystemClock.elapsedRealtime()
+                            if (phase == HoldPhase.RUNNING) {
+                                bankedMs += now - runStartedAt
+                                phase = HoldPhase.PAUSED
+                                onHoldHalt()
+                            } else {
+                                onHoldRun(holdSecondsLeft(target, bankedMs))
                                 runStartedAt = now
                                 phase = HoldPhase.RUNNING
                             }
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            stringResource(R.string.timer_skip_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        ResultButtons(recordedSeconds, onComplete)
-                    }
-
-                    HoldPhase.RUNNING, HoldPhase.PAUSED -> {
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                            SoftButton(
-                                onClick = {
-                                    now = SystemClock.elapsedRealtime()
-                                    if (phase == HoldPhase.RUNNING) {
-                                        bankedMs += now - runStartedAt
-                                        phase = HoldPhase.PAUSED
-                                        onHoldHalt()
-                                    } else {
-                                        onHoldRun(holdSecondsLeft(target, bankedMs))
-                                        runStartedAt = now
-                                        phase = HoldPhase.RUNNING
-                                    }
-                                },
-                                modifier = Modifier.weight(1f).height(56.dp)
-                            ) {
-                                val running = phase == HoldPhase.RUNNING
-                                Icon(if (running) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = null)
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(stringResource(if (running) R.string.timer_pause else R.string.timer_resume))
+                        },
+                        modifier = Modifier.weight(1f),
+                        primary = !running,
+                        icon = if (running) Icons.Default.Pause else Icons.Default.PlayArrow
+                    )
+                    WideButton(
+                        stringResource(R.string.timer_stop),
+                        {
+                            now = SystemClock.elapsedRealtime()
+                            if (phase == HoldPhase.RUNNING) {
+                                bankedMs += now - runStartedAt
+                                onHoldHalt()
                             }
-                            SoftButton(
-                                onClick = {
-                                    now = SystemClock.elapsedRealtime()
-                                    if (phase == HoldPhase.RUNNING) {
-                                        bankedMs += now - runStartedAt
-                                        onHoldHalt()
-                                    }
-                                    phase = HoldPhase.STOPPED
-                                },
-                                modifier = Modifier.weight(1f).height(56.dp)
-                            ) {
-                                Icon(Icons.Default.Stop, contentDescription = null)
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(stringResource(R.string.timer_stop))
-                            }
-                        }
-                    }
-
-                    HoldPhase.DONE, HoldPhase.STOPPED -> ResultButtons(recordedSeconds, onComplete)
-                }
-
-                // Always here, so pausing doesn't resize the dialog and move the buttons from
-                // under a finger that wants to tap "resume" in the same spot.
-                Spacer(modifier = Modifier.height(8.dp))
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.action_cancel))
+                            phase = HoldPhase.STOPPED
+                        },
+                        modifier = Modifier.weight(1f),
+                        primary = false,
+                        icon = Icons.Default.Stop
+                    )
                 }
             }
+
+            HoldPhase.DONE, HoldPhase.STOPPED -> ResultRows(tr("这组怎么样", "How did it go"), recordedSeconds, onComplete)
         }
+
+        // Always here, so pausing doesn't resize the sheet and move the buttons from under a
+        // finger that wants to tap "resume" in the same spot.
+        // (A hold still running is halted as the sheet goes, below.)
+        QuietButton(stringResource(R.string.action_cancel), onDismiss)
     }
 }
 
+/** How the set went, one tap each, tinted as on the card. */
 @Composable
-private fun ResultButtons(seconds: Int, onComplete: (SetStatus, Int) -> Unit) {
-    BigButton(stringResource(R.string.status_easy), Icons.Default.Check, SetEasyColor) {
-        onComplete(SetStatus.EASY, seconds)
-    }
-    Spacer(modifier = Modifier.height(8.dp))
-    BigButton(stringResource(R.string.status_hard), Icons.Default.Whatshot, SetHardColor) {
-        onComplete(SetStatus.HARD, seconds)
-    }
-    Spacer(modifier = Modifier.height(8.dp))
-    BigButton(stringResource(R.string.status_could_not_hold), Icons.Default.Warning, SetPartialColor) {
-        onComplete(SetStatus.PARTIAL, seconds)
-    }
-}
-
-@Composable
-private fun BigButton(text: String, icon: ImageVector, color: Color, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        colors = ButtonDefaults.buttonColors(containerColor = color),
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-    ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
-        Spacer(modifier = Modifier.width(10.dp))
-        Text(text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+private fun ResultRows(title: String, seconds: Int, onComplete: (SetStatus, Int) -> Unit) {
+    Section(title = title) {
+        MenuRow(
+            stringResource(R.string.status_easy),
+            { onComplete(SetStatus.EASY, seconds) },
+            subtitle = tr("坚持住了，还有余力", "Held it, with some left"),
+            icon = Icons.Default.Check,
+            tint = SetEasyColor,
+        )
+        MenuRow(
+            stringResource(R.string.status_hard),
+            { onComplete(SetStatus.HARD, seconds) },
+            subtitle = tr("坚持住了，但很吃力", "Held it, but it was hard"),
+            icon = Icons.Default.Whatshot,
+            tint = SetHardColor,
+            divider = true,
+        )
+        MenuRow(
+            stringResource(R.string.status_could_not_hold),
+            { onComplete(SetStatus.PARTIAL, seconds) },
+            subtitle = tr("记下实际坚持的时间", "What you held is recorded"),
+            icon = Icons.Default.Warning,
+            tint = SetPartialColor,
+            divider = true,
+        )
     }
 }

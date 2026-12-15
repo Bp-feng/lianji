@@ -28,7 +28,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -36,7 +35,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -109,6 +107,14 @@ import com.gymlog.app.service.LogSetReceiver
 import com.gymlog.app.service.RestTimerService
 import com.gymlog.app.ui.exercises.ExercisePickerDialog
 import com.gymlog.app.ui.library.ExerciseGuideDialog
+import com.gymlog.app.ui.common.LianjiSheet
+import com.gymlog.app.ui.common.MenuRow
+import com.gymlog.app.ui.common.QuietButton
+import com.gymlog.app.ui.common.Section
+import androidx.compose.material.icons.automirrored.outlined.Notes
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material.icons.filled.Timer
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -127,10 +133,12 @@ fun ActiveWorkoutScreen(
     /** Start with no plan: the session is only created once the first exercise is added. */
     freeWorkout: Boolean = false,
     onFinish: () -> Unit,
-    onDelete: () -> Unit = onFinish
+    onDelete: () -> Unit = onFinish,
+    /** ⌄: away from the screen with the workout still going (the tab bar's round button brings it back). */
+    onMinimize: () -> Unit = onFinish
 ) {
     // Light or dark comes from the app's theme (Settings → 外观).
-    ActiveWorkoutBody(workoutId, resumeSessionId, freeWorkout, onFinish, onDelete)
+    ActiveWorkoutBody(workoutId, resumeSessionId, freeWorkout, onFinish, onDelete, onMinimize)
 }
 
 @Composable
@@ -139,7 +147,8 @@ private fun ActiveWorkoutBody(
     resumeSessionId: Long?,
     freeWorkout: Boolean,
     onFinish: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onMinimize: () -> Unit
 ) {
     val context = LocalContext.current
     val colors = LocalLianjiColors.current
@@ -200,16 +209,35 @@ private fun ActiveWorkoutBody(
     // For the top bar: the plan's name and when the workout started.
     var workoutName by remember { mutableStateOf<String?>(null) }
     var startedAt by remember { mutableStateOf<Instant?>(null) }
+    // The workout's note (训练备注), the same one its page in the calendar shows.
+    var sessionNote by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(sessionId) {
         val session = sessionId?.let { sessionDao.getById(it) } ?: return@LaunchedEffect
         startedAt = session.startedAt
         workoutName = session.workoutId?.let { workoutDao.getById(it)?.name }
+        sessionNote = session.notes
     }
+    var showMenu by remember { mutableStateOf(false) }
+    var showNoteSheet by remember { mutableStateOf(false) }
+    var showRestSheet by remember { mutableStateOf(false) }
+    // Saved: what it came to, shown before leaving.
+    var summary by remember { mutableStateOf<WorkoutSummary?>(null) }
 
     // Rest timer state from service
     val timerState by RestTimerService.timerState.collectAsState()
-    val showRestTimer = timerState.holdName == null &&
-        (timerState.isRunning || (timerState.sessionId != null && timerState.remainingSeconds == 0))
+    // When this workout's rest ran out by itself: the bar stays and counts on from then ("+0:23"),
+    // until it is closed or the next rest starts. Skipped or stopped rests never get here (the
+    // service clears its state at once then; only a rest that ran out stays ended for a moment).
+    var readySince by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(timerState) {
+        val t = timerState
+        if (t.isRunning || t.holdName != null) {
+            readySince = null
+        } else if (t.sessionId != null && t.sessionId == sessionId && t.remainingSeconds == 0 && t.endTimeMs > 0) {
+            readySince = t.endTimeMs
+        }
+    }
+    val showRestTimer = timerState.holdName == null && (timerState.isRunning || readySince != null)
 
     fun startRest(exerciseId: Long) {
         val sid = sessionId ?: return
@@ -250,6 +278,12 @@ private fun ActiveWorkoutBody(
         next ?: return
         val index = workoutState.exercises.indexOfFirst { it.id == next }
         if (index >= 0) scope.launch { listState.animateScrollToItem(index) }
+    }
+
+    /** Every set of every exercise is done: the finish sheet comes up, as openGym's "that's the whole workout". */
+    fun offerFinishIfAllDone() {
+        val all = workoutState.exercises.flatMap { workoutState.getExerciseSetsCopy(it.id) }
+        if (all.isNotEmpty() && all.none { it.status == SetStatus.PENDING }) showFinishDialog = true
     }
 
     fun changeGroups(changed: Map<Long, Int>) {
@@ -529,90 +563,93 @@ private fun ActiveWorkoutBody(
         if (index >= 0) listState.animateScrollToItem(index)
     }
 
-    if (showFinishDialog) {
-        AlertDialog(
-            onDismissRequest = { showFinishDialog = false },
-            title = { Text(stringResource(R.string.dialog_finish_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.dialog_finish_text))
-                    // Sets left unticked count nowhere: name them, so a forgotten tick (a cardio
-                    // row done to the end, say) can still be made before finishing.
-                    val unticked = workoutState.exercises.mapNotNull { e ->
-                        val n = workoutState.getExerciseSetsCopy(e.id).count { it.status == SetStatus.PENDING }
-                        if (n > 0) stringResource(R.string.dialog_finish_unticked_item, e.displayName(), n) else null
-                    }
-                    if (unticked.isNotEmpty()) {
-                        Text(
-                            stringResource(R.string.dialog_finish_unticked, unticked.joinToString(tr("、", ", "))),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                    Text(
-                        stringResource(R.string.dialog_finish_rpe),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    RpeChips(SESSION_RPE_VALUES, finishRpe, { finishRpe = it })
+    /** Saves the workout as done, then shows what it came to; 好的 there leaves. */
+    fun saveWorkout() {
+        showFinishDialog = false
+        RestTimerService.stop(context)
+        readySince = null
+        val exercises = workoutState.exercises.map { it to workoutState.getExerciseSetsCopy(it.id) }
+        scope.launch {
+            var minutes = 0
+            sessionId?.let { sid ->
+                // A warm-up not ticked is not kept.
+                warmupDao.dropUndone(sid)
+                val session = sessionDao.getById(sid)
+                if (session != null) {
+                    val saved = session.copy(
+                        status = SessionStatus.COMPLETED,
+                        // A workout reopened to correct it keeps the time it first
+                        // ended at, so its length isn't stretched to now.
+                        completedAt = session.completedAt ?: Instant.now(),
+                        rpe = finishRpe ?: session.rpe
+                    ).lastingAtLeast(cardioMinutes(exercises))
+                    sessionDao.update(saved)
+                    minutes = java.time.Duration.between(saved.startedAt, saved.completedAt ?: Instant.now()).toMinutes().toInt().coerceAtLeast(0)
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    showFinishDialog = false
-                    RestTimerService.stop(context)
-                    scope.launch {
-                        sessionId?.let { sid ->
-                            // A warm-up not ticked is not kept.
-                            warmupDao.dropUndone(sid)
-                            val session = sessionDao.getById(sid)
-                            if (session != null) {
-                                sessionDao.update(
-                                    session.copy(
-                                        status = SessionStatus.COMPLETED,
-                                        // A workout reopened to correct it keeps the time it first
-                                        // ended at, so its length isn't stretched to now.
-                                        completedAt = session.completedAt ?: Instant.now(),
-                                        rpe = finishRpe ?: session.rpe
-                                    ).lastingAtLeast(
-                                        cardioMinutes(workoutState.exercises.map { it to workoutState.getExerciseSetsCopy(it.id) })
-                                    )
-                                )
-                            }
-                        }
-                        onFinish()
-                    }
-                }) { Text(stringResource(R.string.action_finish)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showFinishDialog = false }) { Text(stringResource(R.string.action_cancel)) }
             }
+            val done = exercises.flatMap { it.second }.count { it.status != SetStatus.PENDING }
+            if (done == 0) {
+                onFinish()
+                return@launch
+            }
+            summary = WorkoutSummary(
+                minutes = minutes,
+                volumeKg = exercises.filter { it.first.type == ExerciseType.WEIGHT }.flatMap { it.second }
+                    .filter { it.status != SetStatus.PENDING }
+                    .sumOf { (it.weightKg ?: 0.0) * (it.repsCompleted ?: 0) },
+                setsDone = done,
+                setsTotal = exercises.sumOf { it.second.size },
+                records = if (!recordMarks) emptyList() else exercises.mapNotNull { (e, sets) ->
+                    val base = baselineByExercise[e.id]?.takeIf { e.type == ExerciseType.WEIGHT } ?: return@mapNotNull null
+                    val kinds = entryRecords(sets, base).flatten().distinct()
+                    if (kinds.isEmpty()) null else e.displayName() to recordsLine(kinds)
+                }
+            )
+        }
+    }
+
+    if (showFinishDialog) {
+        FinishWorkoutSheet(
+            setsDone = workoutState.exercises.sumOf { e -> workoutState.getExerciseSetsCopy(e.id).count { it.status != SetStatus.PENDING } },
+            // Sets left unticked count nowhere: name them, so a forgotten tick (a cardio row done
+            // to the end, say) can still be made before finishing.
+            unticked = workoutState.exercises.mapNotNull { e ->
+                val n = workoutState.getExerciseSetsCopy(e.id).count { it.status == SetStatus.PENDING }
+                if (n > 0) Unticked(e.displayName(), n) else null
+            },
+            rpe = finishRpe,
+            onRpe = { finishRpe = it },
+            onSave = ::saveWorkout,
+            onDiscard = if (sessionId != null) {
+                { showFinishDialog = false; showDeleteDialog = true }
+            } else {
+                null
+            },
+            onDismiss = { showFinishDialog = false }
         )
     }
 
     if (showDeleteDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            title = { Text(stringResource(R.string.dialog_delete_title)) },
-            text = { Text(stringResource(R.string.dialog_delete_text)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showDeleteDialog = false
-                    RestTimerService.stop(context)
-                    scope.launch {
-                        sessionId?.let {
-                            sessionDao.deleteById(it)
-                            extras.clear(it)
-                        }
-                        onDelete()
+        DiscardWorkoutSheet(
+            title = stringResource(R.string.dialog_delete_title),
+            text = stringResource(R.string.dialog_delete_text),
+            deleteLabel = stringResource(R.string.action_delete),
+            onConfirm = {
+                showDeleteDialog = false
+                RestTimerService.stop(context)
+                scope.launch {
+                    sessionId?.let {
+                        sessionDao.deleteById(it)
+                        extras.clear(it)
                     }
-                }) { Text(stringResource(R.string.action_delete)) }
+                    onDelete()
+                }
             },
-            dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) { Text(stringResource(R.string.action_cancel)) }
-            }
+            onDismiss = { showDeleteDialog = false }
         )
     }
+
+    summary?.let { WorkoutSummaryDialog(it, onDone = { summary = null; onFinish() }) }
 
     val reorderLabel = stringResource(R.string.active_reorder)
     val deleteLabel = stringResource(R.string.active_delete)
@@ -630,10 +667,16 @@ private fun ActiveWorkoutBody(
                     canFinish = sessionId != null,
                     onFinish = { showFinishDialog = true },
                     finishLabel = stringResource(R.string.action_finish),
-                    menu = buildList {
-                        if (workoutState.exercises.size > 1) add(reorderLabel to { showReorder = true })
-                        if (sessionId != null) add(deleteLabel to { showDeleteDialog = true })
-                    }
+                    onMinimize = onMinimize,
+                    onMenu = if (workoutState.exercises.size > 1 || sessionId != null) {
+                        { showMenu = true }
+                    } else {
+                        null
+                    },
+                    volumeKg = workoutState.exercises.filter { it.type == ExerciseType.WEIGHT }
+                        .flatMap { workoutState.getExerciseSets(it.id).orEmpty() }
+                        .filter { it.status != SetStatus.PENDING }
+                        .sumOf { (it.weightKg ?: 0.0) * (it.repsCompleted ?: 0) }
                 )
             },
             snackbarHost = { SnackbarHost(snackbar) },
@@ -643,10 +686,25 @@ private fun ActiveWorkoutBody(
                         remainingSeconds = timerState.remainingSeconds,
                         totalSeconds = timerState.totalSeconds,
                         extendSeconds = restExtendSeconds,
-                        onExtend = {
-                            RestTimerService.extend(context, restExtendSeconds)
+                        readySinceMs = readySince.takeIf { !timerState.isRunning },
+                        onLess = {
+                            if (timerState.remainingSeconds > REST_LESS_SECONDS) {
+                                RestTimerService.extend(context, -REST_LESS_SECONDS)
+                            } else {
+                                RestTimerService.stop(context)
+                            }
                         },
+                        onExtend = {
+                            // Running: more of it. Over: a new short rest.
+                            if (timerState.isRunning) {
+                                RestTimerService.extend(context, restExtendSeconds)
+                            } else {
+                                RestTimerService.start(context, restExtendSeconds, sessionId)
+                            }
+                        },
+                        onSetTime = { showRestSheet = true },
                         onDismiss = {
+                            readySince = null
                             RestTimerService.stop(context)
                         }
                     )
@@ -803,6 +861,7 @@ private fun ActiveWorkoutBody(
                             // Rest starts when a set is marked done, not on every edit of a done set.
                             if (updatedSet.status != SetStatus.PENDING && updatedSet.status != before?.status) {
                                 afterSet(exercise.id)
+                                offerFinishIfAllDone()
                             }
                         },
                         onAddSet = {
@@ -881,21 +940,81 @@ private fun ActiveWorkoutBody(
                                 .padding(vertical = 24.dp)
                         )
                     }
-                    Surface(shape = RoundedCornerShape(14.dp), color = colors.card, modifier = Modifier.fillMaxWidth()) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .clickable(role = Role.Button) { showAddPicker = true }
-                                .padding(horizontal = 14.dp, vertical = 14.dp)
-                        ) {
-                            Icon(Icons.Outlined.AddCircleOutline, contentDescription = null, tint = colors.accent, modifier = Modifier.size(22.dp))
-                            Spacer(Modifier.width(10.dp))
-                            // The icon is the plus: the string has its own "+ " for the plan editor's plain button.
-                            Text(tr("添加动作", "Add exercise"), color = colors.accent, fontSize = 16.sp)
-                        }
-                    }
+                    val perExercise = workoutState.exercises.map { workoutState.getExerciseSets(it.id).orEmpty() }
+                    val exercisesDone = perExercise.count { sets -> sets.isNotEmpty() && sets.none { it.status == SetStatus.PENDING } }
+                    WorkoutEndRows(
+                        note = sessionNote,
+                        exercisesDone = exercisesDone,
+                        exercisesTotal = perExercise.size,
+                        allDone = perExercise.isNotEmpty() && exercisesDone == perExercise.size,
+                        canFinish = sessionId != null,
+                        onAddExercise = { showAddPicker = true },
+                        onNote = if (sessionId != null) {
+                            { showNoteSheet = true }
+                        } else {
+                            null
+                        },
+                        onFinish = { showFinishDialog = true },
+                    )
                 }
             }
+        }
+
+        if (showMenu) {
+            LianjiSheet(onDismissRequest = { showMenu = false }, title = workoutName ?: stringResource(R.string.active_title)) {
+                Section {
+                    var first = true
+                    if (workoutState.exercises.size > 1) {
+                        MenuRow(reorderLabel, { showMenu = false; showReorder = true }, icon = Icons.Default.SwapVert)
+                        first = false
+                    }
+                    MenuRow(
+                        tr("改这次的休息时间", "Change this rest"),
+                        { showMenu = false; showRestSheet = true },
+                        icon = Icons.Default.Timer,
+                        divider = !first,
+                    )
+                    if (sessionId != null) {
+                        MenuRow(
+                            tr("训练备注", "Workout note"),
+                            { showMenu = false; showNoteSheet = true },
+                            subtitle = sessionNote?.takeIf { it.isNotBlank() },
+                            icon = Icons.AutoMirrored.Outlined.Notes,
+                            divider = true,
+                        )
+                    }
+                }
+                if (sessionId != null) {
+                    Section {
+                        MenuRow(deleteLabel, { showMenu = false; showDeleteDialog = true }, icon = Icons.Default.Delete, danger = true)
+                    }
+                }
+                QuietButton(tr("取消", "Cancel"), { showMenu = false })
+            }
+        }
+        if (showRestSheet) {
+            RestTimeSheet(
+                initialSeconds = if (timerState.isRunning) timerState.remainingSeconds else defaultRestSeconds,
+                onConfirm = { secs ->
+                    showRestSheet = false
+                    readySince = null
+                    if (secs <= 0) RestTimerService.stop(context) else RestTimerService.start(context, secs, sessionId)
+                },
+                onDismiss = { showRestSheet = false }
+            )
+        }
+        if (showNoteSheet) {
+            SessionNoteSheet(
+                initial = sessionNote.orEmpty(),
+                onSave = { text ->
+                    showNoteSheet = false
+                    sessionNote = text.ifBlank { null }
+                    scope.launch {
+                        sessionId?.let { sid -> sessionDao.getById(sid)?.let { sessionDao.update(it.copy(notes = text.ifBlank { null })) } }
+                    }
+                },
+                onDismiss = { showNoteSheet = false }
+            )
         }
 
         if (showAddPicker) {
@@ -1005,7 +1124,10 @@ private fun ActiveWorkoutBody(
                 }
                 // Rest starts when a set is done, not when a done set is corrected afterwards
                 // (that used to start the rest over).
-                if (info.set.status == SetStatus.PENDING) afterSet(info.exerciseId)
+                if (info.set.status == SetStatus.PENDING) {
+                    afterSet(info.exerciseId)
+                    offerFinishIfAllDone()
+                }
                 selectedSetInfo = null
             }
 

@@ -16,22 +16,16 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import com.gymlog.app.ui.common.AccentPill
 import com.gymlog.app.ui.theme.LocalLianjiColors
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -43,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gymlog.app.data.tr
 import kotlinx.coroutines.delay
+import kotlin.math.roundToLong
 import java.time.Duration
 import java.time.Instant
 
@@ -92,8 +87,9 @@ fun elapsedText(from: Instant, now: Instant): String {
 }
 
 /**
- * The top of the workout: its name, the time since it started and the sets done, a menu for the
- * rarer things, 完成, and a line filling up as the sets are done.
+ * The top of the workout, after openGym's: ⌄ to leave it running, its name, the time since it
+ * started and the sets done, a menu for the rarer things, 完成, and under it a bar filling up as
+ * the sets are done with the volume so far at its end.
  */
 @Composable
 fun WorkoutTopBar(
@@ -104,7 +100,9 @@ fun WorkoutTopBar(
     canFinish: Boolean,
     onFinish: () -> Unit,
     finishLabel: String,
-    menu: List<Pair<String, () -> Unit>>,
+    onMinimize: () -> Unit,
+    onMenu: (() -> Unit)?,
+    volumeKg: Double = 0.0,
 ) {
     val c = LocalLianjiColors.current
     // Only this line ticks every second, not the whole screen.
@@ -119,9 +117,19 @@ fun WorkoutTopBar(
             .fillMaxWidth()
             .background(c.page)
             .statusBarsPadding()
-            .padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 6.dp)
+            .padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 6.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Leaves the screen and keeps the workout going: the tab bar's round button brings it back.
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClickLabel = tr("先离开，训练继续", "Leave it running"), onClick = onMinimize)
+            ) {
+                Icon(Icons.Default.KeyboardArrowDown, contentDescription = tr("先离开，训练继续", "Leave it running"), tint = c.accentInk, modifier = Modifier.size(28.dp))
+            }
             Column(Modifier.weight(1f)) {
                 Text(
                     title,
@@ -139,20 +147,44 @@ fun WorkoutTopBar(
                     style = TextStyle(fontFeatureSettings = "tnum")
                 )
             }
-            if (menu.isNotEmpty()) {
-                var open by remember { mutableStateOf(false) }
-                Box {
-                    WorkoutRoundButton(Icons.Default.MoreHoriz, tr("更多", "More"), { open = true })
-                    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                        menu.forEach { (label, action) ->
-                            DropdownMenuItem(text = { Text(label) }, onClick = { open = false; action() })
-                        }
-                    }
-                }
-            }
+            if (onMenu != null) WorkoutRoundButton(Icons.Default.MoreHoriz, tr("更多", "More"), onMenu)
             AccentPill(finishLabel, onFinish, enabled = canFinish)
         }
         Spacer(Modifier.height(10.dp))
-        WorkoutProgressLine(if (setsTotal > 0) setsDone.toFloat() / setsTotal else 0f, Modifier.padding(end = 4.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(start = 8.dp, end = 4.dp)
+        ) {
+            WorkoutProgressTrack(if (setsTotal > 0) setsDone.toFloat() / setsTotal else 0f, Modifier.weight(1f))
+            if (volumeKg > 0) {
+                Text(
+                    "%,d kg".format(volumeKg.roundToLong()),
+                    color = c.label2,
+                    fontSize = 12.sp,
+                    style = TextStyle(fontFeatureSettings = "tnum")
+                )
+            }
+        }
+    }
+}
+
+/** The workout's progress: a round grey track, filled in the accent. */
+@Composable
+fun WorkoutProgressTrack(fraction: Float, modifier: Modifier = Modifier) {
+    val c = LocalLianjiColors.current
+    Box(
+        modifier
+            .height(4.dp)
+            .clip(RoundedCornerShape(50))
+            .background(c.fill)
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                .fillMaxHeight()
+                .clip(RoundedCornerShape(50))
+                .background(c.accent)
+        )
     }
 }

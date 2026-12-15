@@ -37,8 +37,18 @@ import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material.icons.outlined.AutoGraph
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import com.gymlog.app.ui.common.LianjiSheet
+import com.gymlog.app.ui.common.MenuRow
+import com.gymlog.app.ui.common.QuietButton
+import com.gymlog.app.ui.common.Section
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.LinkOff
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.Whatshot
+import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -346,6 +356,7 @@ private fun ExerciseHeader(
                 .padding(top = 4.dp, end = 8.dp)
         )
         ExerciseMenu(
+            title = exercise.displayName(),
             pending = sets.any { it.status == SetStatus.PENDING },
             hasFinishedSets = sets.any { it.status != SetStatus.PENDING },
             onShowGuide, onShowVideos, onSwap, onRemove, joinedToNext, onToggleJoin, onEditRule, onEditWarmups
@@ -390,9 +401,16 @@ private fun Tag(text: String, accent: Boolean = false, icon: ImageVector? = null
     }
 }
 
-/** "···": the guide and videos always; while sets are still to do, what can change about them. */
+/** One thing the "···" sheet can do. */
+private class MenuAction(val label: String, val icon: ImageVector, val action: () -> Unit, val danger: Boolean = false)
+
+/**
+ * "···": a sheet from the bottom, as openGym's menus, with the guide and videos always; while sets
+ * are still to do, what can change about them, and removing it on a card of its own.
+ */
 @Composable
 private fun ExerciseMenu(
+    title: String,
     pending: Boolean,
     hasFinishedSets: Boolean,
     onShowGuide: (() -> Unit)?,
@@ -408,32 +426,39 @@ private fun ExerciseMenu(
     val join = joinedToNext?.let { stringResource(if (it) R.string.superset_split else R.string.superset_join) }
     val swap = stringResource(R.string.card_swap)
     val remove = stringResource(if (hasFinishedSets) R.string.card_remove_rest else R.string.card_remove)
-    val items = buildList<Pair<String, () -> Unit>> {
-        if (onShowGuide != null) add(guide to onShowGuide)
-        if (onShowVideos != null) add(tr("跟练视频", "Follow-along videos") to onShowVideos)
+    val items = buildList {
+        if (onShowGuide != null) add(MenuAction(guide, Icons.AutoMirrored.Outlined.MenuBook, onShowGuide))
+        if (onShowVideos != null) add(MenuAction(tr("跟练视频", "Follow-along videos"), Icons.Outlined.PlayCircle, onShowVideos))
         // Finished sets are the record of what was done, so only what's still to do can change.
         if (pending) {
-            if (join != null) add(join to onToggleJoin)
-            if (onEditRule != null) add(tr("进阶规则…", "Progression rule…") to onEditRule)
-            if (onEditWarmups != null) add(tr("热身组…", "Warm-up sets…") to onEditWarmups)
-            add(swap to onSwap)
-            add(remove to onRemove)
+            if (join != null) add(MenuAction(join, if (joinedToNext == true) Icons.Default.LinkOff else Icons.Default.Link, onToggleJoin))
+            if (onEditRule != null) add(MenuAction(tr("进阶规则", "Progression rule"), Icons.AutoMirrored.Filled.TrendingUp, onEditRule))
+            if (onEditWarmups != null) add(MenuAction(tr("热身组", "Warm-up sets"), Icons.Default.Whatshot, onEditWarmups))
+            add(MenuAction(swap, Icons.Default.SwapHoriz, onSwap))
+            add(MenuAction(remove, Icons.Default.Delete, onRemove, danger = true))
         }
     }
     if (items.isEmpty()) return
     var open by remember { mutableStateOf(false) }
-    Box {
-        WorkoutRoundButton(Icons.Default.MoreHoriz, stringResource(R.string.card_menu), { open = true })
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            items.forEach { (label, action) ->
-                DropdownMenuItem(
-                    text = { Text(label) },
-                    onClick = {
-                        open = false
-                        action()
+    WorkoutRoundButton(Icons.Default.MoreHoriz, stringResource(R.string.card_menu), { open = true })
+    if (open) {
+        LianjiSheet(onDismissRequest = { open = false }, title = title) {
+            val (danger, plain) = items.partition { it.danger }
+            if (plain.isNotEmpty()) {
+                Section {
+                    plain.forEachIndexed { i, m ->
+                        MenuRow(m.label, { open = false; m.action() }, icon = m.icon, divider = i > 0)
                     }
-                )
+                }
             }
+            if (danger.isNotEmpty()) {
+                Section {
+                    danger.forEachIndexed { i, m ->
+                        MenuRow(m.label, { open = false; m.action() }, icon = m.icon, danger = true, divider = i > 0)
+                    }
+                }
+            }
+            QuietButton(tr("取消", "Cancel"), { open = false })
         }
     }
 }

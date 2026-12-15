@@ -4,20 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -26,9 +20,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.gymlog.app.ui.common.LianjiSheet
+import com.gymlog.app.ui.common.QuietButton
+import com.gymlog.app.ui.common.Section
+import com.gymlog.app.ui.common.StepperRow
+import com.gymlog.app.ui.common.WideButton
+import com.gymlog.app.ui.common.hairlineTop
+import com.gymlog.app.ui.theme.LocalLianjiColors
 import com.gymlog.app.data.progression.ExerciseProgression
 import com.gymlog.app.data.progression.ProgressionRule
 import com.gymlog.app.data.progression.repRange
@@ -57,110 +59,100 @@ fun ProgressionRuleDialog(
     var bottom by remember { mutableIntStateOf(initial.bottom) }
     var top by remember { mutableIntStateOf(initial.top) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(tr("$exerciseName 的进阶规则", "$exerciseName: progression")) },
-        text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                RuleOption(
-                    title = tr("跟设置走（现在是「${defaultRule.label}」）", "As in Settings (now: ${defaultRule.label})"),
-                    description = null,
-                    selected = rule == null,
-                    onSelect = { rule = null },
+    fun save() {
+        val chosen = rule
+        // A range is kept only when it isn't the default one, so a changed plan still moves it.
+        val default = repRange(null, null, fallbackTop)
+        val custom = bottom != default.bottom || top != default.top
+        onSave(
+            chosen?.let {
+                ExerciseProgression(
+                    exerciseId = exerciseId,
+                    rule = it.name,
+                    repsMin = bottom.takeIf { custom },
+                    repsMax = top.takeIf { custom },
                 )
-                ProgressionRule.entries.forEach { r ->
-                    RuleOption(r.label, r.description, rule == r) { rule = r }
-                }
-                if ((rule ?: defaultRule) == ProgressionRule.DOUBLE) {
-                    Text(
-                        tr("次数区间", "Rep range"),
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                    RepsStepper(tr("最少", "From"), bottom, 1..(top - 1)) { bottom = it }
-                    RepsStepper(tr("最多", "To"), top, (bottom + 1)..MAX_RANGE_REPS) { top = it }
-                }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                val chosen = rule
-                // A range is kept only when it isn't the default one, so a changed plan still moves it.
-                val default = repRange(null, null, fallbackTop)
-                val custom = bottom != default.bottom || top != default.top
-                onSave(
-                    chosen?.let {
-                        ExerciseProgression(
-                            exerciseId = exerciseId,
-                            rule = it.name,
-                            repsMin = bottom.takeIf { custom },
-                            repsMax = top.takeIf { custom },
-                        )
-                    }
+        )
+    }
+
+    LianjiSheet(onDismissRequest = onDismiss, title = tr("进阶规则", "Progression rule"), subtitle = exerciseName) {
+        Section {
+            RuleOption(
+                title = tr("跟设置走（现在是「${defaultRule.label}」）", "As in Settings (now: ${defaultRule.label})"),
+                description = null,
+                selected = rule == null,
+                divider = false,
+                onSelect = { rule = null },
+            )
+            ProgressionRule.entries.forEach { r ->
+                RuleOption(r.label, r.description, rule == r, divider = true) { rule = r }
+            }
+        }
+        if ((rule ?: defaultRule) == ProgressionRule.DOUBLE) {
+            Section(title = tr("次数区间", "Rep range")) {
+                StepperRow(
+                    tr("最少", "From"), tr("$bottom 次", "$bottom"),
+                    onMinus = { bottom -= 1 }, onPlus = { bottom += 1 },
+                    minusEnabled = bottom - 1 >= 1, plusEnabled = bottom + 1 <= top - 1,
                 )
-            }) { Text(tr("保存", "Save")) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("取消", "Cancel")) } },
-    )
+                StepperRow(
+                    tr("最多", "To"), tr("$top 次", "$top"),
+                    onMinus = { top -= 1 }, onPlus = { top += 1 },
+                    minusEnabled = top - 1 >= bottom + 1, plusEnabled = top + 1 <= MAX_RANGE_REPS,
+                    divider = true,
+                )
+            }
+        }
+        WideButton(tr("保存", "Save"), ::save)
+        QuietButton(tr("取消", "Cancel"), onDismiss)
+    }
 }
 
 /** The rule of exercises without one of their own (Settings). */
 @Composable
 fun DefaultRuleDialog(current: ProgressionRule, onSave: (ProgressionRule) -> Unit, onDismiss: () -> Unit) {
     var rule by remember { mutableStateOf(current) }
-    AlertDialog(
+    LianjiSheet(
         onDismissRequest = onDismiss,
-        title = { Text(tr("默认进阶规则", "Default progression")) },
-        text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                Text(
-                    tr("没单独设规则的动作都用这个。每个动作可以在训练卡片的菜单里单独改。", "For every exercise without a rule of its own; set one from a workout card's menu."),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                ProgressionRule.entries.forEach { r ->
-                    RuleOption(r.label, r.description, rule == r) { rule = r }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = { onSave(rule) }) { Text(tr("保存", "Save")) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("取消", "Cancel")) } },
-    )
-}
-
-@Composable
-private fun RuleOption(title: String, description: String?, selected: Boolean, onSelect: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.Top,
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton)
-            .padding(vertical = 4.dp),
+        title = tr("默认进阶规则", "Default progression"),
+        subtitle = tr("没单独设规则的动作都用这个。每个动作可以在训练卡片的菜单里单独改。", "For every exercise without a rule of its own; set one from a workout card's menu."),
     ) {
-        RadioButton(selected = selected, onClick = null, modifier = Modifier.padding(top = 2.dp, end = 8.dp))
-        Column {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            if (description != null) {
-                Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Section {
+            ProgressionRule.entries.forEachIndexed { i, r ->
+                RuleOption(r.label, r.description, rule == r, divider = i > 0) { rule = r }
             }
         }
+        WideButton(tr("保存", "Save"), { onSave(rule) })
+        QuietButton(tr("取消", "Cancel"), onDismiss)
     }
 }
 
+/** One rule to pick: its name and what it does, ticked when it is the one. */
 @Composable
-private fun RepsStepper(label: String, value: Int, range: IntRange, onChange: (Int) -> Unit) {
+private fun RuleOption(title: String, description: String?, selected: Boolean, divider: Boolean, onSelect: () -> Unit) {
+    val c = LocalLianjiColors.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (divider) Modifier.hairlineTop(c.sep, 14.dp) else Modifier)
+            .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton)
+            .heightIn(min = 52.dp)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
     ) {
-        Text(label, modifier = Modifier.weight(1f))
-        IconButton(onClick = { onChange(value - 1) }, enabled = value - 1 in range) {
-            Icon(Icons.Default.Remove, contentDescription = tr("少一次", "One fewer"))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = c.label, fontSize = 16.sp, lineHeight = 21.sp)
+            if (description != null) {
+                Text(description, color = c.label2, fontSize = 13.sp, lineHeight = 18.sp)
+            }
         }
-        Text(tr("$value 次", "$value"), fontWeight = FontWeight.Bold)
-        IconButton(onClick = { onChange(value + 1) }, enabled = value + 1 in range) {
-            Icon(Icons.Default.Add, contentDescription = tr("多一次", "One more"))
-        }
+        Icon(
+            Icons.Default.Check,
+            contentDescription = null,
+            tint = c.accentInk,
+            modifier = Modifier.size(20.dp).alpha(if (selected) 1f else 0f),
+        )
     }
 }
