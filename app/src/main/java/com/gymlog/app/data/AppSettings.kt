@@ -54,6 +54,16 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean(KEY_KEEP_SCREEN_ON, true)
         set(value) = prefs.edit { putBoolean(KEY_KEEP_SCREEN_ON, value) }
 
+    /** Mark a set that beats a record when it is ticked (and in finished workouts). */
+    var recordMarks: Boolean
+        get() = prefs.getBoolean(KEY_RECORD_MARKS, true)
+        set(value) = prefs.edit { putBoolean(KEY_RECORD_MARKS, value) }
+
+    /** Before a set, say how close it is to a record. */
+    var recordHints: Boolean
+        get() = prefs.getBoolean(KEY_RECORD_HINTS, true)
+        set(value) = prefs.edit { putBoolean(KEY_RECORD_HINTS, value) }
+
     private companion object {
         const val PREFS_NAME = "fit_settings"
         const val KEY_DEFAULT_REST = "default_rest_seconds"
@@ -64,5 +74,7 @@ class AppSettings(context: Context) {
         const val KEY_SOUND_IN_SILENT_MODE = "sound_in_silent_mode"
         const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         const val KEY_ACCENT = "accent"
+        const val KEY_RECORD_MARKS = "record_marks"
+        const val KEY_RECORD_HINTS = "record_hints"
     }
 }

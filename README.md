@@ -2,7 +2,7 @@
 
 一个记录力量训练、组间休息自动计时的安卓 App。无广告；默认不联网、无账号，数据只存在手机上。也可以在「设置 → 账号与同步」登录，把数据自动同步到自己的 Supabase 云端（只有本人能读写）。
 
-Fit 基于开源项目 [GymLog](https://github.com/dcmcand/gymlog)（作者 David McAndrew，MIT 许可证）修改而来。
+Fit 基于开源项目 [GymLog](https://github.com/dcmcand/gymlog)（作者 David McAndrew，MIT 许可证）修改而来，部分训练逻辑移植自 [openGym](https://github.com/DuarteSantos8/openGym)（AGPL v3.0）。
 
 ## 功能
 
@@ -18,6 +18,7 @@ Fit 基于开源项目 [GymLog](https://github.com/dcmcand/gymlog)（作者 Davi
   - 一组做完自动开始休息倒计时。倒计时在 App 切到后台时继续走，通知栏里也能看到；结束时震动并**响铃**。提示音可以在设置里换（5 种内置音效，也可以用手机通知音），也可以设成手机静音时仍然响，或者关掉。
   - 动作名旁边的 ⓘ 随时打开**动作指导**。
   - 训练期间**屏幕常亮**（可在设置里关掉）。
+  - **破纪录提示**：一组做完就标出破了哪项纪录（最大重量、该重量最多次数、预估 1RM、单组容量），圆圈上带奖杯，训练详情里也看得到；下一组前提示离纪录还差多少。都可以在设置里关掉。
 - **加重建议**：根据上次表现自动给出本次重量。
 - **日历与进度**：回看每次训练，查看重量或坚持时长的变化曲线（带日期和刻度）和个人最佳。
 - **备份**：导出 / 导入 JSON 文件（也能导入 GymLog 的备份）。
@@ -48,4 +49,4 @@ Kotlin、Jetpack Compose（Material 3）、Room、Compose Navigation、Vico 图�
 
 ## 许可证
 
-MIT，见 [LICENSE](LICENSE)（保留原作者 GymLog 的版权声明）。
+GNU AGPL v3.0，见 [LICENSE](LICENSE)。原 GymLog 的 MIT 版权声明，以及从 [openGym](https://github.com/DuarteSantos8/openGym)（AGPL v3.0）移植的部分，见 [NOTICE.md](NOTICE.md)。

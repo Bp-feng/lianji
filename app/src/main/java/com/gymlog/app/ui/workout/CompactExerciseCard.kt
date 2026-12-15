@@ -59,6 +59,7 @@ import com.gymlog.app.data.tr
 import com.gymlog.app.data.ExerciseSet
 import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.SetStatus
+import com.gymlog.app.data.records.RecordKind
 import com.gymlog.app.data.displayName
 import com.gymlog.app.ui.calendar.rememberDateFormatter
 import com.gymlog.app.ui.common.HOLD_STEP_SECONDS
@@ -102,6 +103,10 @@ fun CompactExerciseCard(
     bodyWeightKg: Double? = null,
     /** Weight exercises: the weight last time's sets suggest, offered when it differs from the one set. */
     suggestedWeightKg: Double? = null,
+    /** Weight exercises: the records each set beat (SetRecords.kt), by index; empty for none. */
+    records: List<List<RecordKind>> = emptyList(),
+    /** Weight exercises: how close the next set is to a record, or null. */
+    recordHint: String? = null,
     /** Set when it's done in turn with other exercises. */
     superset: SupersetTag? = null,
     /** Whether it's in a superset with the exercise after it; null when there is none after it. */
@@ -143,7 +148,9 @@ fun CompactExerciseCard(
                     onRepsChangedForRemaining = onRepsChangedForRemaining,
                     onAddSet = onAddSet,
                     header = header,
-                    suggestedWeightKg = suggestedWeightKg
+                    suggestedWeightKg = suggestedWeightKg,
+                    records = records,
+                    recordHint = recordHint
                 )
             } else if (exercise.cardioFixedDimension != null) {
                 NewCardioExerciseContent(
@@ -337,7 +344,9 @@ private fun WeightExerciseContent(
     onRepsChangedForRemaining: (Int) -> Unit,
     onAddSet: () -> Unit,
     header: @Composable (summary: String?) -> Unit,
-    suggestedWeightKg: Double?
+    suggestedWeightKg: Double?,
+    records: List<List<RecordKind>>,
+    recordHint: String?
 ) {
     // The +/- buttons move the sets still to do; show the reps and weight of the next one.
     val hasPending = sets.any { it.status == SetStatus.PENDING }
@@ -360,6 +369,15 @@ private fun WeightExerciseContent(
             modifier = Modifier
                 .clickable { onWeightChangedForRemaining(suggestedWeightKg) }
                 .padding(vertical = 4.dp)
+        )
+    }
+
+    if (recordHint != null && hasPending) {
+        Text(
+            recordHint,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(vertical = 2.dp)
         )
     }
 
@@ -452,7 +470,8 @@ private fun WeightExerciseContent(
                         setNumber = index + 1,
                         status = set.status,
                         repsCompleted = set.repsCompleted,
-                        onClick = { onSetTapped(index, set) }
+                        onClick = { onSetTapped(index, set) },
+                        record = records.getOrNull(index)?.isNotEmpty() == true
                     )
                     if (weightsDiffer) {
                         Text(

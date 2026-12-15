@@ -60,6 +60,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.gymlog.app.R
 import com.gymlog.app.data.lianji.BodyWeights
+import com.gymlog.app.data.AppSettings
+import com.gymlog.app.data.records.RecordKind
+import com.gymlog.app.data.records.entryRecords
+import com.gymlog.app.data.records.recordBaseline
+import com.gymlog.app.data.records.recordsLine
 import com.gymlog.app.ui.workout.CardioExtrasDetail
 import com.gymlog.app.data.CardioFixedDimension
 import com.gymlog.app.data.Exercise
@@ -108,6 +113,8 @@ fun WorkoutDetailScreen(
     var exerciseGroups by remember {
         mutableStateOf<List<Pair<Exercise, List<ExerciseSet>>>>(emptyList())
     }
+    // The records each set beat when it was done, held against the workouts before this one.
+    var recordsByExercise by remember { mutableStateOf<Map<Long, List<List<RecordKind>>>>(emptyMap()) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showReopenBlockedDialog by remember { mutableStateOf(false) }
@@ -131,6 +138,12 @@ fun WorkoutDetailScreen(
         exerciseGroups = order.map { it to grouped.getValue(it) }.mapNotNull { (exerciseId, exerciseSets) ->
             val exercise = exerciseDao.getById(exerciseId)
             exercise?.let { it to exerciseSets }
+        }
+        if (AppSettings(context).recordMarks) {
+            recordsByExercise = exerciseGroups.filter { it.first.type == ExerciseType.WEIGHT }.associate { (exercise, exerciseSets) ->
+                val base = recordBaseline(sessionDao.getSetsBefore(exercise.id, s.id, s.date, s.startedAt))
+                exercise.id to entryRecords(exerciseSets, base)
+            }
         }
     }
 
@@ -401,7 +414,13 @@ fun WorkoutDetailScreen(
             val onTick: ((ExerciseSet) -> Unit)? =
                 if (currentSession.status == SessionStatus.COMPLETED) { set -> tickingSet = set } else null
             items(exerciseGroups) { (exercise, sets) ->
-                ExerciseDetailCard(exercise = exercise, sets = sets, weightKg = bodyWeightKg, onTick = onTick)
+                ExerciseDetailCard(
+                    exercise = exercise,
+                    sets = sets,
+                    weightKg = bodyWeightKg,
+                    onTick = onTick,
+                    records = recordsByExercise[exercise.id].orEmpty()
+                )
             }
         }
     }
@@ -442,7 +461,9 @@ private fun ExerciseDetailCard(
     exercise: Exercise,
     sets: List<ExerciseSet>,
     weightKg: Double?,
-    onTick: ((ExerciseSet) -> Unit)? = null
+    onTick: ((ExerciseSet) -> Unit)? = null,
+    /** The records each set beat, by index (weight exercises). */
+    records: List<List<RecordKind>> = emptyList()
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
@@ -561,9 +582,9 @@ private fun ExerciseDetailCard(
             HorizontalDivider()
             Spacer(modifier = Modifier.height(4.dp))
 
-            sets.forEach { set ->
+            sets.forEachIndexed { index, set ->
                 if (exercise.type == ExerciseType.WEIGHT) {
-                    WeightSetDetailRow(set, onTick)
+                    WeightSetDetailRow(set, onTick, records.getOrNull(index).orEmpty())
                 } else if (exercise.type == ExerciseType.TIMED) {
                     TimedSetDetailRow(set, onTick)
                 } else if (exercise.cardioFixedDimension != null) {
@@ -579,7 +600,7 @@ private fun ExerciseDetailCard(
 }
 
 @Composable
-private fun WeightSetDetailRow(set: ExerciseSet, onTick: ((ExerciseSet) -> Unit)?) {
+private fun WeightSetDetailRow(set: ExerciseSet, onTick: ((ExerciseSet) -> Unit)?, records: List<RecordKind> = emptyList()) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -611,6 +632,14 @@ private fun WeightSetDetailRow(set: ExerciseSet, onTick: ((ExerciseSet) -> Unit)
         SetStatusIcon(
             status = set.status,
             modifier = Modifier.size(24.dp)
+        )
+    }
+    if (records.isNotEmpty()) {
+        Text(
+            "🏆 " + recordsLine(records),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(start = 28.dp, bottom = 2.dp)
         )
     }
 }

@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
 import java.time.LocalDate
 
 @Dao
@@ -85,6 +86,19 @@ interface WorkoutSessionDao {
         LIMIT 1
     """)
     suspend fun getLastSessionForExercise(exerciseId: Long): WorkoutSession?
+
+    /**
+     * [exerciseId]'s sets from the finished workouts before the one with [sessionId] (an earlier day,
+     * or started earlier that day): what its records are held against.
+     */
+    @Query("""
+        SELECT es.* FROM exercise_sets es
+        INNER JOIN workout_sessions ws ON es.sessionId = ws.id
+        WHERE es.exerciseId = :exerciseId AND es.status != 'PENDING' AND ws.id != :sessionId
+          AND ws.status = 'COMPLETED'
+          AND (ws.date < :date OR (ws.date = :date AND ws.startedAt < :startedAt))
+    """)
+    suspend fun getSetsBefore(exerciseId: Long, sessionId: Long, date: LocalDate, startedAt: Instant): List<ExerciseSet>
 
     /** Like [getLastSessionForExercise], ignoring the workout in progress, which may already have done sets. */
     @Query("""

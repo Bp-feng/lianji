@@ -28,6 +28,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -59,6 +61,13 @@ import com.gymlog.app.data.CardioFixedDimension
 import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseSet
 import com.gymlog.app.data.ExerciseType
+import com.gymlog.app.data.records.RecordBaseline
+import com.gymlog.app.data.records.entryRecords
+import com.gymlog.app.data.records.plus
+import com.gymlog.app.data.records.recordBaseline
+import com.gymlog.app.data.records.recordHint
+import com.gymlog.app.data.records.recordHintText
+import com.gymlog.app.data.records.recordsLine
 import com.gymlog.app.data.GymLogDatabase
 import com.gymlog.app.data.SessionExtras
 import com.gymlog.app.data.SessionStatus
@@ -136,6 +145,11 @@ fun ActiveWorkoutScreen(
     val videoOwners by remember { db.videoDao().owners() }.collectAsState(initial = emptyList())
     // How each exercise went in its previous session.
     var lastByExercise by remember { mutableStateOf<Map<Long, LastPerformance>>(emptyMap()) }
+    // What each exercise's records stand at before this workout (SetRecords.kt).
+    var baselineByExercise by remember { mutableStateOf<Map<Long, RecordBaseline>>(emptyMap()) }
+    val recordMarks = remember { settings.recordMarks }
+    val recordHints = remember { settings.recordHints }
+    val snackbar = remember { SnackbarHostState() }
     var showAddPicker by remember { mutableStateOf(false) }
     var pendingAdd by remember { mutableStateOf<PendingAdd?>(null) }
     var showReorder by remember { mutableStateOf(false) }
@@ -203,8 +217,18 @@ fun ActiveWorkoutScreen(
         }
     }
 
-    /** Looks up [exercise]'s previous session and remembers it for its card. */
+    /** Looks up [exercise]'s previous session, and what its records stand at, and remembers them for its card. */
     suspend fun loadLastTime(exercise: Exercise, currentSessionId: Long): LastPerformance? {
+        if (exercise.type == ExerciseType.WEIGHT) {
+            val current = sessionDao.getById(currentSessionId)
+            val history = sessionDao.getSetsBefore(
+                exercise.id,
+                currentSessionId,
+                current?.date ?: LocalDate.now(),
+                current?.startedAt ?: Instant.now()
+            )
+            baselineByExercise = baselineByExercise + (exercise.id to recordBaseline(history))
+        }
         val session = sessionDao.getPreviousSessionForExercise(exercise.id, currentSessionId) ?: return null
         val last = LastPerformance(session.date, sessionDao.getSetsForExercise(session.id, exercise.id))
         lastByExercise = lastByExercise + (exercise.id to last)
@@ -493,6 +517,7 @@ fun ActiveWorkoutScreen(
                     }
                 )
             },
+            snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
                 Column {
                     if (showRestTimer) {
@@ -574,6 +599,18 @@ fun ActiveWorkoutScreen(
                         } else {
                             null
                         },
+                        records = baselineByExercise[exercise.id]
+                            ?.takeIf { recordMarks && exercise.type == ExerciseType.WEIGHT }
+                            ?.let { entryRecords(sets, it) }
+                            .orEmpty(),
+                        // Held against this workout's done sets too: once set 1 beat the record, set 2 has a new one to beat.
+                        recordHint = baselineByExercise[exercise.id]
+                            ?.takeIf { recordHints && exercise.type == ExerciseType.WEIGHT && it.any }
+                            ?.let { base ->
+                                sets.firstOrNull { it.status == SetStatus.PENDING }?.let { next ->
+                                    recordHintText(recordHint(next.weightKg ?: 0.0, next.repsCompleted ?: 0, base.plus(sets)))
+                                }
+                            },
                         onSetTapped = { setIndex, set ->
                             selectedSetInfo = SelectedSetInfo(
                                 exerciseId = exercise.id,
@@ -766,6 +803,12 @@ fun ActiveWorkoutScreen(
             fun finishSet(updatedSet: ExerciseSet) {
                 workoutState.updateSet(info.exerciseId, info.setIndex, updatedSet)
                 scope.launch { sessionDao.updateSet(updatedSet) }
+                // A set just done that beat a record says so (it keeps its trophy on the card too).
+                val base = baselineByExercise[info.exerciseId]
+                if (recordMarks && base != null && info.set.status == SetStatus.PENDING) {
+                    val kinds = entryRecords(workoutState.getExerciseSetsCopy(info.exerciseId), base).getOrNull(info.setIndex).orEmpty()
+                    if (kinds.isNotEmpty()) scope.launch { snackbar.showSnackbar("🏆 " + recordsLine(kinds)) }
+                }
                 // Rest starts when a set is done, not when a done set is corrected afterwards
                 // (that used to start the rest over).
                 if (info.set.status == SetStatus.PENDING) afterSet(info.exerciseId)

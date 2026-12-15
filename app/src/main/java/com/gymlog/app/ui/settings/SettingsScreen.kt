@@ -284,6 +284,10 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
+            TrainingSection()
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+
             AccountSyncSection()
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
@@ -433,7 +437,7 @@ private fun AlertSoundDialog(selected: AlertSound, onSelect: (AlertSound) -> Uni
 }
 
 @Composable
-private fun SettingSwitch(title: String, hint: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+internal fun SettingSwitch(title: String, hint: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
