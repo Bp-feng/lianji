@@ -27,6 +27,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.room.InvalidationTracker
 import com.gymlog.app.data.AppSettings
 import com.gymlog.app.data.GymLogDatabase
+import com.gymlog.app.data.Performance
+import com.gymlog.app.data.SessionExtras
+import com.gymlog.app.data.added
 import com.gymlog.app.data.core.LianjiNames
 import com.gymlog.app.data.core.Recap
 import com.gymlog.app.data.core.RecapKind
@@ -39,6 +42,12 @@ import com.gymlog.app.data.core.mondayOf
 import com.gymlog.app.data.core.recapDue
 import com.gymlog.app.data.core.streak
 import com.gymlog.app.data.core.weekLeft
+import com.gymlog.app.data.deloadSuggestion
+import com.gymlog.app.data.deloadWhy
+import com.gymlog.app.data.dismissedFor
+import com.gymlog.app.data.performanceTrend
+import com.gymlog.app.data.pushedBack
+import com.gymlog.app.data.skipped
 import com.gymlog.app.data.term
 import com.gymlog.app.data.tr
 import com.gymlog.app.ui.common.AccentPill
@@ -66,15 +75,19 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 /*
- * The cards under 今天 on the 日历: the week streak and what is left of this week's target, and the
- * recap on a Monday or a 1st. After openGym's home page (AGPL-3.0; see NOTICE.md); the rules are in
- * Streak.kt and Recap.kt.
+ * The cards under 今天 on the 日历: the week streak and what is left of this week's target, the
+ * recap on a Monday or a 1st, and the deload week (this week's, or a suggested one). After openGym's
+ * home page (AGPL-3.0; see NOTICE.md); the rules are in Streak.kt, Recap.kt and Deload.kt.
  */
 
 data class HomeUi(
     val streak: StreakInfo,
     val week: WeekLeft,
     val recap: Recap?,
+    /** This week is a deload week (its Monday). */
+    val deloadWeek: LocalDate?,
+    /** Next week is suggested as one, and why. */
+    val suggest: Pair<LocalDate, Performance>?,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -82,6 +95,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     private val db = GymLogDatabase.getDatabase(app)
     private val dao = db.lianjiDao()
     private val settings = AppSettings(app)
+    private val extras = SessionExtras(app)
 
     /** Bumped when the page is shown again (today may be another day, a setting may have changed) or a card changed one. */
     private val shown = MutableStateFlow(0)
@@ -90,10 +104,16 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         .mapLatest {
             withContext(Dispatchers.IO) {
                 val src = dao.coreSource(LianjiNames.load(app))
+                val cycle = settings.deload
+                val thisWeek = mondayOf(src.today)
+                val light = extras.deloadSessions()
+                val counted = src.workouts.filter { it.sessionId == null || it.sessionId !in light }
                 HomeUi(
                     streak = src.streak(),
                     week = src.weekLeft(),
                     recap = if (settings.recapCards) src.recapDue(settings.recapSeen) else null,
+                    deloadWeek = thisWeek.takeIf { deloadWhy(cycle, it) != null },
+                    suggest = deloadSuggestion(cycle, counted, src.today)?.let { it to performanceTrend(counted, src.today) },
                 )
             }
         }
@@ -118,6 +138,25 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         shown.value++
     }
 
+    fun pushDeloadBack(week: LocalDate) {
+        settings.deload = settings.deload.pushedBack(week)
+        shown.value++
+    }
+
+    fun skipDeload(week: LocalDate) {
+        settings.deload = settings.deload.skipped(week)
+        shown.value++
+    }
+
+    fun acceptSuggestion(week: LocalDate) {
+        settings.deload = settings.deload.added(week)
+        shown.value++
+    }
+
+    fun dismissSuggestion() {
+        settings.deload = settings.deload.dismissedFor(LocalDate.now())
+        shown.value++
+    }
 }
 
 /** 「已连续 6 周」 and this week's count; nothing before the first workout. */
@@ -190,10 +229,54 @@ private fun minutesText(m: Int): String = when {
     else -> tr("$m 分钟", "$m min")
 }
 
+/** This week is a deload week: what that means, 推迟一周, 这周不减. */
+@Composable
+fun DeloadWeekCard(onPushBack: () -> Unit, onSkip: () -> Unit, modifier: Modifier = Modifier) {
+    LianjiCard(modifier) {
+        CardHead(
+            tr("本周是减载周", "Deload week"),
+            icon = Icons.Default.SelfImprovement,
+            tint = Tints.Teal,
+            subtitle = tr(
+                "从计划开始的训练每个动作约 6 成组数，重量不加，也不算进加重和退重。",
+                "Workouts from a plan get about 60% of their sets at the same weight, and stay out of the progression rules.",
+            ),
+        )
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TintedPill(tr("推迟一周", "Next week instead"), onPushBack)
+            TintedPill(tr("这周不减", "Not this week"), onSkip)
+        }
+    }
+}
+
+/** The numbers went down: make next week a deload week? */
+@Composable
+fun DeloadSuggestCard(perf: Performance, onYes: () -> Unit, onNo: () -> Unit, modifier: Modifier = Modifier) {
+    LianjiCard(modifier) {
+        CardHead(
+            tr("下周减载一周？", "Deload next week?"),
+            icon = Icons.Default.SelfImprovement,
+            tint = Tints.Teal,
+            subtitle = tr(
+                "最近两周 ${perf.compared} 个动作里有 ${perf.down} 个预估 1RM 比前两周低 2% 以上。练轻一周常常能缓过来。",
+                "${perf.down} of ${perf.compared} lifts are 2% or more below the two weeks before. An easier week often helps.",
+            ),
+        )
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AccentPill(tr("下周减载", "Deload next week"), onYes)
+            TintedPill(tr("不用", "No thanks"), onNo)
+        }
+    }
+}
+
 /** All of them, under 今天; each with the gap below it. */
 @Composable
 fun HomeCards(ui: HomeUi, vm: HomeViewModel) {
     val gap = Modifier.padding(bottom = 12.dp)
+    ui.deloadWeek?.let { wk -> DeloadWeekCard({ vm.pushDeloadBack(wk) }, { vm.skipDeload(wk) }, gap) }
+    ui.suggest?.let { (wk, perf) -> DeloadSuggestCard(perf, { vm.acceptSuggestion(wk) }, vm::dismissSuggestion, gap) }
     ui.recap?.let { r -> RecapCard(r, ui.streak.current, { vm.putRecapAway(r.period.key) }, gap) }
     StreakCard(ui.streak, ui.week, gap)
 }

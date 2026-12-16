@@ -74,6 +74,10 @@ import com.gymlog.app.data.progression.ProgressionRule
 import com.gymlog.app.data.progression.SessionRead
 import com.gymlog.app.data.progression.nextPrescription
 import com.gymlog.app.data.progression.sessionsOf
+import com.gymlog.app.data.progression.DatedSet
+import com.gymlog.app.data.deloadSets
+import com.gymlog.app.data.isDeloadDay
+import com.gymlog.app.data.withoutDeloads
 import com.gymlog.app.data.records.RecordBaseline
 import com.gymlog.app.data.warmup.WarmupAuto
 import com.gymlog.app.data.warmup.WarmupKind
@@ -197,6 +201,8 @@ private fun ActiveWorkoutBody(
     val ownRules by remember { progressionDao.watchAll() }.collectAsState(initial = emptyList())
     val defaultRule = remember { settings.defaultProgression }
     var historyByExercise by remember { mutableStateOf<Map<Long, List<SessionRead>>>(emptyMap()) }
+    // Started in a deload week (Deload.kt): fewer sets, no suggestions, and kept out of the history the rules read.
+    var deloadSession by remember { mutableStateOf(false) }
     // The reps the plan asks for, where it does: double progression's range tops out there by default.
     var planRepsByExercise by remember { mutableStateOf<Map<Long, Int>>(emptyMap()) }
     var ruleFor by remember { mutableStateOf<Exercise?>(null) }
@@ -334,6 +340,9 @@ private fun ActiveWorkoutBody(
         }
     }
 
+    /** The history without the workouts of deload weeks, which were lighter on purpose (Deload.kt). */
+    fun withoutDeloads(rows: List<DatedSet>): List<DatedSet> = withoutDeloads(rows, extras.deloadSessions())
+
     /** Looks up [exercise]'s previous session, and what its records stand at, and remembers them for its card. */
     suspend fun loadLastTime(exercise: Exercise, currentSessionId: Long): LastPerformance? {
         if (exercise.type == ExerciseType.WEIGHT) {
@@ -351,7 +360,7 @@ private fun ActiveWorkoutBody(
                 current?.date ?: LocalDate.now(),
                 current?.startedAt ?: Instant.now()
             )
-            historyByExercise = historyByExercise + (exercise.id to sessionsOf(dated))
+            historyByExercise = historyByExercise + (exercise.id to sessionsOf(withoutDeloads(dated)))
             current?.workoutId
                 ?.let { wid -> workoutDao.getExercisesForWorkout(wid).firstOrNull { it.exerciseId == exercise.id }?.targetReps }
                 ?.let { planRepsByExercise = planRepsByExercise + (exercise.id to it) }
@@ -362,9 +371,9 @@ private fun ActiveWorkoutBody(
         return last
     }
 
-    /** What [exercise]'s rule ([own], else the default) suggests from the sessions loaded for it. */
+    /** What [exercise]'s rule ([own], else the default) suggests from the sessions loaded for it; nothing in a deload. */
     fun prescriptionWith(exercise: Exercise, own: ExerciseProgression?): Prescription? {
-        if (exercise.type != ExerciseType.WEIGHT) return null
+        if (exercise.type != ExerciseType.WEIGHT || deloadSession) return null
         val cfg = ProgressionConfig(
             rule = ProgressionRule.fromStored(own?.rule) ?: defaultRule,
             repsMin = own?.repsMin,
@@ -507,6 +516,7 @@ private fun ActiveWorkoutBody(
         // A session whose sets are already in the database.
         suspend fun loadExisting(session: WorkoutSession) {
             sessionId = session.id
+            deloadSession = extras.isDeload(session.id)
             val flow = db.workoutFlow(context, session)
             restByExercise = flow.restByExercise
             groupOf = flow.groupOf
@@ -548,6 +558,10 @@ private fun ActiveWorkoutBody(
                 )
             )
             sessionId = newSessionId
+            // A deload week: about 60% of each exercise's sets, the plan's weight or the last one, nothing raised.
+            val deload = isDeloadDay(settings.deload, LocalDate.now())
+            if (deload) extras.setDeload(newSessionId, true)
+            deloadSession = deload
             changeGroups(PlanSupersets(context).groups(workoutId))
 
             // An exercise can only be in a workout once (older plans could list one twice).
@@ -555,13 +569,17 @@ private fun ActiveWorkoutBody(
                 val exercise = exerciseDao.getById(te.exerciseId) ?: continue
                 loadLastTime(exercise, newSessionId)
                 val targets = SetTargets(
-                    count = te.targetSets,
+                    count = if (deload) deloadSets(te.targetSets) else te.targetSets,
                     reps = te.targetReps,
                     // The weight set in the plan is the user's: it isn't swapped for the progression
                     // rule's suggestion (it used to be), which only fills in when the plan has none and
-                    // is otherwise offered on the card.
+                    // is otherwise offered on the card. In a deload week there is no suggestion: last time's weight.
                     weightKg = if (exercise.type == ExerciseType.WEIGHT) {
-                        te.targetWeightKg ?: prescriptionNow(exercise)?.weightKg
+                        te.targetWeightKg ?: if (deload) {
+                            sessionDao.getLastCompletedSet(te.exerciseId)?.weightKg
+                        } else {
+                            prescriptionNow(exercise)?.weightKg
+                        }
                     } else {
                         null
                     },
@@ -603,7 +621,7 @@ private fun ActiveWorkoutBody(
             incrementKg = e.weightIncrementKg
         )
         val dated = sessionDao.getDatedSetsBefore(e.id, NO_SESSION, LocalDate.now().plusDays(1), Instant.now().plusSeconds(60))
-        return nextPrescription(cfg, sessionsOf(dated))
+        return nextPrescription(cfg, sessionsOf(withoutDeloads(dated)))
     }
 
     fun saveWorkout() {
@@ -719,7 +737,7 @@ private fun ActiveWorkoutBody(
             containerColor = colors.page,
             topBar = {
                 WorkoutTopBar(
-                    title = workoutName ?: stringResource(R.string.active_title),
+                    title = (workoutName ?: stringResource(R.string.active_title)) + if (deloadSession) tr(" · 减载", " · deload") else "",
                     startedAt = startedAt,
                     setsDone = allSets.count { it.status != SetStatus.PENDING },
                     setsTotal = allSets.size,
@@ -996,6 +1014,19 @@ private fun ActiveWorkoutBody(
                     )
                 }
                 item(key = "add-exercise") {
+                    if (deloadSession) {
+                        Text(
+                            tr(
+                                "减载周：每个动作约 6 成组数，重量不加。这次训练不算进加重和退重。",
+                                "Deload week: about 60% of the sets, no weight added. This workout stays out of the progression rules.",
+                            ),
+                            color = colors.label2,
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                        )
+                    }
                     if (workoutState.exercises.isEmpty()) {
                         Text(
                             stringResource(R.string.active_empty),

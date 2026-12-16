@@ -96,6 +96,32 @@ class AppSettings(context: Context) {
         get() = prefs.getString(KEY_RECAP_SEEN, null)
         set(value) = prefs.edit { putString(KEY_RECAP_SEEN, value) }
 
+    /** The deload weeks (Deload.kt). */
+    var deload: DeloadCycle
+        get() = DeloadCycle(
+            every = prefs.getInt(KEY_DELOAD_EVERY, 0),
+            from = prefs.getString(KEY_DELOAD_FROM, null)?.let(::parseDay),
+            auto = prefs.getBoolean(KEY_DELOAD_AUTO, true),
+            shift = days(KEY_DELOAD_SHIFT),
+            extra = days(KEY_DELOAD_EXTRA),
+            skip = days(KEY_DELOAD_SKIP),
+            dismissed = prefs.getString(KEY_DELOAD_DISMISSED, null)?.let(::parseDay),
+        )
+        set(c) = prefs.edit {
+            putInt(KEY_DELOAD_EVERY, c.every)
+            putString(KEY_DELOAD_FROM, c.from?.toString())
+            putBoolean(KEY_DELOAD_AUTO, c.auto)
+            putString(KEY_DELOAD_SHIFT, c.shift.sorted().joinToString(","))
+            putString(KEY_DELOAD_EXTRA, c.extra.sorted().joinToString(","))
+            putString(KEY_DELOAD_SKIP, c.skip.sorted().joinToString(","))
+            putString(KEY_DELOAD_DISMISSED, c.dismissed?.toString())
+        }
+
+    private fun days(key: String): Set<java.time.LocalDate> =
+        prefs.getString(key, null).orEmpty().split(',').mapNotNull(::parseDay).toSet()
+
+    private fun parseDay(s: String): java.time.LocalDate? = runCatching { java.time.LocalDate.parse(s.trim()) }.getOrNull()
+
     /** Before a set, say how close it is to a record. */
     var recordHints: Boolean
         get() = prefs.getBoolean(KEY_RECORD_HINTS, true)
@@ -119,6 +145,13 @@ class AppSettings(context: Context) {
         const val KEY_FORGOTTEN_ASK = "forgotten_ask_minutes"
         const val KEY_RECAP = "recap_cards"
         const val KEY_RECAP_SEEN = "recap_seen"
+        const val KEY_DELOAD_EVERY = "deload_every"
+        const val KEY_DELOAD_FROM = "deload_from"
+        const val KEY_DELOAD_AUTO = "deload_auto"
+        const val KEY_DELOAD_SHIFT = "deload_shift"
+        const val KEY_DELOAD_EXTRA = "deload_extra"
+        const val KEY_DELOAD_SKIP = "deload_skip"
+        const val KEY_DELOAD_DISMISSED = "deload_dismissed"
         const val KEY_WORKOUT_LOOK = "workout_look"
         const val KEY_LOOK = "look"
     }

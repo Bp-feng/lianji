@@ -60,6 +60,16 @@ class SessionExtras(context: Context) {
 
     fun setAskedAt(sessionId: Long, nowMs: Long) = prefs.edit { putLong(askedKey(sessionId), nowMs) }
 
+    /** Workouts started in a deload week: lighter on purpose, so the progression rules skip them (Deload.kt). */
+    fun deloadSessions(): Set<Long> = prefs.getString(KEY_DELOAD, null)?.let(::parseIds)?.toSet() ?: emptySet()
+
+    fun isDeload(sessionId: Long): Boolean = sessionId in deloadSessions()
+
+    fun setDeload(sessionId: Long, on: Boolean) {
+        val ids = deloadSessions().let { if (on) it + sessionId else it - sessionId }
+        prefs.edit { putString(KEY_DELOAD, ids.sorted().joinToString(",")) }
+    }
+
     /** The workout ended: none of that is needed any more. */
     fun clearActivity(sessionId: Long) = prefs.edit {
         remove(activityKey(sessionId))
@@ -69,6 +79,8 @@ class SessionExtras(context: Context) {
 
     /** The workout was deleted. */
     fun clear(sessionId: Long) = prefs.edit {
+        val ids = deloadSessions()
+        if (sessionId in ids) putString(KEY_DELOAD, (ids - sessionId).sorted().joinToString(","))
         remove(orderKey(sessionId))
         remove(restKey(sessionId))
         remove(groupKey(sessionId))
@@ -86,6 +98,7 @@ class SessionExtras(context: Context) {
 
     private companion object {
         const val PREFS_NAME = "session_extras"
+        const val KEY_DELOAD = "deload_sessions"
     }
 }
 

@@ -1,6 +1,9 @@
 package com.gymlog.app.ui.settings
 
+import com.gymlog.app.data.DELOAD_EVERY_CHOICES
 import com.gymlog.app.data.FORGOTTEN_ASK_CHOICES
+import com.gymlog.app.data.withEvery
+import java.time.LocalDate
 import com.gymlog.app.data.FORGOTTEN_GRACE_MINUTES
 import com.gymlog.app.data.forgottenAskLabel
 import com.gymlog.app.service.ForgottenWorkout
@@ -44,7 +47,34 @@ fun TrainingSection() {
     var warmupAuto by remember { mutableStateOf(settings.warmupAuto) }
     var showWarmupDialog by remember { mutableStateOf(false) }
     var setTrend by remember { mutableStateOf(settings.setTrend) }
+    var deload by remember { mutableStateOf(settings.deload) }
+    var showDeloadSheet by remember { mutableStateOf(false) }
     var recapCards by remember { mutableStateOf(settings.recapCards) }
+    if (showDeloadSheet) {
+        LianjiSheet(
+            onDismissRequest = { showDeloadSheet = false },
+            title = tr("减载周", "Deload weeks"),
+            subtitle = tr(
+                "每隔几周轻松一周：从计划开始的训练每个动作约 6 成组数，重量不加，这些训练也不算进加重和退重。从这周算起，第 N 周是减载周；到时日历上可以推迟一周或这周不减。",
+                "One easy week every few: workouts from a plan get about 60% of their sets at the same weight, and stay out of the progression rules. Counted from this week, every Nth week is one; the calendar lets you push it back a week or skip it.",
+            ),
+        ) {
+            Section {
+                DELOAD_EVERY_CHOICES.forEachIndexed { i, n ->
+                    MenuRow(
+                        deloadLabel(n),
+                        {
+                            deload = deload.withEvery(n, LocalDate.now())
+                            settings.deload = deload
+                            showDeloadSheet = false
+                        },
+                        selected = n == deload.every,
+                        divider = i > 0,
+                    )
+                }
+            }
+        }
+    }
     var forgottenAsk by remember { mutableStateOf(settings.forgottenAskMinutes) }
     var showForgottenSheet by remember { mutableStateOf(false) }
     if (showForgottenSheet) {
@@ -157,6 +187,24 @@ fun TrainingSection() {
         divider = true,
         onClick = { showForgottenSheet = true },
     )
+    ListRow(
+        tr("减载周", "Deload weeks"),
+        subtitle = tr("每隔几周练轻一周，让身体缓一缓。", "An easier week every few, to let the body catch up."),
+        value = deloadLabel(deload.every),
+        chevron = true,
+        divider = true,
+        onClick = { showDeloadSheet = true },
+    )
+    SettingSwitch(
+        title = tr("成绩下降时建议减载", "Suggest a deload when numbers drop"),
+        hint = tr(
+            "最近两周多数动作的预估 1RM 比前两周低 2% 以上，日历上问一声下周要不要减载。",
+            "When most lifts' estimated 1RM over the last two weeks is 2% or more below the two before, the calendar asks about a deload next week.",
+        ),
+        checked = deload.auto,
+        onCheckedChange = { deload = deload.copy(auto = it); settings.deload = deload },
+        divider = true,
+    )
     SettingSwitch(
         title = tr("周 / 月小结", "Weekly and monthly recap"),
         hint = tr("每周一在日历上回顾上周，每月 1 号回顾上个月。", "On Mondays the calendar looks back at last week, on the 1st at last month."),
@@ -172,3 +220,5 @@ fun TrainingSection() {
         divider = true,
     )
 }
+
+private fun deloadLabel(every: Int): String = if (every <= 0) tr("不安排", "Off") else tr("每 $every 周", "Every $every weeks")
