@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.workout
 
+import com.gymlog.app.service.ForgottenWorkout
 import com.gymlog.app.data.records.liftText
 import com.gymlog.app.data.records.liftTrend
 import com.gymlog.app.data.records.setTrends
@@ -204,6 +205,11 @@ private fun ActiveWorkoutBody(
     val warmupAuto = remember { settings.warmupAuto }
     val warmupRows by remember(sessionId) { sessionId?.let { warmupDao.watch(it) } ?: flowOf(emptyList()) }
         .collectAsState(initial = emptyList())
+    // A warm-up ticked is a sign of the workout too (ForgottenWorkout).
+    LaunchedEffect(warmupRows) {
+        val sid = sessionId ?: return@LaunchedEffect
+        if (warmupRows.isNotEmpty()) ForgottenWorkout.touch(context, sid, setLogged = false)
+    }
     var warmupFor by remember { mutableStateOf<Exercise?>(null) }
     var showAddPicker by remember { mutableStateOf(false) }
     var pendingAdd by remember { mutableStateOf<PendingAdd?>(null) }
@@ -221,6 +227,22 @@ private fun ActiveWorkoutBody(
         startedAt = session.startedAt
         workoutName = session.workoutId?.let { workoutDao.getById(it)?.name }
         sessionNote = session.notes
+    }
+    // Signs of the workout for the "still training?" check (ForgottenWorkout): opening it, and every
+    // change to its sets or warm-ups. A set seen to go from to-do to done also moves where the workout
+    // would end by itself; sets arriving already done (the workout loading) don't.
+    val seenPending = remember { mutableSetOf<Pair<Long, Int>>() }
+    val allSets = workoutState.exercises.flatMap { workoutState.getExerciseSets(it.id).orEmpty() }
+    LaunchedEffect(sessionId, allSets.hashCode()) {
+        val sid = sessionId ?: return@LaunchedEffect
+        val logged = allSets.any { it.status != SetStatus.PENDING && (it.exerciseId to it.setNumber) in seenPending }
+        seenPending.clear()
+        allSets.filter { it.status == SetStatus.PENDING }.mapTo(seenPending) { it.exerciseId to it.setNumber }
+        ForgottenWorkout.touch(context, sid, setLogged = logged)
+    }
+    // Ended by itself while the screen is open: back to the calendar.
+    LaunchedEffect(Unit) {
+        ForgottenWorkout.ended.collect { ended -> if (ended == sessionId) onFinish() }
     }
     var showMenu by remember { mutableStateOf(false) }
     var showNoteSheet by remember { mutableStateOf(false) }
@@ -468,6 +490,7 @@ private fun ActiveWorkoutBody(
             workoutState.removePending(exerciseId)
             // Nothing left: don't keep an empty workout around to be resumed on the next launch.
             if (workoutState.exercises.isEmpty()) {
+                ForgottenWorkout.clear(context)
                 sessionId?.let {
                     sessionDao.deleteById(it)
                     extras.clear(it)
@@ -586,6 +609,7 @@ private fun ActiveWorkoutBody(
     fun saveWorkout() {
         showFinishDialog = false
         RestTimerService.stop(context)
+        ForgottenWorkout.clear(context)
         readySince = null
         val exercises = workoutState.exercises.map { it to workoutState.getExerciseSetsCopy(it.id) }
         scope.launch {
@@ -603,6 +627,7 @@ private fun ActiveWorkoutBody(
                         rpe = finishRpe ?: session.rpe
                     ).lastingAtLeast(cardioMinutes(exercises))
                     sessionDao.update(saved)
+                    extras.clearActivity(sid)
                     minutes = java.time.Duration.between(saved.startedAt, saved.completedAt ?: Instant.now()).toMinutes().toInt().coerceAtLeast(0)
                 }
             }
@@ -670,6 +695,7 @@ private fun ActiveWorkoutBody(
             onConfirm = {
                 showDeleteDialog = false
                 RestTimerService.stop(context)
+                ForgottenWorkout.clear(context)
                 scope.launch {
                     sessionId?.let {
                         sessionDao.deleteById(it)

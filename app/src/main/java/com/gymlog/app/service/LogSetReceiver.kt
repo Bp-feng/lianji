@@ -89,6 +89,7 @@ class LogSetReceiver : BroadcastReceiver() {
             if (logsIt) {
                 sessions.updateSet(set.copy(status = status))
                 _logged.update { it + 1 }
+                ForgottenWorkout.touch(context, session.id, setLogged = true)
             }
             val flow = db.workoutFlow(context, session)
             val next = flow.next()

@@ -40,16 +40,49 @@ class SessionExtras(context: Context) {
     fun setGroups(sessionId: Long, groupOf: Map<Long, Int>) =
         prefs.edit { putString(groupKey(sessionId), groupsText(groupOf)) }
 
+    /**
+     * The last sign of the workout (a set logged or changed, the workout opened, 「继续练」), and of
+     * those the last set logged: when to ask whether it still runs, and where it ends if it ends by
+     * itself (ForgottenWorkouts.kt). In milliseconds; null before the first.
+     */
+    fun lastActivity(sessionId: Long): Long? = prefs.getLong(activityKey(sessionId), 0L).takeIf { it > 0 }
+
+    fun lastSet(sessionId: Long): Long? = prefs.getLong(lastSetKey(sessionId), 0L).takeIf { it > 0 }
+
+    fun touch(sessionId: Long, nowMs: Long, setLogged: Boolean) = prefs.edit {
+        putLong(activityKey(sessionId), nowMs)
+        if (setLogged) putLong(lastSetKey(sessionId), nowMs)
+        remove(askedKey(sessionId))
+    }
+
+    /** When the phone asked whether the workout still runs; null if it hasn't since the last sign of it. */
+    fun askedAt(sessionId: Long): Long? = prefs.getLong(askedKey(sessionId), 0L).takeIf { it > 0 }
+
+    fun setAskedAt(sessionId: Long, nowMs: Long) = prefs.edit { putLong(askedKey(sessionId), nowMs) }
+
+    /** The workout ended: none of that is needed any more. */
+    fun clearActivity(sessionId: Long) = prefs.edit {
+        remove(activityKey(sessionId))
+        remove(lastSetKey(sessionId))
+        remove(askedKey(sessionId))
+    }
+
     /** The workout was deleted. */
     fun clear(sessionId: Long) = prefs.edit {
         remove(orderKey(sessionId))
         remove(restKey(sessionId))
         remove(groupKey(sessionId))
+        remove(activityKey(sessionId))
+        remove(lastSetKey(sessionId))
+        remove(askedKey(sessionId))
     }
 
     private fun orderKey(sessionId: Long) = "order_$sessionId"
     private fun restKey(sessionId: Long) = "rest_$sessionId"
     private fun groupKey(sessionId: Long) = "group_$sessionId"
+    private fun activityKey(sessionId: Long) = "activity_$sessionId"
+    private fun lastSetKey(sessionId: Long) = "last_set_$sessionId"
+    private fun askedKey(sessionId: Long) = "asked_$sessionId"
 
     private companion object {
         const val PREFS_NAME = "session_extras"

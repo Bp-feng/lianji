@@ -71,6 +71,11 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean(KEY_SET_TREND, true)
         set(value) = prefs.edit { putBoolean(KEY_SET_TREND, value) }
 
+    /** Ask whether a workout still runs after this many minutes with no sign of it; 0: never (ForgottenWorkouts.kt). */
+    var forgottenAskMinutes: Int
+        get() = prefs.getInt(KEY_FORGOTTEN_ASK, FORGOTTEN_ASK_DEFAULT)
+        set(value) = prefs.edit { putInt(KEY_FORGOTTEN_ASK, value) }
+
     /** Which exercises get a warm-up block by themselves when they are put in a workout (Warmups.kt). */
     var warmupAuto: WarmupAuto
         get() = WarmupAuto.fromStored(prefs.getString(KEY_WARMUP_AUTO, null))
@@ -101,6 +106,7 @@ class AppSettings(context: Context) {
         const val KEY_DEFAULT_PROGRESSION = "default_progression"
         const val KEY_WARMUP_AUTO = "warmup_auto"
         const val KEY_SET_TREND = "set_trend"
+        const val KEY_FORGOTTEN_ASK = "forgotten_ask_minutes"
         const val KEY_WORKOUT_LOOK = "workout_look"
         const val KEY_LOOK = "look"
     }

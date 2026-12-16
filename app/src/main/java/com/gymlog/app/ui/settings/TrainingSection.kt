@@ -1,5 +1,12 @@
 package com.gymlog.app.ui.settings
 
+import com.gymlog.app.data.FORGOTTEN_ASK_CHOICES
+import com.gymlog.app.data.FORGOTTEN_GRACE_MINUTES
+import com.gymlog.app.data.forgottenAskLabel
+import com.gymlog.app.service.ForgottenWorkout
+import com.gymlog.app.ui.common.LianjiSheet
+import com.gymlog.app.ui.common.MenuRow
+import com.gymlog.app.ui.common.Section
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,6 +44,34 @@ fun TrainingSection() {
     var warmupAuto by remember { mutableStateOf(settings.warmupAuto) }
     var showWarmupDialog by remember { mutableStateOf(false) }
     var setTrend by remember { mutableStateOf(settings.setTrend) }
+    var forgottenAsk by remember { mutableStateOf(settings.forgottenAskMinutes) }
+    var showForgottenSheet by remember { mutableStateOf(false) }
+    if (showForgottenSheet) {
+        LianjiSheet(
+            onDismissRequest = { showForgottenSheet = false },
+            title = tr("忘了结束训练", "Forgotten workouts"),
+            subtitle = tr(
+                "训练这么久没动静（没记组、没在休息或计时）就发通知问「还在练吗？」。$FORGOTTEN_GRACE_MINUTES 分钟内不回答，就按最后一组的时间加一次休息结束，时长不会被拉长；一组都没做的训练只问不结束。",
+                "When a workout goes this long with nothing logged and no rest or hold running, a notification asks if you're still training. With no answer in $FORGOTTEN_GRACE_MINUTES min it ends at its last set plus a rest, so its length stays true; one with no set done is only asked about.",
+            ),
+        ) {
+            Section {
+                FORGOTTEN_ASK_CHOICES.forEachIndexed { i, m ->
+                    MenuRow(
+                        if (m <= 0) tr("不问", "Never") else tr("$m 分钟", "$m min"),
+                        {
+                            forgottenAsk = m
+                            settings.forgottenAskMinutes = m
+                            ForgottenWorkout.settingChanged(context)
+                            showForgottenSheet = false
+                        },
+                        selected = m == forgottenAsk,
+                        divider = i > 0,
+                    )
+                }
+            }
+        }
+    }
     if (showWarmupDialog) {
         AlertDialog(
             onDismissRequest = { showWarmupDialog = false },
@@ -112,6 +147,14 @@ fun TrainingSection() {
         checked = setTrend,
         onCheckedChange = { setTrend = it; settings.setTrend = it },
         divider = true,
+    )
+    ListRow(
+        tr("忘了结束训练", "Forgotten workouts"),
+        subtitle = tr("很久没动静就问一声，没人回答就按最后一组结束。", "Asks when a workout goes quiet; ends it at its last set if nobody answers."),
+        value = forgottenAskLabel(forgottenAsk),
+        chevron = true,
+        divider = true,
+        onClick = { showForgottenSheet = true },
     )
     SettingSwitch(
         title = tr("组前提示离纪录多远", "Say how close a set is to a record"),

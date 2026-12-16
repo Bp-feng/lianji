@@ -64,6 +64,10 @@
         <receiver
             android:name=".service.LogSetReceiver"
             android:exported="false" />
+        <!-- 「还在练吗？」: a workout left running after the gym (ForgottenWorkout). -->
+        <receiver
+            android:name=".service.ForgottenWorkoutReceiver"
+            android:exported="false" />
         <!-- Hands the camera app a file to save a photo in, for the 饮食 page's AI estimate (ImagePrep.newPhotoUri). -->
         <provider
             android:name="androidx.core.content.FileProvider"
