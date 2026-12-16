@@ -37,6 +37,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.remember
+import com.gymlog.app.data.muscles.muscleWeights
+import com.gymlog.app.ui.common.BodyMap
+import com.gymlog.app.ui.common.BodyMapLegend
+import com.gymlog.app.ui.common.BodyMapStyle
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -90,6 +95,23 @@ fun ExerciseGuideContent(entry: LibraryEntry, library: ExerciseLibrary, modifier
             Fact(stringResource(R.string.guide_primary_muscles), list(entry.primaryMuscles))
             if (entry.secondaryMuscles.isNotEmpty()) {
                 Fact(stringResource(R.string.guide_secondary_muscles), list(entry.secondaryMuscles))
+            }
+        }
+
+        // Where it works: the prime movers in full, the helpers lighter (MuscleMap's outlines, see NOTICE.md).
+        val weights = remember(entry.id) { muscleWeights(entry) }
+        if (weights.isNotEmpty()) {
+            Section {
+                Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
+                    BodyMap(
+                        weights.mapValues { if (it.value >= 1.0) 4 else 2 },
+                        Modifier.fillMaxWidth(),
+                        height = 190.dp,
+                        description = tr("人体图：主要发力 ${list(entry.primaryMuscles)}", "Body map, prime movers: ${list(entry.primaryMuscles)}"),
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    BodyMapLegend(listOf(4 to tr("主要", "Prime movers"), 2 to tr("辅助", "Helpers")), BodyMapStyle.VOLUME)
+                }
             }
         }
 

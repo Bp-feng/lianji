@@ -13,6 +13,7 @@ import com.gymlog.app.data.core.Tip
 import com.gymlog.app.data.core.coreSource
 import com.gymlog.app.data.core.md2
 import com.gymlog.app.data.inEnglish
+import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.data.lianji.BodyLog
 import com.gymlog.app.data.lianji.CoachNote
 import com.gymlog.app.data.lianji.bodyDelete
@@ -53,6 +54,8 @@ data class OverviewUi(
     val groups: Pair<List<GroupBar>, Int>?,
     val recent: List<RecentRow>,
     val advice: CoachNote?,
+    /** How tired each muscle is and the week's sets on it (Recovery.kt). */
+    val muscles: MuscleUi,
     /** The language it is worded in: what was kept from before a change isn't shown. */
     val english: Boolean = inEnglish,
 )
@@ -81,12 +84,21 @@ class OverviewViewModel(app: Application) : AndroidViewModel(app) {
     /** The day the energy card shows; null is today. */
     private val _energyDay = MutableStateFlow<LocalDate?>(null)
 
-    private val loaded: StateFlow<Pair<CoreSource, CoachNote?>?> = combine(tablesChanged(), shown) { _, _ -> }
-        .mapLatest { withContext(Dispatchers.IO) { dao.coreSource(LianjiNames.load(app)) to dao.latestCoachNote() } }
+    private val loaded: StateFlow<Loaded?> = combine(tablesChanged(), shown) { _, _ -> }
+        .mapLatest {
+            withContext(Dispatchers.IO) {
+                val src = dao.coreSource(LianjiNames.load(app))
+                val lib = ExerciseLibrary.load(app)
+                Loaded(src, dao.latestCoachNote(), muscleUi(src, lib, System.currentTimeMillis()))
+            }
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    private class Loaded(val src: CoreSource, val note: CoachNote?, val muscles: MuscleUi)
+
     val ui: StateFlow<OverviewUi?> = combine(loaded, _energyDay) { l, day ->
-        l?.let { (src, note) ->
+        l?.let { ld ->
+            val src = ld.src
             OverviewUi(
                 header = headerDate(src.today),
                 stats = stats(src),
@@ -97,7 +109,8 @@ class OverviewViewModel(app: Application) : AndroidViewModel(app) {
                 lifts = liftRows(src),
                 groups = groupBars(src),
                 recent = recentRows(src),
-                advice = note,
+                advice = ld.note,
+                muscles = ld.muscles,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

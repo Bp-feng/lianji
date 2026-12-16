@@ -42,12 +42,41 @@ SOFTWARE.
 - 每组和上次同一组比（↑ = ↓）、结束小结里每个动作的今天/上次/下次（`app/src/main/java/com/gymlog/app/data/records/SetTrend.kt`），来自 `frontend/src/lib/set-trend.js` 和 `frontend/src/lib/finish-compare.js`。
 - 杠铃每边挂几片（`app/src/main/java/com/gymlog/app/data/plates/Plates.kt`），来自 `frontend/src/lib/plates.ts` 和 `frontend/src/lib/plate-text.js`（只用公斤和常见杠铃片）。
 - 忘了结束的训练：很久没动静先问、没人回答按最后一组加一次休息结束（`app/src/main/java/com/gymlog/app/data/ForgottenWorkouts.kt`、`service/ForgottenWorkout.kt`），来自 `frontend/src/lib/forgotten-workout.js`。
+- 肌肉恢复：每块肌肉按近期的组数、用力程度和各自的恢复半衰期算疲劳度（`app/src/main/java/com/gymlog/app/data/muscles/Recovery.kt`、`Muscles.kt`、`MuscleLoads.kt`），来自 `frontend/src/lib/recovery.ts`、`frontend/src/lib/recovery-view.js` 和 `frontend/src/lib/muscles.ts`；正反两面的人体图（`ui/common/BodyMap.kt`、`ui/overview/MuscleCards.kt`）参照 `components/BodyMap.jsx` 和 `frontend/src/lib/body-geometry.js` 用 Compose 重画，轮廓数据见下面的 MuscleMap。
 - 换动作时先列练同一块肌肉的动作、同器械的在前（`app/src/main/java/com/gymlog/app/data/library/SameMuscle.kt`），来自 `frontend/src/lib/similar-exercises.js`。
 - 全 App 的样子照 openGym 用 Compose 重画：浅色/深色两套配色、灰度层次、圆角和字号取自 `frontend/src/index.css` 的设计变量（`app/src/main/java/com/gymlog/app/ui/theme/Look.kt`）；大标题、卡片、分组列表、彩色图标方块、圆形按钮、标签、分段控件（`ui/common/LianjiParts.kt`、`ui/common/LianjiTopBar.kt`），表单的灰底输入框、右侧带数值的设置行和淡色按钮（`ui/common/LianjiFields.kt`）参照 `frontend/src/index.css` 和 `components/ui.jsx`、`CardHead.jsx`；底部栏中间的圆形开始按钮参照 `components/TabBar.jsx`（`ui/navigation/LianjiTabBar.kt`）；日历、计划、总览、饮食、设置各页，以及编辑计划、训练详情、动作库、个人资料、食材库等二级页面的排法，参照它的 Home、Plan、Stats、Settings 页和编辑页。训练中的底部面板和菜单行（`ui/common/LianjiSheet.kt`）参照 `frontend/src/sheets.jsx`；休息条和改休息时间（`ui/workout/RestTimerBottomBar.kt`）参照 `components/RestTimer.jsx`；完成训练的面板、结束后的小结和列表末尾的添加动作、训练备注、完成按钮（`ui/workout/WorkoutFinish.kt`）参照 `views/Workout.jsx` 和 `sheets.jsx`。
 - 训练界面（`app/src/main/java/com/gymlog/app/ui/workout/WorkoutTheme.kt`、`CompactExerciseCard.kt`、`RestTimerBottomBar.kt`）照 openGym 的训练页重画：每组一行（重量、次数、勾）、收起不在做的动作、底部休息条的排法参照它的训练页。
 - 以上都没有复制它的代码、名字、标志、图标或节日装饰。
 
 openGym 的动作图片和动画（© Gym visual）不在 AGPL 范围内，Fit **没有使用**其中任何一张。
+
+## MuscleMap（MIT）
+
+人体图的肌肉轮廓（`app/src/main/assets/body/body-paths.json`）来自 [MuscleMap](https://github.com/melihcolpan/MuscleMap)（Copyright (c) 2026 Melih Colpan，MIT），经 openGym 的 `frontend/src/lib/body-paths.js` 转成 JSON；背阔肌和前锯肌按 openGym 的 `body-geometry.js` 单独分出，图形本身没有改。许可证全文见 `app/src/main/assets/licenses/musclemap.txt`：
+
+```
+MIT License
+
+Copyright (c) 2026 Melih Colpan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## 其他
 

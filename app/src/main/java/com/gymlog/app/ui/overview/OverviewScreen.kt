@@ -115,6 +115,7 @@ fun OverviewScreen(
             item(key = "energy") { EnergySection(u.energy, vm::showEnergyDay, onOpenDiet, { bodySheet = true }, onOpenProfile) }
             item(key = "tips") { TipsSection(u.tips, onOpenProfile) }
             item(key = "ai") { AdviceSection(u.advice, review, vm, onOpenCoach) }
+            item(key = "muscles") { MuscleSection(u.muscles) }
             item(key = "volume") {
                 Section(tr("每周训练量", "Weekly volume"), tr("重量 × 次数之和，单位 kg", "weight × reps, in kg")) {
                     u.volume?.let { VolumeChart(it) } ?: Empty(
