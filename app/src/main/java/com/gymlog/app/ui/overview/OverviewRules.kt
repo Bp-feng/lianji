@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.overview
 
+import com.gymlog.app.data.plates.platesFor
 import com.gymlog.app.data.core.CoreFormat.fmt
 import com.gymlog.app.data.core.CoreFormat.fmtInt
 import com.gymlog.app.data.core.CoreFormat.jsRound
@@ -376,15 +377,9 @@ data class Plates(val side: List<Double>, val label: String)
 
 /** The page's plateLoad: the fewest standard plates per side, and what's left over. */
 fun plateLoad(total: Double): Plates? {
-    if (!(total >= 20)) return null
-    var side = (total - 20) / 2
-    val list = mutableListOf<Double>()
-    for (p in listOf(25.0, 20.0, 15.0, 10.0, 5.0, 2.5, 1.25)) {
-        while (side >= p - 1e-6) {
-            list += p
-            side -= p
-        }
-    }
+    val load = platesFor(total, 20.0) ?: return null
+    val list = load.perSide
+    val side = load.leftOverKg / 2
     if (list.isEmpty()) return Plates(emptyList(), tr("上次最重 空杆 20 kg", "Last top set: the empty bar, 20 kg"))
     val each = list.joinToString(" + ") { fmt(it, 2) }
     return Plates(

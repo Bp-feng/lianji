@@ -1,5 +1,8 @@
 package com.gymlog.app.ui.workout
 
+import com.gymlog.app.data.plates.plateText
+import com.gymlog.app.data.plates.platesFor
+import androidx.compose.material.icons.filled.FitnessCenter
 import com.gymlog.app.ui.theme.LocalLianjiColors
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -624,8 +627,10 @@ private fun WeightExerciseContent(
         val kinds = records.getOrNull(index).orEmpty()
         if (kinds.isNotEmpty()) {
             RecordLine(kinds)
-        } else if (index == next && recordHint != null) {
-            HintLine(recordHint)
+        } else if (index == next) {
+            // A barbell's next set: what goes on each side of the bar.
+            platesFor(set.weightKg ?: 0.0, warmupKind?.barKg ?: 0.0)?.let { PlateLine(plateText(it)) }
+            if (recordHint != null) HintLine(recordHint)
         }
     }
     AddSetButton(onAddSet)
@@ -841,6 +846,20 @@ private fun RecordLine(kinds: List<RecordKind>) {
 }
 
 /** Under the next set: how close it is to a record. */
+/** The plates a side for the next set of a barbell lift: 「每边 20 + 2.5」. */
+@Composable
+private fun PlateLine(text: String) {
+    val c = LocalLianjiColors.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(start = NUMBER_SIZE + SET_GAP, top = 4.dp)
+    ) {
+        Icon(Icons.Default.FitnessCenter, contentDescription = tr("杠铃片", "Plates"), tint = c.label2, modifier = Modifier.size(14.dp))
+        Spacer(Modifier.width(4.dp))
+        Text(text, color = c.label2, fontSize = 12.sp, lineHeight = 16.sp)
+    }
+}
+
 @Composable
 private fun HintLine(text: String) {
     val c = LocalLianjiColors.current
