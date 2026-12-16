@@ -1,5 +1,10 @@
 package com.gymlog.app.ui.workout
 
+import com.gymlog.app.data.records.TrendDir
+import com.gymlog.app.ui.theme.SetEasyColor
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -119,13 +124,17 @@ fun DiscardWorkoutSheet(title: String, text: String, deleteLabel: String, onConf
     }
 }
 
-/** What a saved workout came to: its length, volume, sets and the records it set (exercise, what). */
+/** A lift of a saved workout: [today] and [last] time in short, what the [next] session opens at, and which way it went. */
+data class LiftCompare(val name: String, val today: String, val last: String?, val next: String?, val dir: TrendDir?)
+
+/** What a saved workout came to: its length, volume, sets, the records it set (exercise, what) and each lift against last time. */
 data class WorkoutSummary(
     val minutes: Int,
     val volumeKg: Double,
     val setsDone: Int,
     val setsTotal: Int,
     val records: List<Pair<String, String>>,
+    val lifts: List<LiftCompare> = emptyList(),
 )
 
 /** Shown once the workout is saved; [onDone] leaves the workout. */
@@ -167,7 +176,54 @@ fun WorkoutSummaryDialog(summary: WorkoutSummary, onDone: () -> Unit) {
                     }
                 }
             }
+            if (summary.lifts.isNotEmpty()) LiftLines(summary.lifts)
             WideButton(tr("好的", "Nice!"), onDone)
+        }
+    }
+}
+
+/** Each lift today against last time, and the next session's weight: openGym's "last time / next time". */
+@Composable
+private fun LiftLines(lifts: List<LiftCompare>) {
+    val c = LocalLianjiColors.current
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(c.card)
+            .heightIn(max = 260.dp)
+            .verticalScroll(rememberScrollState())
+    ) {
+        lifts.forEachIndexed { i, l ->
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .then(if (i > 0) Modifier.hairlineTop(c.sep, 12.dp) else Modifier)
+                    .padding(horizontal = 12.dp, vertical = 9.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(l.name, color = c.label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    l.dir?.let { d ->
+                        Text(
+                            when (d) {
+                                TrendDir.UP -> tr("↑ 比上次好", "↑ better")
+                                TrendDir.DOWN -> tr("↓ 比上次差", "↓ down")
+                                TrendDir.SAME -> tr("= 和上次一样", "= same")
+                            },
+                            color = when (d) {
+                                TrendDir.UP -> SetEasyColor
+                                TrendDir.DOWN -> Color(0xFFFF453A)
+                                TrendDir.SAME -> c.label2
+                            },
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+                Text(tr("今天 ${l.today}", "Today ${l.today}"), color = c.label, fontSize = 13.sp, lineHeight = 18.sp)
+                if (l.last != null) Text(tr("上次 ${l.last}", "Last ${l.last}"), color = c.label2, fontSize = 13.sp, lineHeight = 18.sp)
+                if (l.next != null) Text(tr("下次 ${l.next}", "Next ${l.next}"), color = c.accentInk, fontSize = 13.sp, lineHeight = 18.sp)
+            }
         }
     }
 }

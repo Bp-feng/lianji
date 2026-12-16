@@ -66,6 +66,11 @@ class AppSettings(context: Context) {
         get() = ProgressionRule.fromStored(prefs.getString(KEY_DEFAULT_PROGRESSION, null)) ?: ProgressionRule.FEEL
         set(value) = prefs.edit { putString(KEY_DEFAULT_PROGRESSION, value.name) }
 
+    /** Mark each done set against the same set last time (SetTrend.kt). */
+    var setTrend: Boolean
+        get() = prefs.getBoolean(KEY_SET_TREND, true)
+        set(value) = prefs.edit { putBoolean(KEY_SET_TREND, value) }
+
     /** Which exercises get a warm-up block by themselves when they are put in a workout (Warmups.kt). */
     var warmupAuto: WarmupAuto
         get() = WarmupAuto.fromStored(prefs.getString(KEY_WARMUP_AUTO, null))
@@ -95,6 +100,7 @@ class AppSettings(context: Context) {
         const val KEY_RECORD_HINTS = "record_hints"
         const val KEY_DEFAULT_PROGRESSION = "default_progression"
         const val KEY_WARMUP_AUTO = "warmup_auto"
+        const val KEY_SET_TREND = "set_trend"
         const val KEY_WORKOUT_LOOK = "workout_look"
         const val KEY_LOOK = "look"
     }

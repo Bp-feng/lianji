@@ -1,5 +1,9 @@
 package com.gymlog.app.ui.workout
 
+import com.gymlog.app.data.records.liftText
+import com.gymlog.app.data.records.liftTrend
+import com.gymlog.app.data.records.setTrends
+import com.gymlog.app.ui.common.formatKg
 import com.gymlog.app.ui.theme.LocalLianjiColors
 import com.gymlog.app.data.video.ExerciseVideo
 import com.gymlog.app.ui.video.ExerciseVideosDialog
@@ -185,6 +189,7 @@ private fun ActiveWorkoutBody(
     var baselineByExercise by remember { mutableStateOf<Map<Long, RecordBaseline>>(emptyMap()) }
     val recordMarks = remember { settings.recordMarks }
     val recordHints = remember { settings.recordHints }
+    val setTrendOn = remember { settings.setTrend }
     val snackbar = remember { SnackbarHostState() }
     // Each exercise's own progression rule (none: the default from Settings) and the sessions it reads.
     val progressionDao = db.progressionDao()
@@ -564,6 +569,20 @@ private fun ActiveWorkoutBody(
     }
 
     /** Saves the workout as done, then shows what it came to; 好的 there leaves. */
+    /** What [e]'s rule suggests for the next session, read with this one saved: what Start will offer. */
+    suspend fun nextAfterSave(e: Exercise): Prescription? {
+        val own = progressionDao.get(e.id)
+        val cfg = ProgressionConfig(
+            rule = ProgressionRule.fromStored(own?.rule) ?: defaultRule,
+            repsMin = own?.repsMin,
+            repsMax = own?.repsMax,
+            planReps = planRepsByExercise[e.id],
+            incrementKg = e.weightIncrementKg
+        )
+        val dated = sessionDao.getDatedSetsBefore(e.id, NO_SESSION, LocalDate.now().plusDays(1), Instant.now().plusSeconds(60))
+        return nextPrescription(cfg, sessionsOf(dated))
+    }
+
     fun saveWorkout() {
         showFinishDialog = false
         RestTimerService.stop(context)
@@ -603,6 +622,20 @@ private fun ActiveWorkoutBody(
                     val base = baselineByExercise[e.id]?.takeIf { e.type == ExerciseType.WEIGHT } ?: return@mapNotNull null
                     val kinds = entryRecords(sets, base).flatten().distinct()
                     if (kinds.isEmpty()) null else e.displayName() to recordsLine(kinds)
+                },
+                // Each lift today against last time, and what the next session opens at (openGym's finish-compare).
+                lifts = exercises.filter { it.first.type == ExerciseType.WEIGHT }.mapNotNull { (e, sets) ->
+                    val today = liftText(sets) ?: return@mapNotNull null
+                    val last = lastByExercise[e.id]?.sets.orEmpty()
+                    val next = nextAfterSave(e)?.let { p ->
+                        when {
+                            p.weightKg != null && p.reps != null -> tr("${formatKg(p.weightKg)} kg × ${p.reps}", "${formatKg(p.weightKg)} kg × ${p.reps}")
+                            p.weightKg != null -> "${formatKg(p.weightKg)} kg"
+                            p.reps != null -> tr("每组 ${p.reps} 次", "${p.reps} reps")
+                            else -> null
+                        }
+                    }
+                    LiftCompare(e.displayName(), today, liftText(last), next, liftTrend(sets, last))
                 }
             )
         }
@@ -799,6 +832,13 @@ private fun ActiveWorkoutBody(
                             ?.let { entryRecords(sets, it) }
                             .orEmpty(),
                         // Held against this workout's done sets too: once set 1 beat the record, set 2 has a new one to beat.
+                        trends = if (setTrendOn && exercise.type == ExerciseType.WEIGHT) {
+                            lastByExercise[exercise.id]?.let { last ->
+                                setTrends(sets, last.sets, assisted = library?.let { warmupKind(exercise, it[exercise.libraryId]).assisted } == true)
+                            }.orEmpty()
+                        } else {
+                            emptyList()
+                        },
                         recordHint = baselineByExercise[exercise.id]
                             ?.takeIf { recordHints && exercise.type == ExerciseType.WEIGHT && it.any }
                             ?.let { base ->

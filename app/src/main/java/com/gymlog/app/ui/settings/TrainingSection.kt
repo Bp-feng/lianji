@@ -36,6 +36,7 @@ fun TrainingSection() {
     var showRuleDialog by remember { mutableStateOf(false) }
     var warmupAuto by remember { mutableStateOf(settings.warmupAuto) }
     var showWarmupDialog by remember { mutableStateOf(false) }
+    var setTrend by remember { mutableStateOf(settings.setTrend) }
     if (showWarmupDialog) {
         AlertDialog(
             onDismissRequest = { showWarmupDialog = false },
@@ -103,6 +104,13 @@ fun TrainingSection() {
         ),
         checked = recordMarks,
         onCheckedChange = { recordMarks = it; settings.recordMarks = it },
+        divider = true,
+    )
+    SettingSwitch(
+        title = tr("每组和上次比", "Compare each set with last time"),
+        hint = tr("做完的组号旁标 ↑ = ↓：和上次同一组比，先看重量再看次数，一升一降时看预估 1RM。", "A ↑, = or ↓ by each done set against the same set last time: weight first, then reps; when they pull apart, the estimated 1RM."),
+        checked = setTrend,
+        onCheckedChange = { setTrend = it; settings.setTrend = it },
         divider = true,
     )
     SettingSwitch(

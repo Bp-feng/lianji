@@ -2,6 +2,12 @@ package com.gymlog.app.ui.workout
 
 import com.gymlog.app.data.plates.plateText
 import com.gymlog.app.data.plates.platesFor
+import com.gymlog.app.data.records.SetTrend
+import com.gymlog.app.data.records.TrendDir
+import com.gymlog.app.data.records.trendGlyph
+import com.gymlog.app.data.records.trendLabel
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.filled.FitnessCenter
 import com.gymlog.app.ui.theme.LocalLianjiColors
 import androidx.compose.foundation.BorderStroke
@@ -163,6 +169,8 @@ fun CompactExerciseCard(
     records: List<List<RecordKind>> = emptyList(),
     /** Weight exercises: how close the next set is to a record, or null. */
     recordHint: String? = null,
+    /** Weight exercises: each set against the same set last time (SetTrend.kt), by index; empty for none. */
+    trends: List<SetTrend?> = emptyList(),
     /** Weight exercises: the warm-up sets before the work sets (Warmups.kt). */
     warmups: List<WarmupSet> = emptyList(),
     warmupKind: WarmupKind? = null,
@@ -230,6 +238,7 @@ fun CompactExerciseCard(
                     onEditRule = onEditRule,
                     records = records,
                     recordHint = recordHint,
+                    trends = trends,
                     warmups = warmups,
                     warmupKind = warmupKind,
                     onWarmupTapped = onWarmupTapped,
@@ -520,6 +529,7 @@ private fun WeightExerciseContent(
     onEditRule: (() -> Unit)?,
     records: List<List<RecordKind>>,
     recordHint: String?,
+    trends: List<SetTrend?>,
     warmups: List<WarmupSet>,
     warmupKind: WarmupKind?,
     onWarmupTapped: (WarmupSet) -> Unit,
@@ -620,6 +630,7 @@ private fun WeightExerciseContent(
             set = set,
             isNext = index == next,
             stepKg = exercise.weightIncrementKg,
+            trend = trends.getOrNull(index),
             onWeight = { onWeightChangedFrom(index, it) },
             onReps = { onRepsChangedFrom(index, it) },
             onTap = { onSetTapped(index, set) }
@@ -643,6 +654,7 @@ private fun SetRow(
     set: ExerciseSet,
     isNext: Boolean,
     stepKg: Double,
+    trend: SetTrend?,
     onWeight: (Double) -> Unit,
     onReps: (Int) -> Unit,
     onTap: () -> Unit
@@ -657,7 +669,7 @@ private fun SetRow(
             .fillMaxWidth()
             .padding(top = 6.dp)
     ) {
-        SetNumber(number, done = !pending, isNext = isNext)
+        SetNumber(number, done = !pending, isNext = isNext, trend = trend)
         Stepper(
             value = formatKg(kg),
             editable = pending,
@@ -743,30 +755,62 @@ private fun StepButton(icon: ImageVector, label: String, enabled: Boolean, onCli
     }
 }
 
-/** The set's number: filled once done, ringed when it's the next one. */
+/**
+ * The set's number: filled once done, ringed when it's the next one. A done set held against the
+ * same set last time gets a small ↑, = or ↓ on its corner, after openGym's (set-trend.js).
+ */
 @Composable
-private fun SetNumber(number: Int, done: Boolean, isNext: Boolean) {
+private fun SetNumber(number: Int, done: Boolean, isNext: Boolean, trend: SetTrend? = null) {
     val c = LocalLianjiColors.current
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(NUMBER_SIZE)
-            .clip(CircleShape)
-            .background(if (done) c.accent else c.fill)
-            .then(if (isNext) Modifier.border(1.5.dp, c.accent, CircleShape) else Modifier)
-    ) {
-        Text(
-            "$number",
-            color = when {
-                done -> c.onAccent
-                isNext -> c.accent
-                else -> c.label2
-            },
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold
-        )
+    Box(Modifier.size(NUMBER_SIZE)) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(CircleShape)
+                .background(if (done) c.accent else c.fill)
+                .then(if (isNext) Modifier.border(1.5.dp, c.accent, CircleShape) else Modifier)
+        ) {
+            Text(
+                "$number",
+                color = when {
+                    done -> c.onAccent
+                    isNext -> c.accent
+                    else -> c.label2
+                },
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+        if (trend != null) {
+            val label = trendLabel(trend)
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(x = 5.dp, y = 5.dp)
+                    .size(14.dp)
+                    .clip(CircleShape)
+                    .background(c.card)
+                    .semantics { contentDescription = label }
+            ) {
+                Text(
+                    trendGlyph(trend),
+                    color = when (trend.dir) {
+                        TrendDir.UP -> SetEasyColor
+                        TrendDir.DOWN -> TrendDownColor
+                        TrendDir.SAME -> c.label2
+                    },
+                    fontSize = 11.sp,
+                    lineHeight = 11.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
     }
 }
+
+private val TrendDownColor = Color(0xFFFF453A)
 
 /** The circle that logs a set: an empty ring to do, then filled in the colour of how it went. */
 @Composable
