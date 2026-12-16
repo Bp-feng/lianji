@@ -53,7 +53,11 @@ import com.gymlog.app.data.GymLogDatabase
 import com.gymlog.app.data.displayName
 import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.data.library.LibraryEntry
+import com.gymlog.app.data.library.entryFor
 import com.gymlog.app.data.library.exerciseType
+import com.gymlog.app.data.library.sameMuscle
+import com.gymlog.app.data.term
+import com.gymlog.app.data.tr
 import com.gymlog.app.ui.library.LibraryFilters
 import com.gymlog.app.ui.library.LibraryRow
 import com.gymlog.app.ui.library.LibraryThumbnail
@@ -64,6 +68,8 @@ import kotlinx.coroutines.launch
  * Pick an exercise for a workout or a plan: the user's own first, then the rest of the library.
  * Picking from the library also adds it to their exercises, so a plan or a workout never has to
  * be left to go and add one. [excludeIds] are already in use and aren't offered.
+ * [swapFrom]: the exercise being swapped out; until a search or a category is picked, the list
+ * opens on the exercises for the same main muscle, those on the same equipment first.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,7 +77,8 @@ fun ExercisePickerDialog(
     title: String,
     excludeIds: Set<Long>,
     onPick: (Exercise) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    swapFrom: Exercise? = null,
 ) {
     val context = LocalContext.current
     val exerciseDao = remember { GymLogDatabase.getDatabase(context).exerciseDao() }
@@ -120,6 +127,17 @@ fun ExercisePickerDialog(
             val libraryMatches = remember(addedIds, lib, query, category) {
                 lib.search(query, category).filter { it.id !in addedIds }
             }
+            // Same muscle: the user's own exercises first (by their library link), then the library's.
+            val swapEntry = remember(lib, swapFrom) { swapFrom?.let { lib.entryFor(it.name, it.libraryId) } }
+            val same = remember(lib, swapEntry, mine, excludeIds) {
+                val e = swapEntry ?: return@remember emptyList<Pair<Exercise?, LibraryEntry>>()
+                val mineById = mine.filter { it.id !in excludeIds && it.libraryId != null }.associateBy { it.libraryId }
+                lib.sameMuscle(e).mapNotNull { entry ->
+                    val own = mineById[entry.id]
+                    if (own == null && entry.id in addedIds) null else own to entry
+                }.sortedBy { if (it.first != null) 0 else 1 }.take(12)
+            }
+            val showSame = same.isNotEmpty() && query.isBlank() && category == null
 
             Column(
                 Modifier
@@ -152,6 +170,15 @@ fun ExercisePickerDialog(
                 }
 
                 LazyColumn(state = listState, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
+                    if (showSame) {
+                        val muscle = swapEntry?.primaryMuscles?.firstOrNull()?.let(::term).orEmpty()
+                        item(key = "header-same") { GroupTitle(tr("同样练$muscle", "Also works the ${muscle.lowercase()}")) }
+                        itemsIndexed(same, key = { _, it -> "same-${it.second.id}" }) { i, (own, entry) ->
+                            val m = Modifier.groupedRow(i, same.size, inset = ThumbRowInset)
+                            if (own != null) MyExerciseRow(own, entry, m) { onPick(own) }
+                            else LibraryRow(entry, added = false, onClick = { pickFromLibrary(entry) }, modifier = m)
+                        }
+                    }
                     if (myMatches.isNotEmpty()) {
                         item(key = "header-mine") { GroupTitle(stringResource(R.string.picker_section_mine)) }
                         itemsIndexed(myMatches, key = { _, it -> "mine-${it.id}" }) { i, exercise ->

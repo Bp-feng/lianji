@@ -1126,7 +1126,8 @@ private fun ActiveWorkoutBody(
                     swappingExerciseId = null
                     swapExercise(oldExerciseId, exercise)
                 },
-                onDismiss = { swappingExerciseId = null }
+                onDismiss = { swappingExerciseId = null },
+                swapFrom = workoutState.exercises.firstOrNull { it.id == oldExerciseId },
             )
         }
 
