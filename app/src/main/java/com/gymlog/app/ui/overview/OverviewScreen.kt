@@ -133,6 +133,7 @@ fun OverviewScreen(
                 }
             }
             item(key = "lifts") { LiftsSection(u.lifts) }
+            item(key = "strength") { StrengthSection(u.strength) }
             item(key = "groups") { GroupsSection(u.groups) }
             item(key = "recent") { RecentSection(u.recent, onOpenWorkout, onOpenHistory) }
         }

@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import com.gymlog.app.data.core.CoreFormat.fmt
 import com.gymlog.app.data.core.CoreSource
 import com.gymlog.app.data.core.weekdayName
+import com.gymlog.app.data.inEnglish
 import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.data.muscles.Fatigue
 import com.gymlog.app.data.muscles.READY_BELOW
@@ -39,6 +40,9 @@ import com.gymlog.app.data.muscles.muscleLoads
 import com.gymlog.app.data.muscles.readyTimes
 import com.gymlog.app.data.muscles.regionName
 import com.gymlog.app.data.muscles.setsOver
+import com.gymlog.app.data.records.StrengthLevel
+import com.gymlog.app.data.records.levelName
+import com.gymlog.app.data.records.strengthLevels
 import com.gymlog.app.data.tr
 import com.gymlog.app.ui.common.BodyMap
 import com.gymlog.app.ui.common.BodyMapLegend
@@ -52,8 +56,8 @@ import java.time.format.DateTimeFormatter
 import kotlin.math.ceil
 
 /*
- * A card of the 总览 after openGym's (AGPL-3.0; see NOTICE.md): the body map, shaded by how
- * tired each muscle is or by the week's sets on it.
+ * Two cards of the 总览 after openGym's (AGPL-3.0; see NOTICE.md): the body map, shaded by how
+ * tired each muscle is or by the week's sets on it, and the strength levels of the main lifts.
  */
 
 data class MuscleUi(
@@ -96,6 +100,18 @@ fun weekLevel(sets: Double): Int = when {
     sets < 6 -> 2
     sets < 10 -> 3
     else -> 4
+}
+
+data class StrengthRow(val name: String, val level: StrengthLevel)
+
+data class StrengthUi(val rows: List<StrengthRow>, val sexKnown: Boolean, val age: Int?)
+
+fun strengthUi(src: CoreSource, lib: ExerciseLibrary): StrengthUi {
+    val rows = src.strengthLevels().map { lv ->
+        val entry = lib[lv.lift.ids.first()]
+        StrengthRow(entry?.let { if (inEnglish) it.nameEn else it.name } ?: lv.lift.name, lv)
+    }
+    return StrengthUi(rows, src.profile.sex == "男" || src.profile.sex == "女", src.profile.age?.toInt())
 }
 
 private val CLOCK = DateTimeFormatter.ofPattern("HH:mm")
@@ -165,6 +181,70 @@ fun MuscleSection(m: MuscleUi) {
                 tr("主要发力的肌肉每组算 1 组，辅助的算 0.4 组；有氧每 30 分钟算 1 组。", "A prime mover's set counts 1, a helper's 0.4; 30 minutes of cardio counts as one set."),
                 color = c.label3, fontSize = 12.sp, lineHeight = 16.sp,
             )
+        }
+    }
+}
+
+@Composable
+fun StrengthSection(s: StrengthUi) {
+    val c = LocalLianjiColors.current
+    LianjiCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(tr("力量水平", "Strength level"), color = c.label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(tr("预估 1RM ÷ 当时体重", "e1RM ÷ body weight then"), fontSize = 13.sp, color = c.label2)
+        }
+        Spacer(Modifier.height(8.dp))
+        if (s.rows.isEmpty()) {
+            Text(
+                tr(
+                    "做过深蹲、卧推、硬拉、推举、划船等动作（12 次以内）并记了体重后，这里会显示每个动作在入门到精英之间的位置。",
+                    "Once you have logged squats, bench, deadlifts, presses or rows (12 reps or fewer) and your body weight, each gets a level from Beginner to Elite here.",
+                ),
+                color = c.label2, fontSize = 13.sp, lineHeight = 18.sp,
+            )
+            return@LianjiCard
+        }
+        s.rows.forEachIndexed { i, row -> StrengthLine(row, Modifier.padding(top = if (i == 0) 0.dp else 12.dp)) }
+        val notes = buildList {
+            if (!s.sexKnown) add(tr("资料里没填性别，按男性标准算。", "No sex in your profile: graded on the men's table."))
+            if ((s.age ?: 0) > 40) add(tr("已按年龄（${s.age} 岁）放宽标准。", "Eased for your age (${s.age})."))
+            if (s.rows.any { it.level.lift.perBell }) add(tr("哑铃动作按单只哑铃算。", "Dumbbell lifts count one dumbbell."))
+            if (s.rows.any { it.level.approx }) add(tr("标 ≈ 的训练附近没有称重，用的是最近一次体重。", "≈: no weigh-in near that workout, so the nearest one was used."))
+            add(tr("标准取自 Strength Level 网站公开的体重比例表，只是粗略参考。", "Standards: bodyweight ratios from the public Strength Level tables, a rough guide only."))
+        }
+        Text(notes.joinToString(tr("", " ")), color = c.label3, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 12.dp))
+    }
+}
+
+@Composable
+fun StrengthLine(row: StrengthRow, modifier: Modifier = Modifier) {
+    val c = LocalLianjiColors.current
+    val lv = row.level
+    Column(modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(row.name, color = c.label, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(levelName(lv.level), color = c.accentInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Spacer(Modifier.height(5.dp))
+        LevelPips(lv.level)
+        Spacer(Modifier.height(4.dp))
+        val approx = if (lv.approx) "≈ " else ""
+        val head = tr(
+            "${approx}1RM 约 ${fmt(lv.point.e1rm, 1)} kg，体重 ${fmt(lv.bodyweight, 1)} kg 的 ${fmt(lv.ratio, 2)} 倍",
+            "${approx}e1RM ${fmt(lv.point.e1rm, 1)} kg, ${fmt(lv.ratio, 2)}× body weight ${fmt(lv.bodyweight, 1)} kg",
+        )
+        val next = lv.next?.let { n -> tr("；到 ${fmt(n.e1rmKg, 1)} kg 是${levelName(n.level)}", "; ${levelName(n.level)} at ${fmt(n.e1rmKg, 1)} kg") } ?: tr("；已是最高一档", "; the top level")
+        Text(head + next, color = c.label2, fontSize = 13.sp, lineHeight = 17.sp)
+    }
+}
+
+/** Five steps, those reached in the accent. */
+@Composable
+private fun LevelPips(level: Int) {
+    val c = LocalLianjiColors.current
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        for (i in 0..4) {
+            Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (i <= level) c.accent else c.fill))
         }
     }
 }

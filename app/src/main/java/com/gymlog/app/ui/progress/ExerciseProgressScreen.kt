@@ -23,6 +23,21 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.unit.sp
+import com.gymlog.app.data.core.LianjiNames
+import com.gymlog.app.data.core.coreSource
+import com.gymlog.app.data.library.entryFor
+import com.gymlog.app.data.records.StandardLift
+import com.gymlog.app.data.records.liftPoints
+import com.gymlog.app.data.records.strengthLevel
+import com.gymlog.app.data.tr
+import com.gymlog.app.ui.overview.StrengthLine
+import com.gymlog.app.ui.overview.StrengthRow
+import com.gymlog.app.ui.theme.LocalLianjiColors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -70,6 +85,8 @@ fun ExerciseProgressScreen(exerciseId: Long, onNavigateBack: () -> Unit, onOpenG
     var holdProgress by remember { mutableStateOf<List<HoldProgressEntry>>(emptyList()) }
     val modelProducer = remember { CartesianChartModelProducer() }
     var chartData by remember { mutableStateOf<ProgressChartData?>(null) }
+    // Its strength level, for the lifts that have a standard (StrengthLevel.kt).
+    var strength by remember { mutableStateOf<StrengthRow?>(null) }
 
     suspend fun plot(metric: ProgressMetric, values: List<Double>, dates: List<LocalDate>) {
         if (values.isEmpty()) return
@@ -85,6 +102,13 @@ fun ExerciseProgressScreen(exerciseId: Long, onNavigateBack: () -> Unit, onOpenG
                 holdProgress = sessionDao.getHoldProgressForExercise(exerciseId)
                 plot(ProgressMetric.HOLD, holdProgress.map { it.maxDuration.toDouble() }, holdProgress.map { it.date })
             } else if (ex.type == ExerciseType.WEIGHT) {
+                val lib = ExerciseLibrary.load(context)
+                StandardLift.of(lib.entryFor(ex.name, ex.libraryId)?.id)?.let { lift ->
+                    val src = withContext(Dispatchers.IO) { db.lianjiDao().coreSource(LianjiNames.load(context)) }
+                    val female = src.profile.sex == "女"
+                    strength = strengthLevel(lift, src.liftPoints(lift), src.body, female, src.profile.age?.toInt(), src.today)
+                        ?.let { StrengthRow(ex.displayName(), it) }
+                }
                 weightProgress = sessionDao.getWeightProgressForExercise(exerciseId)
                 plot(ProgressMetric.WEIGHT, weightProgress.map { it.maxWeight }, weightProgress.map { it.date })
             } else if (ex.cardioFixedDimension == CardioFixedDimension.DISTANCE) {
@@ -128,6 +152,7 @@ fun ExerciseProgressScreen(exerciseId: Long, onNavigateBack: () -> Unit, onOpenG
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
         ) {
             val ex = exercise ?: return@Scaffold
@@ -250,6 +275,14 @@ fun ExerciseProgressScreen(exerciseId: Long, onNavigateBack: () -> Unit, onOpenG
                     )
                 }
             } } }
+
+            strength?.let { row ->
+                Spacer(modifier = Modifier.height(12.dp))
+                LianjiCard {
+                    Text(tr("力量水平", "Strength level"), color = LocalLianjiColors.current.label2, fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
+                    StrengthLine(row)
+                }
+            }
         }
     }
 }
