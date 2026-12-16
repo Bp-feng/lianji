@@ -44,6 +44,7 @@ fun TrainingSection() {
     var warmupAuto by remember { mutableStateOf(settings.warmupAuto) }
     var showWarmupDialog by remember { mutableStateOf(false) }
     var setTrend by remember { mutableStateOf(settings.setTrend) }
+    var recapCards by remember { mutableStateOf(settings.recapCards) }
     var forgottenAsk by remember { mutableStateOf(settings.forgottenAskMinutes) }
     var showForgottenSheet by remember { mutableStateOf(false) }
     if (showForgottenSheet) {
@@ -155,6 +156,13 @@ fun TrainingSection() {
         chevron = true,
         divider = true,
         onClick = { showForgottenSheet = true },
+    )
+    SettingSwitch(
+        title = tr("周 / 月小结", "Weekly and monthly recap"),
+        hint = tr("每周一在日历上回顾上周，每月 1 号回顾上个月。", "On Mondays the calendar looks back at last week, on the 1st at last month."),
+        checked = recapCards,
+        onCheckedChange = { recapCards = it; settings.recapCards = it },
+        divider = true,
     )
     SettingSwitch(
         title = tr("组前提示离纪录多远", "Say how close a set is to a record"),

@@ -61,6 +61,7 @@ import com.gymlog.app.ui.common.RoundIconButton
 import com.gymlog.app.ui.common.RowText
 import com.gymlog.app.ui.common.Tag
 import com.gymlog.app.ui.theme.LocalLianjiColors
+import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.flow.map
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -129,6 +130,9 @@ fun CalendarScreen(
     var selectedDate by rememberSaveable { mutableStateOf(today) }
     var selectedDaySessions by remember { mutableStateOf<List<SessionSummary>?>(null) }
     val live by remember { sessionDao.observeInProgressSession() }.collectAsState(initial = null)
+    val home: HomeViewModel = viewModel()
+    val homeUi by home.ui.collectAsState()
+    LaunchedEffect(Unit) { home.onShown() }
 
     val firstDay = currentMonth.atDay(1)
     val lastDay = currentMonth.atEndOfMonth()
@@ -195,6 +199,7 @@ fun CalendarScreen(
             }
         }
         Spacer(Modifier.height(12.dp))
+        homeUi?.let { HomeCards(it, home) }
 
         LianjiCard(padding = 10.dp) {
             // Day-of-week headers (Mon through Sun)

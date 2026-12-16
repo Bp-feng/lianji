@@ -86,6 +86,16 @@ class AppSettings(context: Context) {
         get() = AppLook.fromStored(prefs.getString(KEY_LOOK, null) ?: prefs.getString(KEY_WORKOUT_LOOK, null))
         set(value) = prefs.edit { putString(KEY_LOOK, value.name); remove(KEY_WORKOUT_LOOK) }
 
+    /** A card on the 日历 on a Monday about last week, and on the 1st about last month (Recap.kt). */
+    var recapCards: Boolean
+        get() = prefs.getBoolean(KEY_RECAP, true)
+        set(value) = prefs.edit { putBoolean(KEY_RECAP, value) }
+
+    /** The recap whose card was put away (its key, 「w:2026-12-07」). */
+    var recapSeen: String?
+        get() = prefs.getString(KEY_RECAP_SEEN, null)
+        set(value) = prefs.edit { putString(KEY_RECAP_SEEN, value) }
+
     /** Before a set, say how close it is to a record. */
     var recordHints: Boolean
         get() = prefs.getBoolean(KEY_RECORD_HINTS, true)
@@ -107,6 +117,8 @@ class AppSettings(context: Context) {
         const val KEY_WARMUP_AUTO = "warmup_auto"
         const val KEY_SET_TREND = "set_trend"
         const val KEY_FORGOTTEN_ASK = "forgotten_ask_minutes"
+        const val KEY_RECAP = "recap_cards"
+        const val KEY_RECAP_SEEN = "recap_seen"
         const val KEY_WORKOUT_LOOK = "workout_look"
         const val KEY_LOOK = "look"
     }
