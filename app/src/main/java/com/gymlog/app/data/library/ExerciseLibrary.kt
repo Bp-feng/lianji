@@ -2,7 +2,10 @@ package com.gymlog.app.data.library
 
 import android.content.Context
 import com.gymlog.app.data.ExerciseType
-import com.gymlog.app.data.inEnglish
+import com.gymlog.app.data.Lang
+import com.gymlog.app.data.appLang
+import com.gymlog.app.data.exerciseTerm
+import com.gymlog.app.data.inChinese
 import com.gymlog.app.data.term
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -95,8 +98,8 @@ class ExerciseLibrary(val categories: List<LibraryCategory>, val entries: List<L
         query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
 
     private fun LibraryEntry.searchText(): String =
-        (listOf(name, nameEn, categoryName(category)) + aliases + equipment + primaryMuscles + secondaryMuscles)
-            .joinToString(" ") { if (inEnglish) "$it ${term(it)}" else it }
+        (listOf(name, nameEn, exerciseTerm(name), categoryName(category)) + aliases + equipment + primaryMuscles + secondaryMuscles)
+            .joinToString(" ") { if (inChinese) it else "$it ${term(it)}" }
             .lowercase()
 
     companion object {
@@ -104,7 +107,7 @@ class ExerciseLibrary(val categories: List<LibraryCategory>, val entries: List<L
 
         private val json = Json { ignoreUnknownKeys = true }
 
-        /** [guide]: guide-en.txt, for the steps and tips in English. */
+        /** [guide]: guide-en.txt or guide-it.txt, for the steps and tips in English or Italian. */
         fun parse(text: String, guide: String? = null): ExerciseLibrary {
             val file = json.decodeFromString<LibraryFile>(text)
             if (guide == null) return ExerciseLibrary(file.categories, file.exercises)
@@ -120,17 +123,22 @@ class ExerciseLibrary(val categories: List<LibraryCategory>, val entries: List<L
             })
         }
 
-        /** The library, and whether it is the English one. */
+        /** The library, and the language of its how-to. */
         @Volatile
-        private var loaded: Pair<Boolean, ExerciseLibrary>? = null
+        private var loaded: Pair<Lang, ExerciseLibrary>? = null
 
         /** Reads the bundled library once and keeps it until the app's language changes. */
         suspend fun load(context: Context): ExerciseLibrary {
-            val english = inEnglish
-            loaded?.let { (wasEnglish, library) -> if (wasEnglish == english) return library }
+            val lang = appLang
+            loaded?.let { (was, library) -> if (was == lang) return library }
             return withContext(Dispatchers.IO) {
                 fun read(name: String) = context.applicationContext.assets.open("$ASSET_DIR/$name").bufferedReader().use { it.readText() }
-                parse(read("exercises.json"), if (english) read("guide-en.txt") else null).also { loaded = english to it }
+                val guide = when (lang) {
+                    Lang.ZH -> null
+                    Lang.EN -> read("guide-en.txt")
+                    Lang.IT -> read("guide-it.txt")
+                }
+                parse(read("exercises.json"), guide).also { loaded = lang to it }
             }
         }
     }

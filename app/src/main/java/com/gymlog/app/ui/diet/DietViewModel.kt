@@ -119,10 +119,10 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
     fun saveMyFood(food: MyFood) = viewModelScope.launch {
         if (food.id == 0L) {
             myFoodDao.insert(food)
-            say(tr("已加入食材库：${food.name}", "${food.name} added to the library"))
+            say(tr("已加入食材库：${food.name}", "${food.name} added to the library", "${food.name} aggiunto alla libreria"))
         } else {
             myFoodDao.update(food)
-            say(tr("已保存修改", "Changes saved"))
+            say(tr("已保存修改", "Changes saved", "Modifiche salvate"))
         }
     }
 
@@ -130,7 +130,7 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
     fun deleteMyFood(id: Long) = viewModelScope.launch {
         val food = myFoodDao.byId(id) ?: return@launch
         myFoodDao.delete(food)
-        say(tr("已从食材库删除：${food.name}", "${food.name} deleted from the library"))
+        say(tr("已从食材库删除：${food.name}", "${food.name} deleted from the library", "${food.name} eliminato dalla libreria"))
     }
 
     suspend fun myFood(id: Long): MyFood? = myFoodDao.byId(id)
@@ -191,7 +191,7 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
         _messages.tryEmit(msg)
     }
 
-    private fun sayAdded(food: String, meal: String) = say(tr("已添加 $food 到$meal", "${term(food)} added to ${term(meal).lowercase()}"))
+    private fun sayAdded(food: String, meal: String) = say(tr("已添加 $food 到$meal", "${term(food)} added to ${term(meal).lowercase()}", "${term(food)} aggiunto a ${term(meal).lowercase()}"))
 
     /** One serving of a 常吃 food, as it was logged before. */
     fun addFrequent(food: FrequentFood, meal: String) = viewModelScope.launch {
@@ -211,7 +211,7 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
             if (editing != null) {
                 val now = dao.meal(editing.id) ?: return@launch
                 dao.updateMeal(editedMealItem(now, name, unit, kcal, p, c, f))
-                say(tr("已保存修改", "Changes saved"))
+                say(tr("已保存修改", "Changes saved", "Modifiche salvate"))
             } else {
                 val item = newMealItem(_day.value, meal, name, unit, kcal, p, c, f, "manual")
                 dao.insertMeals(listOf(item))
@@ -221,7 +221,7 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
 
     fun delete(item: MealItem) = viewModelScope.launch {
         dao.deleteMeal(item.id)
-        say(tr("已删除 ${item.name}", "${term(item.name)} deleted"))
+        say(tr("已删除 ${item.name}", "${term(item.name)} deleted", "${term(item.name)} eliminato"))
     }
 
     fun stepQty(item: MealItem, up: Boolean) = viewModelScope.launch {
@@ -237,7 +237,7 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun estimate(text: String, photo: Uri?) {
         if (text.isBlank() && photo == null) {
-            _estimate.value = Estimate.Failed(tr("先说说吃了什么，或者选一张饭菜的照片。", "First say what you ate, or choose a photo of it."))
+            _estimate.value = Estimate.Failed(tr("先说说吃了什么，或者选一张饭菜的照片。", "First say what you ate, or choose a photo of it.", "Prima scrivi cosa hai mangiato, o scegli una foto."))
             return
         }
         if (photo == null) {
@@ -271,7 +271,7 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
                 val result = askCoach(p.unknown.joinToString("，"), null)
                 val ai = result.items.map { DraftFood(it.copy(meal = null), it.kcal, it.kcal, id = nextDraft++) }
                 p.copy(items = p.items + ai, unknown = emptyList(), asking = false, note = result.note,
-                    error = if (ai.isEmpty()) tr("AI 没认出这几样。", "The AI couldn't make these out either.") else null)
+                    error = if (ai.isEmpty()) tr("AI 没认出这几样。", "The AI couldn't make these out either.", "Nemmeno l'IA è riuscita a riconoscerli.") else null)
             } catch (e: CoachApi.CoachError) {
                 p.copy(asking = false, error = aiMessage(e))
             }
@@ -288,7 +288,7 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun aiMessage(e: CoachApi.CoachError) =
-        if (e.code == "invalid_json") tr("没能识别出食物，换个说法再试一次。", "Couldn't make out the food. Try other words.") else CoachApi.message(e.code)
+        if (e.code == "invalid_json") tr("没能识别出食物，换个说法再试一次。", "Couldn't make out the food. Try other words.", "Alimento non riconosciuto. Prova con altre parole.") else CoachApi.message(e.code)
 
     /** Asks the AI what [text] and/or the photo at [photo] add up to; the answer becomes a preview. */
     private fun askAi(text: String, photo: Uri?) {
@@ -299,7 +299,7 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
                 val result = askCoach(text, photo)
                 if (result.items.isEmpty()) {
                     Estimate.Failed(
-                        tr("没识别出食物。换个说法试试，比如“一碗米饭、一份宫保鸡丁”。", "No food recognised. Try other words, such as “a bowl of rice and a plate of kung pao chicken”."),
+                        tr("没识别出食物。换个说法试试，比如“一碗米饭、一份宫保鸡丁”。", "No food recognised. Try other words, such as “a bowl of rice and a plate of kung pao chicken”.", "Nessun alimento riconosciuto. Prova con altre parole, per esempio “un piatto di pasta al pomodoro e un'insalata”."),
                     )
                 } else {
                     // One meal for everything: pick it in the card and file the items under it.
@@ -354,7 +354,7 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             dao.insertMeals(rows)
             _estimate.value = Estimate.Idle
-            say(if (rows.any { it.meal != meal }) tr("已按餐次添加", "Added to each meal") else tr("已添加到$meal", "Added to ${term(meal).lowercase()}"))
+            say(if (rows.any { it.meal != meal }) tr("已按餐次添加", "Added to each meal", "Aggiunto a ogni pasto") else tr("已添加到$meal", "Added to ${term(meal).lowercase()}", "Aggiunto a ${term(meal).lowercase()}"))
             onAdded()
         }
     }

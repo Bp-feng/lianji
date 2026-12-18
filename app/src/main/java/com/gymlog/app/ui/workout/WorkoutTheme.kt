@@ -126,9 +126,9 @@ fun WorkoutTopBar(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .clickable(role = Role.Button, onClickLabel = tr("先离开，训练继续", "Leave it running"), onClick = onMinimize)
+                    .clickable(role = Role.Button, onClickLabel = tr("先离开，训练继续", "Leave it running", "Lascialo in corso"), onClick = onMinimize)
             ) {
-                Icon(Icons.Default.KeyboardArrowDown, contentDescription = tr("先离开，训练继续", "Leave it running"), tint = c.accentInk, modifier = Modifier.size(28.dp))
+                Icon(Icons.Default.KeyboardArrowDown, contentDescription = tr("先离开，训练继续", "Leave it running", "Lascialo in corso"), tint = c.accentInk, modifier = Modifier.size(28.dp))
             }
             Column(Modifier.weight(1f)) {
                 Text(
@@ -139,7 +139,7 @@ fun WorkoutTopBar(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                val sets = tr("$setsDone/$setsTotal 组", "$setsDone/$setsTotal sets")
+                val sets = tr("$setsDone/$setsTotal 组", "$setsDone/$setsTotal sets", "$setsDone/$setsTotal serie")
                 Text(
                     listOfNotNull(startedAt?.let { elapsedText(it, now) }, sets).joinToString(" · "),
                     color = c.label2,
@@ -147,7 +147,7 @@ fun WorkoutTopBar(
                     style = TextStyle(fontFeatureSettings = "tnum")
                 )
             }
-            if (onMenu != null) WorkoutRoundButton(Icons.Default.MoreHoriz, tr("更多", "More"), onMenu)
+            if (onMenu != null) WorkoutRoundButton(Icons.Default.MoreHoriz, tr("更多", "More", "Più"), onMenu)
             AccentPill(finishLabel, onFinish, enabled = canFinish)
         }
         Spacer(Modifier.height(10.dp))

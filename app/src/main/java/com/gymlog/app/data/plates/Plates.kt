@@ -32,12 +32,12 @@ fun platesFor(totalKg: Double, barKg: Double, plates: List<Double> = STANDARD_PL
 /** 「每边 20 + 2.5」, 「空杆」; with 「还差 1 kg」 when the plates can't make it. */
 fun plateText(load: PlateLoad): String {
     val main = if (load.perSide.isEmpty()) {
-        tr("空杆 ${formatKg(load.barKg)} kg", "Empty bar, ${formatKg(load.barKg)} kg")
+        tr("空杆 ${formatKg(load.barKg)} kg", "Empty bar, ${formatKg(load.barKg)} kg", "Bilanciere scarico, ${formatKg(load.barKg)} kg")
     } else {
         val each = load.perSide.joinToString(" + ") { formatKg(it) }
-        tr("每边 $each", "$each a side")
+        tr("每边 $each", "$each a side", "$each per lato")
     }
-    return if (load.leftOverKg > 0) main + tr("（还差 ${formatKg(load.leftOverKg)} kg）", " (${formatKg(load.leftOverKg)} kg short)") else main
+    return if (load.leftOverKg > 0) main + tr("（还差 ${formatKg(load.leftOverKg)} kg）", " (${formatKg(load.leftOverKg)} kg short)", " (mancano ${formatKg(load.leftOverKg)} kg)") else main
 }
 
 private const val EPS = 1e-6

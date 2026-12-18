@@ -138,7 +138,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                 val content = if (e.code == "refused") "" else soFar
                 updateAnswer {
                     when (e.code) {
-                        "cancelled" -> it.copy(content = content, note = tr("已停止", "Stopped"))
+                        "cancelled" -> it.copy(content = content, note = tr("已停止", "Stopped", "Interrotto"))
                         else -> it.copy(content = content, note = CoachApi.message(e.code), err = content.isEmpty())
                     }
                 }
@@ -184,11 +184,11 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                     CoachApi.parseJson(coach.ask(CoachTasks.plan(LocalDate.now()), emptyList(), token, abort = stop))
                 }
                 val days = normFitPlans(answer)
-                if (days.any { !it.restDay }) PlanDraft.Ready(days) else PlanDraft.Failed(tr("AI 没有排出可以导入 App 的训练，再试一次。", "The AI planned nothing the app can use. Try again."))
+                if (days.any { !it.restDay }) PlanDraft.Ready(days) else PlanDraft.Failed(tr("AI 没有排出可以导入 App 的训练，再试一次。", "The AI planned nothing the app can use. Try again.", "L'IA non ha pianificato niente che l'app possa usare. Riprova."))
             } catch (e: CoachApi.CoachError) {
                 when (e.code) {
                     "cancelled" -> null
-                    "invalid_json" -> PlanDraft.Failed(tr("AI 返回的格式不对，再试一次。", "The AI's answer was in the wrong format. Try again."))
+                    "invalid_json" -> PlanDraft.Failed(tr("AI 返回的格式不对，再试一次。", "The AI's answer was in the wrong format. Try again.", "La risposta dell'IA era nel formato sbagliato. Riprova."))
                     else -> PlanDraft.Failed(CoachApi.message(e.code))
                 }
             }
@@ -220,7 +220,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                 _plan.value = null
                 Notice(plansSaved(saved.plans.size), toPlans = true)
             } catch (e: PlanSaveBlocked) {
-                Notice(tr("正在训练中：结束这次训练后再放进计划。", "You're in a workout: finish it first, then add the plan."))
+                Notice(tr("正在训练中：结束这次训练后再放进计划。", "You're in a workout: finish it first, then add the plan.", "Sei in un allenamento: prima terminalo, poi aggiungi la scheda."))
             }
             _messages.tryEmit(notice)
         }

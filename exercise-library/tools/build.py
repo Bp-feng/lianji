@@ -31,6 +31,9 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT.parent / "app" / "src" / "main" / "assets" / "library"
 # The exercises' English names, for the app in English (exerciseTerm in Language.kt).
 ENGLISH_NAMES = ROOT.parent / "app/src/main/java/com/gymlog/app/data/library/EnglishExercises.kt"
+# And in Italian, from italian.txt ("id | nome").
+ITALIAN_SOURCE = ROOT / "italian.txt"
+ITALIAN_NAMES = ROOT.parent / "app/src/main/java/com/gymlog/app/data/library/ItalianExercises.kt"
 # Image paths in preview-data.js are relative to OUT; preview.html prefixes them with this.
 PREVIEW_IMAGE_BASE = "../app/src/main/assets/library/"
 
@@ -123,6 +126,22 @@ def write_english_names(exercises):
         "package com.gymlog.app.data.library\n\n"
         "/** The library's exercises, with the other names for them, in English. Written by exercise-library/tools/build.py. */\n"
         'internal const val ENGLISH_EXERCISES = """\n' + "\n".join(lines) + '\n"""\n', encoding="utf-8")
+
+
+def write_italian_names(exercises):
+    italian = {}
+    for line in ITALIAN_SOURCE.read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            ex_id, name = (x.strip() for x in line.split("|"))
+            italian[ex_id] = name
+    missing = [ex["id"] for ex in exercises if ex["id"] not in italian]
+    if missing:
+        sys.exit(f"italian.txt has no name for {missing}")
+    lines = ["、".join([ex["name"], *ex.get("aliases", [])]) + " = " + italian[ex["id"]] for ex in exercises]
+    ITALIAN_NAMES.write_text(
+        "package com.gymlog.app.data.library\n\n"
+        "/** The library's exercises, with the other names for them, in Italian. Written by exercise-library/tools/build.py. */\n"
+        'internal const val ITALIAN_EXERCISES = """\n' + "\n".join(lines) + '\n"""\n', encoding="utf-8")
 
 
 def main():
@@ -234,6 +253,7 @@ def main():
     (OUT / "exercises.json").write_text(
         json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     write_english_names(out)
+    write_italian_names(out)
     # preview.html loads this instead of exercises.json, because browsers block
     # fetch() of local files opened with file://.
     (ROOT / "preview-data.js").write_text(

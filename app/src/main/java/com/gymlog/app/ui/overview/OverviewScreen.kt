@@ -65,7 +65,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gymlog.app.data.core.Tip
-import com.gymlog.app.data.inEnglish
+import com.gymlog.app.data.appLang
 import com.gymlog.app.data.lianji.CoachNote
 import com.gymlog.app.data.tr
 import com.gymlog.app.ui.common.MarkdownText
@@ -94,7 +94,7 @@ fun OverviewScreen(
     LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
 
     Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { padding ->
-        val u = ui?.takeIf { it.english == inEnglish }
+        val u = ui?.takeIf { it.lang == appLang }
         if (u == null) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             return@Scaffold
@@ -107,8 +107,8 @@ fun OverviewScreen(
             item(key = "head") {
                 PageHeader(title = stringResource(R.string.nav_overview), subtitle = u.header) {
                     // The coach has no tab of its own; it opens from here.
-                    TintedPill(tr("教练", "Coach"), onOpenCoach, icon = Icons.Default.AutoAwesome)
-                    RoundIconButton(Icons.Default.MonitorWeight, tr("记身体数据（体重、体脂、腰围、步数）", "Log body data (weight, body fat, waist, steps)"), { bodySheet = true })
+                    TintedPill(tr("教练", "Coach", "Coach"), onOpenCoach, icon = Icons.Default.AutoAwesome)
+                    RoundIconButton(Icons.Default.MonitorWeight, tr("记身体数据（体重、体脂、腰围、步数）", "Log body data (weight, body fat, waist, steps)", "Registra dati corporei (peso, grasso corporeo, vita, passi)"), { bodySheet = true })
                 }
             }
             item(key = "stats") { StatsGrid(u.stats) }
@@ -117,18 +117,18 @@ fun OverviewScreen(
             item(key = "ai") { AdviceSection(u.advice, review, vm, onOpenCoach) }
             item(key = "muscles") { MuscleSection(u.muscles) }
             item(key = "volume") {
-                Section(tr("每周训练量", "Weekly volume"), tr("重量 × 次数之和，单位 kg", "weight × reps, in kg")) {
+                Section(tr("每周训练量", "Weekly volume", "Volume settimanale"), tr("重量 × 次数之和，单位 kg", "weight × reps, in kg", "peso × ripetizioni, in kg")) {
                     u.volume?.let { VolumeChart(it) } ?: Empty(
-                        tr("还没有训练记录", "No workouts yet"),
-                        tr("记下第一次训练后，这里会出现每周训练量。", "Your weekly volume shows here from your first workout on."),
+                        tr("还没有训练记录", "No workouts yet", "Ancora nessun allenamento"),
+                        tr("记下第一次训练后，这里会出现每周训练量。", "Your weekly volume shows here from your first workout on.", "Il volume settimanale compare qui dal tuo primo allenamento."),
                     )
                 }
             }
             item(key = "weight") {
-                Section(tr("体重趋势", "Body weight"), tr("● 每次称重  — 7 日均值", "● weigh-ins  — 7-day mean")) {
+                Section(tr("体重趋势", "Body weight", "Peso corporeo"), tr("● 每次称重  — 7 日均值", "● weigh-ins  — 7-day mean", "● pesate  — media 7 giorni")) {
                     u.weight?.let { WeightTrendChart(it) } ?: Empty(
-                        tr("还没有体重记录", "No body weight logged yet"),
-                        tr("点上面的「记身体数据」记下体重，这里会画出趋势和 7 日均值。", "Log it with “+ Body data” above to see the trend and its 7-day mean."),
+                        tr("还没有体重记录", "No body weight logged yet", "Nessun peso corporeo registrato"),
+                        tr("点上面的「记身体数据」记下体重，这里会画出趋势和 7 日均值。", "Log it with “+ Body data” above to see the trend and its 7-day mean.", "Registralo con “+ Dati corporei” qui sopra per vedere l'andamento e la media di 7 giorni."),
                     )
                 }
             }
@@ -217,21 +217,21 @@ private fun EnergySection(
     onOpenProfile: () -> Unit,
 ) {
     when (e) {
-        is EnergyCard.Missing -> Section(tr("每日消耗估算", "Daily energy")) {
-            Text(tr("还差一点信息就能算", "Almost there"), fontWeight = FontWeight.Bold)
+        is EnergyCard.Missing -> Section(tr("每日消耗估算", "Daily energy", "Energia giornaliera")) {
+            Text(tr("还差一点信息就能算", "Almost there", "Quasi fatto"), fontWeight = FontWeight.Bold)
             Text(e.text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (e.needWeight) Button(onClick = onBody) { Text(tr("记录体重", "Log weight")) }
-                if (e.needProfile) Button(onClick = onOpenProfile) { Text(tr("填写资料", "Edit profile")) }
+                if (e.needWeight) Button(onClick = onBody) { Text(tr("记录体重", "Log weight", "Registra il peso")) }
+                if (e.needProfile) Button(onClick = onOpenProfile) { Text(tr("填写资料", "Edit profile", "Modifica profilo")) }
             }
         }
-        is EnergyCard.Shown -> Section(tr("每日消耗估算", "Daily energy"), e.dayLabel) {
+        is EnergyCard.Shown -> Section(tr("每日消耗估算", "Daily energy", "Energia giornaliera"), e.dayLabel) {
             var how by remember { mutableStateOf(false) }
             val c = energyColors()
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(e.total, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(6.dp))
-                Text(tr("千卡", "kcal"), modifier = Modifier.padding(bottom = 6.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("千卡", "kcal", "kcal"), modifier = Modifier.padding(bottom = 6.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(e.range, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FlowRow {
@@ -242,19 +242,19 @@ private fun EnergySection(
                 )
             }
             EnergySplitBar(e.bmrShare, e.neatShare, e.exShare, Modifier.fillMaxWidth())
-            EnergyRow(c[0], tr("基础代谢", "Basal metabolism"), e.bmr, e.method)
-            EnergyRow(c[1], tr("日常活动与消化", "Daily activity and digestion"), e.neat, e.neatNote)
-            EnergyRow(c[2], tr("训练消耗", "Training"), e.ex, e.exNote)
+            EnergyRow(c[0], tr("基础代谢", "Basal metabolism", "Metabolismo basale"), e.bmr, e.method)
+            EnergyRow(c[1], tr("日常活动与消化", "Daily activity and digestion", "Attività quotidiana e digestione"), e.neat, e.neatNote)
+            EnergyRow(c[2], tr("训练消耗", "Training", "Allenamento"), e.ex, e.exNote)
             HorizontalDivider()
             Text(e.average, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             EnergyWeekBars(e.bars, e.max, e.day, onPick)
-            if (e.showIntakeLegend) Text(tr("▬ 当天摄入", "▬ eaten that day"), style = MaterialTheme.typography.labelSmall)
+            if (e.showIntakeLegend) Text(tr("▬ 当天摄入", "▬ eaten that day", "▬ mangiato quel giorno"), style = MaterialTheme.typography.labelSmall)
             e.adaptive?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             Surface(color = LocalLianjiColors.current.fill, shape = RoundedCornerShape(10.dp)) {
                 Text(inlineMarkdown(e.advice), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(12.dp))
             }
             Text(
-                (if (how) "▾ " else "▸ ") + tr("这个数是怎么算的", "How this is worked out"), style = MaterialTheme.typography.bodyMedium,
+                (if (how) "▾ " else "▸ ") + tr("这个数是怎么算的", "How this is worked out", "Come si calcola"), style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.clickable { how = !how }.padding(vertical = 4.dp),
             )
             if (how) energyHow().forEach {
@@ -279,7 +279,7 @@ private fun EnergyRow(color: Color, label: String, value: String, note: String) 
 
 @Composable
 private fun TipsSection(tips: List<Tip>, onOpenProfile: () -> Unit) {
-    Section(tr("训练提示", "Tips"), tr("根据你的记录自动判断", "from your own records")) {
+    Section(tr("训练提示", "Tips", "Consigli"), tr("根据你的记录自动判断", "from your own records", "dai tuoi dati")) {
         tips.forEach { t ->
             Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(vertical = 4.dp)) {
                 val dark = LocalLianjiColors.current.dark
@@ -297,7 +297,7 @@ private fun TipsSection(tips: List<Tip>, onOpenProfile: () -> Unit) {
                     Text(t.t, fontWeight = FontWeight.Bold)
                     Text(t.d, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (t.href != null) {
-                        Text(tr("去填写", "Fill it in"), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall,
+                        Text(tr("去填写", "Fill it in", "Compila"), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.clickable(onClick = onOpenProfile))
                     }
                 }
@@ -308,36 +308,37 @@ private fun TipsSection(tips: List<Tip>, onOpenProfile: () -> Unit) {
 
 @Composable
 private fun AdviceSection(note: CoachNote?, review: Review, vm: OverviewViewModel, onOpenCoach: () -> Unit) {
-    Section(tr("AI 本周点评", "Weekly review"), "AI") {
+    Section(tr("AI 本周点评", "Weekly review", "Analisi settimanale"), tr("AI", "AI", "IA")) {
         if (review is Review.Writing) {
             if (review.text.isEmpty()) {
-                Text(tr("教练正在看你的记录……", "The coach is reading your records…"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("教练正在看你的记录……", "The coach is reading your records…", "Il coach sta leggendo i tuoi dati…"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
                 MarkdownText(review.text)
             }
-            SoftButton(onClick = vm::stopReview) { Text(tr("停止", "Stop")) }
+            SoftButton(onClick = vm::stopReview) { Text(tr("停止", "Stop", "Ferma")) }
             return@Section
         }
         if (note != null) {
             var open by remember(note.id) { mutableStateOf(note.text.length < ADVICE_FOLD_CHARS) }
-            Text(tr("生成于", "Written") + " ${fmtTime(note.createdAt, vm.zone())}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("生成于", "Written", "Scritta") + " ${fmtTime(note.createdAt, vm.zone())}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Box(Modifier.animateContentSize().then(if (open) Modifier else Modifier.heightIn(max = 220.dp))) { MarkdownText(note.text) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (note.text.length >= ADVICE_FOLD_CHARS) TextButton(onClick = { open = !open }) {
-                    Text(if (open) tr("收起", "Less") else tr("展开全文", "Read all"))
+                    Text(if (open) tr("收起", "Less", "Meno") else tr("展开全文", "Read all", "Leggi tutto"))
                 }
-                SoftButton(onClick = vm::writeReview) { Text(tr("重新生成", "Rewrite")) }
-                TextButton(onClick = onOpenCoach) { Text(tr("继续追问", "Ask more")) }
+                SoftButton(onClick = vm::writeReview) { Text(tr("重新生成", "Rewrite", "Riscrivi")) }
+                TextButton(onClick = onOpenCoach) { Text(tr("继续追问", "Ask more", "Chiedi di più")) }
             }
         } else {
             Text(
                 tr(
                     "让 AI 教练读一遍你最近的记录，写一份本周点评和接下来 7 天的安排。",
                     "The AI coach reads your recent records and writes a review of the week, with what to do in the next 7 days.",
+                    "Il coach IA legge i tuoi dati recenti e scrive un'analisi della settimana, con cosa fare nei prossimi 7 giorni.",
                 ),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Button(onClick = vm::writeReview) { Text(tr("生成本周点评", "Write this week's review")) }
+            Button(onClick = vm::writeReview) { Text(tr("生成本周点评", "Write this week's review", "Scrivi l'analisi di questa settimana")) }
         }
         if (review is Review.Failed) Text(review.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
     }
@@ -345,11 +346,11 @@ private fun AdviceSection(note: CoachNote?, review: Review, vm: OverviewViewMode
 
 @Composable
 private fun LiftsSection(lifts: List<LiftRow>?) {
-    Section(tr("力量进展", "Strength"), tr("预估 1RM（Epley 公式）", "estimated 1RM (Epley)")) {
+    Section(tr("力量进展", "Strength", "Forza"), tr("预估 1RM（Epley 公式）", "estimated 1RM (Epley)", "1RM stimato (Epley)")) {
         if (lifts == null) {
             Empty(
-                tr("还没有力量数据", "No strength data yet"),
-                tr("记录带重量和次数的组（12 次以内），会估算每个动作的 1RM。", "Log sets with weight and up to 12 reps to see each exercise's estimated 1RM."),
+                tr("还没有力量数据", "No strength data yet", "Ancora nessun dato di forza"),
+                tr("记录带重量和次数的组（12 次以内），会估算每个动作的 1RM。", "Log sets with weight and up to 12 reps to see each exercise's estimated 1RM.", "Registra serie con peso e fino a 12 ripetizioni per vedere l'1RM stimato di ogni esercizio."),
             )
             return@Section
         }
@@ -379,16 +380,16 @@ private fun LiftsSection(lifts: List<LiftRow>?) {
 
 @Composable
 private fun GroupsSection(groups: Pair<List<GroupBar>, Int>?) {
-    Section(tr("近 7 天各肌群组数", "Sets per muscle group, last 7 days")) {
+    Section(tr("近 7 天各肌群组数", "Sets per muscle group, last 7 days", "Serie per gruppo muscolare, ultimi 7 giorni")) {
         if (groups == null) {
             Empty(
-                tr("最近 7 天还没有力量训练", "No strength training in the last 7 days"),
-                tr("记录后会显示每个肌群做了多少组，并对照每周 10–20 组的参考范围。", "Once you log some, this shows the sets for each muscle group against 10–20 a week."),
+                tr("最近 7 天还没有力量训练", "No strength training in the last 7 days", "Nessun allenamento di forza negli ultimi 7 giorni"),
+                tr("记录后会显示每个肌群做了多少组，并对照每周 10–20 组的参考范围。", "Once you log some, this shows the sets for each muscle group against 10–20 a week.", "Quando ne registrerai, qui vedrai le serie per ogni gruppo muscolare rispetto alle 10–20 settimanali."),
             )
             return@Section
         }
         groups.first.forEach { GroupBarRow(it, groups.second) }
-        Text(tr("浅绿色是参考区间：每个肌群每周 10–20 组。", "Light green is the range to aim for: 10–20 sets a week."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(tr("浅绿色是参考区间：每个肌群每周 10–20 组。", "Light green is the range to aim for: 10–20 sets a week.", "Il verde chiaro è l'intervallo a cui puntare: 10–20 serie a settimana."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -397,11 +398,11 @@ private fun RecentSection(rows: List<RecentRow>, onOpen: (Long) -> Unit, onHisto
     LianjiCard {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(tr("最近训练", "Recent workouts"), color = LocalLianjiColors.current.label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                TextButton(onClick = onHistory) { Text(tr("全部历史", "All")) }
+                Text(tr("最近训练", "Recent workouts", "Allenamenti recenti"), color = LocalLianjiColors.current.label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                TextButton(onClick = onHistory) { Text(tr("全部历史", "All", "Tutti")) }
             }
             if (rows.isEmpty()) {
-                Empty(tr("还没有训练记录", "No workouts yet"), tr("点底部中间的「开始」开始今天的训练。", "Tap Start at the bottom to begin one."))
+                Empty(tr("还没有训练记录", "No workouts yet", "Ancora nessun allenamento"), tr("点底部中间的「开始」开始今天的训练。", "Tap Start at the bottom to begin one.", "Tocca Inizia in basso per cominciarne uno."))
             }
             rows.forEach { r ->
                 Row(

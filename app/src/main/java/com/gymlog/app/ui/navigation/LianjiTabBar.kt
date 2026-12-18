@@ -107,8 +107,8 @@ private fun androidx.compose.foundation.layout.RowScope.StartSlot(live: WorkoutS
     val c = LocalLianjiColors.current
     val elapsed = live?.let { rememberElapsed(it.startedAt) }
     val color = if (live != null) c.live else c.accent
-    val label = elapsed ?: tr("开始", "Start")
-    val description = if (elapsed != null) tr("回到训练，已练 $elapsed", "Back to the workout, $elapsed in") else tr("开始训练", "Start a workout")
+    val label = elapsed ?: tr("开始", "Start", "Inizia")
+    val description = if (elapsed != null) tr("回到训练，已练 $elapsed", "Back to the workout, $elapsed in", "Torna all'allenamento, in corso da $elapsed") else tr("开始训练", "Start a workout", "Inizia un allenamento")
     Box(Modifier.weight(1f).fillMaxHeight()) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -157,7 +157,7 @@ fun StartButton(live: WorkoutSession?, onStart: () -> Unit, modifier: Modifier =
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .semantics(mergeDescendants = true) {
-                contentDescription = if (elapsed != null) tr("回到训练，已练 $elapsed", "Back to the workout, $elapsed in") else tr("开始训练", "Start a workout")
+                contentDescription = if (elapsed != null) tr("回到训练，已练 $elapsed", "Back to the workout, $elapsed in", "Torna all'allenamento, in corso da $elapsed") else tr("开始训练", "Start a workout", "Inizia un allenamento")
             }
             .clickable(role = Role.Button, onClick = onStart)
             .padding(vertical = 6.dp),
@@ -165,7 +165,7 @@ fun StartButton(live: WorkoutSession?, onStart: () -> Unit, modifier: Modifier =
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(48.dp).clip(CircleShape).background(color)) {
             Icon(Icons.Default.PlayArrow, contentDescription = null, tint = c.onAccent, modifier = Modifier.size(28.dp))
         }
-        Text(elapsed ?: tr("开始", "Start"), color = if (live != null) c.live else c.accentInk, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text(elapsed ?: tr("开始", "Start", "Inizia"), color = if (live != null) c.live else c.accentInk, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 

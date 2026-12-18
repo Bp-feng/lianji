@@ -27,7 +27,7 @@ fun LanguageSetting() {
     val locales = LocalContext.current.getSystemService(LocaleManager::class.java)
     val picked = locales.applicationLocales.takeUnless { it.isEmpty }?.get(0)?.language
     // Each language in its own words, for whoever can't read the other.
-    val choices = listOf(null to stringResource(R.string.language_phone), "zh-CN" to "中文", "en-GB" to "English")
+    val choices = listOf(null to stringResource(R.string.language_phone), "zh-CN" to "中文", "en-GB" to "English", "it-IT" to "Italiano")
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.settings_language), style = MaterialTheme.typography.bodyLarge)
         Segmented(
@@ -46,6 +46,7 @@ fun currentLanguageLabel(): String {
     return when (locales.applicationLocales.takeUnless { it.isEmpty }?.get(0)?.language) {
         "zh" -> "中文"
         "en" -> "English"
+        "it" -> "Italiano"
         else -> stringResource(R.string.language_phone)
     }
 }

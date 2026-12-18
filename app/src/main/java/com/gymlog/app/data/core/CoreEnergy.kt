@@ -203,12 +203,12 @@ fun CoreSource.dayEnergy(ds: LocalDate): DayEnergy {
     val method: String
     if (fRec != null) {
         bmr = 370 + 21.6 * kg * (1 - fRec.bodyFat!! / 100)
-        method = tr("Katch-McArdle 公式，体脂 ${fmt(fRec.bodyFat)}%", "Katch-McArdle formula, ${fmt(fRec.bodyFat)}% body fat")
+        method = tr("Katch-McArdle 公式，体脂 ${fmt(fRec.bodyFat)}%", "Katch-McArdle formula, ${fmt(fRec.bodyFat)}% body fat", "Formula di Katch-McArdle, ${fmt(fRec.bodyFat)}% di grasso corporeo")
     } else {
         val s = if (p.sex == "男") 5.0 else if (p.sex == "女") -161.0 else -78.0
         bmr = 10 * kg + 6.25 * p.height!! - 5 * p.age!! + s
-        method = tr("Mifflin-St Jeor 公式", "Mifflin-St Jeor formula") +
-            if (p.sex.isNullOrEmpty()) tr("，未填性别取男女平均", ", halfway between men and women as your sex isn't given") else ""
+        method = tr("Mifflin-St Jeor 公式", "Mifflin-St Jeor formula", "Formula di Mifflin-St Jeor") +
+            if (p.sex.isNullOrEmpty()) tr("，未填性别取男女平均", ", halfway between men and women as your sex isn't given", ", a metà tra uomini e donne perché il sesso non è indicato") else ""
     }
     val ws = workouts.filter { it.date == ds }
     var exKcal = 0.0
@@ -223,11 +223,11 @@ fun CoreSource.dayEnergy(ds: LocalDate): DayEnergy {
         // they come off so daily activity and cardio stay apart and nothing is counted twice.
         ws.forEach { w -> w.cardio.forEach { c -> steps -= cardioSteps(c) } }
         neat = bmr * 0.2 + maxOf(0.0, steps - 3000) * kg * 0.0005
-        neatNote = tr("按当天 ${fmtInt(st.steps)} 步", "From the day's ${fmtInt(st.steps)} steps")
+        neatNote = tr("按当天 ${fmtInt(st.steps)} 步", "From the day's ${fmtInt(st.steps)} steps", "Dai ${fmtInt(st.steps)} passi del giorno")
     } else {
         val a = if (EnergyTables.ACT.containsKey(p.activity)) p.activity!! else "久坐"
         neat = bmr * (EnergyTables.ACT.getValue(a) - 1)
-        neatNote = tr("按「$a」", "As “${term(a).lowercase()}”") + if (p.activity.isNullOrEmpty()) tr("（默认）", " (the default)") else ""
+        neatNote = tr("按「$a」", "As “${term(a).lowercase()}”", "Come “${term(a).lowercase()}”") + if (p.activity.isNullOrEmpty()) tr("（默认）", " (the default)", " (predefinito)") else ""
     }
     return DayEnergy(emptyList(), kg, bmr, neat, WorkoutEnergy(exKcal, exParts), bmr + neat + exKcal, method, neatNote)
 }

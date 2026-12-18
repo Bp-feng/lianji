@@ -3,7 +3,8 @@ package com.gymlog.app.data.ai
 import com.gymlog.app.data.core.NormFood
 import com.gymlog.app.data.core.normFood
 import com.gymlog.app.data.core.normMeal
-import com.gymlog.app.data.inEnglish
+import com.gymlog.app.data.Lang
+import com.gymlog.app.data.appLang
 import com.gymlog.app.data.sync.SyncConfig
 import com.gymlog.app.data.tr
 import kotlinx.serialization.json.Json
@@ -149,34 +150,34 @@ class CoachApi(
 
         /** What to tell the user, in the web page's words (its aiErr). signed_out: the request couldn't start. */
         fun message(code: String?): String = when (code) {
-            "signed_out" -> tr("登录后才能用 AI：在设置里登录账号。", "Sign in under Settings to use the AI.")
-            "not_declared" -> tr("AI 功能当前不可用。", "The AI isn't available right now.")
-            "rate_limited" -> tr("请求太频繁或已经用到额度上限，稍后再试。", "Too many requests, or the limit is used up. Try again later.")
-            "session_expired" -> tr("登录已过期，请在设置里重新登录。", "Your sign-in expired. Sign in again in Settings.")
-            "refused" -> tr("这个问题 AI 没法回答，换个问法试试。", "The AI can't answer that. Try asking in another way.")
-            "empty_completion" -> tr("AI 没有给出回答，换个问法试试。", "The AI gave no answer. Try asking in another way.")
-            "invalid_json" -> tr("没能解析成结构化的结果，换个说法再试一次。", "Couldn't read the answer. Try again in other words.")
-            "prompt_too_large" -> tr("数据太多，超出 AI 一次能读的长度。", "That's more data than the AI can read at once.")
-            "image_rejected" -> tr("这张图片用不了，换一张 JPG 或 PNG 试试。", "That picture doesn't work. Try a JPG or PNG.")
-            "no_balance" -> tr("AI 的余额用完了，要在 DeepSeek（或 Anthropic）后台充值。", "The AI account is out of credit. Top it up with DeepSeek (or Anthropic).")
-            "network" -> tr("网络连不上，检查一下网络再试。", "No connection. Check your network and try again.")
-            "data_unavailable" -> tr("读取你的数据时出错了，稍后再试。", "Couldn't read your data. Try again later.")
-            else -> tr("连接中断了，请再试一次。", "The connection broke off. Try again.")
+            "signed_out" -> tr("登录后才能用 AI：在设置里登录账号。", "Sign in under Settings to use the AI.", "Accedi nelle Impostazioni per usare l'IA.")
+            "not_declared" -> tr("AI 功能当前不可用。", "The AI isn't available right now.", "L'IA non è disponibile al momento.")
+            "rate_limited" -> tr("请求太频繁或已经用到额度上限，稍后再试。", "Too many requests, or the limit is used up. Try again later.", "Troppe richieste, o il limite è esaurito. Riprova più tardi.")
+            "session_expired" -> tr("登录已过期，请在设置里重新登录。", "Your sign-in expired. Sign in again in Settings.", "L'accesso è scaduto. Accedi di nuovo nelle Impostazioni.")
+            "refused" -> tr("这个问题 AI 没法回答，换个问法试试。", "The AI can't answer that. Try asking in another way.", "L'IA non può rispondere a questo. Prova a chiedere in un altro modo.")
+            "empty_completion" -> tr("AI 没有给出回答，换个问法试试。", "The AI gave no answer. Try asking in another way.", "L'IA non ha risposto. Prova a chiedere in un altro modo.")
+            "invalid_json" -> tr("没能解析成结构化的结果，换个说法再试一次。", "Couldn't read the answer. Try again in other words.", "Impossibile leggere la risposta. Riprova con altre parole.")
+            "prompt_too_large" -> tr("数据太多，超出 AI 一次能读的长度。", "That's more data than the AI can read at once.", "Sono più dati di quanti l'IA ne possa leggere in una volta.")
+            "image_rejected" -> tr("这张图片用不了，换一张 JPG 或 PNG 试试。", "That picture doesn't work. Try a JPG or PNG.", "Questa immagine non va bene. Prova con un JPG o un PNG.")
+            "no_balance" -> tr("AI 的余额用完了，要在 DeepSeek（或 Anthropic）后台充值。", "The AI account is out of credit. Top it up with DeepSeek (or Anthropic).", "Il credito dell'account IA è esaurito. Ricaricalo su DeepSeek (o Anthropic).")
+            "network" -> tr("网络连不上，检查一下网络再试。", "No connection. Check your network and try again.", "Nessuna connessione. Controlla la rete e riprova.")
+            "data_unavailable" -> tr("读取你的数据时出错了，稍后再试。", "Couldn't read your data. Try again later.", "Impossibile leggere i tuoi dati. Riprova più tardi.")
+            else -> tr("连接中断了，请再试一次。", "The connection broke off. Try again.", "La connessione si è interrotta. Riprova.")
         }
     }
 }
 
 /**
  * The request bodies, one per task (see supabase/functions/coach/index.ts). [today] is the user's own
- * date. The function asks the AI in Chinese; with the app in English, the words sent from here ask for
- * English back. (The 7-day plan sends none, so it stays Chinese.)
+ * date. The function asks the AI in Chinese; with the app in English or Italian, the words sent from here
+ * ask for that language back. (The 7-day plan sends none, so it stays Chinese.)
  */
 object CoachTasks {
     fun chat(history: List<Pair<String, String>>, tier: String, today: LocalDate) = buildJsonObject {
         put("task", "chat")
         put("history", buildJsonArray {
             history.forEachIndexed { i, (role, content) ->
-                add(buildJsonObject { put("role", role); put("content", content + if (inEnglish && i == history.lastIndex) "\n\n(Answer in English.)" else "") })
+                add(buildJsonObject { put("role", role); put("content", content + if (i == history.lastIndex) answerIn() else "") })
             }
         })
         put("tier", tier)
@@ -184,18 +185,35 @@ object CoachTasks {
     }
 
     fun review(today: LocalDate) =
-        if (inEnglish) chat(listOf("user" to ENGLISH_REVIEW), "default", today)
-        else buildJsonObject { put("task", "review"); put("today", today.toString()) }
+        when (appLang) {
+            Lang.ZH -> buildJsonObject { put("task", "review"); put("today", today.toString()) }
+            Lang.EN -> chat(listOf("user" to ENGLISH_REVIEW), "default", today)
+            Lang.IT -> chat(listOf("user" to ITALIAN_REVIEW), "default", today)
+        }
+
+    /** Asks for the answer in the app's language; nothing for Chinese, the function's own. */
+    private fun answerIn(): String = when (appLang) {
+        Lang.ZH -> ""
+        Lang.EN -> "\n\n(Answer in English.)"
+        Lang.IT -> "\n\n(Rispondi in italiano.)"
+    }
 
     /** The function's own request for the review (reviewAsk). */
     private const val ENGLISH_REVIEW = "Write a review of my training this week in three parts: ### Going well, ### Watch out for, ### The next 7 days. " +
         "Go through the next 7 days day by day, with the main exercises, sets × reps and target weight or RPE. About 250 words."
 
+    private const val ITALIAN_REVIEW = "Scrivi un'analisi del mio allenamento di questa settimana in tre parti: ### Cosa va bene, ### A cosa fare attenzione, ### I prossimi 7 giorni. " +
+        "Descrivi i prossimi 7 giorni giorno per giorno, con gli esercizi principali, serie × ripetizioni e peso o RPE obiettivo. Circa 250 parole."
+
     fun plan(today: LocalDate) = buildJsonObject { put("task", "plan"); put("today", today.toString()) }
 
     fun food(text: String, today: LocalDate) = buildJsonObject {
         put("task", "food")
-        put("text", text + if (inEnglish) "\n(Write name, unit and note in English.)" else "")
+        put("text", text + when (appLang) {
+            Lang.ZH -> ""
+            Lang.EN -> "\n(Write name, unit and note in English.)"
+            Lang.IT -> "\n(Scrivi nome, unità e nota in italiano.)"
+        })
         put("today", today.toString())
     }
 

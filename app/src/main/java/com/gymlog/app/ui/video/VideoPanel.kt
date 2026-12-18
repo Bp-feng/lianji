@@ -108,15 +108,15 @@ fun VideoSurface(state: VideoPlayerState, modifier: Modifier = Modifier) {
     }
     Box(modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black), contentAlignment = Alignment.Center) {
         if (full) {
-            Text(tr("全屏播放中", "Playing full screen"), color = Color.White)
+            Text(tr("全屏播放中", "Playing full screen", "Riproduzione a schermo intero"), color = Color.White)
         } else if (controls != null) {
             Picture(controls, Modifier.fillMaxSize())
             IconButton(onClick = { state.showFullscreen(true) }, modifier = Modifier.align(Alignment.BottomEnd)) {
-                Icon(Icons.Default.Fullscreen, contentDescription = tr("全屏", "Full screen"), tint = Color.White)
+                Icon(Icons.Default.Fullscreen, contentDescription = tr("全屏", "Full screen", "Schermo intero"), tint = Color.White)
             }
         }
         if (state.message != null && controls == null) {
-            if (state.message == tr("载入中…", "Loading…")) {
+            if (state.message == tr("载入中…", "Loading…", "Caricamento…")) {
                 CircularProgressIndicator()
             } else {
                 Text(state.message.orEmpty(), color = Color.White, modifier = Modifier.padding(16.dp))
@@ -210,7 +210,7 @@ private fun FullscreenControls(state: VideoPlayerState, c: VideoControls, onTouc
     val shade = Color.Black.copy(alpha = 0.55f)
     Column(Modifier.fillMaxSize().displayCutoutPadding(), verticalArrangement = Arrangement.SpaceBetween) {
         Row(Modifier.fillMaxWidth().background(shade).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onExit) { Icon(Icons.Default.FullscreenExit, contentDescription = tr("退出全屏", "Exit full screen"), tint = Color.White) }
+            IconButton(onClick = onExit) { Icon(Icons.Default.FullscreenExit, contentDescription = tr("退出全屏", "Exit full screen", "Esci dallo schermo intero"), tint = Color.White) }
             Text(state.title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
         }
         Column(Modifier.fillMaxWidth().background(shade).padding(horizontal = 16.dp)) {
@@ -227,7 +227,7 @@ private fun FullscreenControls(state: VideoPlayerState, c: VideoControls, onTouc
                 IconButton(onClick = { if (status.playing) c.pause() else c.play(); onTouch() }) {
                     Icon(
                         if (status.playing) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = if (status.playing) tr("暂停", "Pause") else tr("播放", "Play"),
+                        contentDescription = if (status.playing) tr("暂停", "Pause", "Pausa") else tr("播放", "Play", "Riproduci"),
                         tint = Color.White,
                     )
                 }
@@ -238,7 +238,7 @@ private fun FullscreenControls(state: VideoPlayerState, c: VideoControls, onTouc
                 Spacer(Modifier.weight(1f))
                 if (state.looping && state.loopA != null && state.loopB != null) {
                     Text(
-                        tr("循环 ", "Loop ") + clock(state.loopA!!) + "–" + clock(state.loopB!!),
+                        tr("循环 ", "Loop ", "Loop ") + clock(state.loopA!!) + "–" + clock(state.loopB!!),
                         color = Color.White,
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -249,7 +249,7 @@ private fun FullscreenControls(state: VideoPlayerState, c: VideoControls, onTouc
                     onTouch()
                 }) { Text("${state.speed}×", color = Color.White) }
                 IconButton(onClick = onExit) {
-                    Icon(Icons.Default.FullscreenExit, contentDescription = tr("退出全屏", "Exit full screen"), tint = Color.White)
+                    Icon(Icons.Default.FullscreenExit, contentDescription = tr("退出全屏", "Exit full screen", "Esci dallo schermo intero"), tint = Color.White)
                 }
             }
         }
@@ -281,7 +281,7 @@ fun VideoControlsPanel(
     var seeking by remember { mutableStateOf<Float?>(null) }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        status.error?.let { Text(tr("播放出错：", "Playback error: ") + it, color = MaterialTheme.colorScheme.error) }
+        status.error?.let { Text(tr("播放出错：", "Playback error: ", "Errore di riproduzione: ") + it, color = MaterialTheme.colorScheme.error) }
         state.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
         val dur = status.durationMs.coerceAtLeast(1)
@@ -295,13 +295,13 @@ fun VideoControlsPanel(
             IconButton(onClick = { if (status.playing) c.pause() else c.play() }) {
                 Icon(
                     if (status.playing) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = if (status.playing) tr("暂停", "Pause") else tr("播放", "Play"),
+                    contentDescription = if (status.playing) tr("暂停", "Pause", "Pausa") else tr("播放", "Play", "Riproduci"),
                 )
             }
             IconButton(onClick = { c.seekTo(status.positionMs + 10_000) }) { Icon(Icons.Default.Forward10, contentDescription = "+10s") }
             Text("${clock(status.positionMs)} / ${clock(status.durationMs)}", style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.weight(1f))
-            IconButton(onClick = { state.showFullscreen(true) }) { Icon(Icons.Default.Fullscreen, contentDescription = tr("全屏", "Full screen")) }
+            IconButton(onClick = { state.showFullscreen(true) }) { Icon(Icons.Default.Fullscreen, contentDescription = tr("全屏", "Full screen", "Schermo intero")) }
         }
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.Center) {
@@ -314,7 +314,7 @@ fun VideoControlsPanel(
             IconButton(onClick = { state.changeVolume(if (state.volume > 0f) 0f else 100f) }) {
                 Icon(
                     if (state.volume > 0f) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
-                    contentDescription = tr("静音", "Mute"),
+                    contentDescription = tr("静音", "Mute", "Silenzia"),
                 )
             }
             Slider(value = state.volume, onValueChange = { state.changeVolume(it) }, valueRange = 0f..100f, modifier = Modifier.weight(1f))
@@ -327,14 +327,14 @@ fun VideoControlsPanel(
                 s.qualities.forEach { q ->
                     val why = when {
                         q.available -> ""
-                        state.account?.loggedIn != true -> tr("（需登录）", " (sign in)")
-                        else -> tr("（需大会员）", " (大会员)")
+                        state.account?.loggedIn != true -> tr("（需登录）", " (sign in)", " (accedi)")
+                        else -> tr("（需大会员）", " (大会员)", " (大会员)")
                     }
                     Chip(q.label + why, selected = state.qn == q.qn, onClick = { state.selectQuality(q.qn) }, onCard = true, enabled = q.available)
                 }
             }
             if (state.account?.loggedIn == false) {
-                TextButton(onClick = onSignIn) { Text(tr("登录 B站 看 720P 以上", "Sign in to B站 for 720P and up")) }
+                TextButton(onClick = onSignIn) { Text(tr("登录 B站 看 720P 以上", "Sign in to B站 for 720P and up", "Accedi a B站 per 720P e oltre")) }
             }
         }
         if (status.detail.isNotEmpty()) {
@@ -342,7 +342,7 @@ fun VideoControlsPanel(
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(tr("循环", "Loop"), style = MaterialTheme.typography.labelLarge)
+            Text(tr("循环", "Loop", "Loop"), style = MaterialTheme.typography.labelLarge)
             SoftButton(onClick = { state.loopA = status.positionMs }) { Text("A " + (state.loopA?.let(::clock) ?: "--:--")) }
             SoftButton(onClick = { state.loopB = status.positionMs }) { Text("B " + (state.loopB?.let(::clock) ?: "--:--")) }
             Switch(checked = state.looping, onCheckedChange = { on ->

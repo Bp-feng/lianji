@@ -272,11 +272,11 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                                 IconSquare(Icons.Default.Person, tint = if (sync.signedIn) Tints.Green else Tints.Gray, size = 40.dp)
                                 RowText(
                                     stringResource(R.string.sync_title),
-                                    if (sync.signedIn) sync.email.orEmpty() else tr("未登录 · 登录后数据存到云端", "Signed out · sign in to keep your data in the cloud"),
+                                    if (sync.signedIn) sync.email.orEmpty() else tr("未登录 · 登录后数据存到云端", "Signed out · sign in to keep your data in the cloud", "Disconnesso · accedi per tenere i tuoi dati nel cloud"),
                                     titleWeight = FontWeight.Medium,
                                 )
                             }
-                            Section(title = tr("训练", "Training")) {
+                            Section(title = tr("训练", "Training", "Allenamento")) {
                                 ListRow(
                                     stringResource(R.string.settings_rest_section),
                                     icon = Icons.Default.Timer, iconTint = Tints.Orange,
@@ -284,8 +284,8 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                                     onClick = { page = SettingsPage.REST },
                                 )
                                 ListRow(
-                                    tr("训练中", "During a workout"),
-                                    subtitle = tr("进阶规则、热身组、纪录、有氧体重", "Progression, warm-ups, records, weight for cardio"),
+                                    tr("训练中", "During a workout", "Durante l'allenamento"),
+                                    subtitle = tr("进阶规则、热身组、纪录、有氧体重", "Progression, warm-ups, records, weight for cardio", "Progressione, riscaldamento, record, peso per il cardio"),
                                     icon = Icons.Default.FitnessCenter, iconTint = Tints.Blue,
                                     chevron = true, divider = true,
                                     onClick = { page = SettingsPage.TRAINING },
@@ -293,7 +293,7 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                             }
                             Section(title = stringResource(R.string.settings_appearance)) {
                                 ListRow(
-                                    tr("配色与主题颜色", "Colours"),
+                                    tr("配色与主题颜色", "Colours", "Colori"),
                                     icon = Icons.Default.Palette, iconTint = Tints.Purple,
                                     value = (look ?: AppLook.SYSTEM).label + " · " + stringResource((accent ?: Accent.BLUE).label),
                                     chevron = true,
@@ -301,32 +301,32 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                                 )
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                                     ListRow(
-                                        tr("语言", "Language"),
+                                        tr("语言", "Language", "Lingua"),
                                         icon = Icons.Default.Language, iconTint = Tints.Teal,
                                         value = currentLanguageLabel(), chevron = true, divider = true,
                                         onClick = { page = SettingsPage.LOOK },
                                     )
                                 }
                             }
-                            Section(title = tr("个人", "You")) {
+                            Section(title = tr("个人", "You", "Tu")) {
                                 ListRow(
                                     stringResource(R.string.settings_lianji),
-                                    subtitle = tr("身高、年龄、目标、伤病", "Height, age, goals, injuries"),
+                                    subtitle = tr("身高、年龄、目标、伤病", "Height, age, goals, injuries", "Altezza, età, obiettivi, infortuni"),
                                     icon = Icons.Default.Badge, iconTint = Tints.Pink,
                                     chevron = true,
                                     onClick = onOpenProfile,
                                 )
                             }
-                            Section(title = tr("数据", "Data")) {
+                            Section(title = tr("数据", "Data", "Dati")) {
                                 ListRow(
-                                    tr("备份与导入", "Backup and import"),
+                                    tr("备份与导入", "Backup and import", "Backup e importazione"),
                                     icon = Icons.Default.Archive, iconTint = Tints.Gray,
                                     chevron = true,
                                     onClick = { page = SettingsPage.DATA },
                                 )
                                 ListRow(
-                                    tr("练迹网页版", "练迹 on the web"),
-                                    subtitle = tr("电脑上用浏览器打开，登录同一个账号", "In a computer's browser, with the same account"),
+                                    tr("练迹网页版", "练迹 on the web", "练迹 sul web"),
+                                    subtitle = tr("电脑上用浏览器打开，登录同一个账号", "In a computer's browser, with the same account", "Nel browser di un computer, con lo stesso account"),
                                     icon = Icons.Default.Public, iconTint = Tints.Indigo,
                                     divider = true,
                                     onClick = {
@@ -341,7 +341,7 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                                 )
                                 // Trying out follow-along videos (YouTube, B站) before they go into the exercises.
                                 ListRow(
-                                    tr("跟练视频试验", "Follow-along video test"),
+                                    tr("跟练视频试验", "Follow-along video test", "Prova dei video guida"),
                                     icon = Icons.Default.OndemandVideo, iconTint = Tints.Red,
                                     chevron = true, divider = true,
                                     onClick = onOpenVideoTest,
@@ -423,7 +423,7 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                         }
 
                         SettingsPage.TRAINING -> {
-                            PageHeader(title = tr("训练中", "During a workout"), backLabel = settingsTitle, onBack = back)
+                            PageHeader(title = tr("训练中", "During a workout", "Durante l'allenamento"), backLabel = settingsTitle, onBack = back)
                             Section { TrainingSection() }
                             Section(title = stringResource(R.string.settings_cardio), footer = stringResource(R.string.settings_body_weight_hint)) {
                                 LianjiField(
@@ -450,10 +450,11 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                         SettingsPage.LOOK -> {
                             PageHeader(title = stringResource(R.string.settings_appearance), backLabel = settingsTitle, onBack = back)
                             Section(
-                                title = tr("配色", "Light or dark"),
+                                title = tr("配色", "Light or dark", "Chiaro o scuro"),
                                 footer = tr(
                                     "整个 App 都跟着变。深色是黑底深灰卡片，在健身房里不刺眼；跟随手机就是看系统有没有开深色模式。",
                                     "The whole app follows it. Dark is a black page with dark-grey cards, easy on the eyes in the gym; as the phone follows the system's dark mode.",
+                                    "Vale per tutta l'app. Scuro è una pagina nera con riquadri grigio scuro, riposante per gli occhi in palestra; Come il telefono segue la modalità scura di sistema.",
                                 ),
                             ) {
                                 AppLook.entries.forEachIndexed { i, option ->
@@ -463,7 +464,7 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                                         divider = i > 0,
                                         onClick = { AppLookState.set(context, option) },
                                         trailing = {
-                                            if (picked) Icon(Icons.Default.Check, contentDescription = tr("已选", "Picked"), tint = c.accentInk, modifier = Modifier.size(22.dp))
+                                            if (picked) Icon(Icons.Default.Check, contentDescription = tr("已选", "Picked", "Selezionato"), tint = c.accentInk, modifier = Modifier.size(22.dp))
                                         },
                                     )
                                 }
@@ -477,7 +478,7 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                         }
 
                         SettingsPage.DATA -> {
-                            PageHeader(title = tr("备份与导入", "Backup and import"), backLabel = settingsTitle, onBack = back)
+                            PageHeader(title = tr("备份与导入", "Backup and import", "Backup e importazione"), backLabel = settingsTitle, onBack = back)
                             Section(footer = stringResource(R.string.settings_backup_text)) {
                                 ListRow(
                                     stringResource(R.string.settings_export),

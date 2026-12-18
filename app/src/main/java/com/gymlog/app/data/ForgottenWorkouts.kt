@@ -27,4 +27,4 @@ fun forgottenEnd(startedAtMs: Long, lastSetMs: Long?, restSeconds: Int, nowMs: L
 
 /** 「60 分钟」, 「不问」: the setting's value in Settings. */
 fun forgottenAskLabel(minutes: Int): String =
-    if (minutes <= 0) tr("不问", "Never") else tr("$minutes 分钟", "$minutes min")
+    if (minutes <= 0) tr("不问", "Never", "Mai") else tr("$minutes 分钟", "$minutes min", "$minutes min")

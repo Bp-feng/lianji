@@ -76,15 +76,16 @@ fun WarmupDialog(
     val c = LocalLianjiColors.current
     LianjiSheet(
         onDismissRequest = onDismiss,
-        title = tr("热身组", "Warm-up sets"),
+        title = tr("热身组", "Warm-up sets", "Serie di riscaldamento"),
         subtitle = tr(
             "$exerciseName · 正式重量 ${formatKg(workKg)} kg。热身组不计入训练量、纪录和进阶。",
             "$exerciseName · work weight ${formatKg(workKg)} kg. Warm-ups don't count towards volume, records or progression.",
+            "$exerciseName · peso di lavoro ${formatKg(workKg)} kg. Il riscaldamento non conta per volume, record o progressione.",
         ),
     ) {
         if (edit.isEmpty()) {
             Text(
-                tr("这个重量不用热身组。也可以自己加一组。", "No warm-ups needed at this weight. You can still add one."),
+                tr("这个重量不用热身组。也可以自己加一组。", "No warm-ups needed at this weight. You can still add one.", "A questo peso non serve riscaldamento. Puoi comunque aggiungerne una serie."),
                 color = c.label2,
                 fontSize = 15.sp,
                 modifier = Modifier.padding(horizontal = 4.dp)
@@ -107,14 +108,14 @@ fun WarmupDialog(
                         Text("${i + 1}", color = c.label2, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                     SmallStepper(
-                        text = if (row.weightKg <= 0) tr("自重", "Body") else "${formatKg(row.weightKg)} kg",
+                        text = if (row.weightKg <= 0) tr("自重", "Body", "Corpo") else "${formatKg(row.weightKg)} kg",
                         onMinus = { change(i, row.copy(weightKg = stepWeight(row.weightKg, -stepKg))) },
                         onPlus = { change(i, row.copy(weightKg = stepWeight(row.weightKg, stepKg))) },
                         minusEnabled = row.weightKg > 0,
                         modifier = Modifier.weight(1.25f),
                     )
                     SmallStepper(
-                        text = tr("${row.reps} 次", "× ${row.reps}"),
+                        text = tr("${row.reps} 次", "× ${row.reps}", "× ${row.reps}"),
                         onMinus = { change(i, row.copy(reps = row.reps - 1)) },
                         onPlus = { change(i, row.copy(reps = row.reps + 1)) },
                         minusEnabled = row.reps > 1,
@@ -126,9 +127,9 @@ fun WarmupDialog(
                         modifier = Modifier
                             .size(30.dp)
                             .clip(CircleShape)
-                            .clickable(role = Role.Button, onClickLabel = tr("删掉这组", "Remove")) { edit.removeAt(i); auto = false }
+                            .clickable(role = Role.Button, onClickLabel = tr("删掉这组", "Remove", "Togli")) { edit.removeAt(i); auto = false }
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = tr("删掉这组", "Remove"), tint = c.label2, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Close, contentDescription = tr("删掉这组", "Remove", "Togli"), tint = c.label2, modifier = Modifier.size(18.dp))
                     }
                 }
             }
@@ -136,7 +137,7 @@ fun WarmupDialog(
         Section {
             if (edit.size < MAX_WARMUPS) {
                 MenuRow(
-                    tr("加一组", "Add one"),
+                    tr("加一组", "Add one", "Aggiungi"),
                     {
                         val last = edit.lastOrNull()
                         edit += WarmupSet(
@@ -150,7 +151,7 @@ fun WarmupDialog(
                 )
             }
             MenuRow(
-                tr("按正式重量重排", "Rebuild from work weight"),
+                tr("按正式重量重排", "Rebuild from work weight", "Ricalcola dal peso di lavoro"),
                 {
                     edit.clear()
                     edit.addAll(generated)
@@ -160,8 +161,8 @@ fun WarmupDialog(
                 divider = edit.size < MAX_WARMUPS,
             )
         }
-        WideButton(tr("保存", "Save"), { onSave(edit.toList(), auto) })
-        QuietButton(tr("取消", "Cancel"), onDismiss)
+        WideButton(tr("保存", "Save", "Salva"), { onSave(edit.toList(), auto) })
+        QuietButton(tr("取消", "Cancel", "Annulla"), onDismiss)
     }
 }
 
@@ -177,7 +178,7 @@ private fun SmallStepper(
 ) {
     val c = LocalLianjiColors.current
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
-        RoundIconButton(Icons.Default.Remove, tr("减", "Less"), onMinus, enabled = minusEnabled, container = c.fill, modifier = Modifier.size(30.dp))
+        RoundIconButton(Icons.Default.Remove, tr("减", "Less", "Meno"), onMinus, enabled = minusEnabled, container = c.fill, modifier = Modifier.size(30.dp))
         Text(
             text,
             color = c.label,
@@ -188,6 +189,6 @@ private fun SmallStepper(
             style = TextStyle(fontFeatureSettings = "tnum"),
             modifier = Modifier.weight(1f),
         )
-        RoundIconButton(Icons.Default.Add, tr("加", "More"), onPlus, enabled = plusEnabled, container = c.fill, modifier = Modifier.size(30.dp))
+        RoundIconButton(Icons.Default.Add, tr("加", "More", "Più"), onPlus, enabled = plusEnabled, container = c.fill, modifier = Modifier.size(30.dp))
     }
 }

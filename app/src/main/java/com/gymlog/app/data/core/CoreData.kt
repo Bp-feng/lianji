@@ -1,5 +1,7 @@
 package com.gymlog.app.data.core
 
+import com.gymlog.app.data.Lang
+import com.gymlog.app.data.appLang
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.DecimalFormat
@@ -112,11 +114,19 @@ class CoreSource(
 object CoreFormat {
     private val symbols = DecimalFormatSymbols(Locale.ROOT).apply { groupingSeparator = ','; decimalSeparator = '.' }
 
+    /** Italian writes 2.070 and 3,3: "2,070 kcal" would read as two kcal. */
+    private val italianSymbols = DecimalFormatSymbols(Locale.ROOT).apply { groupingSeparator = '.'; decimalSeparator = ',' }
+
     /** JavaScript's Math.round: halves go up, also for negatives. */
     fun jsRound(x: Double): Double = floor(x + 0.5)
 
-    /** The page's fmt: zh-CN grouping, at most [d] decimals (halves away from zero), — when there is no number. */
-    fun fmt(n: Double?, d: Int = 1): String {
+    /** The page's fmt: zh-CN grouping, at most [d] decimals (halves away from zero), — when there is no number. Italian separators in Italian. */
+    fun fmt(n: Double?, d: Int = 1): String = format(n, d, if (appLang == Lang.IT) italianSymbols else symbols)
+
+    /** [fmt] with a decimal point whatever the language: for text that is stored (a meal's unit) or typed into again. */
+    fun fmtStored(n: Double?, d: Int = 1): String = format(n, d, symbols)
+
+    private fun format(n: Double?, d: Int, symbols: DecimalFormatSymbols): String {
         if (n == null || !n.isFinite()) return "—"
         val v = BigDecimal.valueOf(n).setScale(d, RoundingMode.HALF_UP)
         val f = DecimalFormat(if (d > 0) "#,##0." + "#".repeat(d) else "#,##0", symbols)

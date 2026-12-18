@@ -44,7 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gymlog.app.data.core.CoreFormat.fmt
 import com.gymlog.app.data.core.fmtK
-import com.gymlog.app.data.inEnglish
+import com.gymlog.app.data.inChinese
 import com.gymlog.app.data.plural
 import com.gymlog.app.data.tr
 import kotlin.math.abs
@@ -293,11 +293,11 @@ fun GroupBarRow(b: GroupBar, scale: Int) {
         else -> MaterialTheme.colorScheme.primary
     }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-        Text(b.group, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(if (inEnglish) 76.dp else 44.dp))
+        Text(b.group, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(if (inChinese) 44.dp else 76.dp))
         BoxWithConstraints(Modifier.weight(1f).height(10.dp).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceVariant)) {
             Box(Modifier.offset(x = maxWidth * (10f / scale)).width(maxWidth * (10f / scale)).fillMaxHeight().background(band))
             Box(Modifier.width(maxWidth * b.share.coerceIn(0f, 1f)).fillMaxHeight().clip(RoundedCornerShape(50)).background(fill))
         }
-        Text(tr("${b.sets} 组", plural(b.sets, "set")), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.End, modifier = Modifier.width(48.dp))
+        Text(tr("${b.sets} 组", plural(b.sets, "set"), "${b.sets} serie"), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.End, modifier = Modifier.width(48.dp))
     }
 }

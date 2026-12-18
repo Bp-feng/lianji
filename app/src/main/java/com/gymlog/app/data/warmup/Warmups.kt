@@ -104,9 +104,9 @@ enum class WarmupAuto {
 
     val label: String
         get() = when (this) {
-            OFF -> tr("不自动加", "Off")
-            COMPOUNDS -> tr("复合动作", "Compound lifts")
-            ALL -> tr("所有力量动作", "Every lift")
+            OFF -> tr("不自动加", "Off", "No")
+            COMPOUNDS -> tr("复合动作", "Compound lifts", "Multiarticolari")
+            ALL -> tr("所有力量动作", "Every lift", "Tutti")
         }
 
     companion object {
@@ -251,8 +251,8 @@ fun warmupBlock(workKg: Double, kind: WarmupKind, stepKg: Double): List<WarmupSe
 fun warmupLabel(row: WarmupSet, kind: WarmupKind?): String {
     val kg = BigDecimal.valueOf(row.weightKg).stripTrailingZeros().toPlainString()
     val w = when {
-        row.weightKg <= 0 -> tr("自重", "Body")
-        kind != null && kind.barKg > 0 && row.weightKg == kind.barKg -> tr("空杆", "Bar")
+        row.weightKg <= 0 -> tr("自重", "Body", "Corpo")
+        kind != null && kind.barKg > 0 && row.weightKg == kind.barKg -> tr("空杆", "Bar", "Bilanciere")
         kind?.bodyweight == true -> "+$kg"
         else -> kg
     }

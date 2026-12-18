@@ -247,7 +247,7 @@ fun EditWorkoutScreen(workoutId: Long?, onNavigateBack: () -> Unit) {
                     NoteField(
                         value = workoutName,
                         onValueChange = { workoutName = it },
-                        placeholder = tr("比如：推日 A", "e.g. Push day A"),
+                        placeholder = tr("比如：推日 A", "e.g. Push day A", "es. Push A"),
                         singleLine = true,
                         textStyle = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
                     )
@@ -372,7 +372,7 @@ private fun ExerciseEntryCard(
                 if (superset != null) Tag(superset, accent = true, modifier = Modifier.padding(top = 4.dp))
             }
             Box {
-                RoundIconButton(Icons.Default.MoreHoriz, tr("更多", "More"), { menu = true }, container = c.fill)
+                RoundIconButton(Icons.Default.MoreHoriz, tr("更多", "More", "Più"), { menu = true }, container = c.fill)
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.edit_workout_move_up)) },
@@ -406,7 +406,7 @@ private fun ExerciseEntryCard(
                 canMinus = (entry.targetReps ?: 0) > 1
             )
             PlanNumberRow(
-                title = tr("重量（kg）", "Weight (kg)"),
+                title = tr("重量（kg）", "Weight (kg)", "Peso (kg)"),
                 value = entry.targetWeightKg,
                 parse = { parseDecimal(it)?.takeIf { kg -> kg >= 0.0 } },
                 onValue = { onUpdate(entry.copy(targetWeightKg = it)) },
@@ -512,7 +512,7 @@ private fun <T : Any> PlanNumberRow(
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 RoundIconButton(
-                    Icons.Default.Remove, tr("减少", "Less"), { onValue(step(value, -1)) },
+                    Icons.Default.Remove, tr("减少", "Less", "Meno"), { onValue(step(value, -1)) },
                     enabled = canMinus, container = c.fill, modifier = Modifier.size(32.dp)
                 )
                 Box(Modifier.width(64.dp), contentAlignment = Alignment.Center) {
@@ -540,7 +540,7 @@ private fun <T : Any> PlanNumberRow(
                     )
                 }
                 RoundIconButton(
-                    Icons.Default.Add, tr("增加", "More"), { onValue(step(value, 1)) },
+                    Icons.Default.Add, tr("增加", "More", "Più"), { onValue(step(value, 1)) },
                     container = c.fill, modifier = Modifier.size(32.dp)
                 )
             }

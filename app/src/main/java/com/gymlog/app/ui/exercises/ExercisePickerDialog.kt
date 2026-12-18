@@ -172,7 +172,7 @@ fun ExercisePickerDialog(
                 LazyColumn(state = listState, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
                     if (showSame) {
                         val muscle = swapEntry?.primaryMuscles?.firstOrNull()?.let(::term).orEmpty()
-                        item(key = "header-same") { GroupTitle(tr("同样练$muscle", "Also works the ${muscle.lowercase()}")) }
+                        item(key = "header-same") { GroupTitle(tr("同样练$muscle", "Also works the ${muscle.lowercase()}", "Per lo stesso muscolo: ${muscle.lowercase()}")) }
                         itemsIndexed(same, key = { _, it -> "same-${it.second.id}" }) { i, (own, entry) ->
                             val m = Modifier.groupedRow(i, same.size, inset = ThumbRowInset)
                             if (own != null) MyExerciseRow(own, entry, m) { onPick(own) }

@@ -227,7 +227,7 @@ private fun ExerciseRow(
         chevron = false,
         trailing = {
             Box {
-                RoundIconButton(Icons.Default.MoreHoriz, tr("更多", "More"), { menu = true }, container = c.fill, modifier = Modifier.size(32.dp))
+                RoundIconButton(Icons.Default.MoreHoriz, tr("更多", "More", "Più"), { menu = true }, container = c.fill, modifier = Modifier.size(32.dp))
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.action_edit)) },

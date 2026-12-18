@@ -90,7 +90,7 @@ fun SetCircleIndicator(
             ) {
                 Icon(
                     Icons.Default.EmojiEvents,
-                    contentDescription = tr("新纪录", "New record"),
+                    contentDescription = tr("新纪录", "New record", "Nuovo record"),
                     tint = RecordGold,
                     modifier = Modifier.padding(2.dp)
                 )

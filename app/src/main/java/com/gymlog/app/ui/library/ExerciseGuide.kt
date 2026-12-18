@@ -49,7 +49,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.gymlog.app.R
 import com.gymlog.app.data.exerciseTerm
-import com.gymlog.app.data.inEnglish
+import com.gymlog.app.data.Lang
+import com.gymlog.app.data.appLang
+import com.gymlog.app.data.inChinese
 import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.data.library.LibraryEntry
 import com.gymlog.app.data.library.LibraryKind
@@ -74,10 +76,10 @@ fun ExerciseGuideContent(entry: LibraryEntry, library: ExerciseLibrary, modifier
                 .clip(CardShape)
                 .aspectRatio(4f / 3f)
         )
-        if (showName || !inEnglish) {
+        if (showName || inChinese) {
             Column(Modifier.padding(horizontal = 4.dp)) {
                 if (showName) Text(exerciseTerm(entry.name), color = c.label, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                if (!inEnglish) Text(entry.nameEn, color = c.label2, fontSize = 14.sp)
+                if (inChinese) Text(entry.nameEn, color = c.label2, fontSize = 14.sp)
             }
         }
 
@@ -88,7 +90,7 @@ fun ExerciseGuideContent(entry: LibraryEntry, library: ExerciseLibrary, modifier
                 LibraryKind.CARDIO -> R.string.guide_kind_cardio
             }
         )
-        fun list(words: List<String>) = words.joinToString(tr("、", ", ")) { term(it) }
+        fun list(words: List<String>) = words.joinToString(tr("、", ", ", ", ")) { term(it) }
         Section {
             Fact(stringResource(R.string.guide_category), "${term(library.categoryName(entry.category))} · $kind", divider = false)
             Fact(stringResource(R.string.guide_equipment), list(entry.equipment))
@@ -107,10 +109,10 @@ fun ExerciseGuideContent(entry: LibraryEntry, library: ExerciseLibrary, modifier
                         weights.mapValues { if (it.value >= 1.0) 4 else 2 },
                         Modifier.fillMaxWidth(),
                         height = 190.dp,
-                        description = tr("人体图：主要发力 ${list(entry.primaryMuscles)}", "Body map, prime movers: ${list(entry.primaryMuscles)}"),
+                        description = tr("人体图：主要发力 ${list(entry.primaryMuscles)}", "Body map, prime movers: ${list(entry.primaryMuscles)}", "Mappa del corpo, muscoli principali: ${list(entry.primaryMuscles)}"),
                     )
                     Spacer(Modifier.height(10.dp))
-                    BodyMapLegend(listOf(4 to tr("主要", "Prime movers"), 2 to tr("辅助", "Helpers")), BodyMapStyle.VOLUME)
+                    BodyMapLegend(listOf(4 to tr("主要", "Prime movers", "Principali"), 2 to tr("辅助", "Helpers", "Secondari")), BodyMapStyle.VOLUME)
                 }
             }
         }
@@ -166,7 +168,8 @@ private fun Fact(label: String, value: String, divider: Boolean = true) {
             .padding(horizontal = 16.dp, vertical = 11.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(label, color = c.label2, fontSize = 15.sp, modifier = Modifier.width(76.dp))
+        // "Attrezzatura" needs more room than "Equipment".
+        Text(label, color = c.label2, fontSize = 15.sp, modifier = Modifier.width(if (appLang == Lang.IT) 104.dp else 76.dp))
         Text(value, color = c.label, fontSize = 15.sp)
     }
 }

@@ -27,10 +27,13 @@ USDA_FIELDS = {'1008': 'kcal', '1003': 'p', '1005': 'c', '1004': 'f', '1079': 'f
 
 SOURCES = [
     {'id': 'tw', 'zh': '台湾食品药物管理署「食品营养成分资料集」（政府资料开放授权条款第 1 版）',
-     'en': 'Taiwan FDA Food Nutrient Database (Open Government Data License, version 1.0)'},
+     'en': 'Taiwan FDA Food Nutrient Database (Open Government Data License, version 1.0)',
+     'it': 'Banca dati nutrizionale della FDA di Taiwan (Open Government Data License, versione 1.0)'},
     {'id': 'usda', 'zh': '美国农业部 USDA FoodData Central，SR Legacy（公共领域）',
-     'en': 'USDA FoodData Central, SR Legacy (public domain)'},
-    {'id': 'dish', 'zh': '练迹按常见份量估算', 'en': 'Lianji’s estimates from common servings'},
+     'en': 'USDA FoodData Central, SR Legacy (public domain)',
+     'it': 'USDA FoodData Central, SR Legacy (pubblico dominio)'},
+    {'id': 'dish', 'zh': '练迹按常见份量估算', 'en': 'Lianji’s estimates from common servings',
+     'it': 'Stime di Lianji su porzioni comuni'},
 ]
 
 
@@ -149,12 +152,32 @@ def main(tw_zip, usda_zip):
         foods.append(entry('dish', parts[0], group, parts[0], parts[1], aliases(parts[2]), portions(parts[3]),
                            {'kcal': kcal, 'p': p, 'c': c, 'f': f}))
 
+    foods = with_italian(foods)
     check(foods)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as fh:
         json.dump({'sources': SOURCES, 'foods': foods}, fh, ensure_ascii=False, separators=(',', ':'))
         fh.write('\n')
     print(f'{len(foods)} foods → {os.path.relpath(OUT, os.path.dirname(LIB))} ({os.path.getsize(OUT) // 1024} KB)')
+
+
+def with_italian(foods):
+    """Each food with its Italian name from food-library/italian.txt ("id | nome"), right after the English."""
+    italian = {}
+    with open(os.path.join(LIB, 'italian.txt'), encoding='utf-8') as fh:
+        for line in fh:
+            if line.strip() and not line.startswith('#'):
+                key, name = (x.strip() for x in line.split('|', 1))
+                italian[key] = name
+    out = []
+    for food in foods:
+        f = {}
+        for k, v in food.items():
+            f[k] = v
+            if k == 'en':
+                f['it'] = italian.get(food['id'], '')
+        out.append(f)
+    return out
 
 
 def check(foods):
@@ -169,6 +192,8 @@ def check(foods):
             seen[w] = food
         if not food['en']:
             bad.append(f'{food["name"]}: no English')
+        if not food['it']:
+            bad.append(f'{food["name"]}: no Italian (food-library/italian.txt)')
         if re.search(r'[|=]', food['name']):
             bad.append(f'{food["name"]}: odd name')
         est = 4 * food['p'] + 4 * (food['c'] - food.get('fiber', 0)) + 2 * food.get('fiber', 0) + 9 * food['f']

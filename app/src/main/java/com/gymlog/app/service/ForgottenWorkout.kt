@@ -207,18 +207,19 @@ object ForgottenWorkout {
         }
         RestTimerNotification.cancelDone(context)
         val minutes = Duration.between(saved.startedAt, saved.completedAt ?: Instant.ofEpochMilli(endMs)).toMinutes()
-        val name = session.workoutId?.let { db.workoutDao().getById(it)?.name } ?: tr("这次训练", "The workout")
+        val name = session.workoutId?.let { db.workoutDao().getById(it)?.name } ?: tr("这次训练", "The workout", "L'allenamento")
         post(
             context,
             NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(tr("训练已结束", "Workout finished"))
-                .setContentText(tr("$name 按最后一组的时间结束，共 $minutes 分钟。", "$name ended at its last set: $minutes min."))
+                .setContentTitle(tr("训练已结束", "Workout finished", "Allenamento terminato"))
+                .setContentText(tr("$name 按最后一组的时间结束，共 $minutes 分钟。", "$name ended at its last set: $minutes min.", "$name è terminato all'ultima serie: $minutes min."))
                 .setStyle(
                     NotificationCompat.BigTextStyle().bigText(
                         tr(
                             "$name 一直没有动静，已按最后一组的时间结束，共 $minutes 分钟。要接着练，在日历里打开这次训练点 ▶。",
-                            "$name went quiet, so it ended at its last set: $minutes min. To carry on, open it in the calendar and tap ▶."
+                            "$name went quiet, so it ended at its last set: $minutes min. To carry on, open it in the calendar and tap ▶.",
+                            "$name era fermo, quindi è terminato all'ultima serie: $minutes min. Per continuare, aprilo nel calendario e tocca ▶."
                         )
                     )
                 )
@@ -230,18 +231,19 @@ object ForgottenWorkout {
     }
 
     private suspend fun ask(context: Context, session: WorkoutSession, minutes: Long) {
-        val name = session.workoutId?.let { GymLogDatabase.getDatabase(context).workoutDao().getById(it)?.name } ?: tr("这次训练", "The workout")
+        val name = session.workoutId?.let { GymLogDatabase.getDatabase(context).workoutDao().getById(it)?.name } ?: tr("这次训练", "The workout", "L'allenamento")
         post(
             context,
             NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(tr("还在练吗？", "Still training?"))
-                .setContentText(tr("$name 已经 $minutes 分钟没动静了", "Nothing logged in $name for $minutes min"))
+                .setContentTitle(tr("还在练吗？", "Still training?", "Ti stai ancora allenando?"))
+                .setContentText(tr("$name 已经 $minutes 分钟没动静了", "Nothing logged in $name for $minutes min", "Niente registrato in $name da $minutes min"))
                 .setStyle(
                     NotificationCompat.BigTextStyle().bigText(
                         tr(
                             "$name 已经 $minutes 分钟没动静了。$FORGOTTEN_GRACE_MINUTES 分钟内不回答，就按最后一组的时间结束。",
-                            "Nothing logged in $name for $minutes min. With no answer in $FORGOTTEN_GRACE_MINUTES min it ends at its last set."
+                            "Nothing logged in $name for $minutes min. With no answer in $FORGOTTEN_GRACE_MINUTES min it ends at its last set.",
+                            "Niente registrato in $name da $minutes min. Senza risposta entro $FORGOTTEN_GRACE_MINUTES min termina all'ultima serie."
                         )
                     )
                 )
@@ -249,8 +251,8 @@ object ForgottenWorkout {
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
                 .setContentIntent(openApp(context, session.id))
-                .addAction(R.drawable.ic_notification, tr("继续练", "Keep going"), pending(context, ACTION_KEEP, session.id))
-                .addAction(R.drawable.ic_notification, tr("结束训练", "Finish"), pending(context, ACTION_FINISH, session.id))
+                .addAction(R.drawable.ic_notification, tr("继续练", "Keep going", "Continua"), pending(context, ACTION_KEEP, session.id))
+                .addAction(R.drawable.ic_notification, tr("结束训练", "Finish", "Termina"), pending(context, ACTION_FINISH, session.id))
                 .build()
         )
     }
@@ -268,8 +270,8 @@ object ForgottenWorkout {
     private fun post(context: Context, notification: android.app.Notification) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, tr("忘了结束的训练", "Forgotten workouts"), NotificationManager.IMPORTANCE_HIGH).apply {
-                description = tr("训练很久没动静时问一声，没人回答就按最后一组结束。", "Asks when a workout goes quiet, and ends it at its last set if nobody answers.")
+            NotificationChannel(CHANNEL_ID, tr("忘了结束的训练", "Forgotten workouts", "Allenamenti dimenticati"), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = tr("训练很久没动静时问一声，没人回答就按最后一组结束。", "Asks when a workout goes quiet, and ends it at its last set if nobody answers.", "Chiede conferma quando un allenamento resta fermo e, se nessuno risponde, lo termina all'ultima serie.")
             }
         )
         try {

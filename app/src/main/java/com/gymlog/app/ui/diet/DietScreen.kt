@@ -72,7 +72,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gymlog.app.data.core.dayName
-import com.gymlog.app.data.inEnglish
+import com.gymlog.app.data.Lang
+import com.gymlog.app.data.appLang
+import com.gymlog.app.data.inChinese
 import com.gymlog.app.data.lianji.MEALS
 import com.gymlog.app.data.lianji.MealItem
 import com.gymlog.app.data.term
@@ -111,15 +113,15 @@ fun DietScreen(vm: DietViewModel = viewModel()) {
             item(key = "day") {
                 PageHeader(
                     title = stringResource(R.string.nav_diet),
-                    subtitle = if (day == today) tr("今天 · ${dayName(day)}", "Today · ${dayName(day)}") else tr("${day.year}/${dayName(day)}", "${dayName(day)}, ${day.year}"),
+                    subtitle = if (day == today) tr("今天 · ${dayName(day)}", "Today · ${dayName(day)}", "Oggi · ${dayName(day)}") else tr("${day.year}/${dayName(day)}", "${dayName(day)}, ${day.year}", "${dayName(day)} ${day.year}"),
                 ) {
-                    RoundIconButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, tr("前一天", "Day before"), { vm.showDay(day.minusDays(1)) })
-                    RoundIconButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, tr("后一天", "Day after"), { vm.showDay(day.plusDays(1)) }, enabled = day < today)
-                    RoundIconButton(Icons.Outlined.CalendarMonth, tr("选日期", "Pick a day"), { pickingDate = true })
-                    RoundIconButton(Icons.AutoMirrored.Filled.MenuBook, tr("食材库", "Food library"), { showLibrary = true })
+                    RoundIconButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, tr("前一天", "Day before", "Giorno prima"), { vm.showDay(day.minusDays(1)) })
+                    RoundIconButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, tr("后一天", "Day after", "Giorno dopo"), { vm.showDay(day.plusDays(1)) }, enabled = day < today)
+                    RoundIconButton(Icons.Outlined.CalendarMonth, tr("选日期", "Pick a day", "Scegli un giorno"), { pickingDate = true })
+                    RoundIconButton(Icons.AutoMirrored.Filled.MenuBook, tr("食材库", "Food library", "Libreria alimenti"), { showLibrary = true })
                 }
             }
-            item(key = "summary") { SummaryCard(summary?.takeIf { it.english == inEnglish }, showToday = day != today, onToday = { vm.showDay(today) }) }
+            item(key = "summary") { SummaryCard(summary?.takeIf { it.lang == appLang }, showToday = day != today, onToday = { vm.showDay(today) }) }
             item(key = "ai") { AiEstimateCard(vm) }
             items(MEALS, key = { it }) { meal ->
                 MealCard(
@@ -140,10 +142,10 @@ fun DietScreen(vm: DietViewModel = viewModel()) {
     if (showLibrary) FoodLibraryDialog(vm, onDismiss = { showLibrary = false })
     editing?.let { item ->
         FoodEditDialog(
-            title = tr("修改食物", "Edit food"),
-            formTitle = term(item.meal) + tr(" · 一份的数值", " · figures for one serving"),
+            title = tr("修改食物", "Edit food", "Modifica alimento"),
+            formTitle = term(item.meal) + tr(" · 一份的数值", " · figures for one serving", " · valori per una porzione"),
             initial = item,
-            confirm = tr("保存修改", "Save"),
+            confirm = tr("保存修改", "Save", "Salva"),
             db = vm.foods,
             onSave = { name, unit, kcal, p, c, f ->
                 vm.saveForm(item, item.meal, name, unit, kcal, p, c, f)
@@ -168,9 +170,9 @@ fun DietScreen(vm: DietViewModel = viewModel()) {
                 TextButton(onClick = {
                     pickingDate = false
                     state.selectedDateMillis?.let { vm.showDay(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
-                }) { Text(tr("好", "OK")) }
+                }) { Text(tr("好", "OK", "OK")) }
             },
-            dismissButton = { TextButton(onClick = { pickingDate = false }) { Text(tr("取消", "Cancel")) } },
+            dismissButton = { TextButton(onClick = { pickingDate = false }) { Text(tr("取消", "Cancel", "Annulla")) } },
         ) { DatePicker(state = state) }
     }
 }
@@ -181,25 +183,25 @@ private fun SummaryCard(s: DietSummary?, showToday: Boolean, onToday: () -> Unit
     LianjiCard {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (s == null) {
-                Text(tr("正在读取……", "Loading…"), color = c.label2)
+                Text(tr("正在读取……", "Loading…", "Caricamento…"), color = c.label2)
                 return@Column
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(s.title, color = c.label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                if (showToday) TextButton(onClick = onToday) { Text(tr("回到今天", "Today")) }
+                if (showToday) TextButton(onClick = onToday) { Text(tr("回到今天", "Today", "Oggi")) }
             }
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(s.kcal, color = c.label, fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
                 Spacer(Modifier.width(6.dp))
-                Text(tr("千卡", "kcal"), modifier = Modifier.padding(bottom = 6.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("千卡", "kcal", "kcal"), modifier = Modifier.padding(bottom = 6.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(s.target, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             s.meter?.let { MeterBar(it, Modifier.fillMaxWidth().height(10.dp)) }
             s.energy?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             Spacer(Modifier.height(4.dp))
-            MacroRow(tr("蛋白质", "Protein"), s.protein, s.proteinMeter, s.proteinTarget)
-            MacroRow(tr("碳水", "Carbs"), s.carbs, null, s.carbsShare.ifEmpty { null })
-            MacroRow(tr("脂肪", "Fat"), s.fat, null, s.fatShare.ifEmpty { null })
+            MacroRow(tr("蛋白质", "Protein", "Proteine"), s.protein, s.proteinMeter, s.proteinTarget)
+            MacroRow(tr("碳水", "Carbs", "Carboidrati"), s.carbs, null, s.carbsShare.ifEmpty { null })
+            MacroRow(tr("脂肪", "Fat", "Grassi"), s.fat, null, s.fatShare.ifEmpty { null })
             s.adaptive?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -209,7 +211,8 @@ private fun SummaryCard(s: DietSummary?, showToday: Boolean, onToday: () -> Unit
 
 @Composable
 private fun MacroRow(label: String, grams: String, meter: Meter?, note: String?) {
-    val labelWidth = if (inEnglish) 72.dp else 56.dp
+    // Wide enough for "Carboidrati" on one line.
+    val labelWidth = when (appLang) { Lang.ZH -> 56.dp; Lang.EN -> 72.dp; Lang.IT -> 96.dp }
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, modifier = Modifier.width(labelWidth))
@@ -273,7 +276,7 @@ private fun MealCard(
         ) {
             Icon(Icons.Default.Add, contentDescription = null, tint = c.accentInk, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text(tr("添加$meal", "Add to ${term(meal).lowercase()}"), color = c.accentInk, fontSize = 16.sp)
+            Text(tr("添加$meal", "Add to ${term(meal).lowercase()}", "Aggiungi a ${term(meal).lowercase()}"), color = c.accentInk, fontSize = 16.sp)
         }
     }
 }
@@ -293,15 +296,15 @@ private fun FoodRow(item: MealItem, onEdit: (MealItem) -> Unit, onStep: (MealIte
             Text(itemSubline(item), fontSize = 13.sp, color = c.label2)
         }
         IconButton(onClick = { onStep(item, false) }, modifier = Modifier.size(32.dp)) {
-            Icon(Icons.Default.Remove, contentDescription = tr("减少半份", "Half a serving less"), modifier = Modifier.size(18.dp))
+            Icon(Icons.Default.Remove, contentDescription = tr("减少半份", "Half a serving less", "Mezza porzione in meno"), modifier = Modifier.size(18.dp))
         }
         Text(qtyLabel(item), style = MaterialTheme.typography.bodySmall)
         IconButton(onClick = { onStep(item, true) }, modifier = Modifier.size(32.dp)) {
-            Icon(Icons.Default.Add, contentDescription = tr("增加半份", "Half a serving more"), modifier = Modifier.size(18.dp))
+            Icon(Icons.Default.Add, contentDescription = tr("增加半份", "Half a serving more", "Mezza porzione in più"), modifier = Modifier.size(18.dp))
         }
         Text(itemKcal(item), color = c.label, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(48.dp), textAlign = androidx.compose.ui.text.style.TextAlign.End)
         IconButton(onClick = { onDelete(item) }, modifier = Modifier.size(32.dp)) {
-            Icon(Icons.Default.Close, contentDescription = tr("删除 ${item.name}", "Delete ${term(item.name)}"), modifier = Modifier.size(18.dp))
+            Icon(Icons.Default.Close, contentDescription = tr("删除 ${item.name}", "Delete ${term(item.name)}", "Elimina ${term(item.name)}"), modifier = Modifier.size(18.dp))
         }
     }
 }

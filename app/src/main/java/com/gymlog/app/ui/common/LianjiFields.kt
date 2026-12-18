@@ -243,7 +243,7 @@ fun ChoiceRow(
         divider = divider,
         onClick = onClick,
         trailing = {
-            if (selected) Icon(Icons.Default.Check, contentDescription = tr("已选", "Picked"), tint = c.accentInk, modifier = Modifier.size(22.dp))
+            if (selected) Icon(Icons.Default.Check, contentDescription = tr("已选", "Picked", "Selezionato"), tint = c.accentInk, modifier = Modifier.size(22.dp))
             else Spacer(Modifier.size(22.dp))
         },
     )
@@ -271,7 +271,7 @@ fun StepperRow(
         divider = divider,
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                RoundIconButton(Icons.Default.Remove, tr("减少", "Less"), onMinus, enabled = minusEnabled, container = c.fill, modifier = Modifier.size(32.dp))
+                RoundIconButton(Icons.Default.Remove, tr("减少", "Less", "Meno"), onMinus, enabled = minusEnabled, container = c.fill, modifier = Modifier.size(32.dp))
                 Text(
                     value,
                     color = c.label,
@@ -282,7 +282,7 @@ fun StepperRow(
                     style = TextStyle(fontFeatureSettings = "tnum"),
                     modifier = Modifier.widthIn(min = valueWidth).padding(horizontal = 4.dp),
                 )
-                RoundIconButton(Icons.Default.Add, tr("增加", "More"), onPlus, enabled = plusEnabled, container = c.fill, modifier = Modifier.size(32.dp))
+                RoundIconButton(Icons.Default.Add, tr("增加", "More", "Più"), onPlus, enabled = plusEnabled, container = c.fill, modifier = Modifier.size(32.dp))
             }
         },
     )

@@ -90,15 +90,15 @@ fun ExerciseVideosDialog(owner: String, exerciseName: String, onDismiss: () -> U
                 LianjiTopBar(
                     title = {
                         Column {
-                            Text(tr("跟练视频", "Follow-along videos"))
+                            Text(tr("跟练视频", "Follow-along videos", "Video guida"))
                             Text(exerciseName, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     },
                     navigationIcon = {
-                        IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, contentDescription = tr("关闭", "Close")) }
+                        IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, contentDescription = tr("关闭", "Close", "Chiudi")) }
                     },
                     actions = {
-                        IconButton(onClick = { showAdd = true }) { Icon(Icons.Default.Add, contentDescription = tr("添加视频", "Add a video")) }
+                        IconButton(onClick = { showAdd = true }) { Icon(Icons.Default.Add, contentDescription = tr("添加视频", "Add a video", "Aggiungi un video")) }
                     },
                 )
             },
@@ -114,7 +114,7 @@ fun ExerciseVideosDialog(owner: String, exerciseName: String, onDismiss: () -> U
                         val pos = player.controls?.status?.positionMs ?: 0L
                         SoftButton(onClick = {
                             scope.launch { dao.update(selected.copy(startSec = (pos / 1000).toInt())) }
-                        }) { Text(tr("以后从 ${clock(pos)} 开始", "Start at ${clock(pos)} from now on")) }
+                        }) { Text(tr("以后从 ${clock(pos)} 开始", "Start at ${clock(pos)} from now on", "D'ora in poi parti da ${clock(pos)}")) }
                         val a = player.loopA
                         val b = player.loopB
                         val unsaved = a != null && b != null && b > a &&
@@ -122,16 +122,16 @@ fun ExerciseVideosDialog(owner: String, exerciseName: String, onDismiss: () -> U
                         if (unsaved && a != null && b != null) {
                             SoftButton(onClick = {
                                 scope.launch { dao.update(selected.copy(loopStartSec = (a / 1000).toInt(), loopEndSec = (b / 1000).toInt())) }
-                            }) { Text(tr("记住这段循环", "Keep this loop")) }
+                            }) { Text(tr("记住这段循环", "Keep this loop", "Memorizza questo loop")) }
                         }
                         if (selected.loopStartSec != null) {
                             TextButton(onClick = {
                                 scope.launch { dao.update(selected.copy(loopStartSec = null, loopEndSec = null)) }
                                 player.looping = false
-                            }) { Text(tr("不再循环", "Stop looping it")) }
+                            }) { Text(tr("不再循环", "Stop looping it", "Togli il loop")) }
                         }
                         TextButton(onClick = { player.current?.let { openLink(context, VideoLinks.webUrl(it)) } }) {
-                            Text(tr("在 App 里打开", "Open in its app"))
+                            Text(tr("在 App 里打开", "Open in its app", "Apri nella sua app"))
                         }
                     }
                 }
@@ -143,6 +143,7 @@ fun ExerciseVideosDialog(owner: String, exerciseName: String, onDismiss: () -> U
                         tr(
                             "还没有视频。在 B站 或 YouTube 里点「分享」选练迹，或者点右上角的 +，粘贴视频链接。",
                             "No videos yet. Share one from B站 or YouTube to 练迹, or tap + at the top and paste its link.",
+                            "Ancora nessun video. Condividine uno da B站 o YouTube con 练迹, o tocca + in alto e incolla il link.",
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(vertical = 16.dp),
@@ -151,7 +152,7 @@ fun ExerciseVideosDialog(owner: String, exerciseName: String, onDismiss: () -> U
                         VideoRow(v, selected = v.id == selectedId, onPlay = { play(v) }, onDelete = { deleting = v })
                     }
                 }
-                SoftButton(onClick = { showAdd = true }, modifier = Modifier.fillMaxWidth()) { Text(tr("添加视频", "Add a video")) }
+                SoftButton(onClick = { showAdd = true }, modifier = Modifier.fillMaxWidth()) { Text(tr("添加视频", "Add a video", "Aggiungi un video")) }
             }
         }
 
@@ -171,16 +172,16 @@ fun ExerciseVideosDialog(owner: String, exerciseName: String, onDismiss: () -> U
         deleting?.let { v ->
             AlertDialog(
                 onDismissRequest = { deleting = null },
-                title = { Text(tr("删掉这个视频？", "Remove this video?")) },
+                title = { Text(tr("删掉这个视频？", "Remove this video?", "Togliere questo video?")) },
                 text = { Text(v.title.ifEmpty { v.videoId }) },
                 confirmButton = {
                     TextButton(onClick = {
                         deleting = null
                         if (v.id == selectedId) { player.release(); selectedId = null }
                         scope.launch { dao.delete(v) }
-                    }) { Text(tr("删除", "Remove")) }
+                    }) { Text(tr("删除", "Remove", "Togli")) }
                 },
-                dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr("取消", "Cancel")) } },
+                dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr("取消", "Cancel", "Annulla")) } },
             )
         }
         if (showLogin) {
@@ -211,14 +212,14 @@ private fun VideoRow(v: ExerciseVideo, selected: Boolean, onPlay: () -> Unit, on
                 )
                 val parts = listOfNotNull(
                     if (v.platform == ExerciseVideo.YOUTUBE) "YouTube" else "B站",
-                    if (v.startSec > 0) tr("从 ${clock(v.startSec * 1000L)} 开始", "from ${clock(v.startSec * 1000L)}") else null,
+                    if (v.startSec > 0) tr("从 ${clock(v.startSec * 1000L)} 开始", "from ${clock(v.startSec * 1000L)}", "da ${clock(v.startSec * 1000L)}") else null,
                     if (v.loopStartSec != null && v.loopEndSec != null) {
-                        tr("循环 ", "loop ") + clock(v.loopStartSec * 1000L) + "–" + clock(v.loopEndSec * 1000L)
+                        tr("循环 ", "loop ", "loop ") + clock(v.loopStartSec * 1000L) + "–" + clock(v.loopEndSec * 1000L)
                     } else null,
                 )
                 Text(parts.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            IconButton(onClick = onDelete) { Icon(Icons.Outlined.Delete, contentDescription = tr("删除", "Remove")) }
+            IconButton(onClick = onDelete) { Icon(Icons.Outlined.Delete, contentDescription = tr("删除", "Remove", "Togli")) }
         }
     }
 }
@@ -234,19 +235,19 @@ private fun AddVideoDialog(bili: BiliApi, onDismiss: () -> Unit, onAdd: (VideoTi
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr("添加视频", "Add a video")) },
+        title = { Text(tr("添加视频", "Add a video", "Aggiungi un video")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 LianjiField(
                     value = link,
                     onValueChange = { link = it; error = null },
-                    label = { Text(tr("YouTube 或 B站 链接", "YouTube or B站 link")) },
+                    label = { Text(tr("YouTube 或 B站 链接", "YouTube or B站 link", "Link di YouTube o B站")) },
                     maxLines = 4,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                TextButton(onClick = { clipboard.getText()?.text?.let { link = it; error = null } }) { Text(tr("粘贴", "Paste")) }
+                TextButton(onClick = { clipboard.getText()?.text?.let { link = it; error = null } }) { Text(tr("粘贴", "Paste", "Incolla")) }
                 Text(
-                    tr("B站、YouTube 的分享文字整段粘进来也行。", "The whole share text from B站 or YouTube works too."),
+                    tr("B站、YouTube 的分享文字整段粘进来也行。", "The whole share text from B站 or YouTube works too.", "Va bene anche tutto il testo condiviso da B站 o YouTube."),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 if (busy) CircularProgressIndicator()
@@ -260,13 +261,13 @@ private fun AddVideoDialog(bili: BiliApi, onDismiss: () -> Unit, onAdd: (VideoTi
                     val found = try { withContext(Dispatchers.IO) { VideoTitles.resolve(link, bili) } } catch (_: Exception) { null }
                     busy = false
                     if (found == null) {
-                        error = tr("认不出这个链接：要 YouTube 或 B站 的视频链接", "Not a YouTube or B站 video link")
+                        error = tr("认不出这个链接：要 YouTube 或 B站 的视频链接", "Not a YouTube or B站 video link", "Non è un link a un video di YouTube o B站")
                     } else {
                         onAdd(found)
                     }
                 }
-            }) { Text(tr("添加", "Add")) }
+            }) { Text(tr("添加", "Add", "Aggiungi")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("取消", "Cancel")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("取消", "Cancel", "Annulla")) } },
     )
 }

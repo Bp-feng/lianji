@@ -124,27 +124,28 @@ fun recordHintText(hint: RecordHint?): String? {
     if (hint == null) return null
     val parts = mutableListOf<String>()
     when {
-        RecordKind.WEIGHT in hint.record -> parts += tr("比以往都重，量力而行", "Heavier than ever. No pressure.")
-        RecordKind.REPS in hint.record -> parts += tr("做到这些次数就是纪录", "These reps would be a record")
+        RecordKind.WEIGHT in hint.record -> parts += tr("比以往都重，量力而行", "Heavier than ever. No pressure.", "Più pesante che mai. Nessuna pressione.")
+        RecordKind.REPS in hint.record -> parts += tr("做到这些次数就是纪录", "These reps would be a record", "Queste ripetizioni sarebbero un record")
         hint.moreReps != null -> parts += tr(
             "这个重量再多 ${hint.moreReps} 次就破纪录",
             if (hint.moreReps == 1) "1 more rep for a record at this weight" else "${hint.moreReps} more reps for a record at this weight",
+            if (hint.moreReps == 1) "1 ripetizione in più per un record a questo peso" else "${hint.moreReps} ripetizioni in più per un record a questo peso",
         )
     }
     if (hint.pct != null) {
-        parts += if (hint.pct > 100) tr("超过最好的预估 1RM", "Beats your best e1RM") else tr("最好预估 1RM 的 ${hint.pct}%", "${hint.pct}% of your best e1RM")
+        parts += if (hint.pct > 100) tr("超过最好的预估 1RM", "Beats your best e1RM", "Supera il tuo miglior 1RM stimato") else tr("最好预估 1RM 的 ${hint.pct}%", "${hint.pct}% of your best e1RM", "${hint.pct}% del tuo miglior 1RM stimato")
     }
     return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }
 
 /** A record kind's name. */
 fun recordName(kind: RecordKind): String = when (kind) {
-    RecordKind.WEIGHT -> tr("最大重量", "Heaviest")
-    RecordKind.REPS -> tr("该重量最多次数", "Most reps at this weight")
-    RecordKind.E1RM -> tr("预估 1RM", "Best e1RM")
-    RecordKind.VOLUME -> tr("单组容量", "Biggest set")
+    RecordKind.WEIGHT -> tr("最大重量", "Heaviest", "Il più pesante")
+    RecordKind.REPS -> tr("该重量最多次数", "Most reps at this weight", "Più ripetizioni a questo peso")
+    RecordKind.E1RM -> tr("预估 1RM", "Best e1RM", "Miglior 1RM stimato")
+    RecordKind.VOLUME -> tr("单组容量", "Biggest set", "Serie con più volume")
 }
 
 /** "新纪录：最大重量 · 预估 1RM". */
 fun recordsLine(kinds: List<RecordKind>): String =
-    tr("新纪录：", "New record: ") + kinds.joinToString(" · ") { recordName(it) }
+    tr("新纪录：", "New record: ", "Nuovo record: ") + kinds.joinToString(" · ") { recordName(it) }

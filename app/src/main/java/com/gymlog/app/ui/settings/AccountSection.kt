@@ -165,7 +165,7 @@ private fun relativeTime(epochMs: Long): String {
         minutes < 1 -> stringResource(R.string.time_just_now)
         minutes < 60 -> stringResource(R.string.time_minutes_ago, minutes.toInt())
         minutes < 24 * 60 -> stringResource(R.string.time_hours_ago, (minutes / 60).toInt())
-        else -> DateTimeFormatter.ofPattern(tr("M/d HH:mm", "MMM d, HH:mm")).format(Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault()))
+        else -> DateTimeFormatter.ofPattern(tr("M/d HH:mm", "MMM d, HH:mm", "d MMM, HH:mm")).format(Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault()))
     }
 }
 

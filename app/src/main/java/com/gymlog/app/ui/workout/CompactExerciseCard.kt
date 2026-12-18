@@ -301,7 +301,7 @@ private fun CollapsedExercise(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = tr("展开", "Open"), onClick = onExpand)
+            .clickable(onClickLabel = tr("展开", "Open", "Apri"), onClick = onExpand)
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Column(Modifier.weight(1f)) {
@@ -326,7 +326,7 @@ private fun CollapsedExercise(
                     .clip(CircleShape)
                     .background(c.accent)
             ) {
-                Icon(Icons.Default.Check, contentDescription = tr("做完了", "Done"), tint = c.onAccent, modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.Check, contentDescription = tr("做完了", "Done", "Fatto"), tint = c.onAccent, modifier = Modifier.size(16.dp))
             }
         } else if (sets.isNotEmpty()) {
             Text("$done/${sets.size}", color = c.label2, fontSize = 13.sp)
@@ -384,8 +384,8 @@ private fun ExerciseHeader(
         ) {
             if (superset != null) Tag(superset, accent = true)
             if (summary != null) Tag(summary)
-            if (best != null) Tag(tr("最佳 ", "Best ") + stringResource(R.string.weight_kg, formatKg(best)))
-            if (videos != null) Tag(tr("跟练视频", "Videos"), accent = true, icon = Icons.Default.PlayArrow, onClick = videos)
+            if (best != null) Tag(tr("最佳 ", "Best ", "Migliore ") + stringResource(R.string.weight_kg, formatKg(best)))
+            if (videos != null) Tag(tr("跟练视频", "Videos", "Video"), accent = true, icon = Icons.Default.PlayArrow, onClick = videos)
         }
     }
     if (lastPerformance != null) {
@@ -440,12 +440,12 @@ private fun ExerciseMenu(
     val remove = stringResource(if (hasFinishedSets) R.string.card_remove_rest else R.string.card_remove)
     val items = buildList {
         if (onShowGuide != null) add(MenuAction(guide, Icons.AutoMirrored.Outlined.MenuBook, onShowGuide))
-        if (onShowVideos != null) add(MenuAction(tr("跟练视频", "Follow-along videos"), Icons.Outlined.PlayCircle, onShowVideos))
+        if (onShowVideos != null) add(MenuAction(tr("跟练视频", "Follow-along videos", "Video guida"), Icons.Outlined.PlayCircle, onShowVideos))
         // Finished sets are the record of what was done, so only what's still to do can change.
         if (pending) {
             if (join != null) add(MenuAction(join, if (joinedToNext == true) Icons.Default.LinkOff else Icons.Default.Link, onToggleJoin))
-            if (onEditRule != null) add(MenuAction(tr("进阶规则", "Progression rule"), Icons.AutoMirrored.Filled.TrendingUp, onEditRule))
-            if (onEditWarmups != null) add(MenuAction(tr("热身组", "Warm-up sets"), Icons.Default.Whatshot, onEditWarmups))
+            if (onEditRule != null) add(MenuAction(tr("进阶规则", "Progression rule", "Regola di progressione"), Icons.AutoMirrored.Filled.TrendingUp, onEditRule))
+            if (onEditWarmups != null) add(MenuAction(tr("热身组", "Warm-up sets", "Serie di riscaldamento"), Icons.Default.Whatshot, onEditWarmups))
             add(MenuAction(swap, Icons.Default.SwapHoriz, onSwap))
             add(MenuAction(remove, Icons.Default.Delete, onRemove, danger = true))
         }
@@ -470,7 +470,7 @@ private fun ExerciseMenu(
                     }
                 }
             }
-            QuietButton(tr("取消", "Cancel"), { open = false })
+            QuietButton(tr("取消", "Cancel", "Annulla"), { open = false })
         }
     }
 }
@@ -553,7 +553,7 @@ private fun WeightExerciseContent(
             modifier = Modifier
                 .padding(top = 6.dp)
                 .then(
-                    if (onEditRule != null) Modifier.clickable(onClickLabel = tr("改进阶规则", "Change the rule"), onClick = onEditRule)
+                    if (onEditRule != null) Modifier.clickable(onClickLabel = tr("改进阶规则", "Change the rule", "Cambia la regola"), onClick = onEditRule)
                     else Modifier
                 )
         ) {
@@ -580,12 +580,12 @@ private fun WeightExerciseContent(
         val reps = prescription.reps?.takeIf { it != targetReps }
         if (weight != null || reps != null) {
             val what = when {
-                weight != null && reps != null -> tr("${formatKg(weight)} kg × $reps 次", "${formatKg(weight)} kg × $reps")
+                weight != null && reps != null -> tr("${formatKg(weight)} kg × $reps 次", "${formatKg(weight)} kg × $reps", "${formatKg(weight)} kg × $reps")
                 weight != null -> "${formatKg(weight)} kg"
-                else -> tr("每组 $reps 次", "$reps reps")
+                else -> tr("每组 $reps 次", "$reps reps", "$reps ripetizioni")
             }
             Text(
-                tr("用建议：$what", "Use $what"),
+                tr("用建议：$what", "Use $what", "Usa $what"),
                 color = c.accent,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
@@ -615,13 +615,13 @@ private fun WeightExerciseContent(
     ) {
         Spacer(Modifier.width(NUMBER_SIZE))
         Text(
-            tr("重量 kg", "Weight kg"),
+            tr("重量 kg", "Weight kg", "Peso kg"),
             color = c.label2,
             fontSize = 11.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(WEIGHT_SHARE)
         )
-        Text(tr("次数", "Reps"), color = c.label2, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+        Text(tr("次数", "Reps", "Rip."), color = c.label2, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(TICK_SIZE))
     }
     sets.forEachIndexed { index, set ->
@@ -830,7 +830,7 @@ private fun SetTick(number: Int, status: SetStatus, onClick: () -> Unit) {
         SetStatus.PARTIAL -> stringResource(R.string.status_partial)
         SetStatus.FAILED -> stringResource(R.string.status_failed)
     }
-    val label = if (status == SetStatus.PENDING) tr("记下第 $number 组", "Log set $number") else tr("改第 $number 组", "Change set $number")
+    val label = if (status == SetStatus.PENDING) tr("记下第 $number 组", "Log set $number", "Registra la serie $number") else tr("改第 $number 组", "Change set $number", "Modifica la serie $number")
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -878,7 +878,7 @@ private fun RecordLine(kinds: List<RecordKind>) {
         Spacer(Modifier.width(4.dp))
         Text(
             buildAnnotatedString {
-                withStyle(SpanStyle(color = c.gold, fontWeight = FontWeight.SemiBold)) { append(tr("新纪录", "New record")) }
+                withStyle(SpanStyle(color = c.gold, fontWeight = FontWeight.SemiBold)) { append(tr("新纪录", "New record", "Nuovo record")) }
                 append(" · ")
                 append(kinds.joinToString(" · ") { recordName(it) })
             },
@@ -898,7 +898,7 @@ private fun PlateLine(text: String) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.padding(start = NUMBER_SIZE + SET_GAP, top = 4.dp)
     ) {
-        Icon(Icons.Default.FitnessCenter, contentDescription = tr("杠铃片", "Plates"), tint = c.label2, modifier = Modifier.size(14.dp))
+        Icon(Icons.Default.FitnessCenter, contentDescription = tr("杠铃片", "Plates", "Dischi"), tint = c.label2, modifier = Modifier.size(14.dp))
         Spacer(Modifier.width(4.dp))
         Text(text, color = c.label2, fontSize = 12.sp, lineHeight = 16.sp)
     }
@@ -944,7 +944,7 @@ private fun WarmupRow(
     onEdit: () -> Unit
 ) {
     val c = LocalLianjiColors.current
-    val change = tr("改热身组", "Change warm-ups")
+    val change = tr("改热身组", "Change warm-ups", "Cambia il riscaldamento")
     if (warmups.isEmpty()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -957,7 +957,7 @@ private fun WarmupRow(
         ) {
             Icon(Icons.Default.Add, contentDescription = null, tint = c.accent, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(4.dp))
-            Text(tr("热身组", "Warm-ups"), color = c.accent, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            Text(tr("热身组", "Warm-ups", "Riscaldamento"), color = c.accent, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         }
         return
     }
@@ -977,7 +977,7 @@ private fun WarmupRow(
                 .clickable(onClickLabel = change, onClick = onEdit)
                 .padding(horizontal = 2.dp, vertical = 5.dp)
         ) {
-            Text(tr("热身", "Warm-up"), color = c.label2, fontSize = 13.sp)
+            Text(tr("热身", "Warm-up", "Riscaldamento"), color = c.label2, fontSize = 13.sp)
             Icon(
                 Icons.Outlined.Edit,
                 contentDescription = change,
@@ -997,7 +997,7 @@ private fun WarmupRow(
                     .clip(RoundedCornerShape(50))
                     .background(if (w.done) c.accentSoft else c.fill)
                     .combinedClickable(onClick = { onTapped(w) }, onLongClick = onEdit, onLongClickLabel = change)
-                    .semantics { stateDescription = if (w.done) tr("做完了", "Done") else tr("还没做", "Not done") }
+                    .semantics { stateDescription = if (w.done) tr("做完了", "Done", "Fatto") else tr("还没做", "Not done", "Non fatta") }
                     .padding(horizontal = 11.dp, vertical = 5.dp)
             )
         }

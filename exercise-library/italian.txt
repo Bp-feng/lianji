@@ -1,0 +1,312 @@
+# The library's exercises in Italian, for the app in Italian (exerciseTerm in Language.kt).
+# Each line: id | Italian name. Italian gyms use many English names as they are (lat machine, leg press,
+# hip thrust); those stay. tools/build.py writes app/.../data/library/ItalianExercises.kt from this file.
+bench-press | Panca piana con bilanciere
+incline-bench-press | Panca inclinata con bilanciere
+decline-bench-press | Panca declinata con bilanciere
+dumbbell-chest-press | Panca piana con manubri
+incline-dumbbell-press | Panca inclinata con manubri
+dumbbell-decline-press | Panca declinata con manubri
+dumbbell-fly | Croci con manubri
+incline-dumbbell-fly | Croci su panca inclinata
+cable-crossover | Croci ai cavi
+cable-fly-high-to-low | Croci ai cavi dall'alto verso il basso
+cable-fly-low-to-high | Croci ai cavi dal basso verso l'alto
+pec-deck | Pectoral machine
+chest-press-machine | Chest press
+smith-machine-bench-press | Panca piana al multipower
+plate-loaded-incline-chest-press | Chest press inclinata a dischi
+push-up | Piegamenti
+incline-push-up | Piegamenti con mani rialzate
+decline-push-up | Piegamenti con piedi rialzati
+wide-push-up | Piegamenti a presa larga
+knee-push-up | Piegamenti sulle ginocchia
+dips | Dip alle parallele
+assisted-dip-machine | Dip assistite
+dumbbell-pullover | Pullover con manubrio
+barbell-floor-press | Floor press con bilanciere
+wide-grip-bench-press | Panca piana a presa larga
+barbell-pullover | Pullover con bilanciere
+dumbbell-floor-press | Floor press con manubri
+dumbbell-squeeze-press | Squeeze press con manubri
+kettlebell-press | Distensioni con kettlebell
+paused-bench-press | Panca piana con fermo
+spoto-press | Spoto press
+standing-cable-chest-press | Chest press ai cavi in piedi
+smith-machine-incline-press | Panca inclinata al multipower
+archer-push-up | Piegamenti ad arciere
+deficit-push-up | Piegamenti in deficit
+clap-push-up | Piegamenti con battito di mani
+pull-up | Trazioni alla sbarra
+chin-up | Trazioni a presa supina
+wide-grip-pull-up | Trazioni a presa larga
+neutral-grip-pull-up | Trazioni a presa neutra
+assisted-pull-up | Trazioni assistite
+negative-pull-up | Trazioni negative
+lat-pulldown | Lat machine
+close-grip-lat-pulldown | Lat machine a presa stretta
+reverse-grip-lat-pulldown | Lat machine a presa inversa
+straight-arm-pulldown | Pulldown a braccia tese
+seated-cable-row | Pulley basso
+single-arm-cable-row | Rematore al cavo a un braccio
+machine-row | Rematore alla macchina
+machine-high-row | High row alla macchina
+bent-over-row | Rematore con bilanciere
+pendlay-row | Rematore Pendlay
+dumbbell-row | Rematore con manubrio
+chest-supported-dumbbell-row | Rematore con manubri su panca inclinata
+t-bar-row | Rematore T-bar
+chest-supported-t-bar-row | Rematore T-bar con appoggio al petto
+inverted-row | Rematore inverso
+deadlift | Stacco da terra
+rack-pull | Rack pull
+back-extensions | Iperestensioni
+superman | Superman
+shrugs | Scrollate con bilanciere
+dumbbell-shrug | Scrollate con manubri
+reverse-grip-barbell-row | Rematore con bilanciere a presa inversa
+meadows-row | Rematore Meadows
+seal-row | Seal row
+renegade-row | Renegade row
+kettlebell-row | Rematore con kettlebell
+deficit-deadlift | Stacco in deficit
+machine-pullover | Pullover alla macchina
+smith-machine-bent-over-row | Rematore al multipower
+smith-machine-shrug | Scrollate al multipower
+cable-shrug | Scrollate ai cavi
+feet-elevated-inverted-row | Rematore inverso con piedi rialzati
+muscle-up | Muscle-up
+dead-hang | Sospensione alla sbarra
+overhead-press | Lento avanti con bilanciere
+dumbbell-shoulder-press | Lento con manubri
+arnold-press | Arnold press
+shoulder-press-machine | Shoulder press alla macchina
+smith-machine-overhead-press | Lento avanti al multipower
+push-press | Push press
+landmine-press | Landmine press
+lateral-raises | Alzate laterali
+cable-lateral-raise | Alzate laterali al cavo
+machine-lateral-raise | Alzate laterali alla macchina
+front-raises | Alzate frontali
+plate-front-raise | Alzate frontali con disco
+rear-delt-fly | Alzate posteriori
+reverse-pec-deck | Pectoral machine inversa
+face-pulls | Face pull
+upright-row | Tirate al mento
+band-pull-apart | Band pull-apart
+pike-push-up | Piegamenti pike
+handstand-push-up | Piegamenti in verticale
+band-external-rotation | Extrarotazioni con elastico
+cable-external-rotation | Extrarotazioni al cavo
+push-jerk | Push jerk
+single-arm-overhead-press | Lento con manubrio a un braccio
+dumbbell-push-press | Push press con manubri
+dumbbell-scaption | Scaption con manubri
+dumbbell-upright-row | Tirate al mento con manubri
+seated-barbell-press | Lento avanti da seduto
+incline-y-raise | Alzate a Y su panca inclinata
+cable-upright-row | Tirate al mento al cavo
+cable-y-raise | Alzate a Y al cavo
+cable-front-raise | Alzate frontali al cavo
+cable-internal-rotation | Intrarotazioni al cavo
+wall-handstand-hold | Verticale al muro
+barbell-curl | Curl con bilanciere
+ez-bar-curl | Curl con bilanciere EZ
+biceps-curl | Curl con manubri
+alternating-dumbbell-curl | Curl alternato con manubri
+hammer-curls | Curl a martello
+incline-dumbbell-curl | Curl su panca inclinata
+concentration-curl | Curl di concentrazione
+preacher-curl | Curl alla panca Scott
+machine-preacher-curl | Curl alla macchina Scott
+cable-curl | Curl al cavo
+rope-hammer-curl | Curl a martello con corda
+reverse-curl | Curl a presa inversa
+tricep-pushdowns | Pushdown ai cavi
+skull-crushers | French press
+dumbbell-skull-crusher | French press con manubri
+overhead-triceps-extension | Estensioni dei tricipiti sopra la testa
+cable-overhead-triceps-extension | Estensioni dei tricipiti al cavo sopra la testa
+dumbbell-kickback | Kickback con manubrio
+cable-triceps-kickback | Kickback al cavo
+bench-dip | Dip su panca
+diamond-push-up | Piegamenti a diamante
+close-grip-bench-press | Panca piana a presa stretta
+machine-triceps-extension | Estensioni dei tricipiti alla macchina
+seated-dip-machine | Dip machine da seduto
+wrist-curl | Curl per i polsi
+reverse-wrist-curl | Curl inverso per i polsi
+seated-dumbbell-curl | Curl con manubri da seduto
+dumbbell-preacher-curl | Curl alla panca Scott con manubrio
+zottman-curl | Curl Zottman
+cross-body-hammer-curl | Curl a martello incrociato
+spider-curl | Spider curl
+dumbbell-wrist-curl | Curl per i polsi con manubri
+dumbbell-reverse-wrist-curl | Curl inverso per i polsi con manubri
+jm-press | JM press
+single-arm-cable-curl | Curl al cavo a un braccio
+wrist-roller | Wrist roller
+plate-pinch-hold | Presa a pinza sui dischi
+squat | Squat con bilanciere
+front-squat | Front squat
+goblet-squat | Goblet squat
+dumbbell-squat | Squat con manubri
+bodyweight-squat | Squat a corpo libero
+box-squat | Box squat
+sumo-squat | Squat sumo
+smith-machine-squat | Squat al multipower
+hack-squat | Hack squat
+leg-press | Leg press
+bulgarian-split-squat | Squat bulgaro
+dumbbell-lunge | Affondi con manubri
+barbell-lunge | Affondi con bilanciere
+reverse-lunge | Affondi indietro
+lateral-lunge | Affondi laterali
+step-ups | Step-up
+dumbbell-step-up | Step-up con manubri
+leg-extension | Leg extension
+leg-curl | Leg curl sdraiato
+seated-leg-curl | Leg curl da seduto
+romanian-deadlift | Stacco rumeno
+dumbbell-romanian-deadlift | Stacco rumeno con manubri
+single-leg-romanian-deadlift | Stacco rumeno a una gamba
+sumo-deadlift | Stacco sumo
+trap-bar-deadlift | Stacco con trap bar
+good-morning | Good morning
+nordic-hamstring-curl | Nordic curl
+standing-calf-raise-machine | Calf raise in piedi alla macchina
+seated-calf-raise-machine | Calf raise da seduto alla macchina
+calf-raises | Calf raise
+pistol-squat | Pistol squat
+wall-sit | Sedia al muro
+hip-adduction-machine | Adductor machine
+barbell-split-squat | Split squat con bilanciere
+barbell-reverse-lunge | Affondi indietro con bilanciere
+barbell-step-up | Step-up con bilanciere
+zercher-squat | Squat Zercher
+overhead-squat | Overhead squat
+landmine-squat | Squat al landmine
+landmine-romanian-deadlift | Stacco rumeno al landmine
+dumbbell-deadlift | Stacco con manubri
+dumbbell-reverse-lunge | Affondi indietro con manubri
+dumbbell-calf-raise | Calf raise con manubri
+seated-calf-raise | Calf raise da seduto
+kettlebell-goblet-squat | Goblet squat con kettlebell
+kettlebell-goblet-lunge | Affondi goblet con kettlebell
+kettlebell-deadlift | Stacco con kettlebell
+kettlebell-romanian-deadlift | Stacco rumeno con kettlebell
+kettlebell-sumo-deadlift | Stacco sumo con kettlebell
+paused-squat | Squat con fermo
+belt-squat | Belt squat
+pendulum-squat | Pendulum squat
+v-squat | V-squat alla macchina
+seated-leg-press | Leg press da seduto (sedile scorrevole)
+leg-press-moving-plate | Leg press da seduto (pedana mobile)
+single-leg-leg-press | Leg press a una gamba
+standing-leg-curl-machine | Leg curl in piedi alla macchina
+glute-ham-raise | Glute-ham raise
+leg-press-calf-raise | Calf raise alla leg press
+smith-machine-calf-raise | Calf raise al multipower
+smith-machine-romanian-deadlift | Stacco rumeno al multipower
+smith-machine-lunge | Affondi al multipower
+tibialis-raise-machine | Tibial raise alla macchina
+sissy-squat | Sissy squat
+reverse-nordic | Reverse nordic
+cossack-squat | Squat cosacco
+hip-thrusts | Hip thrust
+hip-thrust-machine | Hip thrust alla macchina
+smith-machine-hip-thrust | Hip thrust al multipower
+glute-bridge | Ponte glutei
+barbell-glute-bridge | Ponte glutei con bilanciere
+single-leg-glute-bridge | Ponte glutei a una gamba
+cable-kickback | Kickback glutei al cavo
+machine-glute-kickback | Kickback glutei alla macchina
+donkey-kicks | Donkey kick
+fire-hydrants | Fire hydrant
+clamshells | Clamshell
+hip-abduction-machine | Abductor machine
+standing-cable-hip-abduction | Abduzioni dell'anca al cavo in piedi
+band-lateral-walk | Passi laterali con elastico
+cable-pull-through | Pull-through al cavo
+dumbbell-hip-thrust | Hip thrust con manubrio
+reverse-hyperextension | Iperestensioni inverse (su panca)
+plank | Plank
+side-plank | Plank laterale
+crunches | Crunch
+sit-up | Sit-up
+bicycle-crunch | Crunch bicicletta
+reverse-crunch | Crunch inverso
+leg-raises | Sollevamento gambe
+hanging-leg-raise | Sollevamento gambe alla sbarra
+hanging-knee-raise | Sollevamento ginocchia alla sbarra
+captains-chair-knee-raise | Sollevamento ginocchia alla sedia romana
+cable-crunch | Crunch al cavo
+machine-abdominal-crunch | Crunch alla macchina
+ab-wheel-rollout | Rollout con ruota per addominali
+russian-twists | Russian twist
+mountain-climbers | Mountain climber
+dead-bug | Dead bug
+bird-dog | Bird dog
+v-up | V-up
+flutter-kicks | Flutter kick
+hollow-body-hold | Hollow body hold
+decline-sit-up | Sit-up su panca declinata
+cable-woodchopper | Woodchopper al cavo
+pallof-press | Pallof press
+dumbbell-side-bend | Flessioni laterali con manubrio
+plank-shoulder-tap | Plank con tocco delle spalle
+landmine-rotation | Rotazioni al landmine
+kettlebell-windmill | Windmill con kettlebell
+barbell-rollout | Rollout con bilanciere
+horizontal-cable-twist | Torsioni orizzontali al cavo
+standing-twister | Twister in piedi
+dragon-flag | Dragon flag
+toes-to-bar | Toes to bar
+l-sit | L-sit
+copenhagen-plank | Copenhagen plank
+burpees | Burpee
+kettlebell-swing | Kettlebell swing
+thruster | Thruster
+dumbbell-thruster | Thruster con manubri
+power-clean | Girata al petto (power clean)
+medicine-ball-slam | Slam con palla medica
+battle-rope-double-waves | Onde doppie con battle rope
+turkish-get-up | Turkish get-up
+farmers-walk | Farmer's walk
+box-jump | Box jump
+jump-squat | Squat jump
+jumping-jacks | Jumping jack
+high-knees | Skip alto
+jump-rope | Salto della corda
+hang-clean | Hang clean
+snatch | Strappo
+kettlebell-clean | Clean con kettlebell
+kettlebell-snatch | Strappo con kettlebell
+suitcase-carry | Suitcase carry
+overhead-carry | Camminata con peso sopra la testa
+dumbbell-front-rack-carry | Camminata con manubri in front rack
+treadmill-run | Corsa sul tapis roulant
+treadmill-incline-walk | Camminata in salita sul tapis roulant
+elliptical | Ellittica
+stationary-bike | Cyclette
+rowing-machine | Vogatore
+stair-climber | Stair climber
+air-bike | Air bike
+ski-machine | Ski erg
+arm-circles | Circonduzioni delle braccia
+leg-swings | Slanci delle gambe
+cat-cow | Gatto-mucca
+band-dislocates | Dislocazioni con elastico
+standing-quad-stretch | Allungamento dei quadricipiti in piedi
+standing-hamstring-stretch | Allungamento dei femorali in piedi
+kneeling-hip-flexor-stretch | Allungamento dei flessori dell'anca in ginocchio
+pigeon-stretch | Posizione del piccione
+butterfly-stretch | Farfalla (allungamento degli adduttori)
+childs-pose | Posizione del bambino
+cobra-stretch | Posizione del cobra
+downward-dog | Cane a testa in giù
+doorway-chest-stretch | Allungamento del petto al palo
+cross-body-shoulder-stretch | Allungamento della spalla a braccio incrociato
+overhead-triceps-stretch | Allungamento dei tricipiti sopra la testa
+wall-calf-stretch | Allungamento dei polpacci al muro
+lying-spinal-twist | Torsione della colonna da sdraiato

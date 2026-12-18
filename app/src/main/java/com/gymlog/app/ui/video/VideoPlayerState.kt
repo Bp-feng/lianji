@@ -85,7 +85,7 @@ class VideoPlayerState(private val context: Context, private val scope: Coroutin
         loopA = loopSec?.first?.times(1000L)
         loopB = loopSec?.second?.times(1000L)
         looping = loopSec != null
-        message = tr("载入中…", "Loading…")
+        message = tr("载入中…", "Loading…", "Caricamento…")
         loading = scope.launch {
             try {
                 when (ref) {
@@ -97,7 +97,7 @@ class VideoPlayerState(private val context: Context, private val scope: Coroutin
                     is VideoRef.Bili, is VideoRef.BiliShort -> {
                         val bili = if (ref is VideoRef.BiliShort) withContext(Dispatchers.IO) { api.resolveShort(ref.url) } else ref
                         if (bili !is VideoRef.Bili) {
-                            message = tr("短链接没有指向视频", "The short link is not a video")
+                            message = tr("短链接没有指向视频", "The short link is not a video", "Il link breve non è un video")
                             return@launch
                         }
                         val info = withContext(Dispatchers.IO) { api.info(bili.bvid) }

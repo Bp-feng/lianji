@@ -91,18 +91,18 @@ fun SetCompletionModal(
             Section(title = stringResource(R.string.modal_rpe), footer = stringResource(R.string.modal_rpe_hint)) {
                 RpeChips(SET_RPE_VALUES, rpe, { rpe = it }, modifier = Modifier.fillMaxWidth().padding(12.dp))
             }
-            Section(title = tr("这组怎么样", "How did it go")) {
+            Section(title = tr("这组怎么样", "How did it go", "Com'è andata")) {
                 MenuRow(
                     stringResource(R.string.status_easy),
                     onClick = { onComplete(SetStatus.EASY, reps, weightKg, rpe) },
-                    subtitle = tr("做完了，还有余力", "Done, with some left in the tank"),
+                    subtitle = tr("做完了，还有余力", "Done, with some left in the tank", "Fatta, con ancora margine"),
                     icon = Icons.Default.Check,
                     tint = SetEasyColor,
                 )
                 MenuRow(
                     stringResource(R.string.status_hard),
                     onClick = { onComplete(SetStatus.HARD, reps, weightKg, rpe) },
-                    subtitle = tr("做完了，但很吃力", "Done, but it was a grind"),
+                    subtitle = tr("做完了，但很吃力", "Done, but it was a grind", "Fatta, ma è stata dura"),
                     icon = Icons.Default.Whatshot,
                     tint = SetHardColor,
                     divider = true,
@@ -113,7 +113,7 @@ fun SetCompletionModal(
                         customReps = ((reps ?: 5) - 1).coerceAtLeast(0)
                         showRepEntry = true
                     },
-                    subtitle = tr("没做够次数，记下做了几次", "Fell short: say how many reps"),
+                    subtitle = tr("没做够次数，记下做了几次", "Fell short: say how many reps", "Non completata: indica quante ripetizioni"),
                     icon = Icons.Default.Warning,
                     tint = SetPartialColor,
                     divider = true,

@@ -90,9 +90,9 @@ private fun ShareVideoScreen(shared: String, onDone: () -> Unit) {
     Scaffold(
         topBar = {
             LianjiTopBar(
-                title = { Text(tr("加到哪个动作？", "Add it to which exercise?")) },
+                title = { Text(tr("加到哪个动作？", "Add it to which exercise?", "A quale esercizio aggiungerlo?")) },
                 navigationIcon = {
-                    IconButton(onClick = onDone) { Icon(Icons.Default.Close, contentDescription = tr("关闭", "Close")) }
+                    IconButton(onClick = onDone) { Icon(Icons.Default.Close, contentDescription = tr("关闭", "Close", "Chiudi")) }
                 },
             )
         },
@@ -101,7 +101,7 @@ private fun ShareVideoScreen(shared: String, onDone: () -> Unit) {
             val video = found
             when {
                 failed -> Text(
-                    tr("分享的内容里没有 YouTube 或 B站 的视频链接。", "What was shared has no YouTube or B站 video link."),
+                    tr("分享的内容里没有 YouTube 或 B站 的视频链接。", "What was shared has no YouTube or B站 video link.", "Ciò che è stato condiviso non contiene link a video di YouTube o B站."),
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 video == null -> CircularProgressIndicator()
@@ -115,7 +115,7 @@ private fun ShareVideoScreen(shared: String, onDone: () -> Unit) {
                     LianjiField(
                         value = query,
                         onValueChange = { query = it },
-                        label = { Text(tr("找动作", "Find an exercise")) },
+                        label = { Text(tr("找动作", "Find an exercise", "Cerca un esercizio")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -144,8 +144,8 @@ private fun ShareVideoScreen(shared: String, onDone: () -> Unit) {
                                             if (!already) dao.insert(ExerciseVideo.from(owner, video.ref, video.title))
                                             Toast.makeText(
                                                 context,
-                                                if (already) tr("「$name」已经有这个视频了", "$name already has this video")
-                                                else tr("已加到「$name」", "Added to $name"),
+                                                if (already) tr("「$name」已经有这个视频了", "$name already has this video", "$name ha già questo video")
+                                                else tr("已加到「$name」", "Added to $name", "Aggiunto a $name"),
                                                 Toast.LENGTH_SHORT,
                                             ).show()
                                             onDone()

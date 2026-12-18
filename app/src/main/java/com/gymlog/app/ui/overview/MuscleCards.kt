@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.sp
 import com.gymlog.app.data.core.CoreFormat.fmt
 import com.gymlog.app.data.core.CoreSource
 import com.gymlog.app.data.core.weekdayName
-import com.gymlog.app.data.inEnglish
+import com.gymlog.app.data.exerciseTerm
 import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.data.muscles.Fatigue
 import com.gymlog.app.data.muscles.READY_BELOW
@@ -109,7 +109,7 @@ data class StrengthUi(val rows: List<StrengthRow>, val sexKnown: Boolean, val ag
 fun strengthUi(src: CoreSource, lib: ExerciseLibrary): StrengthUi {
     val rows = src.strengthLevels().map { lv ->
         val entry = lib[lv.lift.ids.first()]
-        StrengthRow(entry?.let { if (inEnglish) it.nameEn else it.name } ?: lv.lift.name, lv)
+        StrengthRow(entry?.let { exerciseTerm(it.name) } ?: lv.lift.name, lv)
     }
     return StrengthUi(rows, src.profile.sex == "男" || src.profile.sex == "女", src.profile.age?.toInt())
 }
@@ -121,12 +121,12 @@ fun readyText(r: ReadyAt, nowMs: Long, zone: ZoneId): String {
     val at = Instant.ofEpochMilli(nowMs + r.ms).atZone(zone)
     val today = Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
     val day = when (at.toLocalDate()) {
-        today -> tr("今天", "today")
-        today.plusDays(1) -> tr("明天", "tomorrow")
+        today -> tr("今天", "today", "oggi")
+        today.plusDays(1) -> tr("明天", "tomorrow", "domani")
         else -> weekdayName(at.toLocalDate())
     }
     val hours = ceil(r.ms / 3_600_000.0).toInt()
-    return tr("约 $hours 小时后（$day ${at.format(CLOCK)}）", "in about $hours h ($day ${at.format(CLOCK)})")
+    return tr("约 $hours 小时后（$day ${at.format(CLOCK)}）", "in about $hours h ($day ${at.format(CLOCK)})", "tra circa $hours h ($day alle ${at.format(CLOCK)})")
 }
 
 @Composable
@@ -136,32 +136,32 @@ fun MuscleSection(m: MuscleUi) {
     val fatigueView = mode == 0
     LianjiCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(tr("肌肉状态", "Muscles"), color = c.label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            Segmented(listOf(tr("恢复", "Recovery"), tr("7 天练量", "7-day sets")), mode, { mode = it }, Modifier.width(170.dp))
+            Text(tr("肌肉状态", "Muscles", "Muscoli"), color = c.label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Segmented(listOf(tr("恢复", "Recovery", "Recupero"), tr("7 天练量", "7-day sets", "Serie 7 gg")), mode, { mode = it }, Modifier.width(170.dp))
         }
         Spacer(Modifier.height(12.dp))
         val levels = if (fatigueView) m.fatigue.mapValues { fatigueLevel(it.value) } else m.weekSets.mapValues { weekLevel(it.value) }
         val tired = m.ready.filter { it.state == Fatigue.TIRED }.map { regionName(it.slug) }
         val described = if (fatigueView) {
-            if (tired.isEmpty()) tr("人体图：没有疲劳的肌肉", "Body map: no tired muscles")
-            else tr("人体图：疲劳的肌肉有 ${tired.joinToString("、")}", "Body map: tired muscles: ${tired.joinToString(", ")}")
+            if (tired.isEmpty()) tr("人体图：没有疲劳的肌肉", "Body map: no tired muscles", "Mappa del corpo: nessun muscolo affaticato")
+            else tr("人体图：疲劳的肌肉有 ${tired.joinToString("、")}", "Body map: tired muscles: ${tired.joinToString(", ")}", "Mappa del corpo, muscoli affaticati: ${tired.joinToString(", ")}")
         } else {
             val worked = REGIONS.filter { (m.weekSets[it.slug] ?: 0.0) > 0.05 }.map { regionName(it.slug) + " " + fmt(m.weekSets[it.slug], 1) }
-            tr("人体图：近 7 天各肌肉组数 ${worked.joinToString("、")}", "Body map, sets in the last 7 days: ${worked.joinToString(", ")}")
+            tr("人体图：近 7 天各肌肉组数 ${worked.joinToString("、")}", "Body map, sets in the last 7 days: ${worked.joinToString(", ")}", "Mappa del corpo, serie negli ultimi 7 giorni: ${worked.joinToString(", ")}")
         }
         BodyMap(levels, Modifier.fillMaxWidth().padding(horizontal = 12.dp), if (fatigueView) BodyMapStyle.FATIGUE else BodyMapStyle.VOLUME, m.female, description = described)
         Spacer(Modifier.height(10.dp))
         if (fatigueView) {
-            BodyMapLegend(listOf(0 to tr("已恢复", "Ready"), 2 to tr("恢复中", "Recovering"), 3 to tr("疲劳", "Tired"), 4 to tr("很累", "Very tired")), BodyMapStyle.FATIGUE)
+            BodyMapLegend(listOf(0 to tr("已恢复", "Ready", "Pronto"), 2 to tr("恢复中", "Recovering", "In recupero"), 3 to tr("疲劳", "Tired", "Affaticato"), 4 to tr("很累", "Very tired", "Molto affaticato")), BodyMapStyle.FATIGUE)
         } else {
-            BodyMapLegend(listOf(0 to tr("没练", "None"), 1 to "1–2", 2 to "3–5", 3 to "6–9", 4 to tr("10+ 组", "10+")), BodyMapStyle.VOLUME)
+            BodyMapLegend(listOf(0 to tr("没练", "None", "Nessuna"), 1 to "1–2", 2 to "3–5", 3 to "6–9", 4 to tr("10+ 组", "10+", "10+")), BodyMapStyle.VOLUME)
         }
         Spacer(Modifier.height(10.dp))
         if (!m.anyRecent) {
-            Text(tr("最近 30 天没有训练记录，所有肌肉都已恢复。", "No workouts in the last 30 days: everything is recovered."), color = c.label2, fontSize = 13.sp)
+            Text(tr("最近 30 天没有训练记录，所有肌肉都已恢复。", "No workouts in the last 30 days: everything is recovered.", "Nessun allenamento negli ultimi 30 giorni: è tutto recuperato."), color = c.label2, fontSize = 13.sp)
         } else if (fatigueView) {
             if (m.ready.isEmpty()) {
-                Text(tr("所有肌肉都已恢复，今天练什么都行。", "Everything is recovered: train whatever you like today."), color = c.label2, fontSize = 13.sp)
+                Text(tr("所有肌肉都已恢复，今天练什么都行。", "Everything is recovered: train whatever you like today.", "Tutto recuperato: oggi allena quello che vuoi."), color = c.label2, fontSize = 13.sp)
             } else {
                 m.ready.take(6).forEach { r ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -172,13 +172,13 @@ fun MuscleSection(m: MuscleUi) {
                     }
                 }
                 Text(
-                    tr("按近期每块肌肉的组数和用力程度估算，过一段时间自然消退；仅供参考。", "Estimated from each muscle's recent sets and effort, fading with time. A rough guide."),
+                    tr("按近期每块肌肉的组数和用力程度估算，过一段时间自然消退；仅供参考。", "Estimated from each muscle's recent sets and effort, fading with time. A rough guide.", "Stimato dalle serie recenti di ogni muscolo e dallo sforzo, e cala col tempo. Un'indicazione di massima."),
                     color = c.label3, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 6.dp),
                 )
             }
         } else {
             Text(
-                tr("主要发力的肌肉每组算 1 组，辅助的算 0.4 组；有氧每 30 分钟算 1 组。", "A prime mover's set counts 1, a helper's 0.4; 30 minutes of cardio counts as one set."),
+                tr("主要发力的肌肉每组算 1 组，辅助的算 0.4 组；有氧每 30 分钟算 1 组。", "A prime mover's set counts 1, a helper's 0.4; 30 minutes of cardio counts as one set.", "Una serie conta 1 per i muscoli principali e 0,4 per quelli secondari; 30 minuti di cardio contano come una serie."),
                 color = c.label3, fontSize = 12.sp, lineHeight = 16.sp,
             )
         }
@@ -190,8 +190,8 @@ fun StrengthSection(s: StrengthUi) {
     val c = LocalLianjiColors.current
     LianjiCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(tr("力量水平", "Strength level"), color = c.label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            Text(tr("预估 1RM ÷ 当时体重", "e1RM ÷ body weight then"), fontSize = 13.sp, color = c.label2)
+            Text(tr("力量水平", "Strength level", "Livello di forza"), color = c.label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(tr("预估 1RM ÷ 当时体重", "e1RM ÷ body weight then", "1RM stimato ÷ peso corporeo di allora"), fontSize = 13.sp, color = c.label2)
         }
         Spacer(Modifier.height(8.dp))
         if (s.rows.isEmpty()) {
@@ -199,6 +199,7 @@ fun StrengthSection(s: StrengthUi) {
                 tr(
                     "做过深蹲、卧推、硬拉、推举、划船等动作（12 次以内）并记了体重后，这里会显示每个动作在入门到精英之间的位置。",
                     "Once you have logged squats, bench, deadlifts, presses or rows (12 reps or fewer) and your body weight, each gets a level from Beginner to Elite here.",
+                    "Quando avrai registrato squat, panca, stacchi, distensioni o rematori (12 ripetizioni o meno) e il tuo peso corporeo, qui ognuno riceverà un livello da Principiante a Élite.",
                 ),
                 color = c.label2, fontSize = 13.sp, lineHeight = 18.sp,
             )
@@ -206,13 +207,13 @@ fun StrengthSection(s: StrengthUi) {
         }
         s.rows.forEachIndexed { i, row -> StrengthLine(row, Modifier.padding(top = if (i == 0) 0.dp else 12.dp)) }
         val notes = buildList {
-            if (!s.sexKnown) add(tr("资料里没填性别，按男性标准算。", "No sex in your profile: graded on the men's table."))
-            if ((s.age ?: 0) > 40) add(tr("已按年龄（${s.age} 岁）放宽标准。", "Eased for your age (${s.age})."))
-            if (s.rows.any { it.level.lift.perBell }) add(tr("哑铃动作按单只哑铃算。", "Dumbbell lifts count one dumbbell."))
-            if (s.rows.any { it.level.approx }) add(tr("标 ≈ 的训练附近没有称重，用的是最近一次体重。", "≈: no weigh-in near that workout, so the nearest one was used."))
-            add(tr("标准取自 Strength Level 网站公开的体重比例表，只是粗略参考。", "Standards: bodyweight ratios from the public Strength Level tables, a rough guide only."))
+            if (!s.sexKnown) add(tr("资料里没填性别，按男性标准算。", "No sex in your profile: graded on the men's table.", "Nessun sesso nel profilo: valutato sulla tabella maschile."))
+            if ((s.age ?: 0) > 40) add(tr("已按年龄（${s.age} 岁）放宽标准。", "Eased for your age (${s.age}).", "Adattato alla tua età (${s.age})."))
+            if (s.rows.any { it.level.lift.perBell }) add(tr("哑铃动作按单只哑铃算。", "Dumbbell lifts count one dumbbell.", "Gli esercizi con manubri contano un manubrio."))
+            if (s.rows.any { it.level.approx }) add(tr("标 ≈ 的训练附近没有称重，用的是最近一次体重。", "≈: no weigh-in near that workout, so the nearest one was used.", "≈: nessuna pesata vicina a quell'allenamento, quindi è stata usata la più vicina."))
+            add(tr("标准取自 Strength Level 网站公开的体重比例表，只是粗略参考。", "Standards: bodyweight ratios from the public Strength Level tables, a rough guide only.", "Standard: rapporti col peso corporeo dalle tabelle pubbliche di Strength Level, solo un'indicazione di massima."))
         }
-        Text(notes.joinToString(tr("", " ")), color = c.label3, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 12.dp))
+        Text(notes.joinToString(tr("", " ", " ")), color = c.label3, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 12.dp))
     }
 }
 
@@ -232,8 +233,9 @@ fun StrengthLine(row: StrengthRow, modifier: Modifier = Modifier) {
         val head = tr(
             "${approx}1RM 约 ${fmt(lv.point.e1rm, 1)} kg，体重 ${fmt(lv.bodyweight, 1)} kg 的 ${fmt(lv.ratio, 2)} 倍",
             "${approx}e1RM ${fmt(lv.point.e1rm, 1)} kg, ${fmt(lv.ratio, 2)}× body weight ${fmt(lv.bodyweight, 1)} kg",
+            "${approx}1RM stimato ${fmt(lv.point.e1rm, 1)} kg, ${fmt(lv.ratio, 2)}× peso corporeo ${fmt(lv.bodyweight, 1)} kg",
         )
-        val next = lv.next?.let { n -> tr("；到 ${fmt(n.e1rmKg, 1)} kg 是${levelName(n.level)}", "; ${levelName(n.level)} at ${fmt(n.e1rmKg, 1)} kg") } ?: tr("；已是最高一档", "; the top level")
+        val next = lv.next?.let { n -> tr("；到 ${fmt(n.e1rmKg, 1)} kg 是${levelName(n.level)}", "; ${levelName(n.level)} at ${fmt(n.e1rmKg, 1)} kg", "; ${levelName(n.level)} a ${fmt(n.e1rmKg, 1)} kg") } ?: tr("；已是最高一档", "; the top level", "; il livello massimo")
         Text(head + next, color = c.label2, fontSize = 13.sp, lineHeight = 17.sp)
     }
 }

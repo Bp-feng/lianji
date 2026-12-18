@@ -76,10 +76,10 @@ fun ProgressionRuleDialog(
         )
     }
 
-    LianjiSheet(onDismissRequest = onDismiss, title = tr("进阶规则", "Progression rule"), subtitle = exerciseName) {
+    LianjiSheet(onDismissRequest = onDismiss, title = tr("进阶规则", "Progression rule", "Regola di progressione"), subtitle = exerciseName) {
         Section {
             RuleOption(
-                title = tr("跟设置走（现在是「${defaultRule.label}」）", "As in Settings (now: ${defaultRule.label})"),
+                title = tr("跟设置走（现在是「${defaultRule.label}」）", "As in Settings (now: ${defaultRule.label})", "Come nelle Impostazioni (ora: ${defaultRule.label})"),
                 description = null,
                 selected = rule == null,
                 divider = false,
@@ -90,22 +90,22 @@ fun ProgressionRuleDialog(
             }
         }
         if ((rule ?: defaultRule) == ProgressionRule.DOUBLE) {
-            Section(title = tr("次数区间", "Rep range")) {
+            Section(title = tr("次数区间", "Rep range", "Intervallo di ripetizioni")) {
                 StepperRow(
-                    tr("最少", "From"), tr("$bottom 次", "$bottom"),
+                    tr("最少", "From", "Da"), tr("$bottom 次", "$bottom", "$bottom"),
                     onMinus = { bottom -= 1 }, onPlus = { bottom += 1 },
                     minusEnabled = bottom - 1 >= 1, plusEnabled = bottom + 1 <= top - 1,
                 )
                 StepperRow(
-                    tr("最多", "To"), tr("$top 次", "$top"),
+                    tr("最多", "To", "A"), tr("$top 次", "$top", "$top"),
                     onMinus = { top -= 1 }, onPlus = { top += 1 },
                     minusEnabled = top - 1 >= bottom + 1, plusEnabled = top + 1 <= MAX_RANGE_REPS,
                     divider = true,
                 )
             }
         }
-        WideButton(tr("保存", "Save"), ::save)
-        QuietButton(tr("取消", "Cancel"), onDismiss)
+        WideButton(tr("保存", "Save", "Salva"), ::save)
+        QuietButton(tr("取消", "Cancel", "Annulla"), onDismiss)
     }
 }
 
@@ -115,16 +115,16 @@ fun DefaultRuleDialog(current: ProgressionRule, onSave: (ProgressionRule) -> Uni
     var rule by remember { mutableStateOf(current) }
     LianjiSheet(
         onDismissRequest = onDismiss,
-        title = tr("默认进阶规则", "Default progression"),
-        subtitle = tr("没单独设规则的动作都用这个。每个动作可以在训练卡片的菜单里单独改。", "For every exercise without a rule of its own; set one from a workout card's menu."),
+        title = tr("默认进阶规则", "Default progression", "Progressione predefinita"),
+        subtitle = tr("没单独设规则的动作都用这个。每个动作可以在训练卡片的菜单里单独改。", "For every exercise without a rule of its own; set one from a workout card's menu.", "Per ogni esercizio senza una regola propria; impostala dal menu di un esercizio durante l'allenamento."),
     ) {
         Section {
             ProgressionRule.entries.forEachIndexed { i, r ->
                 RuleOption(r.label, r.description, rule == r, divider = i > 0) { rule = r }
             }
         }
-        WideButton(tr("保存", "Save"), { onSave(rule) })
-        QuietButton(tr("取消", "Cancel"), onDismiss)
+        WideButton(tr("保存", "Save", "Salva"), { onSave(rule) })
+        QuietButton(tr("取消", "Cancel", "Annulla"), onDismiss)
     }
 }
 

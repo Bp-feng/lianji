@@ -43,11 +43,11 @@ enum class StandardLift(val ids: List<String>, val perBell: Boolean, val men: Li
 }
 
 fun levelName(level: Int): String = when (level) {
-    0 -> tr("入门", "Beginner")
-    1 -> tr("初级", "Novice")
-    2 -> tr("中级", "Intermediate")
-    3 -> tr("高级", "Advanced")
-    else -> tr("精英", "Elite")
+    0 -> tr("入门", "Beginner", "Principiante")
+    1 -> tr("初级", "Novice", "Novizio")
+    2 -> tr("中级", "Intermediate", "Intermedio")
+    3 -> tr("高级", "Advanced", "Avanzato")
+    else -> tr("精英", "Elite", "Élite")
 }
 
 private val AGE_COEF = listOf(40 to 1.0, 45 to 1.06, 50 to 1.13, 55 to 1.21, 60 to 1.3, 65 to 1.43, 70 to 1.59, 75 to 1.79, 80 to 2.03)

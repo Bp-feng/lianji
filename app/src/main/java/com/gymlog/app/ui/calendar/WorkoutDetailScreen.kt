@@ -381,15 +381,15 @@ fun WorkoutDetailScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     NumberStrip(
                         listOf(
-                            tr("组数", "Sets") to "$done / ${allSets.size}",
-                            tr("训练量", "Volume") to "%,d kg".format(volume.roundToLong()),
-                            tr("动作", "Exercises") to "${exerciseGroups.size}",
+                            tr("组数", "Sets", "Serie") to "$done / ${allSets.size}",
+                            tr("训练量", "Volume", "Volume") to "%,d kg".format(volume.roundToLong()),
+                            tr("动作", "Exercises", "Esercizi") to "${exerciseGroups.size}",
                         )
                     )
                     Section {
                         // Tap to move the workout to another day (logged late, or on the wrong day).
                         ListRow(
-                            tr("日期", "Date"),
+                            tr("日期", "Date", "Data"),
                             icon = Icons.Default.EditCalendar,
                             iconTint = Tints.Red,
                             value = currentSession.date.format(dayFormatter),
@@ -399,7 +399,7 @@ fun WorkoutDetailScreen(
                         // How long it lasted; tap to correct it.
                         if (currentSession.status == SessionStatus.COMPLETED) {
                             ListRow(
-                                tr("时长", "Duration"),
+                                tr("时长", "Duration", "Durata"),
                                 icon = Icons.Default.Timer,
                                 iconTint = Tints.Orange,
                                 value = currentSession.durationMin?.let { durationText(it) }
@@ -410,7 +410,7 @@ fun WorkoutDetailScreen(
                             )
                         }
                         ListRow(
-                            tr("状态", "Status"),
+                            tr("状态", "Status", "Stato"),
                             icon = Icons.Default.CheckCircle,
                             iconTint = if (currentSession.status == SessionStatus.COMPLETED) Tints.Green else Tints.Gray,
                             value = currentSession.status.label(),
@@ -495,7 +495,7 @@ private fun ExerciseDetailCard(
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)) {
             Text(exercise.displayName(), color = c.label, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, lineHeight = 24.sp)
             if (warmups != null) {
-                Text(tr("热身 $warmups", "Warm-up $warmups"), color = c.label2, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+                Text(tr("热身 $warmups", "Warm-up $warmups", "Riscaldamento $warmups"), color = c.label2, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
             }
         }
         sets.forEachIndexed { index, set ->

@@ -188,14 +188,14 @@ fun CalendarScreen(
         if (going != null) {
             ItemCard(onClick = { onResumeWorkout(going.id) }) {
                 IconSquare(Icons.Default.PlayArrow, tint = c.live)
-                RowText(tr("训练进行中", "Workout in progress"), stringResource(R.string.calendar_resume_banner))
-                Tag(tr("继续", "Resume"), color = c.live)
+                RowText(tr("训练进行中", "Workout in progress", "Allenamento in corso"), stringResource(R.string.calendar_resume_banner))
+                Tag(tr("继续", "Resume", "Riprendi"), color = c.live)
             }
         } else {
             ItemCard(onClick = onNewWorkoutClick, chevron = false) {
                 IconSquare(Icons.Default.PlayArrow)
-                RowText(tr("今天", "Today"), today.format(dayFormatter))
-                Tag(tr("开始", "Start"), accent = true)
+                RowText(tr("今天", "Today", "Oggi"), today.format(dayFormatter))
+                Tag(tr("开始", "Start", "Inizia"), accent = true)
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -246,7 +246,7 @@ fun CalendarScreen(
         val sessions = selectedDaySessions
         if (sessions != null && sessions.isEmpty()) {
             LianjiCard {
-                Text(tr("这天没有训练", "No workout this day"), color = c.label2, fontSize = 15.sp)
+                Text(tr("这天没有训练", "No workout this day", "Nessun allenamento in questo giorno"), color = c.label2, fontSize = 15.sp)
             }
         }
         sessions?.forEach { summary ->
@@ -272,7 +272,7 @@ private fun sessionLine(s: SessionSummary): String {
     val parts = mutableListOf<String>()
     s.durationMin?.let { parts += durationText(it) }
     if (s.setsDone > 0) {
-        parts += tr("${s.setsDone} 组", "${s.setsDone} sets")
+        parts += tr("${s.setsDone} 组", "${s.setsDone} sets", "${s.setsDone} serie")
         if (s.volumeKg > 0) parts += "%,d kg".format(Math.round(s.volumeKg))
     } else {
         parts += pluralStringResource(R.plurals.calendar_exercise_count, s.exerciseCount, s.exerciseCount)
@@ -312,7 +312,7 @@ private fun DayCell(
                 },
             )
             .then(if (today && !selected) Modifier.border(1.5.dp, c.accent, shape) else Modifier)
-            .semantics { if (trained) contentDescription = "$day " + tr("有训练", "trained") }
+            .semantics { if (trained) contentDescription = "$day " + tr("有训练", "trained", "allenato") }
             .clickable(onClick = onClick),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {

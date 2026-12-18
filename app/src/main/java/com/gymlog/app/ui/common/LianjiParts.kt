@@ -96,7 +96,7 @@ fun PageHeader(
 ) {
     val c = LocalLianjiColors.current
     Column(modifier.fillMaxWidth().padding(top = if (onBack != null) 2.dp else 10.dp, bottom = 14.dp)) {
-        if (onBack != null) BackLink(backLabel ?: tr("返回", "Back"), onBack)
+        if (onBack != null) BackLink(backLabel ?: tr("返回", "Back", "Indietro"), onBack)
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.weight(1f)) {
                 Text(
@@ -570,9 +570,9 @@ fun SearchField(value: String, onValueChange: (String) -> Unit, placeholder: Str
                 modifier = Modifier
                     .size(36.dp)
                     .clip(CircleShape)
-                    .clickable(role = Role.Button, onClickLabel = tr("清空", "Clear")) { onValueChange("") },
+                    .clickable(role = Role.Button, onClickLabel = tr("清空", "Clear", "Cancella")) { onValueChange("") },
             ) {
-                Icon(androidx.compose.material.icons.Icons.Default.Cancel, contentDescription = tr("清空", "Clear"), tint = c.label3, modifier = Modifier.size(18.dp))
+                Icon(androidx.compose.material.icons.Icons.Default.Cancel, contentDescription = tr("清空", "Clear", "Cancella"), tint = c.label3, modifier = Modifier.size(18.dp))
             }
         }
     }

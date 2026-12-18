@@ -6,9 +6,9 @@ enum class AppLook {
 
     val label: String
         get() = when (this) {
-            SYSTEM -> tr("跟随手机", "As the phone")
-            LIGHT -> tr("浅色", "Light")
-            DARK -> tr("深色", "Dark")
+            SYSTEM -> tr("跟随手机", "As the phone", "Come il telefono")
+            LIGHT -> tr("浅色", "Light", "Chiaro")
+            DARK -> tr("深色", "Dark", "Scuro")
         }
 
     companion object {

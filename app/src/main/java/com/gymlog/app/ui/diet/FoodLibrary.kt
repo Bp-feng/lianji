@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.diet
 
+import com.gymlog.app.data.core.italianSource
 import com.gymlog.app.ui.common.PageDialog
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -89,7 +90,7 @@ import com.gymlog.app.data.core.Portion
 import com.gymlog.app.data.core.gramText
 import com.gymlog.app.data.food.MyFood
 import com.gymlog.app.data.food.isMine
-import com.gymlog.app.data.inEnglish
+import com.gymlog.app.data.inChinese
 import com.gymlog.app.data.term
 import com.gymlog.app.data.tr
 import kotlin.math.abs
@@ -137,10 +138,10 @@ fun FoodLibraryDialog(vm: DietViewModel, onDismiss: () -> Unit) {
             topBar = {
                 LianjiTopBar(
                     scrollBehavior = barScroll,
-                    title = { Text(tr("食材库", "Food library")) },
-                    navigationIcon = { IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, contentDescription = tr("关闭", "Close")) } },
+                    title = { Text(tr("食材库", "Food library", "Libreria alimenti")) },
+                    navigationIcon = { IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, contentDescription = tr("关闭", "Close", "Chiudi")) } },
                     actions = {
-                        IconButton(onClick = { editing = EditStart.New }) { Icon(Icons.Default.Add, contentDescription = tr("新建食物", "New food")) }
+                        IconButton(onClick = { editing = EditStart.New }) { Icon(Icons.Default.Add, contentDescription = tr("新建食物", "New food", "Nuovo alimento")) }
                     },
                 )
             },
@@ -149,12 +150,12 @@ fun FoodLibraryDialog(vm: DietViewModel, onDismiss: () -> Unit) {
             Column(Modifier.padding(padding).fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 com.gymlog.app.ui.common.SearchField(
                     query, { query = it },
-                    placeholder = tr("搜食物，例如：牛肉、鸡蛋、fesa", "Search, such as beef or egg"),
+                    placeholder = tr("搜食物，例如：牛肉、鸡蛋、fesa", "Search, such as beef or egg", "Cerca, per esempio manzo o uovo"),
                 )
                 if (query.isBlank()) {
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         com.gymlog.app.ui.common.Chip(
-                            tr("我的", "Mine") + if (mineCount > 0) " $mineCount" else "",
+                            tr("我的", "Mine", "Miei") + if (mineCount > 0) " $mineCount" else "",
                             selected = shown == FoodDb.MINE_GROUP, onClick = { group = FoodDb.MINE_GROUP },
                         )
                         db.groups.forEach { g -> com.gymlog.app.ui.common.Chip(term(g), selected = shown == g, onClick = { group = g }) }
@@ -165,14 +166,15 @@ fun FoodLibraryDialog(vm: DietViewModel, onDismiss: () -> Unit) {
                         item(key = "empty") {
                             Column(Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
-                                    if (query.isNotBlank()) tr("没找到“${query.trim()}”。可以把它加进食材库。", "Nothing found for “${query.trim()}”. You can add it.")
+                                    if (query.isNotBlank()) tr("没找到“${query.trim()}”。可以把它加进食材库。", "Nothing found for “${query.trim()}”. You can add it.", "Nessun risultato per “${query.trim()}”. Puoi aggiungerlo.")
                                     else tr(
                                         "还没有自己的食物。超市买的某个牌子、自己常做的菜，都可以照着包装上的营养表或自己的估计加进来，以后搜索和一句话记录都认得。",
                                         "No foods of your own yet. Add a brand you buy or a dish you often make, from the label or your own figures; search and one-line logging will know it.",
+                                        "Non hai ancora alimenti tuoi. Aggiungi una marca che compri o un piatto che prepari spesso, dall'etichetta o con i tuoi valori; la ricerca e la registrazione in una riga lo riconosceranno.",
                                     ),
                                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                                Button(onClick = { editing = EditStart.New }) { Text(tr("新建食物", "New food")) }
+                                Button(onClick = { editing = EditStart.New }) { Text(tr("新建食物", "New food", "Nuovo alimento")) }
                             }
                         }
                     }
@@ -181,7 +183,7 @@ fun FoodLibraryDialog(vm: DietViewModel, onDismiss: () -> Unit) {
                     }
                     item(key = "sources") {
                         Text(
-                            tr("食材数据：", "Food data: ") + db.sources.filter { it.id != "dish" }.joinToString(tr("；", "; ")) { tr(it.zh, it.en) },
+                            tr("食材数据：", "Food data: ", "Fonti dei dati: ") + db.sources.filter { it.id != "dish" }.joinToString(tr("；", "; ", "; ")) { tr(it.zh, it.en, italianSource(it)) },
                             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(vertical = 16.dp),
                         )
@@ -230,15 +232,15 @@ fun FoodLibraryDialog(vm: DietViewModel, onDismiss: () -> Unit) {
         deleting?.let { food ->
             AlertDialog(
                 onDismissRequest = { deleting = null },
-                title = { Text(tr("从食材库删除「${food.name}」？", "Delete ${food.name} from the library?")) },
-                text = { Text(tr("已经记下的饮食不受影响。", "Food already logged keeps its figures.")) },
+                title = { Text(tr("从食材库删除「${food.name}」？", "Delete ${food.name} from the library?", "Eliminare ${food.name} dalla libreria?")) },
+                text = { Text(tr("已经记下的饮食不受影响。", "Food already logged keeps its figures.", "Gli alimenti già registrati mantengono i loro valori.")) },
                 confirmButton = {
                     TextButton(onClick = {
                         MyFood.rowId(food)?.let(vm::deleteMyFood)
                         deleting = null
-                    }) { Text(tr("删除", "Delete"), color = MaterialTheme.colorScheme.error) }
+                    }) { Text(tr("删除", "Delete", "Elimina"), color = MaterialTheme.colorScheme.error) }
                 },
-                dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr("取消", "Cancel")) } },
+                dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr("取消", "Cancel", "Annulla")) } },
             )
         }
     }
@@ -250,7 +252,7 @@ private fun LibraryRow(food: DbFood, showGroup: Boolean, modifier: Modifier, onC
     Column(modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(term(food.name), color = lc.label, fontSize = 17.sp, modifier = Modifier.weight(1f, fill = false))
-            if (food.isMine) Tag(tr("我的", "Mine"), accent = true)
+            if (food.isMine) Tag(tr("我的", "Mine", "Miei"), accent = true)
             if (showGroup && food.group.isNotBlank()) Tag(term(food.group))
         }
         val portions = food.portions.take(2).joinToString(" · ") { term(it.label) + " " + gramText(it.g) + " g" }
@@ -278,46 +280,46 @@ private fun FoodDetailDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
                 val about = listOfNotNull(
-                    if (food.isMine) tr("你自己加的", "Added by you") else null,
+                    if (food.isMine) tr("你自己加的", "Added by you", "Aggiunto da te") else null,
                     food.group.takeIf { it.isNotBlank() }?.let(::term),
                     // The other language's name, for the library's foods.
-                    if (!food.isMine && food.en.isNotBlank() && !inEnglish) food.en else null,
-                    if (!food.isMine && inEnglish) food.name else null,
+                    if (!food.isMine && food.en.isNotBlank() && inChinese) food.en else null,
+                    if (!food.isMine && !inChinese) food.name else null,
                 )
                 if (about.isNotEmpty()) Text(about.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(tr("每 100 g", "Per 100 g"), color = LocalLianjiColors.current.label2, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
-                Figure(tr("热量", "Energy"), fmtInt(food.kcal) + " " + tr("千卡", "kcal"))
-                Figure(tr("蛋白质", "Protein"), fmt(food.p) + " g")
-                Figure(tr("碳水", "Carbs"), fmt(food.c) + " g")
-                Figure(tr("脂肪", "Fat"), fmt(food.f) + " g")
-                food.fiber?.let { Figure(tr("纤维", "Fibre"), fmt(it) + " g") }
-                food.sugar?.let { Figure(tr("糖", "Sugar"), fmt(it) + " g") }
-                food.na?.let { Figure(tr("钠", "Sodium"), fmtInt(it) + " mg") }
+                Text(tr("每 100 g", "Per 100 g", "Per 100 g"), color = LocalLianjiColors.current.label2, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+                Figure(tr("热量", "Energy", "Energia"), fmtInt(food.kcal) + " " + tr("千卡", "kcal", "kcal"))
+                Figure(tr("蛋白质", "Protein", "Proteine"), fmt(food.p) + " g")
+                Figure(tr("碳水", "Carbs", "Carboidrati"), fmt(food.c) + " g")
+                Figure(tr("脂肪", "Fat", "Grassi"), fmt(food.f) + " g")
+                food.fiber?.let { Figure(tr("纤维", "Fibre", "Fibre"), fmt(it) + " g") }
+                food.sugar?.let { Figure(tr("糖", "Sugar", "Zuccheri"), fmt(it) + " g") }
+                food.na?.let { Figure(tr("钠", "Sodium", "Sodio"), fmtInt(it) + " mg") }
                 if (food.portions.isNotEmpty()) {
-                    Text(tr("常用份量", "Servings"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 6.dp))
+                    Text(tr("常用份量", "Servings", "Porzioni"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 6.dp))
                     Text(
-                        food.portions.joinToString(tr("；", "; ")) { term(it.label) + " = " + gramText(it.g) + " g" },
+                        food.portions.joinToString(tr("；", "; ", "; ")) { term(it.label) + " = " + gramText(it.g) + " g" },
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
                 if (food.aka.isNotEmpty()) {
                     Text(
-                        tr("也叫：", "Also called: ") + food.aka.joinToString(tr("、", ", ")),
+                        tr("也叫：", "Also called: ", "Detto anche: ") + food.aka.joinToString(tr("、", ", ", ", ")),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
                     if (food.isMine) {
-                        SoftButton(onClick = onEdit) { Text(tr("修改", "Edit")) }
-                        TextButton(onClick = onDelete) { Text(tr("删除", "Delete"), color = MaterialTheme.colorScheme.error) }
+                        SoftButton(onClick = onEdit) { Text(tr("修改", "Edit", "Modifica")) }
+                        TextButton(onClick = onDelete) { Text(tr("删除", "Delete", "Elimina"), color = MaterialTheme.colorScheme.error) }
                     } else {
-                        SoftButton(onClick = onCopy) { Text(tr("复制成我的，再改", "Copy to mine and change it")) }
+                        SoftButton(onClick = onCopy) { Text(tr("复制成我的，再改", "Copy to mine and change it", "Copia tra i miei e modifica")) }
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onLog) { Text(tr("记一笔", "Log it")) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("关闭", "Close")) } },
+        confirmButton = { TextButton(onClick = onLog) { Text(tr("记一笔", "Log it", "Registralo")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("关闭", "Close", "Chiudi")) } },
     )
 }
 
@@ -348,7 +350,7 @@ private fun PortionLine(row: PortionRow, divider: Boolean, onRemove: () -> Unit)
             BasicTextField(
                 row.label, { row.label = it }, singleLine = true,
                 textStyle = TextStyle(color = lc.label, fontSize = 17.sp), cursorBrush = SolidColor(lc.accent),
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = tr("份量", "Serving") },
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = tr("份量", "Serving", "Porzione") },
             )
         }
         Box(Modifier.width(64.dp), contentAlignment = Alignment.CenterEnd) {
@@ -357,11 +359,11 @@ private fun PortionLine(row: PortionRow, divider: Boolean, onRemove: () -> Unit)
                 row.grams, { row.grams = it }, singleLine = true,
                 textStyle = TextStyle(color = lc.label, fontSize = 17.sp, textAlign = TextAlign.End), cursorBrush = SolidColor(lc.accent),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = tr("克数", "Grams") },
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = tr("克数", "Grams", "Grammi") },
             )
         }
         Text(" g", color = lc.label2, fontSize = 17.sp)
-        IconButton(onClick = onRemove) { Icon(Icons.Default.Close, contentDescription = tr("去掉这个份量", "Remove this serving"), tint = lc.label3) }
+        IconButton(onClick = onRemove) { Icon(Icons.Default.Close, contentDescription = tr("去掉这个份量", "Remove this serving", "Togli questa porzione"), tint = lc.label3) }
     }
 }
 
@@ -386,7 +388,7 @@ private fun MyFoodEditor(start: EditStart, db: FoodDb, mine: List<MyFood>, onSav
     val src: DbFood? = initial?.toDbFood() ?: copy
 
     var name by remember { mutableStateOf(src?.let { if (copy != null) term(it.name) else it.name } ?: "") }
-    var aka by remember { mutableStateOf(src?.aka?.joinToString(tr("，", ", ")) ?: "") }
+    var aka by remember { mutableStateOf(src?.aka?.joinToString(tr("，", ", ", ", ")) ?: "") }
     var group by remember { mutableStateOf(src?.group ?: "") }
     var perServing by remember { mutableStateOf(false) }
     var servingLabel by remember { mutableStateOf("") }
@@ -406,12 +408,12 @@ private fun MyFoodEditor(start: EditStart, db: FoodDb, mine: List<MyFood>, onSav
 
     fun save() {
         val n = name.trim()
-        if (n.isEmpty()) { error = tr("请填写名称", "Enter a name"); return }
+        if (n.isEmpty()) { error = tr("请填写名称", "Enter a name", "Inserisci un nome"); return }
         val taken = mine.any { it.id != initial?.id && FoodDb.norm(it.name) == FoodDb.norm(n) }
-        if (taken) { error = tr("我的食物里已经有「$n」了", "You already have a food called $n"); return }
-        val k = num(kcal.trim())?.takeIf { it >= 0 } ?: run { error = tr("请填写千卡", "Enter the kcal"); return }
+        if (taken) { error = tr("我的食物里已经有「$n」了", "You already have a food called $n", "Hai già un alimento chiamato $n"); return }
+        val k = num(kcal.trim())?.takeIf { it >= 0 } ?: run { error = tr("请填写千卡", "Enter the kcal", "Inserisci le kcal"); return }
         val g = if (perServing) num(servingGrams.trim())?.takeIf { it > 0 } else 100.0
-        if (g == null) { error = tr("按每份填时，要写这一份有多少克，才能换算成每 100 g", "For figures per serving, enter how many grams the serving is"); return }
+        if (g == null) { error = tr("按每份填时，要写这一份有多少克，才能换算成每 100 g", "For figures per serving, enter how many grams the serving is", "Per i valori a porzione, inserisci quanti grammi è la porzione"); return }
         fun p100(v: Double) = r1(MyFood.per100(v, g))
         val list = portions.mapNotNull { r ->
             val grams = num(r.grams.trim())?.takeIf { it > 0 }
@@ -434,9 +436,9 @@ private fun MyFoodEditor(start: EditStart, db: FoodDb, mine: List<MyFood>, onSav
         Scaffold(
             topBar = {
                 LianjiTopBar(
-                    title = { Text(if (initial != null) tr("修改食物", "Edit food") else tr("新建食物", "New food")) },
-                    navigationIcon = { IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, contentDescription = tr("取消", "Cancel")) } },
-                    actions = { TextButton(onClick = ::save) { Text(tr("保存", "Save")) } },
+                    title = { Text(if (initial != null) tr("修改食物", "Edit food", "Modifica alimento") else tr("新建食物", "New food", "Nuovo alimento")) },
+                    navigationIcon = { IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, contentDescription = tr("取消", "Cancel", "Annulla")) } },
+                    actions = { TextButton(onClick = ::save) { Text(tr("保存", "Save", "Salva")) } },
                 )
             },
         ) { padding ->
@@ -447,27 +449,27 @@ private fun MyFoodEditor(start: EditStart, db: FoodDb, mine: List<MyFood>, onSav
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 4.dp)) }
                 val inLibrary = db.find(name.trim())?.takeIf { !it.isMine }
                 Section(
-                    title = tr("名称", "Name"),
+                    title = tr("名称", "Name", "Nome"),
                     footer = if (name.isNotBlank() && inLibrary != null) {
-                        tr("食材库里已经有「${inLibrary.name}」。存下后，搜索和一句话记录会先用你的这份。", "The library has ${term(inLibrary.name)} too. Once saved, search and one-line logging use yours first.")
+                        tr("食材库里已经有「${inLibrary.name}」。存下后，搜索和一句话记录会先用你的这份。", "The library has ${term(inLibrary.name)} too. Once saved, search and one-line logging use yours first.", "Anche la libreria ha ${term(inLibrary.name)}. Una volta salvato, la ricerca e la registrazione in una riga useranno prima il tuo.")
                     } else null,
                 ) {
-                    NoteField(name, { name = it; error = null }, placeholder = tr("比如：某牌子希腊酸奶", "Such as: a brand of Greek yogurt"), singleLine = true)
+                    NoteField(name, { name = it; error = null }, placeholder = tr("比如：某牌子希腊酸奶", "Such as: a brand of Greek yogurt", "Per esempio: una marca di yogurt greco"), singleLine = true)
                 }
                 Section(
-                    title = tr("别的叫法（可不填）", "Other names (optional)"),
-                    footer = tr("用逗号分开，比如包装上的意大利语名字；搜索和一句话记录都认。", "Separated by commas, such as the name on the label; search and one-line logging know them."),
+                    title = tr("别的叫法（可不填）", "Other names (optional)", "Altri nomi (facoltativo)"),
+                    footer = tr("用逗号分开，比如包装上的意大利语名字；搜索和一句话记录都认。", "Separated by commas, such as the name on the label; search and one-line logging know them.", "Separati da virgole, per esempio il nome sull'etichetta; la ricerca e la registrazione in una riga li riconoscono."),
                 ) {
-                    NoteField(aka, { aka = it }, placeholder = tr("比如：yogurt greco", "Such as: yogurt greco"), singleLine = true)
+                    NoteField(aka, { aka = it }, placeholder = tr("比如：yogurt greco", "Such as: yogurt greco", "Per esempio: greek yogurt"), singleLine = true)
                 }
-                GroupTitle(tr("类别（可不选）", "Group (optional)"))
+                GroupTitle(tr("类别（可不选）", "Group (optional)", "Gruppo (facoltativo)"))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     FoodDb.GROUP_ORDER.forEach { g -> Chip(term(g), selected = group == g, onClick = { group = if (group == g) "" else g }) }
                 }
 
-                GroupTitle(tr("营养数据", "Nutrition"))
+                GroupTitle(tr("营养数据", "Nutrition", "Valori nutrizionali"))
                 Segmented(
-                    listOf(tr("每 100 g", "Per 100 g"), tr("每份", "Per serving")),
+                    listOf(tr("每 100 g", "Per 100 g", "Per 100 g"), tr("每份", "Per serving", "Per porzione")),
                     selected = if (perServing) 1 else 0,
                     onSelect = { perServing = it == 1 },
                 )
@@ -479,35 +481,36 @@ private fun MyFoodEditor(start: EditStart, db: FoodDb, mine: List<MyFood>, onSav
                         tr(
                             "按蛋白质、碳水、脂肪算约 ${fmtInt(est)} 千卡，和填的差得有点多，看看有没有填错。",
                             "Protein, carbs and fat come to about ${fmtInt(est)} kcal, quite far from the kcal entered: worth a check.",
+                            "Proteine, carboidrati e grassi fanno circa ${fmtInt(est)} kcal, abbastanza lontano dalle kcal inserite: meglio controllare.",
                         )
                     } else null,
                     if (perServing) num(servingGrams.trim())?.takeIf { it > 0 }?.let { g ->
-                        k?.let { tr("换算成每 100 g：${fmtInt(MyFood.per100(it, g))} 千卡", "Per 100 g that is ${fmtInt(MyFood.per100(it, g))} kcal") }
+                        k?.let { tr("换算成每 100 g：${fmtInt(MyFood.per100(it, g))} 千卡", "Per 100 g that is ${fmtInt(MyFood.per100(it, g))} kcal", "Per 100 g sono ${fmtInt(MyFood.per100(it, g))} kcal") }
                     } else null,
                 )
                 Section(footer = notes.joinToString("\n").ifEmpty { null }) {
                     if (perServing) {
-                        FieldRow(tr("一份", "One serving"), servingLabel, { servingLabel = it }, placeholder = term("1 个"))
-                        FieldRow(tr("这一份多少克", "Its grams"), servingGrams, { servingGrams = it; error = null }, placeholder = "0", suffix = "g", keyboardType = KeyboardType.Decimal, divider = true, fieldWidth = 80.dp)
+                        FieldRow(tr("一份", "One serving", "Una porzione"), servingLabel, { servingLabel = it }, placeholder = term("1 个"))
+                        FieldRow(tr("这一份多少克", "Its grams", "I suoi grammi"), servingGrams, { servingGrams = it; error = null }, placeholder = "0", suffix = "g", keyboardType = KeyboardType.Decimal, divider = true, fieldWidth = 80.dp)
                     }
-                    FieldRow(tr("热量", "Energy"), kcal, { kcal = it; error = null }, placeholder = "0", suffix = tr("千卡", "kcal"), keyboardType = KeyboardType.Decimal, divider = perServing, fieldWidth = 80.dp)
-                    FieldRow(tr("蛋白质", "Protein"), p, { p = it }, placeholder = "0", suffix = "g", keyboardType = KeyboardType.Decimal, divider = true, fieldWidth = 80.dp)
-                    FieldRow(tr("碳水", "Carbs"), c, { c = it }, placeholder = "0", suffix = "g", keyboardType = KeyboardType.Decimal, divider = true, fieldWidth = 80.dp)
-                    FieldRow(tr("脂肪", "Fat"), f, { f = it }, placeholder = "0", suffix = "g", keyboardType = KeyboardType.Decimal, divider = true, fieldWidth = 80.dp)
-                    FieldRow(tr("纤维", "Fibre"), fiber, { fiber = it }, placeholder = tr("可不填", "optional"), suffix = "g", keyboardType = KeyboardType.Decimal, divider = true, fieldWidth = 80.dp)
-                    FieldRow(tr("糖", "Sugar"), sugar, { sugar = it }, placeholder = tr("可不填", "optional"), suffix = "g", keyboardType = KeyboardType.Decimal, divider = true, fieldWidth = 80.dp)
-                    FieldRow(tr("钠", "Sodium"), na, { na = it }, placeholder = tr("可不填", "optional"), suffix = "mg", keyboardType = KeyboardType.Decimal, divider = true, fieldWidth = 80.dp)
+                    FieldRow(tr("热量", "Energy", "Energia"), kcal, { kcal = it; error = null }, placeholder = "0", suffix = tr("千卡", "kcal", "kcal"), keyboardType = KeyboardType.Decimal, divider = perServing, fieldWidth = 80.dp)
+                    FieldRow(tr("蛋白质", "Protein", "Proteine"), p, { p = it }, placeholder = "0", suffix = "g", keyboardType = KeyboardType.Decimal, divider = true, fieldWidth = 80.dp)
+                    FieldRow(tr("碳水", "Carbs", "Carboidrati"), c, { c = it }, placeholder = "0", suffix = "g", keyboardType = KeyboardType.Decimal, divider = true, fieldWidth = 80.dp)
+                    FieldRow(tr("脂肪", "Fat", "Grassi"), f, { f = it }, placeholder = "0", suffix = "g", keyboardType = KeyboardType.Decimal, divider = true, fieldWidth = 80.dp)
+                    FieldRow(tr("纤维", "Fibre", "Fibre"), fiber, { fiber = it }, placeholder = tr("可不填", "optional", "facoltativo"), suffix = "g", keyboardType = KeyboardType.Decimal, divider = true, fieldWidth = 80.dp)
+                    FieldRow(tr("糖", "Sugar", "Zuccheri"), sugar, { sugar = it }, placeholder = tr("可不填", "optional", "facoltativo"), suffix = "g", keyboardType = KeyboardType.Decimal, divider = true, fieldWidth = 80.dp)
+                    FieldRow(tr("钠", "Sodium", "Sodio"), na, { na = it }, placeholder = tr("可不填", "optional", "facoltativo"), suffix = "mg", keyboardType = KeyboardType.Decimal, divider = true, fieldWidth = 80.dp)
                 }
 
                 Section(
-                    title = tr("常用份量（可不填）", "Servings (optional)"),
-                    footer = tr("比如「1 个 = 60 g」「1 盒 = 400 g」，记的时候点一下就行。", "Such as 1 piece = 60 g or 1 pack = 400 g, to tap when logging."),
+                    title = tr("常用份量（可不填）", "Servings (optional)", "Porzioni (facoltativo)"),
+                    footer = tr("比如「1 个 = 60 g」「1 盒 = 400 g」，记的时候点一下就行。", "Such as 1 piece = 60 g or 1 pack = 400 g, to tap when logging.", "Per esempio 1 pezzo = 60 g o 1 confezione = 400 g, da toccare quando registri."),
                 ) {
                     portions.forEachIndexed { i, row ->
                         PortionLine(row, divider = i > 0, onRemove = { portions.removeAt(i) })
                     }
                     ListRow(
-                        tr("添加份量", "Add a serving"),
+                        tr("添加份量", "Add a serving", "Aggiungi una porzione"),
                         divider = portions.isNotEmpty(),
                         onClick = { portions.add(PortionRow()) },
                         trailing = { Icon(Icons.Default.Add, contentDescription = null, tint = LocalLianjiColors.current.accentInk) },

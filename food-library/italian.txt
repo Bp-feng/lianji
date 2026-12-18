@@ -1,0 +1,636 @@
+# The foods of food-db.json in Italian, for the app in Italian (term() in Language.kt).
+# Each line: id | Italian name. tools/build.py adds them to food-db.json as "it".
+tw:A05002 | Riso, crudo
+tw:A05001 | Riso a chicco lungo, crudo
+tw:A05005 | Riso glutinoso, crudo
+tw:A05013 | Riso integrale, crudo
+tw:A0510301 | Riso ai cereali misti, crudo
+tw:A0810101 | Fiocchi d'avena
+tw:A0810201 | Fiocchi d'avena istantanei
+tw:A0800101 | Avena in chicchi
+tw:A0110101 | Fiocchi d'orzo
+tw:A0100101 | Orzo perlato
+tw:A1000101 | Lacrime di Giobbe
+tw:A0200101 | Miglio
+tw:A0900101 | Grano saraceno
+tw:A0320301 | Farina 00
+tw:A0320404 | Farina manitoba
+tw:A0320202 | Farina per dolci
+tw:A0320505 | Farina integrale
+tw:A0520401 | Farina di riso glutinoso
+tw:A0310101 | Germe di grano
+tw:A0400301 | Mais dolce
+tw:A0400601 | Mais dolce surgelato
+tw:A0420101 | Amido di mais
+tw:B0700201 | Patata, cruda
+tw:B0400601 | Patata dolce, cruda
+tw:B01002 | Igname cinese, crudo
+tw:B0500101 | Taro, crudo
+tw:B0900101 | Radice di loto, cruda
+tw:B0800101 | Castagna d'acqua
+tw:B0600101 | Jicama
+tw:B0920101 | Amido di radice di loto
+tw:B0720101 | Fecola di patate
+tw:B0320101 | Amido di tapioca
+tw:C0810101 | Anacardi
+tw:C1705201 | Arachidi, crude
+tw:C0210101 | Pinoli
+tw:C0310101 | Noci di macadamia
+tw:C2110101 | Semi di girasole sgusciati
+tw:C1305101 | Semi di lino
+tw:C1505101 | Semi di chia
+tw:C1610101 | Semi di sesamo tostati
+tw:C1610201 | Semi di sesamo nero tostati
+tw:C0500101 | Castagne, crude
+tw:C2305101 | Semi di loto, secchi
+tw:C2200101 | Noci di ginkgo
+tw:H1105101 | Soia gialla, secca
+tw:H0605101 | Soia nera, secca
+tw:H0405101 | Fagioli azuki, secchi
+tw:H0705102 | Fagioli mung, secchi
+tw:H1600101 | Ceci, secchi
+tw:H1505101 | Lenticchie rosse, secche
+tw:H0505101 | Fagioli rossi, secchi
+tw:H1100101 | Edamame
+tw:H1200101 | Piselli
+tw:H1200501 | Piselli surgelati
+tw:H1200201 | Taccole
+tw:H1200401 | Piselli mangiatutto (sugar snap)
+tw:H1000201 | Fagiolini
+tw:H0800101 | Fagiolini lunghi cinesi
+tw:H2000101 | Tempeh
+tw:H1150201 | Bevanda di soia senza zucchero
+tw:K01001 | Uovo
+tw:K0111101 | Uovo sodo
+tw:K0123201 | Uovo fritto, con poco olio
+tw:K0123101 | Uovo fritto, senza olio
+tw:K01503 | Budino d'uovo al vapore
+tw:K01201 | Uovo brasato alla soia
+tw:K01121 | Uovo al tè
+tw:K01061 | Albume
+tw:K01081 | Tuorlo
+tw:K0300101 | Uova di quaglia
+tw:K0200101 | Uovo d'anatra
+tw:K02141 | Uovo d'anatra salato
+tw:K01131 | Uovo centenario
+tw:L01021 | Latte intero
+tw:L0104101 | Latte parzialmente scremato
+tw:L0106101 | Latte magro
+tw:L0200101 | Latte intero in polvere
+tw:L0322101 | Yogurt zuccherato
+tw:L0312101 | Yogurt da bere
+tw:L0500101 | Sottilette
+tw:L0400101 | Latte evaporato
+tw:L0400201 | Latte condensato zuccherato
+tw:M2700101 | Olio d'oliva
+tw:M1100101 | Olio di soia
+tw:M2500101 | Olio di girasole
+tw:M1600101 | Olio di arachidi
+tw:M1700101 | Olio di colza
+tw:M1200101 | Olio di mais
+tw:M1500101 | Olio di sesamo
+tw:M2400101 | Olio di cocco
+tw:M2600101 | Olio di vinaccioli
+tw:M1400101 | Olio di lino
+tw:M0200101 | Strutto
+tw:M0100101 | Sego di manzo
+tw:M0900101 | Burro
+tw:M0900201 | Burro salato
+tw:M1000101 | Margarina
+tw:N0100101 | Zucchero
+tw:N0100401 | Zucchero di canna
+tw:N0100201 | Zucchero in cristalli
+tw:N0700101 | Miele
+tw:N0200101 | Sciroppo di maltosio
+tw:N0600101 | Sciroppo d'acero
+tw:I0108101 | Fesa di manzo magra, cruda
+tw:I0108201 | Noce di manzo, cruda
+tw:I0108301 | Muscolo di manzo, crudo
+tw:I0106201 | Filetto di manzo, crudo
+tw:I0106101 | Controfiletto di manzo, crudo
+tw:I0100301 | Costata di manzo (ribeye), cruda
+tw:I0102101 | Spalla di manzo (copertina), cruda
+tw:I0100201 | Biancostato di manzo, crudo (grasso)
+tw:I01001 | Costine corte di manzo, crude (grasse)
+tw:I0104101 | Punta di petto di manzo, non rifilata, cruda
+tw:I0104201 | Punta di petto di manzo, rifilata, cruda
+tw:I01101 | Manzo a fettine per hot pot, crudo
+tw:I0120301 | Tendine di manzo
+tw:I01201 | Trippa di manzo
+tw:I0302301 | Coscia di maiale magra, cruda
+tw:I0306101 | Filetto di maiale, crudo
+tw:I0304101 | Lonza di maiale, cruda
+tw:I0300301 | Coppa di maiale, cruda
+tw:I0310301 | Guanciale fresco, crudo
+tw:I0308101 | Pancetta di maiale senza cotenna, cruda
+tw:I0308201 | Pancetta di maiale con cotenna, cruda
+tw:I03104 | Macinato di maiale, crudo
+tw:I0304301 | Costine di maiale, crude
+tw:I0322301 | Stinco di maiale, crudo
+tw:I0322101 | Zampetti di maiale, crudi
+tw:I0320801 | Fegato di maiale
+tw:I0321101 | Stomaco di maiale
+tw:I0320601 | Sangue di maiale (cagliato)
+tw:I04024 | Petto di pollo senza pelle, crudo
+tw:I04021 | Filetti di pollo, crudi
+tw:I0404501 | Sovracoscia di pollo disossata, senza pelle, cruda
+tw:I04044 | Sovracoscia di pollo disossata, con pelle, cruda
+tw:I04043 | Fuso di pollo, crudo
+tw:I04062 | Ali di pollo, crude
+tw:I0400201 | Pollo intero, crudo
+tw:I0421001 | Pelle di pollo
+tw:I0420801 | Zampe di pollo
+tw:I0420401 | Ventrigli di pollo
+tw:I0420301 | Fegatini di pollo
+tw:I0410101 | Macinato di pollo, crudo
+tw:I0700101 | Tacchino, crudo
+tw:I0500101 | Anatra, cruda
+tw:I0504101 | Coscia d'anatra, cruda
+tw:I0520101 | Sangue d'anatra (cagliato)
+tw:I0600101 | Oca, cruda
+tw:I0210101 | Montone a fettine, crudo
+tw:I0210201 | Carré d'agnello, crudo
+tw:I0210401 | Lombo d'agnello, crudo
+tw:J04024 | Salmone atlantico, crudo
+tw:J0414601 | Tonno fresco, crudo
+tw:J0412002 | Filetto di tilapia, crudo
+tw:J0401301 | Carpa erbivora, cruda
+tw:J0401501 | Carpa, cruda
+tw:J0401601 | Carpa testa grossa, cruda
+tw:J04044 | Spigola giapponese, cruda
+tw:J04099 | Pagro, crudo
+tw:J0413801 | Pesce sciabola, crudo
+tw:J04153 | Pampo argentato, crudo
+tw:J0410401 | Ombrina gialla, cruda
+tw:J0414901 | Marlin, crudo
+tw:J0403001 | Coda di rospo, cruda
+tw:J0416301 | Merluzzo nero (toothfish), crudo
+tw:J0400201 | Anguilla, cruda
+tw:J0406901 | Sugarello, crudo
+tw:J0416601 | Capelin
+tw:J21009 | Gamberi sgusciati, crudi
+tw:J2101701 | Aragosta, cruda
+tw:J2101601 | Canocchie, crude
+tw:J2500101 | Granchio di fango, crudo
+tw:J35001 | Seppia, cruda
+tw:J3500501 | Calamaro, crudo
+tw:J3500201 | Polpo, crudo
+tw:J31002 | Ostriche
+tw:J3101201 | Vongole veraci
+tw:J3101001 | Vongole dure
+tw:J3100401 | Capesante
+tw:J3200101 | Noci di capesante, fresche
+tw:J32002 | Capesante essiccate
+tw:J3100101 | Cannolicchi
+tw:J4100201 | Cetriolo di mare, fresco
+tw:J5100101 | Medusa
+tw:J2300201 | Gamberetti essiccati
+tw:J0800101 | Pesciolini essiccati
+tw:J0800401 | Fiocchi di bonito
+tw:E5800402 | Broccoli
+tw:E5800501 | Broccoli surgelati
+tw:E5800101 | Cavolfiore
+tw:E5000101 | Spinaci
+tw:E5000301 | Spinaci surgelati
+tw:E30001 | Cavolo cappuccio
+tw:E3000201 | Cavolo rosso
+tw:E3000501 | Cavolo riccio (kale)
+tw:E33001 | Cavolo cinese
+tw:E3200601 | Pak choi baby
+tw:E3201201 | Pak choi
+tw:E3201001 | Choy sum
+tw:E3900101 | Broccoli cinesi (gai lan)
+tw:E38004 | Foglie di senape
+tw:E3800402 | Senape a foglia (xuelihong)
+tw:E5600101 | Spinacio d'acqua
+tw:E53001 | Lattuga
+tw:E5300601 | Lattuga iceberg
+tw:E5300105 | Lattuga romana
+tw:E1800101 | Lattuga asparago
+tw:E37002 | Sedano cinese
+tw:E3700301 | Sedano
+tw:E5100101 | Bietola
+tw:E3500101 | Crescione
+tw:E4600101 | Crisantemo commestibile
+tw:E2600201 | Erba cipollina cinese
+tw:E2600301 | Erba cipollina gialla
+tw:E23001 | Cipollotto
+tw:E2300102 | Porro cinese
+tw:E2400301 | Cipolla
+tw:E2400201 | Cipolla rossa
+tw:E2500101 | Scalogno
+tw:E2100101 | Aglio
+tw:E2100301 | Germogli d'aglio
+tw:E1900103 | Zenzero
+tw:E02001 | Carota
+tw:E04001 | Daikon
+tw:E0400201 | Ravanelli
+tw:E0300101 | Barbabietola
+tw:E0900101 | Cavolo rapa
+tw:E0100101 | Radice di bardana
+tw:E74001 | Pomodoro
+tw:E74004 | Pomodorini
+tw:E6400101 | Cetriolo
+tw:E7300101 | Melanzana
+tw:E75001 | Peperone verde
+tw:E7500201 | Peperone rosso
+tw:E7500301 | Peperone giallo
+tw:E75006 | Peperoncino rosso
+tw:E75005 | Peperoncino verde
+tw:E7100201 | Zucchina
+tw:E63001 | Zucca
+tw:E6300103 | Zucca delica
+tw:E62001 | Melone d'inverno
+tw:E6800101 | Luffa
+tw:E6500201 | Melone amaro
+tw:E6600101 | Chayote
+tw:E7600101 | Okra
+tw:E17002 | Asparagi verdi
+tw:E1700101 | Asparagi bianchi
+tw:E1300101 | Bambù d'acqua
+tw:E1500101 | Germoglio di bambù
+tw:E1300201 | Mais baby
+tw:E7700701 | Germogli di soia (mung)
+tw:E7700401 | Germogli di soia gialla
+tw:E5400101 | Germogli di pisello
+tw:E7700201 | Germogli di alfalfa
+tw:E0500101 | Bulbo di giglio, fresco
+tw:E5900101 | Fiori di emerocallide
+tw:E4000101 | Coriandolo
+tw:E2700101 | Basilico
+tw:E9600101 | Menta
+tw:E4900101 | Foglie di perilla
+tw:E7210101 | Bacche di goji, secche
+tw:E0420101 | Ravanello essiccato
+tw:G2000101 | Funghi champignon
+tw:G08001 | Shiitake, freschi
+tw:G08101 | Shiitake, secchi
+tw:G1600101 | Funghi enoki
+tw:G13002 | Funghi cardoncelli
+tw:G1500101 | Funghi pleurotus
+tw:G1900101 | Funghi shimeji bruni
+tw:G1900201 | Funghi shimeji bianchi
+tw:G1800101 | Maitake
+tw:G0300101 | Funghi della paglia
+tw:G2300101 | Fungo criniera di leone
+tw:G1700101 | Nameko
+tw:G0400101 | Fungo chiomato
+tw:G0100101 | Orecchie di Giuda, ammollate
+tw:G01101 | Orecchie di Giuda, secche
+tw:G0210101 | Fungo bianco (tremella), secco
+tw:F07001 | Alga kombu, fresca
+tw:F0710101 | Alga kombu, secca
+tw:F0800101 | Wakame
+tw:F0210101 | Alga nori, secca
+tw:F9900201 | Fogli di alga nori
+tw:D08001 | Banana
+tw:D32004 | Mela
+tw:D32001 | Mela verde
+tw:D36001 | Arancia
+tw:D3400101 | Mandarino
+tw:D3800101 | Limone
+tw:D38003 | Succo di limone
+tw:D3700401 | Pompelmo
+tw:D3500101 | Pomelo
+tw:D17003 | Uva
+tw:D1700501 | Uva nera
+tw:D1710101 | Uvetta
+tw:D1400101 | Fragole
+tw:D5000101 | Mirtilli
+tw:D3300101 | Ciliegie
+tw:D28001 | Pesca
+tw:D2800201 | Pesca noce
+tw:D2800301 | Pesca tabacchiera
+tw:D24001 | Susina
+tw:D30001 | Pera
+tw:D3000203 | Pera nashi
+tw:D21002 | Mango
+tw:D11002 | Ananas
+tw:D19002 | Anguria
+tw:D20004 | Melone
+tw:D2000302 | Melone di Hami
+tw:D02001 | Papaya
+tw:D0500201 | Kiwi
+tw:D0500101 | Kiwi gold
+tw:D22001 | Litchi
+tw:D2300101 | Longan
+tw:D2310101 | Longan essiccato
+tw:D0700101 | Pitaya bianca
+tw:D0700201 | Pitaya rossa
+tw:D0400101 | Frutto della passione
+tw:D15002 | Guava
+tw:D0100101 | Mangostano
+tw:D1000101 | Durian
+tw:D0300101 | Melograno
+tw:D4400101 | Fichi
+tw:D4410101 | Fichi secchi
+tw:D27002 | Cachi
+tw:D2700501 | Cachi essiccati
+tw:D2500101 | Nespole
+tw:D1300101 | More di gelso
+tw:D3100401 | Giuggiole secche
+tw:D2110101 | Mango essiccato
+tw:D41301 | Acqua di cocco
+tw:R4700901 | Tofu compatto
+tw:R4701201 | Tofu morbido (setoso)
+tw:R4701301 | Tofu all'uovo
+tw:R4701001 | Tofu congelato
+tw:R4700202 | Tofu pressato speziato
+tw:R4700201 | Striscioline di tofu pressato
+tw:R4700401 | Pelle di tofu (yuba)
+tw:R4701101 | Bocconcini di tofu fritto
+tw:R5000101 | Bevanda di soia zuccherata
+tw:R4700601 | Fagioli neri fermentati
+tw:R4701401 | Tofu fermentato
+tw:R1700101 | Glutine di frumento (seitan)
+tw:R2000101 | Noodles di frumento, secchi
+tw:R2000701 | Noodles all'uovo, secchi
+tw:R2000901 | Noodles ramen, freschi
+tw:R2001301 | Udon
+tw:R2001501 | Soba, secchi
+tw:R1100301 | Vermicelli di riso, secchi
+tw:R1100501 | Noodles di riso, freschi
+tw:R4600201 | Spaghetti di soia, secchi
+tw:R4600301 | Noodles larghi di amido, secchi
+tw:R2100201 | Noodles istantanei
+tw:R1800101 | Sfoglie per ravioli cinesi
+tw:R1800301 | Sfoglie per wonton
+tw:R1800201 | Sfoglie per involtini primavera
+tw:R2400201 | Panino cinese al vapore (mantou)
+tw:R2400401 | Panino al vapore arrotolato
+tw:R2300901 | Panino al vapore con maiale
+tw:R2300101 | Panino al vapore con char siu
+tw:R2300401 | Panino al vapore con fagioli rossi
+tw:R2301101 | Ravioli in brodo (xiaolongbao)
+tw:R2200801 | Ravioli cinesi di maiale, cotti
+tw:R2200201 | Ravioli cinesi di maiale, surgelati
+tw:R2200301 | Ravioli cinesi di maiale ed erba cipollina, surgelati
+tw:R2201101 | Wonton di maiale, surgelati
+tw:R2201401 | Ravioli alla piastra (guotie)
+tw:R2900101 | Shumai
+tw:R2800301 | Panini al vapore saltati in padella
+tw:R2800501 | Tortino ripieno di maiale
+tw:R2800101 | Fagottino all'erba cipollina
+tw:R2700101 | Frittella al cipollotto
+tw:R2700401 | Focaccia al sesamo
+tw:R3000101 | Bastoncino di pasta fritta (youtiao)
+tw:R0400101 | Zongzi con maiale
+tw:R0300101 | Polpetta di riso
+tw:R0900101 | Tangyuan al sesamo
+tw:R0800101 | Riso dolce fermentato
+tw:R4100201 | Perle di tapioca
+tw:R4100501 | Sago
+tw:R2500101 | Tramezzino prosciutto e uovo
+tw:R0200201 | Riso saltato
+tw:R7300101 | Pollo arrosto
+tw:R5500201 | Nuggets di pollo
+tw:R5500101 | Hamburger di manzo
+tw:R4100401 | Patatine fritte surgelate
+tw:R3000301 | Frittata di ostriche
+tw:R5100101 | Char siu (maiale arrosto)
+tw:R7500201 | Anguilla kabayaki
+tw:R6700101 | Bastoncini di surimi
+tw:R5400201 | Polpette di maiale
+tw:R6100501 | Polpette di pesce
+tw:R6700301 | Tortino di pesce
+tw:R6900201 | Sgombro al pomodoro in scatola
+tw:R5100801 | Bacon
+tw:R5100401 | Prosciutto di pollo
+tw:R5300601 | Bratwurst
+tw:R5300501 | Würstel
+tw:R5300401 | Salsiccia di pollo
+tw:R5300201 | Salsiccia taiwanese
+tw:R5100901 | Pancetta di maiale stagionata cinese
+tw:R5600101 | Carne secca di maiale
+tw:R5600201 | Fiocchi di carne di maiale
+tw:R5200101 | Carne secca di manzo
+tw:R4400301 | Kimchi
+tw:R4401101 | Crauti
+tw:R4401401 | Senape sottaceto
+tw:R4401301 | Zha cai
+tw:R4401201 | Senape conservata
+tw:R1600101 | Mais dolce in scatola
+tw:R4500601 | Funghi in scatola
+tw:R7100601 | Caldarroste
+tw:O0700101 | Caffè americano, senza zucchero
+tw:O0700301 | Caffellatte, senza zucchero
+tw:O0900101 | Caffè solubile in polvere
+tw:O0900301 | Caffè solubile 3 in 1
+tw:O0701301 | Tè verde, in infusione
+tw:O0700501 | Tè nero, in infusione
+tw:O0700801 | Tè oolong, in infusione
+tw:O0701501 | Tè al latte, senza zucchero
+tw:O0702201 | Bubble tea, zucchero pieno
+tw:O0702101 | Bubble tea, metà zucchero
+tw:O0600101 | Cola
+tw:O0600201 | Cola light
+tw:O0600601 | Bibita gassata
+tw:O0703301 | Bevanda sportiva
+tw:O0702901 | Latte fermentato probiotico
+tw:O0100401 | Succo d'arancia 100%
+tw:O0101301 | Succo di mela 100%
+tw:O0200101 | Succo di pomodoro
+tw:R1500101 | Bevanda d'avena
+tw:O9900301 | Bevanda al cocco
+tw:P0201101 | Crema di cocco
+tw:O0901601 | Tè matcha in polvere
+tw:R9900102 | Birra
+tw:R9900302 | Vino rosso
+tw:R9900301 | Vino bianco
+tw:R9900201 | Vino di Shaoxing
+tw:P0700101 | Salsa di soia
+tw:P0700501 | Salsa di soia a basso contenuto di sodio
+tw:P0800301 | Salsa d'ostriche
+tw:P0600101 | Aceto di riso
+tw:P0600601 | Aceto nero cinese
+tw:P1003501 | Ketchup
+tw:P1100301 | Salsa rosa (Thousand Island)
+tw:P1200101 | Miso
+tw:P1004101 | Pasta di fave
+tw:P1004201 | Pasta di fave piccante
+tw:P1003201 | Salsa piccante
+tw:P0900101 | Olio piccante
+tw:P1002601 | Salsa di soia dolce
+tw:P1002201 | Salsa hoisin
+tw:P1001701 | Salsa shacha
+tw:P1000901 | Tahina
+tw:P1300301 | Confettura di fragole
+tw:P0300101 | Sale
+tw:P0101301 | Pepe nero
+tw:P0200401 | Curry in polvere
+tw:P0200501 | Curry in blocchetti
+tw:P0400101 | Glutammato monosodico
+tw:P0400301 | Brodo di pollo granulare
+tw:P0500201 | Dado di pollo
+tw:P0800401 | Salsa di pesce
+tw:P0800101 | Mirin
+tw:P1002901 | Salsa teriyaki
+tw:P1001901 | Senape
+tw:P1002001 | Wasabi
+tw:P1400201 | Panna per caffè in polvere
+tw:P1500501 | Pangrattato
+tw:P0201001 | Zucchero a velo
+tw:Q1000101 | Pancarrè
+tw:Q1001001 | Panino per hamburger
+tw:Q1001101 | Panino al latte
+tw:Q1000801 | Panino all'ananas (bolo bao)
+tw:Q1000501 | Panino con fiocchi di carne
+tw:Q0900201 | Pan di Spagna
+tw:Q0900101 | Cheesecake
+tw:Q0900301 | Tiramisù
+tw:Q0900401 | Castella
+tw:Q0700401 | Pastel de nata
+tw:Q1000701 | Ciambella
+tw:Q2200201 | Gelato alla vaniglia
+tw:Q2200101 | Gelato al cioccolato
+tw:Q2102101 | Budino al latte
+tw:Q2100301 | Gelatina
+tw:Q6100101 | Cioccolato al latte
+tw:Q6100601 | Cioccolato fondente 85%
+tw:Q4200201 | Patatine in busta
+tw:Q4100701 | Cracker salati
+tw:Q0500501 | Dolcetto all'ananas taiwanese
+tw:Q0300201 | Torta della luna
+tw:Q0100401 | Torta di rapa
+tw:Q0100101 | Torta di riso
+tw:Q2104201 | Budino di tofu, senza zucchero
+tw:Q6200501 | Torrone
+tw:Q6900501 | Marshmallow
+tw:Q4900101 | Sachima
+tw:Q0800201 | Dorayaki
+tw:Q6300101 | Caramelle gommose alla frutta
+usda:168878 | Riso, cotto
+usda:169704 | Riso integrale, cotto
+usda:168874 | Quinoa, cruda
+usda:168917 | Quinoa, cotta
+usda:169736 | Pasta, secca
+usda:169737 | Pasta, cotta
+usda:169738 | Pasta integrale, secca
+usda:168910 | Pasta integrale, cotta
+usda:169727 | Pasta fresca, cruda
+usda:172094 | Tortellini al formaggio, freschi
+usda:169699 | Couscous, secco
+usda:169700 | Couscous, cotto
+usda:170688 | Bulgur, secco
+usda:168867 | Farina di mais
+usda:171675 | Porridge d'avena con acqua
+usda:171646 | Granola
+usda:170440 | Patate lesse
+usda:168483 | Patata dolce al forno
+usda:172675 | Baguette
+usda:174913 | Pane comune
+usda:167945 | Focaccia
+usda:172688 | Pane integrale
+usda:172684 | Pane di segale
+usda:174987 | Cornetto
+usda:175037 | Tortilla di frumento
+usda:174915 | Pita
+usda:174899 | Bagel
+usda:174049 | Girello di manzo magro, crudo
+usda:174055 | Scamone di manzo magro, crudo
+usda:171790 | Macinato di manzo 5% di grassi, crudo
+usda:174030 | Macinato di manzo 10% di grassi, crudo
+usda:171796 | Macinato di manzo 15% di grassi, crudo
+usda:174036 | Macinato di manzo 20% di grassi, crudo
+usda:171791 | Hamburger di manzo 5% di grassi, cotto
+usda:174031 | Hamburger di manzo 10% di grassi, cotto
+usda:174032 | Hamburger di manzo 15% di grassi, cotto
+usda:171797 | Hamburger di manzo 20% di grassi, cotto
+usda:168649 | Manzo magro, cotto (fesa alla griglia)
+usda:171222 | Costine di manzo brasate
+usda:170604 | Bresaola
+usda:174603 | Salame
+usda:174573 | Mortadella
+usda:173864 | Prosciutto cotto a fette
+usda:168250 | Filetto di maiale, cotto
+usda:168240 | Braciola di lonza di maiale magra, alla griglia
+usda:167903 | Macinato di maiale, cotto
+usda:171477 | Petto di pollo arrosto
+usda:172388 | Sovracoscia di pollo arrosto
+usda:174515 | Petto di tacchino, crudo
+usda:174516 | Petto di tacchino arrosto
+usda:175269 | Fesa di vitello magra, cruda
+usda:175168 | Salmone d'allevamento, cotto
+usda:171985 | Salmone affumicato
+usda:173709 | Tonno al naturale, sgocciolato
+usda:173708 | Tonno sott'olio, sgocciolato
+usda:171955 | Merluzzo, crudo
+usda:171956 | Merluzzo, cotto
+usda:175142 | Branzino, crudo
+usda:173717 | Trota iridea, cruda
+usda:175119 | Sgombro atlantico, crudo
+usda:174182 | Alici, crude
+usda:174183 | Alici sott'olio
+usda:175139 | Sardine sott'olio
+usda:175179 | Gamberi, crudi
+usda:175180 | Gamberi, cotti
+usda:174216 | Cozze, crude
+usda:174217 | Cozze, cotte
+usda:171284 | Yogurt bianco intero
+usda:171304 | Yogurt greco intero
+usda:170894 | Yogurt greco 0%
+usda:170904 | Kefir
+usda:171269 | Latte scremato
+usda:170859 | Panna fresca
+usda:171257 | Panna acida
+usda:171241 | Gouda
+usda:173414 | Cheddar
+usda:170848 | Parmigiano
+usda:171247 | Parmigiano grattugiato
+usda:171249 | Pecorino
+usda:170845 | Mozzarella
+usda:170847 | Mozzarella light
+usda:170851 | Ricotta
+usda:172177 | Brie
+usda:172175 | Formaggio erborinato
+usda:173420 | Feta
+usda:173418 | Formaggio spalmabile
+usda:171251 | Emmental
+usda:170843 | Fontina
+usda:170850 | Provolone
+usda:172179 | Fiocchi di latte
+usda:170567 | Mandorle
+usda:170187 | Noci
+usda:170581 | Nocciole
+usda:170184 | Pistacchi
+usda:170585 | Frutta secca mista tostata
+usda:174294 | Burro di arachidi
+usda:168000 | Crema spalmabile alle nocciole e cacao
+usda:172421 | Lenticchie, cotte
+usda:173757 | Ceci, cotti
+usda:173800 | Ceci in scatola, sgocciolati
+usda:175203 | Fagioli bianchi, cotti
+usda:173736 | Fagioli borlotti, cotti
+usda:175194 | Fagioli rossi, cotti
+usda:174289 | Hummus
+usda:169967 | Broccoli lessati
+usda:168463 | Spinaci lessati
+usda:169141 | Fagiolini lessati
+usda:170394 | Carote lesse
+usda:169292 | Zucchine lesse
+usda:171705 | Avocado
+usda:169094 | Olive nere
+usda:169096 | Olive verdi
+usda:170051 | Pomodori pelati
+usda:170460 | Passata di pomodoro
+usda:170459 | Concentrato di pomodoro
+usda:168191 | Datteri Medjool
+usda:171192 | Sugo al pomodoro
+usda:171580 | Pesto
+usda:170317 | Pizza margherita
+usda:173334 | Lasagne al ragù
+usda:171009 | Maionese
+usda:172241 | Aceto balsamico
+usda:171891 | Caffè espresso
+usda:169593 | Cacao amaro in polvere
+usda:173180 | Proteine whey in polvere
+usda:170273 | Cioccolato fondente 70–85%
+usda:174950 | Biscotti al burro
+dish:杂粮饭 | Riso ai cereali misti, cotto
+dish:面条（熟） | Noodles, cotti
+dish:牛肉面 | Zuppa di noodles al manzo
+dish:炒青菜 | Verdure saltate
+dish:番茄炒蛋 | Uova strapazzate al pomodoro
+dish:宫保鸡丁 | Pollo kung pao
+dish:牛肉汉堡 | Hamburger di manzo (panino)
+dish:蛋白棒 | Barretta proteica

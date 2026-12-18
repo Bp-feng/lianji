@@ -77,7 +77,7 @@ fun LianjiTopBar(
 
 /** "‹ 返回" for a bar's left end. */
 @Composable
-fun BarBack(onClick: () -> Unit, label: String = tr("返回", "Back")) {
+fun BarBack(onClick: () -> Unit, label: String = tr("返回", "Back", "Indietro")) {
     androidx.compose.foundation.layout.Box(Modifier.padding(start = 4.dp)) { BackLink(label, onClick) }
 }
 

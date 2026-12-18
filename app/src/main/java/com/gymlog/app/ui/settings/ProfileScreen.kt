@@ -72,18 +72,18 @@ import kotlinx.coroutines.launch
 /** A choice's value ("" is 不填) and what the list says. */
 private typealias Choice = Pair<String, String>
 
-private fun choices(vararg values: String): List<Choice> = listOf("" to tr("不填", "Not set")) + values.map { it to term(it) }
+private fun choices(vararg values: String): List<Choice> = listOf("" to tr("不填", "Not set", "Non impostato")) + values.map { it to term(it) }
 
 private fun sexes() = choices("男", "女")
-private fun days() = choices() + (2..6).map { "$it" to tr("$it 天", "$it days") } + ("7" to tr("7 天（每天）", "7 days (every day)"))
+private fun days() = choices() + (2..6).map { "$it" to tr("$it 天", "$it days", "$it giorni") } + ("7" to tr("7 天（每天）", "7 days (every day)", "7 giorni (tutti i giorni)"))
 private fun goals() = choices("增肌", "减脂", "提升力量", "体能与健康", "塑形")
 private fun levels() = choices("新手（不到 6 个月）", "入门（6 个月到 2 年）", "进阶（2 年以上）", "高水平（多年系统训练）")
 private fun activities() = listOf(
-    "" to tr("不填（按久坐算）", "Not set (counts as sedentary)"),
-    "久坐" to tr("久坐：办公室工作，每天不到 5000 步", "Sedentary: desk work, under 5,000 steps a day"),
-    "轻度活动" to tr("轻度：经常走动，每天 5000–8000 步", "Light: often on your feet, 5,000–8,000 steps a day"),
-    "中度活动" to tr("中度：站着工作，或每天 8000–12000 步", "Moderate: standing work, or 8,000–12,000 steps a day"),
-    "重体力" to tr("重体力：体力劳动，或每天超过 12000 步", "Very active: physical work, or over 12,000 steps a day"),
+    "" to tr("不填（按久坐算）", "Not set (counts as sedentary)", "Non impostato (conta come sedentario)"),
+    "久坐" to tr("久坐：办公室工作，每天不到 5000 步", "Sedentary: desk work, under 5,000 steps a day", "Sedentario: lavoro alla scrivania, meno di 5.000 passi al giorno"),
+    "轻度活动" to tr("轻度：经常走动，每天 5000–8000 步", "Light: often on your feet, 5,000–8,000 steps a day", "Leggero: spesso in piedi, 5.000–8.000 passi al giorno"),
+    "中度活动" to tr("中度：站着工作，或每天 8000–12000 步", "Moderate: standing work, or 8,000–12,000 steps a day", "Moderato: lavoro in piedi, o 8.000–12.000 passi al giorno"),
+    "重体力" to tr("重体力：体力劳动，或每天超过 12000 步", "Very active: physical work, or over 12,000 steps a day", "Molto attivo: lavoro fisico, o oltre 12.000 passi al giorno"),
 )
 
 /** The saved profile, read from the phone (the sync keeps it the same as the web's). */
@@ -135,7 +135,7 @@ fun ProfileScreen(onNavigateBack: () -> Unit, vm: ProfileViewModel = viewModel()
         topBar = {
             LianjiTopBar(
                 scrollBehavior = barScroll,
-                title = { Text(tr("个人资料与目标", "Profile and goals")) },
+                title = { Text(tr("个人资料与目标", "Profile and goals", "Profilo e obiettivi")) },
                 navigationIcon = {
                     BarBack({ if (dirty) askLeave = true else onNavigateBack() })
                 },
@@ -147,10 +147,10 @@ fun ProfileScreen(onNavigateBack: () -> Unit, vm: ProfileViewModel = viewModel()
                             if (f != null) vm.save(f) {
                                 dirty = false
                                 savedNote = true
-                                scope.launch { snackbar.showSnackbar(tr("资料已保存", "Profile saved")) }
+                                scope.launch { snackbar.showSnackbar(tr("资料已保存", "Profile saved", "Profilo salvato")) }
                             }
                         },
-                    ) { Text(if (savedNote && !dirty) tr("已保存", "Saved") else tr("保存", "Save")) }
+                    ) { Text(if (savedNote && !dirty) tr("已保存", "Saved", "Salvato") else tr("保存", "Save", "Salva")) }
                 },
             )
         },
@@ -166,51 +166,51 @@ fun ProfileScreen(onNavigateBack: () -> Unit, vm: ProfileViewModel = viewModel()
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Text(
-                tr("这些信息只用来让提示和 AI 建议更贴合你，不会给别人看。", "Only used to fit the tips and the AI's advice to you. Nobody else sees it."),
+                tr("这些信息只用来让提示和 AI 建议更贴合你，不会给别人看。", "Only used to fit the tips and the AI's advice to you. Nobody else sees it.", "Serve solo ad adattare a te i consigli e le indicazioni dell'IA. Nessun altro lo vede."),
                 color = LocalLianjiColors.current.label2, fontSize = 14.sp, lineHeight = 19.sp,
                 modifier = Modifier.padding(horizontal = 4.dp),
             )
-            Section(title = tr("身体", "Body")) {
-                ChoiceRow(tr("性别", "Sex"), sexes(), f.sex, { edit(f.copy(sex = it)) }, divider = false)
-                NumberRow(tr("年龄", "Age"), f.age, "28", tr("岁", "y"), { edit(f.copy(age = it)) })
-                NumberRow(tr("身高", "Height"), f.height, "175", "cm", { edit(f.copy(height = it)) })
+            Section(title = tr("身体", "Body", "Corpo")) {
+                ChoiceRow(tr("性别", "Sex", "Sesso"), sexes(), f.sex, { edit(f.copy(sex = it)) }, divider = false)
+                NumberRow(tr("年龄", "Age", "Età"), f.age, "28", tr("岁", "y", "anni"), { edit(f.copy(age = it)) })
+                NumberRow(tr("身高", "Height", "Altezza"), f.height, "175", "cm", { edit(f.copy(height = it)) })
             }
-            Section(title = tr("训练", "Training")) {
-                ChoiceRow(tr("每周计划训练", "Days a week"), days(), f.days, { edit(f.copy(days = it)) }, divider = false)
-                ChoiceRow(tr("训练目标", "Goal"), goals(), f.goal, { edit(f.copy(goal = it)) })
-                ChoiceRow(tr("训练经验", "Experience"), levels(), f.level, { edit(f.copy(level = it)) })
+            Section(title = tr("训练", "Training", "Allenamento")) {
+                ChoiceRow(tr("每周计划训练", "Days a week", "Giorni a settimana"), days(), f.days, { edit(f.copy(days = it)) }, divider = false)
+                ChoiceRow(tr("训练目标", "Goal", "Obiettivo"), goals(), f.goal, { edit(f.copy(goal = it)) })
+                ChoiceRow(tr("训练经验", "Experience", "Esperienza"), levels(), f.level, { edit(f.copy(level = it)) })
             }
             // The levels are whole sentences: a list to tick rather than a menu.
             Section(
-                title = tr("日常活动量", "Daily activity"),
-                footer = tr("不算训练，用来估算每日消耗。", "Besides training; used to estimate what you burn each day."),
+                title = tr("日常活动量", "Daily activity", "Attività quotidiana"),
+                footer = tr("不算训练，用来估算每日消耗。", "Besides training; used to estimate what you burn each day.", "Oltre all'allenamento; serve a stimare quanto consumi ogni giorno."),
             ) {
                 val all = activities().let { l -> if (l.any { it.first == f.activity }) l else l + (f.activity to f.activity) }
                 all.forEachIndexed { i, (v, text) ->
                     com.gymlog.app.ui.common.ChoiceRow(text, selected = v == f.activity, onClick = { edit(f.copy(activity = v)) }, divider = i > 0)
                 }
             }
-            Section(title = tr("可用器械", "Equipment")) {
+            Section(title = tr("可用器械", "Equipment", "Attrezzatura")) {
                 NoteField(
                     value = f.equipment,
                     onValueChange = { edit(f.copy(equipment = it.take(ProfileForm.EQUIPMENT_MAX))) },
-                    placeholder = tr("例如：商业健身房全套 / 家里只有哑铃和弹力带", "Such as: a full gym / dumbbells and bands at home"),
+                    placeholder = tr("例如：商业健身房全套 / 家里只有哑铃和弹力带", "Such as: a full gym / dumbbells and bands at home", "Per esempio: una palestra completa / manubri ed elastici a casa"),
                     minLines = 1,
                 )
             }
-            Section(title = tr("伤病或限制", "Injuries and limits")) {
+            Section(title = tr("伤病或限制", "Injuries and limits", "Infortuni e limiti")) {
                 NoteField(
                     value = f.injuries,
                     onValueChange = { edit(f.copy(injuries = it.take(ProfileForm.TEXT_MAX))) },
-                    placeholder = tr("例如：右膝半月板做过手术，深蹲不能太低", "Such as: meniscus surgery on the right knee, no deep squats"),
+                    placeholder = tr("例如：右膝半月板做过手术，深蹲不能太低", "Such as: meniscus surgery on the right knee, no deep squats", "Per esempio: operazione al menisco del ginocchio destro, niente squat profondi"),
                     minLines = 2,
                 )
             }
-            Section(title = tr("其他想让教练知道的", "Anything else for the coach")) {
+            Section(title = tr("其他想让教练知道的", "Anything else for the coach", "Altro per il coach")) {
                 NoteField(
                     value = f.notes,
                     onValueChange = { edit(f.copy(notes = it.take(ProfileForm.TEXT_MAX))) },
-                    placeholder = tr("作息、饮食习惯、想参加的比赛……", "Sleep, eating habits, a race you want to run…"),
+                    placeholder = tr("作息、饮食习惯、想参加的比赛……", "Sleep, eating habits, a race you want to run…", "Sonno, abitudini alimentari, una gara che vuoi correre…"),
                     minLines = 2,
                 )
             }
@@ -220,12 +220,12 @@ fun ProfileScreen(onNavigateBack: () -> Unit, vm: ProfileViewModel = viewModel()
     if (askLeave) {
         AlertDialog(
             onDismissRequest = { askLeave = false },
-            title = { Text(tr("还没保存", "Not saved yet")) },
-            text = { Text(tr("改动还没保存，要放弃吗？", "Drop your changes?")) },
+            title = { Text(tr("还没保存", "Not saved yet", "Non ancora salvato")) },
+            text = { Text(tr("改动还没保存，要放弃吗？", "Drop your changes?", "Scartare le modifiche?")) },
             confirmButton = {
-                TextButton(onClick = { askLeave = false; dirty = false; onNavigateBack() }) { Text(tr("放弃", "Drop them")) }
+                TextButton(onClick = { askLeave = false; dirty = false; onNavigateBack() }) { Text(tr("放弃", "Drop them", "Scarta")) }
             },
-            dismissButton = { TextButton(onClick = { askLeave = false }) { Text(tr("继续编辑", "Keep editing")) } },
+            dismissButton = { TextButton(onClick = { askLeave = false }) { Text(tr("继续编辑", "Keep editing", "Continua a modificare")) } },
         )
     }
 }

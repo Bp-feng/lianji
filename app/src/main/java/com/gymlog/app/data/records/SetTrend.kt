@@ -1,5 +1,6 @@
 package com.gymlog.app.data.records
 
+import com.gymlog.app.data.pluralIt
 import com.gymlog.app.data.ExerciseSet
 import com.gymlog.app.data.SetStatus
 import com.gymlog.app.data.core.e1rm
@@ -89,27 +90,27 @@ fun trendGlyph(t: SetTrend): String = when (t.dir) {
 
 /** What a mark says, for a screen reader: 「比上次重 2.5 kg」, 「比上次少 1 次」. */
 fun trendLabel(t: SetTrend): String {
-    if (t.dir == TrendDir.SAME) return tr("和上次一样", "Same as last time")
+    if (t.dir == TrendDir.SAME) return tr("和上次一样", "Same as last time", "Come l'ultima volta")
     val up = t.dir == TrendDir.UP
     val d = abs(t.delta)
     return when (t.by) {
         TrendBy.WEIGHT -> {
             val kg = "${formatKg(d)} kg"
             when {
-                t.delta < 0 && up -> tr("比上次少借力 $kg", "$kg less help than last time")
-                t.delta > 0 && !up -> tr("比上次多借力 $kg", "$kg more help than last time")
-                up -> tr("比上次重 $kg", "$kg more than last time")
-                else -> tr("比上次轻 $kg", "$kg less than last time")
+                t.delta < 0 && up -> tr("比上次少借力 $kg", "$kg less help than last time", "$kg di aiuto in meno dell'ultima volta")
+                t.delta > 0 && !up -> tr("比上次多借力 $kg", "$kg more help than last time", "$kg di aiuto in più dell'ultima volta")
+                up -> tr("比上次重 $kg", "$kg more than last time", "$kg in più dell'ultima volta")
+                else -> tr("比上次轻 $kg", "$kg less than last time", "$kg in meno dell'ultima volta")
             }
         }
         TrendBy.REPS -> {
             val n = d.roundToInt()
-            if (up) tr("比上次多 $n 次", "$n more reps than last time") else tr("比上次少 $n 次", "$n fewer reps than last time")
+            if (up) tr("比上次多 $n 次", "$n more reps than last time", "${pluralIt(n, "ripetizione", "ripetizioni")} in più dell'ultima volta") else tr("比上次少 $n 次", "$n fewer reps than last time", "${pluralIt(n, "ripetizione", "ripetizioni")} in meno dell'ultima volta")
         }
-        TrendBy.E1RM -> if (up) tr("预估 1RM 比上次高", "Better estimated 1RM than last time") else tr("预估 1RM 比上次低", "Lower estimated 1RM than last time")
+        TrendBy.E1RM -> if (up) tr("预估 1RM 比上次高", "Better estimated 1RM than last time", "1RM stimato migliore dell'ultima volta") else tr("预估 1RM 比上次低", "Lower estimated 1RM than last time", "1RM stimato più basso dell'ultima volta")
         TrendBy.SECONDS -> {
             val s = d.roundToInt()
-            if (up) tr("比上次多坚持 $s 秒", "${s}s longer than last time") else tr("比上次少坚持 $s 秒", "${s}s shorter than last time")
+            if (up) tr("比上次多坚持 $s 秒", "${s}s longer than last time", "${s}s in più dell'ultima volta") else tr("比上次少坚持 $s 秒", "${s}s shorter than last time", "${s}s in meno dell'ultima volta")
         }
     }
 }
@@ -126,7 +127,7 @@ fun liftText(sets: List<ExerciseSet>): String? {
     }
     return runs.joinToString(" · ") { (w, reps) ->
         val r = reps.joinToString(" · ")
-        if (w > 0) "${formatKg(w)} kg × $r" else tr("自重 × $r", "Body × $r")
+        if (w > 0) "${formatKg(w)} kg × $r" else tr("自重 × $r", "Body × $r", "Corpo × $r")
     }
 }
 

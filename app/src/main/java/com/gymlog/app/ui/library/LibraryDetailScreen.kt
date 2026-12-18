@@ -82,7 +82,7 @@ fun LibraryDetailScreen(libraryId: String, onNavigateBack: () -> Unit) {
                         IconButton(onClick = { showVideos = true }) {
                             Icon(
                                 Icons.Outlined.SmartDisplay,
-                                contentDescription = tr("跟练视频", "Follow-along videos"),
+                                contentDescription = tr("跟练视频", "Follow-along videos", "Video guida"),
                                 tint = if (hasVideos) LocalLianjiColors.current.accentInk else LocalLianjiColors.current.label2,
                             )
                         }

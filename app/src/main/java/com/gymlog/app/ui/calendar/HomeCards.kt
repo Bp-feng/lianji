@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.calendar
 
+import com.gymlog.app.data.pluralIt
 import android.app.Application
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -163,14 +164,14 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
 @Composable
 fun StreakCard(streak: StreakInfo, week: WeekLeft, modifier: Modifier = Modifier) {
     if (streak.best == 0 && week.done == 0) return
-    val title = if (streak.current > 0) tr("已连续 ${streak.current} 周", "${streak.current}-week streak") else tr("本周还没练", "No workout yet this week")
-    val weekPart = if (week.left > 0) tr("本周 ${week.done}/${week.of} 次，还差 ${week.left} 次", "${week.done}/${week.of} this week, ${week.left} to go")
-    else tr("本周 ${week.done}/${week.of} 次，目标完成", "${week.done}/${week.of} this week, done")
-    val skips = if (streak.skips > 0) tr(" · 可漏练 ${streak.skips} 周不断", " · ${streak.skips} week(s) you can miss") else ""
+    val title = if (streak.current > 0) tr("已连续 ${streak.current} 周", "${streak.current}-week streak", "${pluralIt(streak.current, "settimana", "settimane")} di fila") else tr("本周还没练", "No workout yet this week", "Ancora nessun allenamento questa settimana")
+    val weekPart = if (week.left > 0) tr("本周 ${week.done}/${week.of} 次，还差 ${week.left} 次", "${week.done}/${week.of} this week, ${week.left} to go", "${week.done}/${week.of} questa settimana, ${if (week.left == 1) "ne manca 1" else "ne mancano ${week.left}"}")
+    else tr("本周 ${week.done}/${week.of} 次，目标完成", "${week.done}/${week.of} this week, done", "${week.done}/${week.of} questa settimana, obiettivo raggiunto")
+    val skips = if (streak.skips > 0) tr(" · 可漏练 ${streak.skips} 周不断", " · ${streak.skips} week(s) you can miss", " · ${if (streak.skips == 1) "1 settimana che puoi saltare" else "${streak.skips} settimane che puoi saltare"}") else ""
     ItemCard(modifier, chevron = false) {
         IconSquare(Icons.Default.Whatshot, tint = if (streak.current > 0) Tints.Orange else Tints.Gray)
         RowText(title, weekPart + skips, titleWeight = FontWeight.Medium)
-        if (streak.best > streak.current) Tag(tr("最长 ${streak.best} 周", "Best ${streak.best}"))
+        if (streak.best > streak.current) Tag(tr("最长 ${streak.best} 周", "Best ${streak.best}", "Massimo ${streak.best}"))
     }
 }
 
@@ -179,9 +180,9 @@ fun StreakCard(streak: StreakInfo, week: WeekLeft, modifier: Modifier = Modifier
 fun RecapCard(recap: Recap, streak: Int, onClose: () -> Unit, modifier: Modifier = Modifier) {
     val c = LocalLianjiColors.current
     val p = recap.period
-    val title = if (p.kind == RecapKind.WEEK) tr("上周小结", "Last week")
-    else tr("${p.from.monthValue} 月小结", p.from.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH) + " recap")
-    val before = if (p.kind == RecapKind.WEEK) tr("前一周", "week before") else tr("上上个月", "month before")
+    val title = if (p.kind == RecapKind.WEEK) tr("上周小结", "Last week", "Settimana scorsa")
+    else tr("${p.from.monthValue} 月小结", p.from.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH) + " recap", "Riepilogo di " + p.from.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ITALIAN))
+    val before = if (p.kind == RecapKind.WEEK) tr("前一周", "week before", "settimana prima") else tr("上上个月", "month before", "mese prima")
     LianjiCard(modifier) {
         CardHead(
             title,
@@ -190,26 +191,26 @@ fun RecapCard(recap: Recap, streak: Int, onClose: () -> Unit, modifier: Modifier
             subtitle = "${md2(p.from)} – ${md2(p.to)}",
             action = {
                 IconButton(onClick = onClose) {
-                    Icon(Icons.Default.Close, contentDescription = tr("收起小结", "Put the recap away"), tint = c.label3, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Close, contentDescription = tr("收起小结", "Put the recap away", "Chiudi il riepilogo"), tint = c.label3, modifier = Modifier.size(20.dp))
                 }
             },
         )
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth()) {
-            RecapCell(tr("${recap.workouts} 次", "${recap.workouts}"), tr("训练（$before ${recap.workoutsBefore} 次）", "workouts ($before: ${recap.workoutsBefore})"), Modifier.weight(1f))
-            RecapCell(minutesText(recap.minutes), tr("时长", "time"), Modifier.weight(1f))
-            RecapCell(fmtK(recap.volumeKg) + " kg", tr("训练量", "volume"), Modifier.weight(1f))
+            RecapCell(tr("${recap.workouts} 次", "${recap.workouts}", "${recap.workouts}"), tr("训练（$before ${recap.workoutsBefore} 次）", "workouts ($before: ${recap.workoutsBefore})", "allenamenti ($before: ${recap.workoutsBefore})"), Modifier.weight(1f))
+            RecapCell(minutesText(recap.minutes), tr("时长", "time", "tempo"), Modifier.weight(1f))
+            RecapCell(fmtK(recap.volumeKg) + " kg", tr("训练量", "volume", "volume"), Modifier.weight(1f))
         }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth()) {
-            RecapCell("${recap.sets}", tr("组", "sets"), Modifier.weight(1f))
-            RecapCell(tr("${recap.records} 项", "${recap.records}"), tr("预估 1RM 新高", "e1RM records"), Modifier.weight(1f))
+            RecapCell("${recap.sets}", tr("组", "sets", "serie"), Modifier.weight(1f))
+            RecapCell(tr("${recap.records} 项", "${recap.records}", "${recap.records}"), tr("预估 1RM 新高", "e1RM records", "record di 1RM stimato"), Modifier.weight(1f))
             val top = recap.topGroup
-            RecapCell(top?.let { term(it.first) } ?: "—", top?.let { tr("练得最多（${it.second} 组）", "most sets (${it.second})") } ?: tr("练得最多", "most sets"), Modifier.weight(1f))
+            RecapCell(top?.let { term(it.first) } ?: "—", top?.let { tr("练得最多（${it.second} 组）", "most sets (${it.second})", "più serie (${it.second})") } ?: tr("练得最多", "most sets", "più serie"), Modifier.weight(1f))
         }
         if (streak > 1) {
             Spacer(Modifier.height(10.dp))
-            Text(tr("已连续 $streak 周，接着保持。", "$streak weeks in a row. Keep it going."), color = c.label2, fontSize = 13.sp)
+            Text(tr("已连续 $streak 周，接着保持。", "$streak weeks in a row. Keep it going.", "$streak settimane di fila. Continua così."), color = c.label2, fontSize = 13.sp)
         }
     }
 }
@@ -225,8 +226,8 @@ private fun RecapCell(value: String, label: String, modifier: Modifier) {
 
 private fun minutesText(m: Int): String = when {
     m <= 0 -> "—"
-    m >= 60 -> tr("${m / 60} 小时 ${m % 60} 分", "${m / 60} h ${m % 60} min")
-    else -> tr("$m 分钟", "$m min")
+    m >= 60 -> tr("${m / 60} 小时 ${m % 60} 分", "${m / 60} h ${m % 60} min", "${m / 60} h ${m % 60} min")
+    else -> tr("$m 分钟", "$m min", "$m min")
 }
 
 /** This week is a deload week: what that means, 推迟一周, 这周不减. */
@@ -234,18 +235,19 @@ private fun minutesText(m: Int): String = when {
 fun DeloadWeekCard(onPushBack: () -> Unit, onSkip: () -> Unit, modifier: Modifier = Modifier) {
     LianjiCard(modifier) {
         CardHead(
-            tr("本周是减载周", "Deload week"),
+            tr("本周是减载周", "Deload week", "Settimana di scarico"),
             icon = Icons.Default.SelfImprovement,
             tint = Tints.Teal,
             subtitle = tr(
                 "从计划开始的训练每个动作约 6 成组数，重量不加，也不算进加重和退重。",
                 "Workouts from a plan get about 60% of their sets at the same weight, and stay out of the progression rules.",
+                "Gli allenamenti da una scheda hanno circa il 60% delle serie allo stesso peso, e restano fuori dalle regole di progressione.",
             ),
         )
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TintedPill(tr("推迟一周", "Next week instead"), onPushBack)
-            TintedPill(tr("这周不减", "Not this week"), onSkip)
+            TintedPill(tr("推迟一周", "Next week instead", "Rimanda di una settimana"), onPushBack)
+            TintedPill(tr("这周不减", "Not this week", "Non questa settimana"), onSkip)
         }
     }
 }
@@ -255,18 +257,19 @@ fun DeloadWeekCard(onPushBack: () -> Unit, onSkip: () -> Unit, modifier: Modifie
 fun DeloadSuggestCard(perf: Performance, onYes: () -> Unit, onNo: () -> Unit, modifier: Modifier = Modifier) {
     LianjiCard(modifier) {
         CardHead(
-            tr("下周减载一周？", "Deload next week?"),
+            tr("下周减载一周？", "Deload next week?", "Scarico la prossima settimana?"),
             icon = Icons.Default.SelfImprovement,
             tint = Tints.Teal,
             subtitle = tr(
                 "最近两周 ${perf.compared} 个动作里有 ${perf.down} 个预估 1RM 比前两周低 2% 以上。练轻一周常常能缓过来。",
                 "${perf.down} of ${perf.compared} lifts are 2% or more below the two weeks before. An easier week often helps.",
+                "${perf.down} esercizi su ${perf.compared} sono almeno il 2% sotto le due settimane precedenti. Una settimana più leggera spesso aiuta.",
             ),
         )
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AccentPill(tr("下周减载", "Deload next week"), onYes)
-            TintedPill(tr("不用", "No thanks"), onNo)
+            AccentPill(tr("下周减载", "Deload next week", "Sì, scarico"), onYes)
+            TintedPill(tr("不用", "No thanks", "No, grazie"), onNo)
         }
     }
 }

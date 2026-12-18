@@ -45,22 +45,23 @@ import java.net.URLEncoder
 fun BiliAccountCard(account: BiliApi.Account?, onLogin: () -> Unit, onLogout: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(tr("B站 账号", "B站 account"), style = MaterialTheme.typography.titleSmall)
+            Text(tr("B站 账号", "B站 account", "Account B站"), style = MaterialTheme.typography.titleSmall)
             when {
-                account == null -> Text(tr("查询中…", "Checking…"))
+                account == null -> Text(tr("查询中…", "Checking…", "Verifica…"))
                 !account.loggedIn -> {
-                    Text(tr("未登录：B站 最高给 480P。", "Not signed in: B站 gives 480P at most."))
-                    Button(onClick = onLogin) { Text(tr("扫码登录", "Sign in with QR code")) }
+                    Text(tr("未登录：B站 最高给 480P。", "Not signed in: B站 gives 480P at most.", "Accesso non effettuato: B站 dà al massimo 480P."))
+                    Button(onClick = onLogin) { Text(tr("扫码登录", "Sign in with QR code", "Accedi con codice QR")) }
                 }
                 else -> {
-                    Text(tr("已登录：", "Signed in: ") + account.name + if (account.vip) " · 大会员" else "")
-                    SoftButton(onClick = onLogout) { Text(tr("退出登录", "Sign out")) }
+                    Text(tr("已登录：", "Signed in: ", "Accesso effettuato: ") + account.name + if (account.vip) " · 大会员" else "")
+                    SoftButton(onClick = onLogout) { Text(tr("退出登录", "Sign out", "Esci")) }
                 }
             }
             Text(
                 tr(
                     "B站 用的是它网页版的非官方接口，B站 改接口后可能要跟着改。登录信息只加密存在这台手机上，不同步、不导出；退出登录会让这次登录在 B站 那边也失效。",
                     "B站 plays through its web site's unofficial API, which may change. The sign-in stays encrypted on this phone only, never synced or exported; signing out also ends it at B站.",
+                    "B站 si riproduce tramite l'API non ufficiale del suo sito, che può cambiare. L'accesso resta cifrato solo su questo telefono, mai sincronizzato o esportato; uscendo termina anche la sessione su B站.",
                 ),
                 style = MaterialTheme.typography.bodySmall,
             )
@@ -101,7 +102,7 @@ fun BiliLoginDialog(api: BiliApi, onDone: () -> Unit, onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr("B站 扫码登录", "Sign in to B站")) },
+        title = { Text(tr("B站 扫码登录", "Sign in to B站", "Accedi a B站")) },
         text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val qr = code
@@ -111,12 +112,12 @@ fun BiliLoginDialog(api: BiliApi, onDone: () -> Unit, onDismiss: () -> Unit) {
                 }
                 Text(
                     when (val s = state) {
-                        BiliApi.QrState.Waiting -> if (qr == null) tr("正在取二维码…", "Getting a code…")
-                        else tr("用另一台设备上的 B站 App 扫码；或者点下面的按钮，在这台手机的 B站 App 里确认。", "Scan it with the B站 app on another device, or confirm in this phone's B站 app below.")
-                        BiliApi.QrState.Scanned -> tr("已扫码，请在 B站 App 里点确认。", "Scanned. Confirm in the B站 app.")
-                        BiliApi.QrState.Expired -> tr("二维码过期了。", "The code expired.")
-                        BiliApi.QrState.Done -> tr("登录成功。", "Signed in.")
-                        is BiliApi.QrState.Failed -> tr("登录失败：", "Sign-in failed: ") + s.message
+                        BiliApi.QrState.Waiting -> if (qr == null) tr("正在取二维码…", "Getting a code…", "Richiesta del codice…")
+                        else tr("用另一台设备上的 B站 App 扫码；或者点下面的按钮，在这台手机的 B站 App 里确认。", "Scan it with the B站 app on another device, or confirm in this phone's B站 app below.", "Scansionalo con l'app B站 su un altro dispositivo, o conferma qui sotto nell'app B站 di questo telefono.")
+                        BiliApi.QrState.Scanned -> tr("已扫码，请在 B站 App 里点确认。", "Scanned. Confirm in the B站 app.", "Scansionato. Conferma nell'app B站.")
+                        BiliApi.QrState.Expired -> tr("二维码过期了。", "The code expired.", "Il codice è scaduto.")
+                        BiliApi.QrState.Done -> tr("登录成功。", "Signed in.", "Accesso effettuato.")
+                        is BiliApi.QrState.Failed -> tr("登录失败：", "Sign-in failed: ", "Accesso non riuscito: ") + s.message
                     },
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -125,17 +126,17 @@ fun BiliLoginDialog(api: BiliApi, onDone: () -> Unit, onDismiss: () -> Unit) {
                     SoftButton(onClick = {
                         // B站's app opens bilibili://browser links in its own browser, signed in, where the page asks to confirm.
                         val inApp = "bilibili://browser?url=" + URLEncoder.encode(qr.url, "UTF-8")
-                        if (!openLink(context, inApp)) error = tr("没找到 B站 App", "The B站 app is not installed")
-                    }) { Text(tr("在这台手机的 B站 App 里确认", "Confirm in this phone's B站 app")) }
+                        if (!openLink(context, inApp)) error = tr("没找到 B站 App", "The B站 app is not installed", "L'app B站 non è installata")
+                    }) { Text(tr("在这台手机的 B站 App 里确认", "Confirm in this phone's B站 app", "Conferma nell'app B站 di questo telefono")) }
                 }
             }
         },
         confirmButton = {
             if (state == BiliApi.QrState.Expired || state is BiliApi.QrState.Failed || error != null) {
-                TextButton(onClick = { attempt++ }) { Text(tr("换一个二维码", "New code")) }
+                TextButton(onClick = { attempt++ }) { Text(tr("换一个二维码", "New code", "Nuovo codice")) }
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("取消", "Cancel")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("取消", "Cancel", "Annulla")) } },
     )
 }
 

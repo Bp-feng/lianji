@@ -94,7 +94,7 @@ fun RestTimerBottomBar(
                 Column(
                     Modifier
                         .clip(RoundedCornerShape(10.dp))
-                        .clickable(role = Role.Button, onClickLabel = tr("改休息时间", "Change the time left"), onClick = onSetTime)
+                        .clickable(role = Role.Button, onClickLabel = tr("改休息时间", "Change the time left", "Cambia il tempo rimanente"), onClick = onSetTime)
                         .padding(horizontal = 10.dp, vertical = 2.dp)
                 ) {
                     Text(
@@ -108,7 +108,7 @@ fun RestTimerBottomBar(
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            if (ready) stringResource(R.string.timer_complete) else tr("休息", "Rest"),
+                            if (ready) stringResource(R.string.timer_complete) else tr("休息", "Rest", "Recupero"),
                             color = if (ready) c.accentInk else c.label2,
                             fontSize = 12.sp
                         )
@@ -117,11 +117,11 @@ fun RestTimerBottomBar(
                 }
                 Spacer(modifier = Modifier.weight(1f))
                 if (!ready) {
-                    BarButton(Icons.Default.Remove, shortTime(REST_LESS_SECONDS), tr("少休息 $REST_LESS_SECONDS 秒", "$REST_LESS_SECONDS seconds less"), onLess)
+                    BarButton(Icons.Default.Remove, shortTime(REST_LESS_SECONDS), tr("少休息 $REST_LESS_SECONDS 秒", "$REST_LESS_SECONDS seconds less", "$REST_LESS_SECONDS secondi in meno"), onLess)
                 }
-                BarButton(Icons.Default.Add, shortTime(extendSeconds), tr("多休息 ${shortTime(extendSeconds)}", "${shortTime(extendSeconds)} more"), onExtend)
+                BarButton(Icons.Default.Add, shortTime(extendSeconds), tr("多休息 ${shortTime(extendSeconds)}", "${shortTime(extendSeconds)} more", "${shortTime(extendSeconds)} in più"), onExtend)
                 AccentPill(
-                    if (ready) tr("关闭", "Dismiss") else stringResource(R.string.timer_skip),
+                    if (ready) tr("关闭", "Dismiss", "Chiudi") else stringResource(R.string.timer_skip),
                     onDismiss,
                     modifier = Modifier.height(40.dp)
                 )
@@ -168,15 +168,15 @@ fun RestTimeSheet(initialSeconds: Int, onConfirm: (Int) -> Unit, onDismiss: () -
     var seconds by remember { mutableIntStateOf(initialSeconds.coerceIn(0, MAX_REST_SHEET_SECONDS)) }
     LianjiSheet(
         onDismissRequest = onDismiss,
-        title = tr("休息时间", "Rest time"),
-        subtitle = tr("调到 0:00 就是不休息了，和跳过一样。", "Set it to 0:00 to end the rest now, as Skip does."),
+        title = tr("休息时间", "Rest time", "Tempo di recupero"),
+        subtitle = tr("调到 0:00 就是不休息了，和跳过一样。", "Set it to 0:00 to end the rest now, as Skip does.", "Impostalo a 0:00 per terminare subito il recupero, come fa Salta."),
     ) {
         Section {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp)
             ) {
-                BarButton(Icons.Default.Remove, "15s", tr("少 15 秒", "15 seconds less")) { seconds = (seconds - 15).coerceAtLeast(0) }
+                BarButton(Icons.Default.Remove, "15s", tr("少 15 秒", "15 seconds less", "15 secondi in meno")) { seconds = (seconds - 15).coerceAtLeast(0) }
                 Text(
                     formatMMSS(seconds),
                     color = c.label,
@@ -186,7 +186,7 @@ fun RestTimeSheet(initialSeconds: Int, onConfirm: (Int) -> Unit, onDismiss: () -
                     style = TextStyle(fontFeatureSettings = "tnum"),
                     modifier = Modifier.weight(1f)
                 )
-                BarButton(Icons.Default.Add, "15s", tr("多 15 秒", "15 seconds more")) { seconds = (seconds + 15).coerceAtMost(MAX_REST_SHEET_SECONDS) }
+                BarButton(Icons.Default.Add, "15s", tr("多 15 秒", "15 seconds more", "15 secondi in più")) { seconds = (seconds + 15).coerceAtMost(MAX_REST_SHEET_SECONDS) }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
@@ -196,7 +196,7 @@ fun RestTimeSheet(initialSeconds: Int, onConfirm: (Int) -> Unit, onDismiss: () -
             REST_PRESETS.drop(4).forEach { p -> Chip(formatMMSS(p), seconds == p, { seconds = p }, Modifier.weight(1f)) }
             Spacer(Modifier.weight(1f))
         }
-        WideButton(tr("确定", "Done"), { onConfirm(seconds) })
-        QuietButton(tr("取消", "Cancel"), onDismiss)
+        WideButton(tr("确定", "Done", "Fatto"), { onConfirm(seconds) })
+        QuietButton(tr("取消", "Cancel", "Annulla"), onDismiss)
     }
 }

@@ -89,7 +89,7 @@ fun WorkoutListScreen(
             val count = plans?.size ?: 0
             PageHeader(
                 title = stringResource(R.string.nav_workouts),
-                subtitle = plans?.let { tr("$count 个训练计划", if (count == 1) "1 plan" else "$count plans") },
+                subtitle = plans?.let { tr("$count 个训练计划", if (count == 1) "1 plan" else "$count plans", if (count == 1) "1 scheda" else "$count schede") },
             ) {
                 // The exercise list lives here now that the bottom bar has the web tabs.
                 TintedPill(stringResource(R.string.exercises_title), onExercisesClick, icon = Icons.Default.FitnessCenter)
@@ -106,7 +106,7 @@ fun WorkoutListScreen(
         if (!list.isNullOrEmpty()) {
             item {
                 Text(
-                    tr("长按一个计划可以删除。", "Long-press a plan to delete it."),
+                    tr("长按一个计划可以删除。", "Long-press a plan to delete it.", "Tieni premuta una scheda per eliminarla."),
                     color = c.label2,
                     fontSize = 13.sp,
                     modifier = Modifier.padding(start = 4.dp, top = 4.dp),
@@ -151,13 +151,13 @@ private fun PlanCard(plan: WorkoutStats, onOpen: () -> Unit, onDelete: () -> Uni
 /** 「6 个动作 · 上次 12月11日」 */
 internal fun planLine(plan: WorkoutStats): String {
     val n = plan.exerciseCount
-    val exercises = tr("$n 个动作", if (n == 1) "1 exercise" else "$n exercises")
-    val last = plan.lastDone?.let { tr("上次 ${shortDate(it)}", "last ${shortDate(it)}") } ?: tr("还没练过", "not done yet")
+    val exercises = tr("$n 个动作", if (n == 1) "1 exercise" else "$n exercises", if (n == 1) "1 esercizio" else "$n esercizi")
+    val last = plan.lastDone?.let { tr("上次 ${shortDate(it)}", "last ${shortDate(it)}", "ultima volta ${shortDate(it)}") } ?: tr("还没练过", "not done yet", "non ancora fatta")
     return "$exercises · $last"
 }
 
 private fun shortDate(d: LocalDate): String {
     val sameYear = d.year == LocalDate.now().year
-    val pattern = tr(if (sameYear) "M月d日" else "yyyy年M月d日", if (sameYear) "d MMM" else "d MMM yyyy")
+    val pattern = tr(if (sameYear) "M月d日" else "yyyy年M月d日", if (sameYear) "d MMM" else "d MMM yyyy", if (sameYear) "d MMM" else "d MMM yyyy")
     return d.format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
 }

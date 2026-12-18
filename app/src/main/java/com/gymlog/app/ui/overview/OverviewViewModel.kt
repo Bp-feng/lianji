@@ -12,7 +12,8 @@ import com.gymlog.app.data.core.LianjiNames
 import com.gymlog.app.data.core.Tip
 import com.gymlog.app.data.core.coreSource
 import com.gymlog.app.data.core.md2
-import com.gymlog.app.data.inEnglish
+import com.gymlog.app.data.Lang
+import com.gymlog.app.data.appLang
 import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.data.lianji.BodyLog
 import com.gymlog.app.data.lianji.CoachNote
@@ -59,7 +60,7 @@ data class OverviewUi(
     /** The graded lifts, strongest first (StrengthLevel.kt). */
     val strength: StrengthUi,
     /** The language it is worded in: what was kept from before a change isn't shown. */
-    val english: Boolean = inEnglish,
+    val lang: Lang = appLang,
 )
 
 /** The weekly review being written: the words so far, or why it stopped. */
@@ -183,11 +184,11 @@ class OverviewViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val row = bodyFormSave(dao.bodyLog(date), date, weight, fat, waist, steps, notes, System.currentTimeMillis())
             if (row == null) {
-                _messages.tryEmit(tr("体重、体脂率、腰围、步数至少填一项", "Enter at least one: weight, body fat, waist or steps"))
+                _messages.tryEmit(tr("体重、体脂率、腰围、步数至少填一项", "Enter at least one: weight, body fat, waist or steps", "Inserisci almeno un valore: peso, grasso corporeo, vita o passi"))
                 return@launch
             }
             dao.putBodyLog(row)
-            _messages.tryEmit(tr("身体数据已保存", "Body data saved"))
+            _messages.tryEmit(tr("身体数据已保存", "Body data saved", "Dati corporei salvati"))
             done()
         }
     }
@@ -196,7 +197,7 @@ class OverviewViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             bodyDelete(dao.bodyLog(date), System.currentTimeMillis())?.let {
                 dao.putBodyLog(it)
-                _messages.tryEmit(tr("已删除 ${md2(date)} 的身体数据", "Body data of ${md2(date)} deleted"))
+                _messages.tryEmit(tr("已删除 ${md2(date)} 的身体数据", "Body data of ${md2(date)} deleted", "Dati corporei del ${md2(date)} eliminati"))
             }
             done()
         }

@@ -279,7 +279,7 @@ fun ExerciseProgressScreen(exerciseId: Long, onNavigateBack: () -> Unit, onOpenG
             strength?.let { row ->
                 Spacer(modifier = Modifier.height(12.dp))
                 LianjiCard {
-                    Text(tr("力量水平", "Strength level"), color = LocalLianjiColors.current.label2, fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
+                    Text(tr("力量水平", "Strength level", "Livello di forza"), color = LocalLianjiColors.current.label2, fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
                     StrengthLine(row)
                 }
             }

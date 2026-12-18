@@ -6,7 +6,8 @@ import com.gymlog.app.data.core.CoreFormat.jsRound
 import com.gymlog.app.data.core.CoreFormat.num
 import com.gymlog.app.data.core.CoreFormat.r1
 import com.gymlog.app.data.core.CoreFormat.r10
-import com.gymlog.app.data.inEnglish
+import com.gymlog.app.data.Lang
+import com.gymlog.app.data.appLang
 import com.gymlog.app.data.lianji.MEALS
 import com.gymlog.app.data.term
 import java.time.LocalDate
@@ -64,7 +65,14 @@ fun intakeTarget(avg: Double, bmr: Double, goal: String?): IntakeTarget {
 /** The advice sentence under 每日消耗, with the page's <b> marks. */
 fun intakeAdvice(avg: Double, bmr: Double, kg: Double, goal: String?): String {
     val t = intakeTarget(avg, bmr, goal)
-    if (inEnglish) {
+    if (appLang == Lang.IT) {
+        return (if (!goal.isNullOrEmpty()) "Per il tuo obiettivo (${term(goal).lowercase()}), " else "Nessun obiettivo di allenamento impostato; per mantenere il peso, ") +
+            "mangia <b>${fmtInt(r10(t.lo))}–${fmtInt(r10(t.hi))} kcal</b> al giorno, con <b>${jsRound(kg * 1.6).toLong()}–${jsRound(kg * 2.2).toLong()} g</b> di proteine. " +
+            (if (abs(t.wk) >= 0.05) "Così dovresti ${if (t.wk > 0) "perdere" else "prendere"} circa ${fmt(abs(t.wk), 1)} kg a settimana. " else "Così il tuo peso dovrebbe restare più o meno uguale. ") +
+            (if (t.clamped) "Mangiare a lungo meno del metabolismo basale rende difficile mantenere il muscolo, quindi il limite inferiore si ferma lì. " else "") +
+            "Tra due o tre settimane, confrontalo con l'andamento del peso e aggiusta."
+    }
+    if (appLang == Lang.EN) {
         return (if (!goal.isNullOrEmpty()) "For your goal (${term(goal).lowercase()}), " else "No training goal set; to keep your weight, ") +
             "eat <b>${fmtInt(r10(t.lo))}–${fmtInt(r10(t.hi))} kcal</b> a day, with <b>${jsRound(kg * 1.6).toLong()}–${jsRound(kg * 2.2).toLong()} g</b> of protein. " +
             (if (abs(t.wk) >= 0.05) "That way you should ${if (t.wk > 0) "lose" else "gain"} about ${fmt(abs(t.wk), 1)} kg a week. " else "That way your weight should stay about the same. ") +

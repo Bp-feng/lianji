@@ -672,9 +672,9 @@ private fun ActiveWorkoutBody(
                     val last = lastByExercise[e.id]?.sets.orEmpty()
                     val next = nextAfterSave(e)?.let { p ->
                         when {
-                            p.weightKg != null && p.reps != null -> tr("${formatKg(p.weightKg)} kg × ${p.reps}", "${formatKg(p.weightKg)} kg × ${p.reps}")
+                            p.weightKg != null && p.reps != null -> tr("${formatKg(p.weightKg)} kg × ${p.reps}", "${formatKg(p.weightKg)} kg × ${p.reps}", "${formatKg(p.weightKg)} kg × ${p.reps}")
                             p.weightKg != null -> "${formatKg(p.weightKg)} kg"
-                            p.reps != null -> tr("每组 ${p.reps} 次", "${p.reps} reps")
+                            p.reps != null -> tr("每组 ${p.reps} 次", "${p.reps} reps", "${p.reps} ripetizioni")
                             else -> null
                         }
                     }
@@ -737,7 +737,7 @@ private fun ActiveWorkoutBody(
             containerColor = colors.page,
             topBar = {
                 WorkoutTopBar(
-                    title = (workoutName ?: stringResource(R.string.active_title)) + if (deloadSession) tr(" · 减载", " · deload") else "",
+                    title = (workoutName ?: stringResource(R.string.active_title)) + if (deloadSession) tr(" · 减载", " · deload", " · scarico") else "",
                     startedAt = startedAt,
                     setsDone = allSets.count { it.status != SetStatus.PENDING },
                     setsTotal = allSets.size,
@@ -1019,6 +1019,7 @@ private fun ActiveWorkoutBody(
                             tr(
                                 "减载周：每个动作约 6 成组数，重量不加。这次训练不算进加重和退重。",
                                 "Deload week: about 60% of the sets, no weight added. This workout stays out of the progression rules.",
+                                "Settimana di scarico: circa il 60% delle serie, nessun aumento di peso. Questo allenamento resta fuori dalle regole di progressione.",
                             ),
                             color = colors.label2,
                             fontSize = 13.sp,
@@ -1066,14 +1067,14 @@ private fun ActiveWorkoutBody(
                         first = false
                     }
                     MenuRow(
-                        tr("改这次的休息时间", "Change this rest"),
+                        tr("改这次的休息时间", "Change this rest", "Cambia questo recupero"),
                         { showMenu = false; showRestSheet = true },
                         icon = Icons.Default.Timer,
                         divider = !first,
                     )
                     if (sessionId != null) {
                         MenuRow(
-                            tr("训练备注", "Workout note"),
+                            tr("训练备注", "Workout note", "Nota dell'allenamento"),
                             { showMenu = false; showNoteSheet = true },
                             subtitle = sessionNote?.takeIf { it.isNotBlank() },
                             icon = Icons.AutoMirrored.Outlined.Notes,
@@ -1086,7 +1087,7 @@ private fun ActiveWorkoutBody(
                         MenuRow(deleteLabel, { showMenu = false; showDeleteDialog = true }, icon = Icons.Default.Delete, danger = true)
                     }
                 }
-                QuietButton(tr("取消", "Cancel"), { showMenu = false })
+                QuietButton(tr("取消", "Cancel", "Annulla"), { showMenu = false })
             }
         }
         if (showRestSheet) {

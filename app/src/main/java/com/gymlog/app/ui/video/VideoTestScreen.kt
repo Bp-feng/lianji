@@ -67,7 +67,7 @@ fun VideoTestScreen(onNavigateBack: () -> Unit) {
         topBar = {
             LianjiTopBar(
                 scrollBehavior = barScroll,
-                title = { Text(tr("跟练视频试验", "Follow-along video test")) },
+                title = { Text(tr("跟练视频试验", "Follow-along video test", "Prova dei video guida")) },
                 navigationIcon = {
                     BarBack(onNavigateBack)
                 },
@@ -81,16 +81,16 @@ fun VideoTestScreen(onNavigateBack: () -> Unit) {
             LianjiField(
                 value = link,
                 onValueChange = { link = it },
-                label = { Text(tr("YouTube 或 B站 链接", "YouTube or B站 link")) },
+                label = { Text(tr("YouTube 或 B站 链接", "YouTube or B站 link", "Link di YouTube o B站")) },
                 modifier = Modifier.fillMaxWidth(),
                 maxLines = 3,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Button(onClick = {
-                    linkError = if (player.loadLink(link)) null else tr("认不出这个链接：要 YouTube 或 B站 的视频链接", "Not a YouTube or B站 video link")
-                }) { Text(tr("播放", "Play")) }
-                TextButton(onClick = { link = SAMPLE_BILI }) { Text(tr("B站示例", "B站 sample")) }
-                TextButton(onClick = { link = SAMPLE_YOUTUBE }) { Text(tr("YouTube示例", "YouTube sample")) }
+                    linkError = if (player.loadLink(link)) null else tr("认不出这个链接：要 YouTube 或 B站 的视频链接", "Not a YouTube or B站 video link", "Non è un link a un video di YouTube o B站")
+                }) { Text(tr("播放", "Play", "Riproduci")) }
+                TextButton(onClick = { link = SAMPLE_BILI }) { Text(tr("B站示例", "B站 sample", "Esempio B站")) }
+                TextButton(onClick = { link = SAMPLE_YOUTUBE }) { Text(tr("YouTube示例", "YouTube sample", "Esempio YouTube")) }
             }
             linkError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
@@ -98,10 +98,10 @@ fun VideoTestScreen(onNavigateBack: () -> Unit) {
             if (player.title.isNotEmpty()) Text(player.title, style = MaterialTheme.typography.titleSmall)
             VideoControlsPanel(player, onSignIn = { showLogin = true }) {
                 SoftButton(onClick = { player.current?.let { openLink(context, VideoLinks.webUrl(it)) } }) {
-                    Text(tr("在 App 里打开", "Open in its app"))
+                    Text(tr("在 App 里打开", "Open in its app", "Apri nella sua app"))
                 }
                 SoftButton(onClick = { playAlertSound(context, AppSettings(context).alertSound, false) }) {
-                    Text(tr("试提示音", "Test the alert"))
+                    Text(tr("试提示音", "Test the alert", "Prova l'avviso"))
                 }
             }
 

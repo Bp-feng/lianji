@@ -148,7 +148,7 @@ fun TimedSetModal(
             HoldPhase.READY -> {
                 Section {
                     StepperRow(
-                        title = tr("目标时间", "Target"),
+                        title = tr("目标时间", "Target", "Obiettivo"),
                         value = holdText(target),
                         onMinus = { target = stepHold(target, -HOLD_STEP_SECONDS) },
                         onPlus = { target = stepHold(target, HOLD_STEP_SECONDS) },
@@ -207,7 +207,7 @@ fun TimedSetModal(
                 }
             }
 
-            HoldPhase.DONE, HoldPhase.STOPPED -> ResultRows(tr("这组怎么样", "How did it go"), recordedSeconds, onComplete)
+            HoldPhase.DONE, HoldPhase.STOPPED -> ResultRows(tr("这组怎么样", "How did it go", "Com'è andata"), recordedSeconds, onComplete)
         }
 
         // Always here, so pausing doesn't resize the sheet and move the buttons from under a
@@ -224,14 +224,14 @@ private fun ResultRows(title: String, seconds: Int, onComplete: (SetStatus, Int)
         MenuRow(
             stringResource(R.string.status_easy),
             { onComplete(SetStatus.EASY, seconds) },
-            subtitle = tr("坚持住了，还有余力", "Held it, with some left"),
+            subtitle = tr("坚持住了，还有余力", "Held it, with some left", "Tenuta, con margine"),
             icon = Icons.Default.Check,
             tint = SetEasyColor,
         )
         MenuRow(
             stringResource(R.string.status_hard),
             { onComplete(SetStatus.HARD, seconds) },
-            subtitle = tr("坚持住了，但很吃力", "Held it, but it was hard"),
+            subtitle = tr("坚持住了，但很吃力", "Held it, but it was hard", "Tenuta, ma è stata dura"),
             icon = Icons.Default.Whatshot,
             tint = SetHardColor,
             divider = true,
@@ -239,7 +239,7 @@ private fun ResultRows(title: String, seconds: Int, onComplete: (SetStatus, Int)
         MenuRow(
             stringResource(R.string.status_could_not_hold),
             { onComplete(SetStatus.PARTIAL, seconds) },
-            subtitle = tr("记下实际坚持的时间", "What you held is recorded"),
+            subtitle = tr("记下实际坚持的时间", "What you held is recorded", "Viene registrato quanto hai tenuto"),
             icon = Icons.Default.Warning,
             tint = SetPartialColor,
             divider = true,

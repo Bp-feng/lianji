@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -83,7 +83,8 @@ private fun Swatch(fill: Brush, label: String, selected: Boolean, onClick: () ->
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .width(64.dp)
+            // At least 64 dp; wider when the name needs it ("Arcobaleno").
+            .widthIn(min = 64.dp)
             .clip(MaterialTheme.shapes.small)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(vertical = 6.dp),
@@ -105,7 +106,8 @@ private fun Swatch(fill: Brush, label: String, selected: Boolean, onClick: () ->
             style = MaterialTheme.typography.labelMedium,
             textAlign = TextAlign.Center,
             maxLines = 1,
-            modifier = Modifier.padding(top = 4.dp),
+            softWrap = false,
+            modifier = Modifier.padding(top = 4.dp, start = 2.dp, end = 2.dp),
         )
     }
 }

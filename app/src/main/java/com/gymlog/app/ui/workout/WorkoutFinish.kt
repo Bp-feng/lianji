@@ -79,37 +79,38 @@ fun FinishWorkoutSheet(
 ) {
     val left = unticked.sumOf { it.count }
     val title = when {
-        setsDone == 0 -> tr("还没记任何一组", "Nothing logged yet")
-        left > 0 -> tr("提前结束？", "Finish early?")
-        else -> tr("整个训练都做完了！", "That's the whole workout!")
+        setsDone == 0 -> tr("还没记任何一组", "Nothing logged yet", "Ancora niente registrato")
+        left > 0 -> tr("提前结束？", "Finish early?", "Terminare prima?")
+        else -> tr("整个训练都做完了！", "That's the whole workout!", "Hai fatto tutto l'allenamento!")
     }
     val subtitle = when {
-        setsDone == 0 -> tr("一组都还没打勾，还是要结束吗？", "You haven't ticked any sets. Finish anyway?")
+        setsDone == 0 -> tr("一组都还没打勾，还是要结束吗？", "You haven't ticked any sets. Finish anyway?", "Non hai spuntato nessuna serie. Terminare comunque?")
         left > 0 -> tr(
             "还有 $left 组没打勾：${unticked.joinToString("、") { "${it.name} ${it.count} 组" }}。没打勾的组不算进记录。",
-            "$left sets still unticked: ${unticked.joinToString(", ") { "${it.name} ${it.count}" }}. Unticked sets aren't logged."
+            "$left sets still unticked: ${unticked.joinToString(", ") { "${it.name} ${it.count}" }}. Unticked sets aren't logged.",
+            "${if (left == 1) "1 serie ancora da spuntare" else "$left serie ancora da spuntare"}: ${unticked.joinToString(", ") { "${it.name} ${it.count}" }}. Le serie non spuntate non vengono registrate."
         )
-        else -> tr("都练完了，辛苦了。记一下整体感觉就保存。", "All done, nice work. Say how it felt and save it.")
+        else -> tr("都练完了，辛苦了。记一下整体感觉就保存。", "All done, nice work. Say how it felt and save it.", "Tutto fatto, ottimo lavoro. Indica com'è andata e salva.")
     }
     LianjiSheet(onDismissRequest = onDismiss, title = title, subtitle = subtitle) {
-        Section(title = tr("整体感觉多累？（整体 RPE，可不填）", "How hard was the whole workout? (RPE, optional)")) {
+        Section(title = tr("整体感觉多累？（整体 RPE，可不填）", "How hard was the whole workout? (RPE, optional)", "Quanto è stato duro l'allenamento? (RPE, facoltativo)")) {
             RpeChips(SESSION_RPE_VALUES, rpe, onRpe, modifier = Modifier.fillMaxWidth().padding(12.dp))
         }
         Section {
-            MenuRow(tr("完成并保存", "Finish and save"), onSave, icon = Icons.Default.Flag, accent = true)
+            MenuRow(tr("完成并保存", "Finish and save", "Termina e salva"), onSave, icon = Icons.Default.Flag, accent = true)
         }
         if (onDiscard != null) {
             Section {
                 MenuRow(
-                    tr("放弃这次训练", "Discard workout"),
+                    tr("放弃这次训练", "Discard workout", "Scarta l'allenamento"),
                     onDiscard,
-                    subtitle = tr("这次的组都不留", "None of its sets are kept"),
+                    subtitle = tr("这次的组都不留", "None of its sets are kept", "Nessuna delle sue serie viene tenuta"),
                     icon = Icons.Default.Delete,
                     danger = true,
                 )
             }
         }
-        QuietButton(if (left == 0 && setsDone > 0) tr("继续练", "Keep going") else tr("取消", "Cancel"), onDismiss)
+        QuietButton(if (left == 0 && setsDone > 0) tr("继续练", "Keep going", "Continua") else tr("取消", "Cancel", "Annulla"), onDismiss)
     }
 }
 
@@ -120,7 +121,7 @@ fun DiscardWorkoutSheet(title: String, text: String, deleteLabel: String, onConf
         Section {
             MenuRow(deleteLabel, onConfirm, icon = Icons.Default.Delete, danger = true)
         }
-        QuietButton(tr("取消", "Cancel"), onDismiss)
+        QuietButton(tr("取消", "Cancel", "Annulla"), onDismiss)
     }
 }
 
@@ -152,17 +153,17 @@ fun WorkoutSummaryDialog(summary: WorkoutSummary, onDone: () -> Unit) {
                 .padding(18.dp)
         ) {
             Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = c.accentInk, modifier = Modifier.size(44.dp))
-            Text(tr("训练完成！", "Workout complete!"), color = c.label, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+            Text(tr("训练完成！", "Workout complete!", "Allenamento completato!"), color = c.label, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             NumberStrip(
                 listOf(
-                    tr("时长", "Time") to durationText(summary.minutes),
-                    tr("训练量", "Volume") to "%,d kg".format(summary.volumeKg.roundToLong()),
+                    tr("时长", "Time", "Tempo") to durationText(summary.minutes),
+                    tr("训练量", "Volume", "Volume") to "%,d kg".format(summary.volumeKg.roundToLong()),
                 )
             )
             NumberStrip(
                 listOf(
-                    tr("组数", "Sets") to "${summary.setsDone} / ${summary.setsTotal}",
-                    tr("新纪录", "Records") to if (summary.records.isEmpty()) "–" else summary.records.size.toString(),
+                    tr("组数", "Sets", "Serie") to "${summary.setsDone} / ${summary.setsTotal}",
+                    tr("新纪录", "Records", "Record") to if (summary.records.isEmpty()) "–" else summary.records.size.toString(),
                 ),
                 highlight = if (summary.records.isEmpty()) emptySet() else setOf(1)
             )
@@ -177,7 +178,7 @@ fun WorkoutSummaryDialog(summary: WorkoutSummary, onDone: () -> Unit) {
                 }
             }
             if (summary.lifts.isNotEmpty()) LiftLines(summary.lifts)
-            WideButton(tr("好的", "Nice!"), onDone)
+            WideButton(tr("好的", "Nice!", "Ottimo!"), onDone)
         }
     }
 }
@@ -206,9 +207,9 @@ private fun LiftLines(lifts: List<LiftCompare>) {
                     l.dir?.let { d ->
                         Text(
                             when (d) {
-                                TrendDir.UP -> tr("↑ 比上次好", "↑ better")
-                                TrendDir.DOWN -> tr("↓ 比上次差", "↓ down")
-                                TrendDir.SAME -> tr("= 和上次一样", "= same")
+                                TrendDir.UP -> tr("↑ 比上次好", "↑ better", "↑ meglio")
+                                TrendDir.DOWN -> tr("↓ 比上次差", "↓ down", "↓ peggio")
+                                TrendDir.SAME -> tr("= 和上次一样", "= same", "= uguale")
                             },
                             color = when (d) {
                                 TrendDir.UP -> SetEasyColor
@@ -220,9 +221,9 @@ private fun LiftLines(lifts: List<LiftCompare>) {
                         )
                     }
                 }
-                Text(tr("今天 ${l.today}", "Today ${l.today}"), color = c.label, fontSize = 13.sp, lineHeight = 18.sp)
-                if (l.last != null) Text(tr("上次 ${l.last}", "Last ${l.last}"), color = c.label2, fontSize = 13.sp, lineHeight = 18.sp)
-                if (l.next != null) Text(tr("下次 ${l.next}", "Next ${l.next}"), color = c.accentInk, fontSize = 13.sp, lineHeight = 18.sp)
+                Text(tr("今天 ${l.today}", "Today ${l.today}", "Oggi ${l.today}"), color = c.label, fontSize = 13.sp, lineHeight = 18.sp)
+                if (l.last != null) Text(tr("上次 ${l.last}", "Last ${l.last}", "Ultima ${l.last}"), color = c.label2, fontSize = 13.sp, lineHeight = 18.sp)
+                if (l.next != null) Text(tr("下次 ${l.next}", "Next ${l.next}", "Prossima ${l.next}"), color = c.accentInk, fontSize = 13.sp, lineHeight = 18.sp)
             }
         }
     }
@@ -232,17 +233,17 @@ private fun LiftLines(lifts: List<LiftCompare>) {
 @Composable
 fun SessionNoteSheet(initial: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
     var text by remember { mutableStateOf(initial) }
-    LianjiSheet(onDismissRequest = onDismiss, title = tr("训练备注", "Workout note")) {
+    LianjiSheet(onDismissRequest = onDismiss, title = tr("训练备注", "Workout note", "Nota dell'allenamento")) {
         Section {
             NoteField(
                 value = text,
                 onValueChange = { text = it },
-                placeholder = tr("今天状态、器械调到几档、下次要注意的……", "How it went, a seat setting, something for next time…"),
+                placeholder = tr("今天状态、器械调到几档、下次要注意的……", "How it went, a seat setting, something for next time…", "Com'è andata, una regolazione del sedile, qualcosa per la prossima volta…"),
                 minLines = 4,
             )
         }
-        WideButton(tr("保存", "Save"), { onSave(text.trim()) })
-        QuietButton(tr("取消", "Cancel"), onDismiss)
+        WideButton(tr("保存", "Save", "Salva"), { onSave(text.trim()) })
+        QuietButton(tr("取消", "Cancel", "Annulla"), onDismiss)
     }
 }
 
@@ -264,11 +265,11 @@ fun WorkoutEndRows(
     val c = LocalLianjiColors.current
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Section {
-            EndRow(Icons.Outlined.AddCircleOutline, tr("添加动作", "Add exercise"), null, accent = true, divider = false, onClick = onAddExercise)
+            EndRow(Icons.Outlined.AddCircleOutline, tr("添加动作", "Add exercise", "Aggiungi esercizio"), null, accent = true, divider = false, onClick = onAddExercise)
             if (onNote != null) {
                 EndRow(
                     Icons.AutoMirrored.Outlined.Notes,
-                    if (note.isNullOrBlank()) tr("写训练备注", "Add a workout note") else tr("训练备注", "Workout note"),
+                    if (note.isNullOrBlank()) tr("写训练备注", "Add a workout note", "Aggiungi una nota all'allenamento") else tr("训练备注", "Workout note", "Nota dell'allenamento"),
                     note?.takeIf { it.isNotBlank() },
                     accent = false,
                     divider = true,
@@ -278,10 +279,10 @@ fun WorkoutEndRows(
         }
         if (canFinish && exercisesTotal > 0) {
             if (allDone) {
-                WideButton(tr("完成训练", "Finish workout"), onFinish, icon = Icons.Default.Flag)
+                WideButton(tr("完成训练", "Finish workout", "Termina l'allenamento"), onFinish, icon = Icons.Default.Flag)
             } else {
                 Text(
-                    tr("提前结束 · 已完成 $exercisesDone/$exercisesTotal 个动作", "Finish early · $exercisesDone/$exercisesTotal exercises"),
+                    tr("提前结束 · 已完成 $exercisesDone/$exercisesTotal 个动作", "Finish early · $exercisesDone/$exercisesTotal exercises", "Termina prima · $exercisesDone/$exercisesTotal esercizi"),
                     color = c.label2,
                     fontSize = 16.sp,
                     textAlign = TextAlign.Center,

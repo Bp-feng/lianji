@@ -21,6 +21,8 @@ data class DbFood(
     val id: String,
     val name: String,
     val en: String,
+    /** The Italian name (food-library/it.txt); empty for the user's own foods. */
+    val it: String = "",
     val aka: List<String> = emptyList(),
     val group: String,
     val kcal: Double,
@@ -34,7 +36,10 @@ data class DbFood(
 )
 
 @Serializable
-data class FoodSource(val id: String, val zh: String, val en: String)
+data class FoodSource(val id: String, val zh: String, val en: String, val it: String = "")
+
+/** A data source's name in Italian, else in English. */
+fun italianSource(s: FoodSource): String = s.it.ifEmpty { s.en }
 
 @Serializable
 private data class FoodDbFile(val sources: List<FoodSource>, val foods: List<DbFood>)
@@ -61,7 +66,7 @@ fun gramUnit(grams: Double, serving: String? = null): String {
 }
 
 /** Whole grams from 10 g up, one decimal below; never "1,000", which would read back as 1. */
-fun gramText(grams: Double): String = if (grams >= 10) CoreFormat.jsRound(grams).toLong().toString() else fmt(grams)
+fun gramText(grams: Double): String = if (grams >= 10) CoreFormat.jsRound(grams).toLong().toString() else CoreFormat.fmtStored(grams)
 
 private val GRAMS = Regex("""(\d+(?:[.,]\d+)?)\s*(?:g|克)(?![a-z])""", RegexOption.IGNORE_CASE)
 
@@ -83,19 +88,19 @@ fun splitServing(label: String): Pair<Double, String>? {
 }
 
 /** [count] of [measure] as a serving's text: "2 个", "半根", "1.5 根". */
-fun servingText(count: Double, measure: String): String = if (count == 0.5) "半$measure" else "${fmt(count, 2)} $measure"
+fun servingText(count: Double, measure: String): String = if (count == 0.5) "半$measure" else "${CoreFormat.fmtStored(count, 2)} $measure"
 
 /** The library, with the words it is found by. */
 class FoodDb(val sources: List<FoodSource>, val foods: List<DbFood>) {
     private val byName = foods.associateBy { it.name }
 
     /**
-     * Every name, alias and English name, normalised ([norm]), to its food; then names without a
+     * Every name, alias, English and Italian name, normalised ([norm]), to its food; then names without a
      * trailing （生） or （鲜）, so 鸡胸肉 finds 鸡胸肉（生）, unless another food has that word.
      * The first food keeps a word used twice.
      */
     val keys: Map<String, DbFood> = buildMap {
-        foods.forEach { f -> (listOf(f.name) + f.aka + f.en).forEach { w -> norm(w).takeIf { it.isNotEmpty() }?.let { putIfAbsent(it, f) } } }
+        foods.forEach { f -> (listOf(f.name) + f.aka + f.en + f.it).forEach { w -> norm(w).takeIf { it.isNotEmpty() }?.let { putIfAbsent(it, f) } } }
         foods.forEach { f -> RAW.find(norm(f.name))?.let { putIfAbsent(norm(f.name).substring(0, it.range.first), f) } }
     }
 
@@ -122,7 +127,7 @@ class FoodDb(val sources: List<FoodSource>, val foods: List<DbFood>) {
 
     private fun rank(f: DbFood, q: String): Int {
         val name = norm(f.name)
-        val words = f.aka.map(::norm) + norm(f.en)
+        val words = f.aka.map(::norm) + norm(f.en) + norm(f.it)
         return when {
             name == q || q in words -> 0
             name.startsWith(q) -> 1
@@ -151,10 +156,10 @@ class FoodDb(val sources: List<FoodSource>, val foods: List<DbFood>) {
 
         fun parse(text: String): FoodDb = json.decodeFromString(FoodDbFile.serializer(), text).let { FoodDb(it.sources, it.foods) }
 
-        /** The library, read once; its English names go to term(). */
+        /** The library, read once; its English and Italian names go to term(). */
         fun load(context: Context): FoodDb = cached ?: synchronized(this) {
             cached ?: context.assets.open("food-db.json").bufferedReader(Charsets.UTF_8).use { parse(it.readText()) }.also {
-                registerFoodTerms(it.foods.associate { f -> f.name to f.en })
+                registerFoodTerms(it.foods.associate { f -> f.name to f.en }, it.foods.associate { f -> f.name to f.it.ifEmpty { f.en } })
                 cached = it
             }
         }

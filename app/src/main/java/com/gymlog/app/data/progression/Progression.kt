@@ -135,7 +135,7 @@ fun nextPrescription(cfg: ProgressionConfig, sessions: List<SessionRead>, today:
     val inc = if (cfg.incrementKg > 0) cfg.incrementKg else 2.5
     val range = if (rule == ProgressionRule.DOUBLE) repRange(cfg.repsMin, cfg.repsMax, cfg.planReps ?: last?.high?.takeIf { it > 0 }) else null
     if (last == null) {
-        return Prescription(rule, PrescriptionKind.FIRST, reps = range?.bottom, why = tr("还没有记录，这次定个基准", "Nothing logged yet, so this session sets the baseline."))
+        return Prescription(rule, PrescriptionKind.FIRST, reps = range?.bottom, why = tr("还没有记录，这次定个基准", "Nothing logged yet, so this session sets the baseline.", "Ancora niente registrato, quindi questa seduta fa da base."))
     }
     if (rule == ProgressionRule.FEEL) return feelPrescription(last, inc, today)
 
@@ -147,7 +147,7 @@ fun nextPrescription(cfg: ProgressionConfig, sessions: List<SessionRead>, today:
     val stalls = stallCount(sessions, rule)
     fun held(why: String, reps: Int?) = Prescription(rule, PrescriptionKind.HOLD, w, reps, why)
     fun upOrHold(up: Prescription): Prescription =
-        if (gap > LONG_GAP_DAYS) held(tr("隔了 $gap 天没练，先保持上次的重量", "$gap days since last time, so the same weight first."), up.reps?.let { range?.top ?: last.high }) else up
+        if (gap > LONG_GAP_DAYS) held(tr("隔了 $gap 天没练，先保持上次的重量", "$gap days since last time, so the same weight first.", "$gap giorni dall'ultima volta, quindi prima lo stesso peso."), up.reps?.let { range?.top ?: last.high }) else up
 
     if (rule == ProgressionRule.DOUBLE) {
         val (bottom, top) = range!!
@@ -156,36 +156,39 @@ fun nextPrescription(cfg: ProgressionConfig, sessions: List<SessionRead>, today:
             return upOrHold(Prescription(rule, PrescriptionKind.UP, up, bottom, tr(
                 "上次每组都做到 $top 次 → 加 ${kg(inc)} kg，回到 $bottom 次",
                 "Top of the range in every set: ${kg(inc)} kg more, back to $bottom reps.",
+                "In cima all'intervallo in ogni serie: ${kg(inc)} kg in più, si torna a $bottom ripetizioni.",
             )))
         }
         if (stalls >= DELOAD_AFTER) return deload(rule, w, top, bottom, inc, stalls)
         val aim = (last.low + 1).coerceIn(bottom, top)
-        return held(tr("同样重量，这次争取每组 $aim 次（$bottom–$top 次）", "Same weight, aim for $aim reps in every set ($bottom–$top)."), aim)
+        return held(tr("同样重量，这次争取每组 $aim 次（$bottom–$top 次）", "Same weight, aim for $aim reps in every set ($bottom–$top).", "Stesso peso, punta a $aim ripetizioni in ogni serie ($bottom–$top)."), aim)
     }
 
     // Linear.
     if (last.ok) {
         val up = addStep(w, inc)
-        return upOrHold(Prescription(rule, PrescriptionKind.UP, up, null, tr("上次每组都做完 → 加 ${kg(inc)} kg", "Every set done last time: ${kg(inc)} kg more.")))
+        return upOrHold(Prescription(rule, PrescriptionKind.UP, up, null, tr("上次每组都做完 → 加 ${kg(inc)} kg", "Every set done last time: ${kg(inc)} kg more.", "Tutte le serie fatte l'ultima volta: ${kg(inc)} kg in più.")))
     }
     if (stalls >= DELOAD_AFTER) return deload(rule, w, cfg.planReps ?: last.high, null, inc, stalls)
     return held(tr(
         "上次有组没做完 → 同样重量再来（连续第 $stalls 次，$DELOAD_AFTER 次就减重）",
         "A set short last time: same weight again ($stalls of $DELOAD_AFTER before a deload).",
+        "Una serie incompleta l'ultima volta: di nuovo lo stesso peso ($stalls su $DELOAD_AFTER prima dello scarico).",
     ), null)
 }
 
 private fun bodyweightPrescription(rule: ProgressionRule, last: SessionRead, range: RepRange?): Prescription {
     val goal = last.low.coerceAtLeast(1)
-    if (!last.ok) return Prescription(rule, PrescriptionKind.HOLD, 0.0, goal, tr("自重：同样的次数，每组都做完再加", "Bodyweight: the same reps until every set is done."))
+    if (!last.ok) return Prescription(rule, PrescriptionKind.HOLD, 0.0, goal, tr("自重：同样的次数，每组都做完再加", "Bodyweight: the same reps until every set is done.", "Corpo libero: stesse ripetizioni finché non completi tutte le serie."))
     if (range != null && last.low >= range.top) {
         return Prescription(rule, PrescriptionKind.HOLD, 0.0, range.top, tr(
             "每组都做到 ${range.top} 次了，可以加负重或换个更难的做法",
             "${range.top} reps in every set: time to add weight or try a harder variation.",
+            "${range.top} ripetizioni in ogni serie: è ora di aggiungere peso o provare una variante più difficile.",
         ))
     }
     val next = goal + 1
-    return Prescription(rule, PrescriptionKind.UP, 0.0, next, tr("自重：上次每组都做完，这次每组 $next 次", "Bodyweight: every set done last time, so go for $next."))
+    return Prescription(rule, PrescriptionKind.UP, 0.0, next, tr("自重：上次每组都做完，这次每组 $next 次", "Bodyweight: every set done last time, so go for $next.", "Corpo libero: tutte le serie fatte l'ultima volta, quindi punta a $next."))
 }
 
 private fun deload(rule: ProgressionRule, w: Double, targetReps: Int, bottom: Int?, inc: Double, stalls: Int): Prescription {
@@ -193,11 +196,11 @@ private fun deload(rule: ProgressionRule, w: Double, targetReps: Int, bottom: In
     val weight = c?.weight ?: deloadTo(w, inc)
     val reps = c?.reps ?: bottom
     val why = if (weight >= w) {
-        tr("连续 $stalls 次没做完 → 保持 ${kg(weight)} kg，改做 $reps 次", "Stuck for $stalls sessions: hold ${kg(weight)} kg and use $reps reps.")
+        tr("连续 $stalls 次没做完 → 保持 ${kg(weight)} kg，改做 $reps 次", "Stuck for $stalls sessions: hold ${kg(weight)} kg and use $reps reps.", "Bloccato da $stalls sedute: resta a ${kg(weight)} kg e fai $reps ripetizioni.")
     } else if (reps != null) {
-        tr("连续 $stalls 次没做完 → 减到 ${kg(weight)} kg × $reps 次，再往上练", "Stuck for $stalls sessions: deload to ${kg(weight)} kg for $reps reps.")
+        tr("连续 $stalls 次没做完 → 减到 ${kg(weight)} kg × $reps 次，再往上练", "Stuck for $stalls sessions: deload to ${kg(weight)} kg for $reps reps.", "Bloccato da $stalls sedute: scarico a ${kg(weight)} kg per $reps ripetizioni.")
     } else {
-        tr("连续 $stalls 次没做完 → 减到 ${kg(weight)} kg，再往上练", "Stuck for $stalls sessions: deload to ${kg(weight)} kg.")
+        tr("连续 $stalls 次没做完 → 减到 ${kg(weight)} kg，再往上练", "Stuck for $stalls sessions: deload to ${kg(weight)} kg.", "Bloccato da $stalls sedute: scarico a ${kg(weight)} kg.")
     }
     return Prescription(rule, PrescriptionKind.DELOAD, weight, reps, why)
 }
@@ -218,16 +221,16 @@ private fun feelPrescription(last: SessionRead, inc: Double, today: LocalDate): 
     val hard = done.count { it.status == SetStatus.HARD || (it.rpe ?: 0.0) >= 9.0 }
     val why = if (days > FEEL_STALE_DAYS) {
         when {
-            failed || partial -> tr("隔了 $days 天，上次还有组没做完 → 减到约 80%", "$days days off and a set short last time: about 80%.")
-            hard > 0 -> tr("隔了 $days 天，上次有吃力的组 → 减到约 90%", "$days days off and hard sets last time: about 90%.")
-            else -> tr("隔了 $days 天，先保持上次的重量", "$days days off: the same weight first.")
+            failed || partial -> tr("隔了 $days 天，上次还有组没做完 → 减到约 80%", "$days days off and a set short last time: about 80%.", "$days giorni di pausa e una serie incompleta l'ultima volta: circa l'80%.")
+            hard > 0 -> tr("隔了 $days 天，上次有吃力的组 → 减到约 90%", "$days days off and hard sets last time: about 90%.", "$days giorni di pausa e serie dure l'ultima volta: circa il 90%.")
+            else -> tr("隔了 $days 天，先保持上次的重量", "$days days off: the same weight first.", "$days giorni di pausa: prima lo stesso peso.")
         }
     } else {
         when {
-            failed -> tr("上次有失败的组 → 减约 5%", "A failed set last time: about 5% less.")
-            partial -> tr("上次有组没做完 → 保持重量", "A set short last time: the same weight.")
-            hard > 1 -> tr("上次 $hard 组吃力 → 保持重量", "$hard hard sets last time: the same weight.")
-            else -> tr("上次都做完、不吃力 → 加约 5%", "Every set done and not too hard: about 5% more.")
+            failed -> tr("上次有失败的组 → 减约 5%", "A failed set last time: about 5% less.", "Una serie fallita l'ultima volta: circa il 5% in meno.")
+            partial -> tr("上次有组没做完 → 保持重量", "A set short last time: the same weight.", "Una serie incompleta l'ultima volta: lo stesso peso.")
+            hard > 1 -> tr("上次 $hard 组吃力 → 保持重量", "$hard hard sets last time: the same weight.", "$hard serie dure l'ultima volta: lo stesso peso.")
+            else -> tr("上次都做完、不吃力 → 加约 5%", "Every set done and not too hard: about 5% more.", "Tutte le serie fatte e non troppo dure: circa il 5% in più.")
         }
     }
     val kind = when {
