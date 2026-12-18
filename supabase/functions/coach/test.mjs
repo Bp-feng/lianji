@@ -53,7 +53,8 @@ function dbAnswer(url, opts) {
 
 globalThis.fetch = async (url, opts = {}) => {
   if (url.endsWith('/auth/v1/user')) {
-    return new Response('{}', { status: opts.headers.Authorization === 'Bearer good' ? 200 : 401 });
+    const good = opts.headers.Authorization === 'Bearer good';
+    return new Response(good ? JSON.stringify({ id: 'u-1', aud: 'authenticated' }) : '{"message":"bad jwt"}', { status: good ? 200 : 401 });
   }
   if (url.startsWith('https://proj.supabase.co/rest/v1/')) return dbAnswer(url, opts);
   if (url === 'https://api.deepseek.com/chat/completions') {
@@ -314,6 +315,27 @@ check('database fails -> 502 data_unavailable', r.status === 502 && r.text.inclu
 dbStatus = 200;
 r = await call({ task: 'review', today: cutToday }, 'Bearer sb_publishable_x');
 check('task without sign-in -> 401, no data read', r.status === 401 && r.text.includes('session_expired'));
+
+// Only the users in COACH_ALLOWED_USERS, when it is set (the signed-in user here is u-1).
+env.COACH_ALLOWED_USERS = 'u-9, u-1';
+scenario = {};
+r = await call({ task: 'food', text: '一碗面', today: cutToday });
+check('allow-list: a listed user is answered', r.status === 200 && !!scenario.sent);
+env.COACH_ALLOWED_USERS = 'u-2';
+scenario = {};
+reads = [];
+r = await call({ task: 'review', today: cutToday });
+check('allow-list: anyone else -> 403 owner_only, no data read, no AI asked',
+  r.status === 403 && JSON.parse(r.text).error === 'owner_only' && reads.length === 0 && !scenario.sent);
+r = await call({ input: 'hi' });
+check('allow-list: the older form too', r.status === 403 && r.text.includes('owner_only'));
+r = await call({ task: 'review', today: cutToday }, 'Bearer sb_publishable_x');
+check('allow-list: signed out is still 401 session_expired', r.status === 401 && r.text.includes('session_expired'));
+env.COACH_ALLOWED_USERS = ' , ';
+scenario = {};
+r = await call({ task: 'food', text: '一碗面', today: cutToday });
+check('allow-list: empty means everyone', r.status === 200 && !!scenario.sent);
+delete env.COACH_ALLOWED_USERS;
 
 // ---------------------------------------------------------------- 3. the older { input } form, unchanged
 r = await call({ input: 'hi' }, 'Bearer sb_publishable_x');

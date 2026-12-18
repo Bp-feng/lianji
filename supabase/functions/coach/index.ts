@@ -9,6 +9,8 @@
 //
 // Only signed-in users of this project can call it: the function asks Supabase Auth who the
 // bearer token belongs to, so it works whether or not the dashboard's "Verify JWT" is on.
+// With the secret COACH_ALLOWED_USERS (user ids, separated by commas or spaces) only those users may;
+// anyone else gets 403 owner_only, and the App tells them to use their own key. Unset: every user.
 import Anthropic from "npm:@anthropic-ai/sdk";
 // The page's shared rules, copied from 运动/fitness-tracker.html by 运动/lianji-web/sync_core.py.
 import { lianjiCore } from "./lianji-core.js";
@@ -50,16 +52,26 @@ function toTurns(input: unknown): Turn[] | null {
 
 const apikeyOf = (req: Request) => req.headers.get("apikey") ?? Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 
-async function signedIn(req: Request): Promise<boolean> {
+// The caller's user id, "" when Auth gave none, or null when they are not signed in.
+async function signedInUser(req: Request): Promise<string | null> {
   const auth = req.headers.get("authorization") ?? "";
   const apikey = apikeyOf(req);
-  if (!SUPABASE_URL || !auth.startsWith("Bearer ") || !apikey) return false;
+  if (!SUPABASE_URL || !auth.startsWith("Bearer ") || !apikey) return null;
   try {
     const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { Authorization: auth, apikey } });
-    return r.ok;
+    if (!r.ok) return null;
+    const user = await r.json().catch(() => null);
+    return typeof user?.id === "string" ? user.id : "";
   } catch {
-    return false;
+    return null;
   }
+}
+
+// COACH_ALLOWED_USERS as a set, or null when it is unset or empty (everyone signed in may ask).
+// Read on every request, so changing the secret needs nothing else.
+function allowedUsers(): Set<string> | null {
+  const ids = (Deno.env.get("COACH_ALLOWED_USERS") ?? "").split(/[\s,]+/).filter(Boolean);
+  return ids.length ? new Set(ids) : null;
 }
 
 // A plain-text response fed by `produce`; `cancel` runs when the page stops reading.
@@ -321,7 +333,10 @@ async function buildTask(req: Request, body: TaskBody, hasImg: boolean): Promise
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return fail(405, "method_not_allowed");
-  if (!(await signedIn(req))) return fail(401, "session_expired");
+  const user = await signedInUser(req);
+  if (user === null) return fail(401, "session_expired");
+  const allowed = allowedUsers();
+  if (allowed && !allowed.has(user)) return fail(403, "owner_only", "the server AI is only for its owner; use your own key in the App");
   if (!DEEPSEEK_KEY && !ANTHROPIC_KEY) return fail(500, "not_declared", "set DEEPSEEK_API_KEY or ANTHROPIC_API_KEY");
 
   let body: { input?: unknown; images?: ImageIn[]; tier?: string; json?: boolean; task?: unknown; dryRun?: boolean };
