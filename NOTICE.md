@@ -1,12 +1,12 @@
 # 版权与第三方声明 / Notices
 
-Fit（练迹安卓 App）的代码按 **GNU AGPL v3.0** 发布，全文见 [LICENSE](LICENSE)。
+练迹（Lianji）安卓 App 的代码按 **GNU AGPL v3.0** 发布，全文见 [LICENSE](LICENSE)。
 
-Fit (the 练迹 Android app) is licensed under the **GNU Affero General Public License v3.0**; see [LICENSE](LICENSE).
+Lianji (练迹), the Android app, is licensed under the **GNU Affero General Public License v3.0**; see [LICENSE](LICENSE).
 
 ## GymLog（MIT）
 
-Fit 由 [GymLog](https://github.com/dcmcand/gymlog)（David McAndrew）改写而来。GymLog 的代码按 MIT 许可证发布，原版权声明如下，按许可证要求保留：
+练迹由 [GymLog](https://github.com/dcmcand/gymlog)（David McAndrew）改写而来。GymLog 的代码按 MIT 许可证发布，原版权声明如下，按许可证要求保留：
 
 ```
 MIT License
@@ -52,7 +52,7 @@ SOFTWARE.
 - 训练界面（`app/src/main/java/com/gymlog/app/ui/workout/WorkoutTheme.kt`、`CompactExerciseCard.kt`、`RestTimerBottomBar.kt`）照 openGym 的训练页重画：每组一行（重量、次数、勾）、收起不在做的动作、底部休息条的排法参照它的训练页。
 - 以上都没有复制它的代码、名字、标志、图标或节日装饰。
 
-openGym 的动作图片和动画（© Gym visual）不在 AGPL 范围内，Fit **没有使用**其中任何一张。
+openGym 的动作图片和动画（© Gym visual）不在 AGPL 范围内，练迹**没有使用**其中任何一张。
 
 ## MuscleMap（MIT）
 
@@ -82,7 +82,17 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## 食材数据
+
+内置食材库（`app/src/main/assets/food-db.json`）的营养数据来自下面两份资料，App 里每样食材都注明了来源。挑选和换算见 [food-library/README.md](food-library/README.md)。
+
+- 卫生福利部食品药物管理署 2026 年「食品营养成分资料集」（[data.gov.tw 资料集 8543](https://data.gov.tw/dataset/8543)，2026 年 12 月下载）。此开放资料依政府资料开放授权条款（Open Government Data License）进行公众释出，使用者于遵守本条款各项规定之前提下，得利用之。政府资料开放授权条款：https://data.gov.tw/license
+  - Taiwan Food and Drug Administration, 2026, Food Nutrient Database (data.gov.tw dataset 8543, downloaded December 2026), released under the Open Government Data License, version 1.0: https://data.gov.tw/license
+- U.S. Department of Agriculture, Agricultural Research Service, Beltsville Human Nutrition Research Center. FoodData Central, SR Legacy (April 2018). Available from https://fdc.nal.usda.gov/. 公共领域（CC0 1.0）。
+- 家常菜和成品（`food-library/dishes.txt`）是练迹按常见份量估算的，不是实测。
+
 ## 其他
 
-- 内置动作库的数据和图片来源见 [exercise-library/README.md](exercise-library/README.md)。
+- 内置动作库的数据和图片来源见 [exercise-library/README.md](exercise-library/README.md)：图片来自 open-exercise-illustrations（CC0 1.0）。
+- 组间休息的提示音由 `tools/make_alert_sounds.py` 生成，属于本项目。
 - 图标的来源和许可见 `app/src/main/assets/licenses/`。

@@ -1,12 +1,14 @@
-# Fit
+# 练迹 Lianji
 
-一个记录力量训练、组间休息自动计时的安卓 App。无广告；默认不联网、无账号，数据只存在手机上。也可以在「设置 → 账号与同步」登录，把数据自动同步到自己的 Supabase 云端（只有本人能读写）。
+一个记录力量训练和饮食的安卓 App，组间休息自动计时，有中文、English、Italiano 三种语言。无广告，不用账号，数据只存在手机上。AI 教练用你自己的 Key（DeepSeek、Claude 或 OpenRouter），手机直接连到你选的公司。
 
-Fit 基于开源项目 [GymLog](https://github.com/dcmcand/gymlog)（作者 David McAndrew，MIT 许可证）修改而来，部分训练逻辑移植自 [openGym](https://github.com/DuarteSantos8/openGym)（AGPL v3.0）。
+练迹基于开源项目 [GymLog](https://github.com/dcmcand/gymlog)（作者 David McAndrew，MIT 许可证）修改而来，部分训练逻辑移植自 [openGym](https://github.com/DuarteSantos8/openGym)（AGPL v3.0），所以整个 App 按 AGPL v3.0 发布。
+
+> **English.** Lianji is an Android app for logging strength training and meals, in Chinese, English and Italian. No ads, no account: the data stays on the phone. The AI coach uses your own DeepSeek, Claude or OpenRouter key, straight from the phone. It is a fork of [GymLog](https://github.com/dcmcand/gymlog) (MIT) with training logic ported from [openGym](https://github.com/DuarteSantos8/openGym), and is licensed under the AGPL v3.0. Sync needs a Supabase project of your own: see [自己搭同步服务器](#自己搭同步服务器可选) below.
 
 ## 功能
 
-- **内置动作库**：208 个常用动作，有中文名、动作步骤、要点和示意图，可搜索、按部位筛选，一键加入“我的动作”（数据和来源见 [exercise-library](exercise-library/README.md)）。
+- **内置动作库**：309 个常用动作，有中文、英文和意大利语的名字、动作步骤和要点，以及示意图，可搜索、按部位筛选，一键加入“我的动作”（数据和来源见 [exercise-library](exercise-library/README.md)）。
 - **我的动作**：力量 / 计时 / 有氧三类，也可以自己添加。力量动作可单独设置加减重量的步长；计时动作（平板支撑、靠墙静蹲、拉伸）按秒记录。
 - **训练计划**：把动作组合成计划（如“推日”），设定组数、次数、重量（计时动作设每组秒数），以及**每个动作自己的组间休息时长**（不填就用设置里的默认值）。动作顺序可以随时上下调整。也可以**不用计划，直接开练**。
 - **训练中**：
@@ -31,7 +33,16 @@ Fit 基于开源项目 [GymLog](https://github.com/dcmcand/gymlog)（作者 Davi
 - **力量水平**：深蹲、卧推、硬拉、推举、划船、上斜卧推、罗马尼亚硬拉、臀推、弯举等，用预估 1RM ÷ 当时体重分成入门、初级、中级、高级、精英，并写出到下一档要多少公斤；按资料里的性别和年龄（40 岁起放宽），哑铃按单只算。在总览和动作的进度页里。
 - **换动作**：换动作时先列出练同一块肌肉的动作，同器械的排在前面。
 - **减载周**：设置里可选每 4/5/6/8 周减载一周。减载周日历上会提醒，可推迟一周或这周不减；从计划开始的训练每个动作约 6 成组数、重量不加，这些训练不算进加重和退重（但算作练过，回来后不会当成隔了很久）。最近两周多数动作的预估 1RM 比前两周低 2% 以上时，日历上会问下周要不要减载。
+- **总览**：体重趋势、力量进展、每周训练量、每日消耗估算、训练提示和近 7 天各肌群组数。
+- **饮食**：按餐次记吃了什么，按克数或份量；内置食材库（台湾食药署和美国农业部的数据，见 [food-library](food-library/README.md)），也可以加自己的食物；算热量、蛋白质、碳水、脂肪等。也可以用一句话或一张饭菜照片让 AI 估算。
+- **AI 教练**（可选）：聊天、排 7 天训练计划、每周点评、估算食物。在「设置 → AI」选「自己的 Key」，用 DeepSeek、Claude（Anthropic）或 OpenRouter 的 Key：
+  - Key 加密存在这台手机上，手机直接连到你选的公司，费用记在你自己的账户上。
+  - 每家公司第一次用之前，会说明发送哪些数据、不发送什么，请你同意；同意可以随时撤回。
+  - 每天有次数上限（默认 30 次），可以调。
+- **跟练视频**：给动作加 YouTube 或 B站 的视频，训练中打开跟练；登录 B站 可以看 720P 以上。
+- **三种语言**：中文、English、Italiano，跟随手机，也可以在设置里单独选（Android 13 起）。
 - **备份**：导出 / 导入 JSON 文件（也能导入 GymLog 的备份）。
+- **同步**（可选）：要用你自己的 Supabase 项目，见下面的「自己搭同步服务器」。
 
 ## 环境要求
 
@@ -45,7 +56,7 @@ Fit 基于开源项目 [GymLog](https://github.com/dcmcand/gymlog)（作者 Davi
 ./gradlew assembleDebug
 ```
 
-APK 在 `app/build/outputs/apk/debug/app-debug.apk`。
+APK 在 `app/build/outputs/apk/debug/app-debug.apk`。不做任何设置编出来的就是完整的离线版：没有账号和同步，AI 用自己的 Key。
 
 运行单元测试：
 
@@ -53,9 +64,39 @@ APK 在 `app/build/outputs/apk/debug/app-debug.apk`。
 ./gradlew test
 ```
 
+### 发布版签名
+
+```bash
+./gradlew assembleRelease
+```
+
+签名用的文件和密码从环境变量读：`KEYSTORE_FILE`、`KEYSTORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD`。没设就编出未签名的 APK。签名文件不要放进仓库，但要另外备份：丢了以后，装过的手机就没法升级。
+
+## 自己搭同步服务器（可选）
+
+同步（以及可选的服务器 AI）用 [Supabase](https://supabase.com)。公开的代码里没有服务器地址，要同步就自己建一个项目，只给自己用：
+
+1. 在 Supabase 新建一个项目。
+2. 在 SQL Editor 里按文件名顺序运行 `supabase/migrations/` 里的三个 SQL 文件。它们建表，并打开行级权限：每个人只能读写自己的数据。`supabase/tests/rls_check.sql` 可以检查行级权限。
+3. 在项目根目录的 `local.properties`（不进 git）里加上项目地址和 **publishable key**：
+
+   ```properties
+   lianji.supabase.url=https://<你的项目>.supabase.co
+   lianji.supabase.key=sb_publishable_...
+   # 可选：练迹网页版的地址，设置里会多一行打开它
+   lianji.web.url=https://...
+   ```
+
+   也可以用环境变量 `LIANJI_SUPABASE_URL`、`LIANJI_SUPABASE_KEY`、`LIANJI_WEB_URL`。**不要填 secret key**：它能绕过行级权限，编译时会拒绝 `sb_secret_` 开头的 key。
+4. 重新编译、安装，在「设置 → 账号与同步」注册自己的账号。
+5. 回到 Supabase 后台，在 Authentication 的设置里关掉新用户注册，免得别人用你的服务器存数据。
+6. 可选，服务器 AI：部署 `supabase/functions/coach`（`index.ts` 和 `lianji-core.js` 两个文件一起），在项目的 Secrets 里设：
+   - `DEEPSEEK_API_KEY` 或 `ANTHROPIC_API_KEY`；
+   - `COACH_ALLOWED_USERS`：你自己的用户 id（多个用逗号隔开）。不设的话，所有登录的人都能用，花的是你的额度。
+
 ## 技术栈
 
-Kotlin、Jetpack Compose（Material 3）、Room、Compose Navigation、Vico 图表。
+Kotlin、Jetpack Compose（Material 3）、Room、Compose Navigation、Vico 图表、Media3（跟练视频）、ZXing（B站 登录二维码）、Anthropic Java SDK（Claude）。同步直接调 Supabase 的 REST 接口。
 
 ## 许可证
 

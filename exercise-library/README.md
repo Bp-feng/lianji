@@ -1,6 +1,6 @@
-# Fit 动作库
+# 练迹动作库
 
-Fit 内置的常用健身动作：309 个动作，每个都有中文名、动作步骤、要点和示意图。App 里在“动作”页右上角的“动作库”打开。
+练迹内置的常用健身动作：309 个动作，每个都有中文名、动作步骤、要点和示意图。App 里在“动作”页右上角的“动作库”打开。
 
 ## 内容
 
@@ -22,7 +22,7 @@ App 切到英文时用的是：动作名对照表 `EnglishExercises.kt`（也由
 
 2026-11-30 又新增了 44 个：28 个固定器械、龙门架和史密斯机动作（腰带深蹲、钟摆深蹲、单腿腿举、臀腿抬升、史密斯上斜卧推、绳索耸肩、滑雪机等），以及 16 个进阶自重和握力动作（龙旗、双力臂、L 字支撑、西西深蹲、哥本哈根侧桥、单杠悬垂等）。图库里剩下的多是热身拉伸和居家器材（弹力带、悬挂带、瑜伽球）动作。
 
-动作名单也要同步到练迹网页：运行 `运动/lianji-web/sync_library.py`，然后 `sync_core.py` 和 `node 运动/core-tests/golden.mjs`。有氧动作还要在网页的 `FIT_CARDIO`、`CARDIO_LIST`、`MET` 和 App 的 `CoreRows.FIT_CARDIO`、`EnergyTables.MET`、`CardioEnergy` 里各加一项。
+动作名单也要同步到练迹网页（网页不在这个仓库里）：运行 `运动/lianji-web/sync_library.py`，然后 `sync_core.py` 和 `node 运动/core-tests/golden.mjs`。有氧动作还要在网页的 `FIT_CARDIO`、`CARDIO_LIST`、`MET` 和 App 的 `CoreRows.FIT_CARDIO`、`EnergyTables.MET`、`CardioEnergy` 里各加一项。
 
 2026-11 新增了 49 个带图的杠铃、哑铃、壶铃、地雷管动作，以及 8 个进阶变式（暂停卧推、离胸停顿卧推、暂停深蹲、赤字硬拉、坐姿杠铃推举、JM 推、上斜俯卧 Y 字上举、杠铃健腹轮）。
 
@@ -36,7 +36,7 @@ App 切到英文时用的是：动作名对照表 `EnglishExercises.kt`（也由
 ## 来源与许可
 
 - **图片**：来自 [hitmanrepo/open-exercise-illustrations](https://github.com/hitmanrepo/open-exercise-illustrations)（固定在提交 `2786aefa`），许可证 **CC0 1.0（公有领域）**，可以自由使用、修改和发布，不要求署名。原作者说明这些图由 AI 生成、经人工目视检查，但**没有经过教练审核**，握法、器械细节可能有小的不准确。
-- **中文名、步骤、要点**：为 Fit 编写，属于本项目。
+- **中文名、步骤、要点**：为练迹编写，属于本项目。
 - **器械、肌群**：根据上面图库里的英文元数据翻译而来。
 
 内容仅供参考，不构成专业训练或医疗建议。
