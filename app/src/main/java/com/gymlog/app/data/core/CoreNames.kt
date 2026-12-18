@@ -25,6 +25,10 @@ data class LianjiNames(
     val barbell: List<String> = emptyList(),
     /** Hinge movements, by part of the name (HINGE). */
     val hinge: List<String> = emptyList(),
+    /** The library's names by muscle group, in the order the plan prompt lists them (LIB). */
+    val lib: List<String> = emptyList(),
+    /** Cardio names (CARDIO). */
+    val cardio: List<String> = emptyList(),
 ) {
     private val barbellSet by lazy { barbell.toSet() }
 

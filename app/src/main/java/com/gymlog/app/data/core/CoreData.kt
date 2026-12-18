@@ -55,6 +55,7 @@ data class CoreBody(
     val bodyFat: Double? = null,
     val waist: Double? = null,
     val steps: Double? = null,
+    val notes: String? = null,
 )
 
 /** One food: [kcal] and macros per serving, [qty] servings. */
@@ -79,6 +80,9 @@ data class CoreProfile(
     val level: String? = null,
     val days: Double? = null,
     val activity: String? = null,
+    val equipment: String? = null,
+    val injuries: String? = null,
+    val notes: String? = null,
 )
 
 /**

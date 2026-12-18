@@ -98,7 +98,7 @@ fun coreWorkout(
     )
 }
 
-fun coreBody(b: BodyLog) = CoreBody(b.date, b.weightKg, b.bodyFatPct, b.waistCm, b.steps?.toDouble())
+fun coreBody(b: BodyLog) = CoreBody(b.date, b.weightKg, b.bodyFatPct, b.waistCm, b.steps?.toDouble(), b.notes)
 
 fun coreFood(m: MealItem) = CoreFood(m.meal, m.name, m.unit, m.qty, m.kcal, m.proteinG, m.carbsG, m.fatG)
 
@@ -110,6 +110,9 @@ fun coreProfile(p: Profile?) = CoreProfile(
     level = p?.level,
     days = p?.daysPerWeek?.toDouble(),
     activity = p?.activity,
+    equipment = p?.equipment,
+    injuries = p?.injuries,
+    notes = p?.notes,
 )
 
 /** [meals] (in the order logged) as one entry per day, oldest day first. */

@@ -60,13 +60,16 @@ class CoreGoldenTest {
                     notes = w.s("notes"),
                 )
             },
-            body = fx.list("body").map { CoreBody(date(it.s("date")), it.d("weight"), it.d("bodyFat"), it.d("waist"), it.d("steps")) },
+            body = fx.list("body").map { CoreBody(date(it.s("date")), it.d("weight"), it.d("bodyFat"), it.d("waist"), it.d("steps"), it.s("notes")) },
             meals = fx.list("meals").map { m ->
                 CoreMealDay(date(m.s("date")), m.list("items").map {
                     CoreFood(it.s("meal"), it.s("name"), it.s("unit"), it.d("qty"), it.d("kcal"), it.d("p"), it.d("c"), it.d("f"))
                 })
             },
-            profile = CoreProfile(p.s("sex"), p.d("age"), p.d("height"), p.s("goal"), p.s("level"), p.d("days"), p.s("activity")),
+            profile = CoreProfile(
+                p.s("sex"), p.d("age"), p.d("height"), p.s("goal"), p.s("level"), p.d("days"), p.s("activity"),
+                p.s("equipment"), p.s("injuries"), p.s("notes"),
+            ),
             today = date(fx.s("today")),
             zone = zone,
             names = names,

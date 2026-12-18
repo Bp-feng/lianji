@@ -11,13 +11,29 @@ import java.util.Locale
 
 enum class Lang { ZH, EN, IT }
 
-/** The app's language, as strings.xml has it. */
+private val forcedLang = ThreadLocal<Lang?>()
+
+/** The app's language, as strings.xml has it (or the one [inLanguage] sets for a moment). */
 val appLang: Lang
-    get() = when (Locale.getDefault().language) {
+    get() = forcedLang.get() ?: when (Locale.getDefault().language) {
         "zh" -> Lang.ZH
         "it" -> Lang.IT
         else -> Lang.EN
     }
+
+/**
+ * Runs [block] as if the app were in [lang], on this thread only. The AI's prompts are built in Chinese,
+ * the language of the web page's prompts, whatever the screen shows (CorePrompts).
+ */
+fun <T> inLanguage(lang: Lang, block: () -> T): T {
+    val before = forcedLang.get()
+    forcedLang.set(lang)
+    try {
+        return block()
+    } finally {
+        forcedLang.set(before)
+    }
+}
 
 /** Chinese: stored words are shown as they are, and labels can be narrower than for English or Italian. */
 val inChinese: Boolean get() = appLang == Lang.ZH
