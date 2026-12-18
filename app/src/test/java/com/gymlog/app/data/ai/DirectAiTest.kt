@@ -269,6 +269,36 @@ class DirectAiTest {
     }
 
     @Test
+    fun `a build without a server has only off and the own key`() = runBlocking {
+        val prefs = MemoryPrefs(AiPrefs())
+        val went = mutableListOf<String>()
+        fun backend(name: String) = object : AiBackend {
+            override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, cancelled: () -> Boolean, abort: CoachApi.Abort?): String {
+                went += name
+                return name
+            }
+        }
+        val ai = Ai(prefs, backend("server"), backend("direct"), signedIn = { true }, hasServer = false)
+        // Nothing picked: off, asking for a key (not to sign in), even with an old session.
+        assertEquals("set_up_ai", failure { ai.ask(CoachTasks.plan(today)) }.code)
+        // The server picked in a build that had one: off.
+        prefs.prefs = AiPrefs(mode = AiMode.SERVER)
+        assertEquals("ai_off", failure { ai.ask(CoachTasks.plan(today)) }.code)
+        prefs.prefs = AiPrefs(mode = AiMode.OWN_KEY)
+        assertEquals("direct", ai.ask(CoachTasks.plan(today)))
+        assertEquals(listOf("direct"), went)
+
+        assertEquals(AiMode.OFF, AiPrefs().modeFor(signedIn = true, server = false))
+        assertEquals(AiMode.OFF, AiPrefs(mode = AiMode.SERVER).modeFor(signedIn = true, server = false))
+        assertEquals(AiMode.OWN_KEY, AiPrefs(mode = AiMode.OWN_KEY).modeFor(signedIn = false, server = false))
+        assertEquals("set_up_ai", AiSetup().blocker(signedIn = false, server = false))
+        assertEquals("ai_off", AiSetup(AiPrefs(mode = AiMode.OFF)).blocker(signedIn = false, server = false))
+        val ready = AiSetup(AiPrefs(mode = AiMode.OWN_KEY, consented = setOf("deepseek")), setOf(AiProvider.DEEPSEEK))
+        assertNull(ready.blocker(signedIn = false, server = false))
+        assertEquals("在设置里打开 AI：填你自己的 Key。", CoachApi.message("set_up_ai"))
+    }
+
+    @Test
     fun `what keeps the AI from being asked, for the screens`() {
         val none = AiSetup()
         assertEquals("signed_out", none.blocker(signedIn = false))

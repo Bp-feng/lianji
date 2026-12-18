@@ -212,6 +212,11 @@ class CoachApi(
                 "Turn on the AI in Settings: sign in to use the Lianji server, or add your own key.",
                 "Attiva l'IA nelle Impostazioni: accedi per usare il server di Lianji, o aggiungi la tua chiave.",
             )
+            "set_up_ai" -> tr(
+                "在设置里打开 AI：填你自己的 Key。",
+                "Turn on the AI in Settings with your own key.",
+                "Attiva l'IA nelle Impostazioni con la tua chiave.",
+            )
             "not_declared" -> tr("AI 功能当前不可用。", "The AI isn't available right now.", "L'IA non è disponibile al momento.")
             "rate_limited" -> tr("请求太频繁或已经用到额度上限，稍后再试。", "Too many requests, or the limit is used up. Try again later.", "Troppe richieste, o il limite è esaurito. Riprova più tardi.")
             "session_expired" -> tr("登录已过期，请在设置里重新登录。", "Your sign-in expired. Sign in again in Settings.", "L'accesso è scaduto. Accedi di nuovo nelle Impostazioni.")

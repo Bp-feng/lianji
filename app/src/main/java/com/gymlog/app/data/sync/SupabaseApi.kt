@@ -1,5 +1,6 @@
 package com.gymlog.app.data.sync
 
+import com.gymlog.app.BuildConfig
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -15,10 +16,20 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
-/** The Supabase project Fit syncs with. The publishable key is meant to ship in apps; row level security guards the data. */
+/**
+ * The Supabase project the app syncs with, and the web version, as set when building (local.properties:
+ * see README and app/build.gradle.kts). The published code has none: then there is no account, sync, server
+ * AI or web link, and the app works offline, with the user's own AI key. The publishable key is meant to
+ * ship in apps; row level security guards the data.
+ */
 object SyncConfig {
-    const val URL = "https://<project-ref>.supabase.co"
-    const val PUBLISHABLE_KEY = "sb_publishable_your-key"
+    val URL: String = BuildConfig.SUPABASE_URL.trimEnd('/')
+    val PUBLISHABLE_KEY: String = BuildConfig.SUPABASE_KEY
+    /** The web version's address, or "" for none. */
+    val WEB_URL: String = BuildConfig.WEB_URL
+
+    /** A server to sign in to (and so sync and the server AI). */
+    val enabled: Boolean = URL.isNotEmpty() && PUBLISHABLE_KEY.isNotEmpty()
 }
 
 /** A signed-in user's tokens. [expiresAt] is in epoch seconds. */

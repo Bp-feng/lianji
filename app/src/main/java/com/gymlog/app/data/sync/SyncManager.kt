@@ -59,8 +59,9 @@ object SyncManager {
     private val api = SupabaseApi()
     private var delayed: Job? = null
 
+    /** Starts watching for changes; nothing at all in a build without a server ([SyncConfig.enabled]). */
     fun init(context: Context) {
-        if (initialized) return
+        if (initialized || !SyncConfig.enabled) return
         synchronized(this) {
             if (initialized) return
             app = context.applicationContext

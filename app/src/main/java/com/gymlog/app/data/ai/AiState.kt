@@ -14,10 +14,10 @@ data class AiSetup(val prefs: AiPrefs = AiPrefs(), val withKey: Set<AiProvider> 
     /**
      * What keeps the AI from being asked now, as an error code for [CoachApi.message] (with
      * [AiPrefs.provider]'s label), or null when nothing does. Running out of requests today shows only
-     * when it happens.
+     * when it happens. [server]: this build has a server (SyncConfig.enabled).
      */
-    fun blocker(signedIn: Boolean): String? = when (prefs.modeFor(signedIn)) {
-        AiMode.OFF -> if (prefs.mode == null) "signed_out" else "ai_off"
+    fun blocker(signedIn: Boolean, server: Boolean = true): String? = when (prefs.modeFor(signedIn, server)) {
+        AiMode.OFF -> prefs.offReason(server)
         AiMode.SERVER -> if (signedIn) null else "signed_out"
         AiMode.OWN_KEY -> when {
             prefs.provider.id !in prefs.consented -> "no_consent"

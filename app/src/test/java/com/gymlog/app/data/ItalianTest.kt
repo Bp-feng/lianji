@@ -64,7 +64,7 @@ class ItalianTest {
         energyHow().forEach { assertItalian(it) }
         assertItalian(quickQuestions(), tiers())
         listOf(
-            null, "signed_out", "not_declared", "rate_limited", "session_expired", "refused", "empty_completion", "invalid_json",
+            null, "signed_out", "set_up_ai", "ai_off", "not_declared", "rate_limited", "session_expired", "refused", "empty_completion", "invalid_json",
             "prompt_too_large", "image_rejected", "no_balance", "network", "data_unavailable",
         ).forEach { assertItalian(CoachApi.message(it)) }
     }

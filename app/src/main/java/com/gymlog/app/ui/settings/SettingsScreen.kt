@@ -16,6 +16,7 @@ import com.gymlog.app.ui.common.LianjiSwitch
 import com.gymlog.app.ui.common.LianjiCard
 import com.gymlog.app.ui.common.ItemCard
 import com.gymlog.app.ui.common.IconSquare
+import com.gymlog.app.data.sync.SyncConfig
 import com.gymlog.app.data.sync.SyncManager
 import com.gymlog.app.data.tr
 import com.gymlog.app.data.AppLook
@@ -271,13 +272,16 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                                 backLabel = stringResource(R.string.nav_calendar),
                                 onBack = { if (!busy) onNavigateBack() },
                             )
-                            ItemCard(onClick = { page = SettingsPage.ACCOUNT }) {
-                                IconSquare(Icons.Default.Person, tint = if (sync.signedIn) Tints.Green else Tints.Gray, size = 40.dp)
-                                RowText(
-                                    stringResource(R.string.sync_title),
-                                    if (sync.signedIn) sync.email.orEmpty() else tr("未登录 · 登录后数据存到云端", "Signed out · sign in to keep your data in the cloud", "Disconnesso · accedi per tenere i tuoi dati nel cloud"),
-                                    titleWeight = FontWeight.Medium,
-                                )
+                            // The account only in a build with a server (SyncConfig); the published code has none.
+                            if (SyncConfig.enabled) {
+                                ItemCard(onClick = { page = SettingsPage.ACCOUNT }) {
+                                    IconSquare(Icons.Default.Person, tint = if (sync.signedIn) Tints.Green else Tints.Gray, size = 40.dp)
+                                    RowText(
+                                        stringResource(R.string.sync_title),
+                                        if (sync.signedIn) sync.email.orEmpty() else tr("未登录 · 登录后数据存到云端", "Signed out · sign in to keep your data in the cloud", "Disconnesso · accedi per tenere i tuoi dati nel cloud"),
+                                        titleWeight = FontWeight.Medium,
+                                    )
+                                }
                             }
                             Section(title = tr("训练", "Training", "Allenamento")) {
                                 ListRow(
@@ -323,7 +327,8 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                             Section(title = tr("AI", "AI", "IA")) {
                                 ListRow(
                                     tr("AI 教练", "AI coach", "Coach IA"),
-                                    subtitle = tr("关闭、练迹服务器或自己的 Key", "Off, the Lianji server or your own key", "Disattivata, server di Lianji o la tua chiave"),
+                                    subtitle = if (SyncConfig.enabled) tr("关闭、练迹服务器或自己的 Key", "Off, the Lianji server or your own key", "Disattivata, server di Lianji o la tua chiave")
+                                    else tr("关闭或自己的 Key", "Off or your own key", "Disattivata o la tua chiave"),
                                     icon = Icons.Default.AutoAwesome, iconTint = Tints.Indigo,
                                     value = aiSummary(aiSetup, sync.signedIn), chevron = true,
                                     onClick = { page = SettingsPage.AI },
@@ -336,21 +341,24 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                                     chevron = true,
                                     onClick = { page = SettingsPage.DATA },
                                 )
-                                ListRow(
-                                    tr("练迹网页版", "练迹 on the web", "练迹 sul web"),
-                                    subtitle = tr("电脑上用浏览器打开，登录同一个账号", "In a computer's browser, with the same account", "Nel browser di un computer, con lo stesso account"),
-                                    icon = Icons.Default.Public, iconTint = Tints.Indigo,
-                                    divider = true,
-                                    onClick = {
-                                        try {
-                                            context.startActivity(Intent(Intent.ACTION_VIEW, LIANJI_SITE.toUri()))
-                                        } catch (_: ActivityNotFoundException) {
-                                        }
-                                    },
-                                    trailing = {
-                                        Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = c.label3, modifier = Modifier.size(18.dp))
-                                    },
-                                )
+                                // The web version signs in to the same account, so it needs the server too.
+                                if (SyncConfig.enabled && SyncConfig.WEB_URL.isNotEmpty()) {
+                                    ListRow(
+                                        tr("练迹网页版", "Lianji on the web", "Lianji sul web"),
+                                        subtitle = tr("电脑上用浏览器打开，登录同一个账号", "In a computer's browser, with the same account", "Nel browser di un computer, con lo stesso account"),
+                                        icon = Icons.Default.Public, iconTint = Tints.Indigo,
+                                        divider = true,
+                                        onClick = {
+                                            try {
+                                                context.startActivity(Intent(Intent.ACTION_VIEW, SyncConfig.WEB_URL.toUri()))
+                                            } catch (_: ActivityNotFoundException) {
+                                            }
+                                        },
+                                        trailing = {
+                                            Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = c.label3, modifier = Modifier.size(18.dp))
+                                        },
+                                    )
+                                }
                                 // Trying out follow-along videos (YouTube, B站) before they go into the exercises.
                                 ListRow(
                                     tr("跟练视频试验", "Follow-along video test", "Prova dei video guida"),
@@ -552,9 +560,6 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
         )
     }
 }
-
-/** The 练迹 web app (Cloudflare); sign in there with the same account. */
-private const val LIANJI_SITE = "https://lianji.example.workers.dev"
 
 /** Picking a sound keeps the dialog open and plays it, so they can be compared. */
 @Composable

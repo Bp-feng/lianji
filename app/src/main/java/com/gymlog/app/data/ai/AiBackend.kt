@@ -9,6 +9,7 @@ import com.gymlog.app.data.core.CoreSource
 import com.gymlog.app.data.core.LianjiNames
 import com.gymlog.app.data.core.coreSource
 import com.gymlog.app.data.core.taskInput
+import com.gymlog.app.data.sync.SyncConfig
 import com.gymlog.app.data.sync.SyncManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -130,11 +131,13 @@ class Ai(
     private val server: AiBackend,
     private val direct: AiBackend,
     private val signedIn: () -> Boolean = { SyncManager.status.value.signedIn },
+    /** This build has a server (SyncConfig.enabled). */
+    private val hasServer: Boolean = true,
 ) : AiBackend {
     override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, cancelled: () -> Boolean, abort: CoachApi.Abort?): String {
         val p = withContext(Dispatchers.IO) { prefs.load() }
-        return when (p.modeFor(signedIn())) {
-            AiMode.OFF -> throw CoachError(if (p.mode == null) "signed_out" else "ai_off")
+        return when (p.modeFor(signedIn(), hasServer)) {
+            AiMode.OFF -> throw CoachError(p.offReason(hasServer))
             AiMode.SERVER -> server.ask(body, images, onText, cancelled, abort)
             AiMode.OWN_KEY -> direct.ask(body, images, onText, cancelled, abort)
         }
@@ -152,7 +155,7 @@ class Ai(
                 latestReview = { dao.latestCoachNote()?.text },
                 call = { p -> DirectAi.callFor(p, base) },
             )
-            return Ai(prefs, ServerAi(), direct)
+            return Ai(prefs, ServerAi(), direct, hasServer = SyncConfig.enabled)
         }
 
         /**

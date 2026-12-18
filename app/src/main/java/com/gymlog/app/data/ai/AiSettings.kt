@@ -41,8 +41,22 @@ data class AiPrefs(
     val usedOn: LocalDate? = null,
     val usedCount: Int = 0,
 ) {
-    /** The mode in effect: the one picked, or else the 练迹 server when signed in and off when not. */
-    fun modeFor(signedIn: Boolean): AiMode = mode ?: if (signedIn) AiMode.SERVER else AiMode.OFF
+    /**
+     * The mode in effect: the one picked, or else the 练迹 server when signed in and off when not. [server]:
+     * this build has a server (SyncConfig.enabled); without one, the server mode counts as off.
+     */
+    fun modeFor(signedIn: Boolean, server: Boolean = true): AiMode =
+        when (val m = mode ?: if (signedIn && server) AiMode.SERVER else AiMode.OFF) {
+            AiMode.SERVER -> if (server) m else AiMode.OFF
+            else -> m
+        }
+
+    /** Why the AI is off, as an error code for [CoachApi.message]: turned off, or never set up (sign in or add a key; with no server, add a key). */
+    fun offReason(server: Boolean = true): String = when {
+        mode != null -> "ai_off"
+        server -> "signed_out"
+        else -> "set_up_ai"
+    }
 
     /** The model asked in the own-key mode ("" for DeepSeek, whose model goes by the tier). */
     val model: String

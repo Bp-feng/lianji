@@ -20,6 +20,7 @@ import com.gymlog.app.data.core.coreSource
 import com.gymlog.app.data.core.fitPlanFile
 import com.gymlog.app.data.core.normFitPlans
 import com.gymlog.app.data.lianji.PlanSaveBlocked
+import com.gymlog.app.data.sync.SyncConfig
 import com.gymlog.app.data.sync.SyncManager
 import com.gymlog.app.data.tr
 import kotlinx.coroutines.Dispatchers
@@ -60,7 +61,7 @@ sealed interface PlanDraft {
  */
 /** [AiSetup.blocker] in words, naming the user's AI company. */
 private fun blockedText(setup: AiSetup?, signedIn: Boolean): String? =
-    (setup ?: AiSetup()).blocker(signedIn)?.let { CoachApi.message(it, (setup?.prefs ?: AiPrefs()).provider.label) }
+    (setup ?: AiSetup()).blocker(signedIn, SyncConfig.enabled)?.let { CoachApi.message(it, (setup?.prefs ?: AiPrefs()).provider.label) }
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CoachViewModel(app: Application) : AndroidViewModel(app) {

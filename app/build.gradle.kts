@@ -1,8 +1,25 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.serialization)
+}
+
+// The Supabase project for the account, sync and the server AI, and the web version's address: in
+// local.properties (not in git; see README), or in the environment (LIANJI_SUPABASE_URL, …). Left empty, as
+// in the published code, the app has no account, sync, server AI or web link: it works offline, with the
+// user's own AI key. Only the publishable key goes here, never the secret one.
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+
+fun lianjiSetting(name: String, env: String): String {
+    val value = (localProperties.getProperty(name) ?: System.getenv(env) ?: "").trim()
+    require('"' !in value && '\\' !in value) { "$name: no quotes or backslashes" }
+    require(!value.startsWith("sb_secret_")) { "$name: that is the secret key; the app takes the publishable one (sb_publishable_…)" }
+    return value
 }
 
 android {
@@ -16,6 +33,10 @@ android {
         // versionCode scheme: major*10000 + minor*100 + patch. Bump both on every release.
         versionCode = 10000
         versionName = "1.0.0"
+
+        buildConfigField("String", "SUPABASE_URL", "\"${lianjiSetting("lianji.supabase.url", "LIANJI_SUPABASE_URL")}\"")
+        buildConfigField("String", "SUPABASE_KEY", "\"${lianjiSetting("lianji.supabase.key", "LIANJI_SUPABASE_KEY")}\"")
+        buildConfigField("String", "WEB_URL", "\"${lianjiSetting("lianji.web.url", "LIANJI_WEB_URL")}\"")
     }
 
     val keystoreFile = System.getenv("KEYSTORE_FILE")
@@ -54,6 +75,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     // The tests read the app's texts in Chinese, whatever this computer's language (LanguageTest has the English).

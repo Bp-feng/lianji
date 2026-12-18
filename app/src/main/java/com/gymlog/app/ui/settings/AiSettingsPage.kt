@@ -46,6 +46,7 @@ import com.gymlog.app.data.ai.AiProvider
 import com.gymlog.app.data.ai.AiSetup
 import com.gymlog.app.data.ai.AiState
 import com.gymlog.app.data.ai.CoachApi
+import com.gymlog.app.data.sync.SyncConfig
 import com.gymlog.app.data.sync.SyncManager
 import com.gymlog.app.data.tr
 import com.gymlog.app.ui.common.AccentPill
@@ -60,10 +61,10 @@ import java.time.LocalDate
 /** The company's name without the parent in brackets: "Claude", not "Claude (Anthropic)". */
 internal val AiProvider.short: String get() = label.substringBefore(" (")
 
-/** Settings' AI row: where the AI runs now. */
-internal fun aiSummary(setup: AiSetup?, signedIn: Boolean): String {
+/** Settings' AI row: where the AI runs now. [server]: this build has a server (SyncConfig.enabled). */
+internal fun aiSummary(setup: AiSetup?, signedIn: Boolean, server: Boolean = SyncConfig.enabled): String {
     val prefs = setup?.prefs ?: AiPrefs()
-    return when (prefs.modeFor(signedIn)) {
+    return when (prefs.modeFor(signedIn, server)) {
         AiMode.OFF -> tr("关闭", "Off", "Disattivata")
         AiMode.SERVER -> tr("练迹服务器", "Lianji server", "Server di Lianji")
         AiMode.OWN_KEY -> prefs.provider.short + tr(" · 自己的 Key", " · own key", " · tua chiave")
@@ -89,14 +90,18 @@ private val CLAUDE_MODELS = listOf(
     "claude-haiku-5-5" to "Claude Haiku 5.5",
 )
 
-/** Settings → AI: off, the 练迹 server, or the user's own key (company, key, model, daily limit, consent). */
+/**
+ * Settings → AI: off, the 练迹 server, or the user's own key (company, key, model, daily limit, consent).
+ * A build without a server (SyncConfig.enabled false, as from the published code) has only off and own key.
+ */
 @Composable
 internal fun AiSettingsPage() {
     val context = LocalContext.current
     val setup by AiState.flow(context).collectAsState()
     val sync by SyncManager.status.collectAsState()
+    val server = SyncConfig.enabled
     val prefs = setup?.prefs ?: AiPrefs()
-    val mode = prefs.modeFor(sync.signedIn)
+    val mode = prefs.modeFor(sync.signedIn, server)
     // The company waiting for the user's consent before it is used.
     var asking by remember { mutableStateOf<AiProvider?>(null) }
 
@@ -106,15 +111,19 @@ internal fun AiSettingsPage() {
 
     Section(
         title = tr("AI 用哪里", "Where the AI runs", "Dove funziona l'IA"),
-        footer = tr(
+        footer = if (server) tr(
             "用自己的 Key 时，手机直接连到你选的 AI 公司，费用记在你自己的账户上，不经过练迹的服务器，也不用登录。",
             "With your own key, the phone talks straight to the AI company you pick and the cost goes on your own account: nothing passes through the Lianji server, and no sign-in is needed.",
             "Con la tua chiave, il telefono si collega direttamente all'azienda IA che scegli e il costo va sul tuo account: niente passa dal server di Lianji e non serve accedere.",
+        ) else tr(
+            "用自己的 Key 时，手机直接连到你选的 AI 公司，费用记在你自己的账户上。",
+            "With your own key, the phone talks straight to the AI company you pick and the cost goes on your own account.",
+            "Con la tua chiave, il telefono si collega direttamente all'azienda IA che scegli e il costo va sul tuo account.",
         ),
     ) {
-        val rows = listOf(
+        val rows = listOfNotNull(
             AiMode.OFF to (tr("关闭", "Off", "Disattivata") to tr("不用 AI，其他功能照常", "No AI; everything else works as usual", "Niente IA; tutto il resto funziona come sempre")),
-            AiMode.SERVER to (tr("练迹服务器", "Lianji server", "Server di Lianji") to
+            if (!server) null else AiMode.SERVER to (tr("练迹服务器", "Lianji server", "Server di Lianji") to
                 tr("登录后由练迹的服务器替你问 AI", "Signed in, the Lianji server asks the AI for you", "Con l'accesso, il server di Lianji chiede all'IA per te") +
                 if (sync.signedIn) "" else tr(" · 现在没登录", " · signed out now", " · ora non hai effettuato l'accesso")),
             AiMode.OWN_KEY to (tr("自己的 Key", "Your own key", "La tua chiave") to
