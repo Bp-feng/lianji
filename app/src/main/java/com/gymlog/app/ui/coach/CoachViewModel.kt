@@ -7,6 +7,10 @@ import androidx.room.InvalidationTracker
 import com.gymlog.app.data.GymLogDatabase
 import com.gymlog.app.data.ai.ChatMessage
 import com.gymlog.app.data.ai.ChatStore
+import com.gymlog.app.data.ai.Ai
+import com.gymlog.app.data.ai.AiPrefs
+import com.gymlog.app.data.ai.AiSetup
+import com.gymlog.app.data.ai.AiState
 import com.gymlog.app.data.ai.CoachApi
 import com.gymlog.app.data.ai.CoachTasks
 import com.gymlog.app.data.ai.chatTurns
@@ -30,6 +34,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
@@ -53,11 +58,15 @@ sealed interface PlanDraft {
  * The native 教练: a chat with the coach function's chat task (the answer streams in and can be
  * stopped), kept on this phone only; and the AI's 7-day plan, which goes straight into 计划.
  */
+/** [AiSetup.blocker] in words, naming the user's AI company. */
+private fun blockedText(setup: AiSetup?, signedIn: Boolean): String? =
+    (setup ?: AiSetup()).blocker(signedIn)?.let { CoachApi.message(it, (setup?.prefs ?: AiPrefs()).provider.label) }
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class CoachViewModel(app: Application) : AndroidViewModel(app) {
     private val db = GymLogDatabase.getDatabase(app)
     private val dao = db.lianjiDao()
-    private val coach = CoachApi()
+    private val ai = Ai.of(app)
     private val store = ChatStore(app)
 
     private val _chat = MutableStateFlow<List<ChatMessage>>(emptyList())
@@ -76,8 +85,9 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
     val messages: SharedFlow<Notice> = _messages
 
     /** Signed in: without an account the coach function can't be called. */
-    val signedIn: StateFlow<Boolean> = SyncManager.status.map { it.signedIn }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, SyncManager.status.value.signedIn)
+    /** Why the AI can't be asked now (off, signed out, no key…), in words; null when it can. */
+    val aiBlocked: StateFlow<String?> = combine(SyncManager.status, AiState.flow(app)) { sync, setup -> blockedText(setup, sync.signedIn) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, blockedText(AiState.flow(app).value, SyncManager.status.value.signedIn))
 
     /** 教练能看到什么, counted again whenever those records change. */
     val sees: StateFlow<List<SeesLine>> = tablesChanged()
@@ -124,22 +134,18 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
         asking = viewModelScope.launch {
             var soFar = ""
             try {
-                val answer = withContext(Dispatchers.IO) {
-                    SyncManager.pushPending()
-                    val token = SyncManager.freshSession()?.accessToken ?: throw CoachApi.CoachError("signed_out")
-                    coach.ask(
-                        CoachTasks.chat(chatTurns(asked), tier, LocalDate.now()), emptyList(), token,
-                        onText = { t -> soFar = t; updateAnswer { it.copy(content = t) } },
-                        abort = stop,
-                    )
-                }
+                val answer = ai.ask(
+                    CoachTasks.chat(chatTurns(asked), tier, LocalDate.now()),
+                    onText = { t -> soFar = t; updateAnswer { it.copy(content = t) } },
+                    abort = stop,
+                )
                 updateAnswer { it.copy(content = answer) }
             } catch (e: CoachApi.CoachError) {
                 val content = if (e.code == "refused") "" else soFar
                 updateAnswer {
                     when (e.code) {
                         "cancelled" -> it.copy(content = content, note = tr("已停止", "Stopped", "Interrotto"))
-                        else -> it.copy(content = content, note = CoachApi.message(e.code), err = content.isEmpty())
+                        else -> it.copy(content = content, note = CoachApi.message(e), err = content.isEmpty())
                     }
                 }
             } finally {
@@ -178,18 +184,14 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
         _plan.value = PlanDraft.Writing
         planning = viewModelScope.launch {
             val next = try {
-                val answer = withContext(Dispatchers.IO) {
-                    SyncManager.pushPending()
-                    val token = SyncManager.freshSession()?.accessToken ?: throw CoachApi.CoachError("signed_out")
-                    CoachApi.parseJson(coach.ask(CoachTasks.plan(LocalDate.now()), emptyList(), token, abort = stop))
-                }
+                val answer = CoachApi.parseJson(ai.ask(CoachTasks.plan(LocalDate.now()), abort = stop))
                 val days = normFitPlans(answer)
                 if (days.any { !it.restDay }) PlanDraft.Ready(days) else PlanDraft.Failed(tr("AI 没有排出可以导入 App 的训练，再试一次。", "The AI planned nothing the app can use. Try again.", "L'IA non ha pianificato niente che l'app possa usare. Riprova."))
             } catch (e: CoachApi.CoachError) {
                 when (e.code) {
                     "cancelled" -> null
                     "invalid_json" -> PlanDraft.Failed(tr("AI 返回的格式不对，再试一次。", "The AI's answer was in the wrong format. Try again.", "La risposta dell'IA era nel formato sbagliato. Riprova."))
-                    else -> PlanDraft.Failed(CoachApi.message(e.code))
+                    else -> PlanDraft.Failed(CoachApi.message(e))
                 }
             }
             if (planAbort === stop) {

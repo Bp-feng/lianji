@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.InvalidationTracker
 import com.gymlog.app.data.GymLogDatabase
+import com.gymlog.app.data.ai.Ai
 import com.gymlog.app.data.ai.CoachApi
 import com.gymlog.app.data.ai.CoachTasks
 import com.gymlog.app.data.ai.ImagePrep
@@ -22,7 +23,6 @@ import com.gymlog.app.data.core.LianjiNames
 import com.gymlog.app.data.core.coreSource
 import com.gymlog.app.data.core.frequentFoods
 import com.gymlog.app.data.lianji.MealItem
-import com.gymlog.app.data.sync.SyncManager
 import com.gymlog.app.data.term
 import com.gymlog.app.data.tr
 import kotlinx.coroutines.Dispatchers
@@ -76,7 +76,7 @@ sealed interface Estimate {
 class DietViewModel(app: Application) : AndroidViewModel(app) {
     private val db = GymLogDatabase.getDatabase(app)
     private val dao = db.lianjiDao()
-    private val coach = CoachApi()
+    private val ai = Ai.of(app)
 
     private val _day = MutableStateFlow(LocalDate.now())
     val day: StateFlow<LocalDate> = _day.asStateFlow()
@@ -279,16 +279,17 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private suspend fun askCoach(text: String, photo: Uri?): FoodEstimate = withContext(Dispatchers.IO) {
-        val token = SyncManager.freshSession()?.accessToken ?: throw CoachApi.CoachError("signed_out")
-        val images = photo?.let {
-            listOf(runCatching { ImagePrep.jpegBase64(getApplication(), it) }.getOrElse { throw CoachApi.CoachError("image_rejected") })
-        }.orEmpty()
-        foodEstimate(CoachApi.parseJson(coach.ask(CoachTasks.food(text.trim(), LocalDate.now()), images, token)))
+    private suspend fun askCoach(text: String, photo: Uri?): FoodEstimate {
+        val images = withContext(Dispatchers.IO) {
+            photo?.let {
+                listOf(runCatching { ImagePrep.jpegBase64(getApplication(), it) }.getOrElse { throw CoachApi.CoachError("image_rejected") })
+            }.orEmpty()
+        }
+        return foodEstimate(CoachApi.parseJson(ai.ask(CoachTasks.food(text.trim(), LocalDate.now()), images)))
     }
 
     private fun aiMessage(e: CoachApi.CoachError) =
-        if (e.code == "invalid_json") tr("没能识别出食物，换个说法再试一次。", "Couldn't make out the food. Try other words.", "Alimento non riconosciuto. Prova con altre parole.") else CoachApi.message(e.code)
+        if (e.code == "invalid_json") tr("没能识别出食物，换个说法再试一次。", "Couldn't make out the food. Try other words.", "Alimento non riconosciuto. Prova con altre parole.") else CoachApi.message(e)
 
     /** Asks the AI what [text] and/or the photo at [photo] add up to; the answer becomes a preview. */
     private fun askAi(text: String, photo: Uri?) {

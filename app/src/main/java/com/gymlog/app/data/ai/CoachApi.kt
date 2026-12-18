@@ -35,8 +35,11 @@ class CoachApi(
     private val url: String = SyncConfig.URL + "/functions/v1/coach",
     private val apiKey: String = SyncConfig.PUBLISHABLE_KEY,
 ) {
-    /** Why a request failed, with the same codes (and messages) as the web page. */
-    class CoachError(val code: String, message: String? = null) : Exception(message ?: code)
+    /**
+     * Why a request failed, with the same codes (and messages) as the web page. [provider] names the
+     * AI company when the user's own key was used, for the messages about their key and credit.
+     */
+    class CoachError(val code: String, message: String? = null, val provider: String? = null) : Exception(message ?: code)
 
     /**
      * Stops a request from another thread: closes its connection, so a read still waiting for the
@@ -45,16 +48,19 @@ class CoachApi(
     class Abort {
         @Volatile var aborted = false
             private set
-        @Volatile private var conn: HttpURLConnection? = null
+        @Volatile private var close: (() -> Unit)? = null
 
-        internal fun attach(c: HttpURLConnection) {
-            conn = c
-            if (aborted) c.disconnect()
+        internal fun attach(c: HttpURLConnection) = attach { c.disconnect() }
+
+        /** [stop] ends the request in flight (closes its connection or stream); it may run twice. */
+        internal fun attach(stop: () -> Unit) {
+            close = stop
+            if (aborted) stop()
         }
 
         fun abort() {
             aborted = true
-            conn?.disconnect()
+            close?.invoke()
         }
     }
 
@@ -148,9 +154,64 @@ class CoachApi(
             return runCatching { json.parseToJsonElement(s) as JsonObject }.getOrElse { throw CoachError("invalid_json") }
         }
 
-        /** What to tell the user, in the web page's words (its aiErr). signed_out: the request couldn't start. */
-        fun message(code: String?): String = when (code) {
-            "signed_out" -> tr("登录后才能用 AI：在设置里登录账号。", "Sign in under Settings to use the AI.", "Accedi nelle Impostazioni per usare l'IA.")
+        /** What to tell the user about [e]. */
+        fun message(e: CoachError): String = message(e.code, e.provider)
+
+        /**
+         * What to tell the user, in the web page's words (its aiErr). signed_out: the request couldn't start.
+         * With [provider] (the own-key mode), the messages about the key and the credit name the user's AI company.
+         */
+        fun message(code: String?, provider: String? = null): String = when {
+            code == "no_balance" && provider != null -> tr(
+                "你的 $provider 账户余额用完了，到 $provider 网站充值后再试。",
+                "Your $provider account is out of credit. Top it up on the $provider website and try again.",
+                "Il credito del tuo account $provider è esaurito. Ricaricalo sul sito di $provider e riprova.",
+            )
+            else -> commonMessage(code, provider)
+        }
+
+        private fun commonMessage(code: String?, provider: String?): String = when (code) {
+            "key_rejected" -> tr(
+                "${provider ?: "AI 服务"} 不接受这个 Key。在设置里检查一下，或重新粘贴。",
+                "${provider ?: "The AI service"} doesn't accept this key. Check it in Settings, or paste it again.",
+                "${provider ?: "Il servizio IA"} non accetta questa chiave. Controllala nelle Impostazioni o incollala di nuovo.",
+            )
+            "no_key" -> tr(
+                "还没有 ${provider ?: "AI"} 的 Key：在设置里粘贴你自己的 Key。",
+                "There's no ${provider ?: "AI"} key yet. Paste your own key in Settings.",
+                "Manca la chiave ${provider ?: "IA"}. Incolla la tua chiave nelle Impostazioni.",
+            )
+            "no_consent" -> tr(
+                "用自己的 Key 之前，要先在设置里同意把数据发给 ${provider ?: "这家 AI 公司"}。",
+                "Before using your own key, agree in Settings to send your data to ${provider ?: "that AI company"}.",
+                "Prima di usare la tua chiave, accetta nelle Impostazioni di inviare i tuoi dati a ${provider ?: "quell'azienda IA"}.",
+            )
+            "daily_limit" -> tr(
+                "今天的 AI 次数用完了。明天再来，或在设置里调高每天的上限。",
+                "Today's AI requests are used up. Come back tomorrow, or raise the daily limit in Settings.",
+                "Le richieste IA di oggi sono esaurite. Torna domani o alza il limite giornaliero nelle Impostazioni.",
+            )
+            "owner_only" -> tr(
+                "服务器 AI 只对本人开放，请在设置里填自己的 Key。",
+                "The server AI is only for its owner. Add your own key in Settings.",
+                "L'IA del server è riservata al proprietario. Aggiungi la tua chiave nelle Impostazioni.",
+            )
+            "ai_off" -> tr("AI 已关闭，可以在设置里打开。", "The AI is turned off. You can turn it on in Settings.", "L'IA è disattivata. Puoi attivarla nelle Impostazioni.")
+            "bad_request" -> tr(
+                "AI 服务不接受这个请求。用自己的 Key 时，看看设置里的型号名对不对。",
+                "The AI service didn't accept this request. With your own key, check the model name in Settings.",
+                "Il servizio IA non ha accettato la richiesta. Con la tua chiave, controlla il nome del modello nelle Impostazioni.",
+            )
+            "forbidden" -> tr(
+                "AI 服务拒绝了这个请求（内容审核，或者 Key 设了额度上限）。",
+                "The AI service refused this request (a content check, or a spending limit on the key).",
+                "Il servizio IA ha rifiutato la richiesta (un controllo dei contenuti, o un limite di spesa sulla chiave).",
+            )
+            "signed_out" -> tr(
+                "在设置里打开 AI：登录账号用练迹的服务器，或者填你自己的 Key。",
+                "Turn on the AI in Settings: sign in to use the Lianji server, or add your own key.",
+                "Attiva l'IA nelle Impostazioni: accedi per usare il server di Lianji, o aggiungi la tua chiave.",
+            )
             "not_declared" -> tr("AI 功能当前不可用。", "The AI isn't available right now.", "L'IA non è disponibile al momento.")
             "rate_limited" -> tr("请求太频繁或已经用到额度上限，稍后再试。", "Too many requests, or the limit is used up. Try again later.", "Troppe richieste, o il limite è esaurito. Riprova più tardi.")
             "session_expired" -> tr("登录已过期，请在设置里重新登录。", "Your sign-in expired. Sign in again in Settings.", "L'accesso è scaduto. Accedi di nuovo nelle Impostazioni.")

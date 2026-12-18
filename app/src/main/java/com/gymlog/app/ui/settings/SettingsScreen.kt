@@ -34,6 +34,8 @@ import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.AutoAwesome
+import com.gymlog.app.data.ai.AiState
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
@@ -239,6 +241,7 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
     val look by AppLookState.flow(context).collectAsState()
     val accent by AppAccent.flow(context).collectAsState()
     val sync by SyncManager.status.collectAsState()
+    val aiSetup by AiState.flow(context).collectAsState()
     val c = LocalLianjiColors.current
     val settingsTitle = stringResource(R.string.settings_title)
 
@@ -315,6 +318,15 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                                     icon = Icons.Default.Badge, iconTint = Tints.Pink,
                                     chevron = true,
                                     onClick = onOpenProfile,
+                                )
+                            }
+                            Section(title = tr("AI", "AI", "IA")) {
+                                ListRow(
+                                    tr("AI 教练", "AI coach", "Coach IA"),
+                                    subtitle = tr("关闭、练迹服务器或自己的 Key", "Off, the Lianji server or your own key", "Disattivata, server di Lianji o la tua chiave"),
+                                    icon = Icons.Default.AutoAwesome, iconTint = Tints.Indigo,
+                                    value = aiSummary(aiSetup, sync.signedIn), chevron = true,
+                                    onClick = { page = SettingsPage.AI },
                                 )
                             }
                             Section(title = tr("数据", "Data", "Dati")) {
@@ -477,6 +489,11 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                             }
                         }
 
+                        SettingsPage.AI -> {
+                            PageHeader(title = tr("AI 教练", "AI coach", "Coach IA"), backLabel = settingsTitle, onBack = back)
+                            AiSettingsPage()
+                        }
+
                         SettingsPage.DATA -> {
                             PageHeader(title = tr("备份与导入", "Backup and import", "Backup e importazione"), backLabel = settingsTitle, onBack = back)
                             Section(footer = stringResource(R.string.settings_backup_text)) {
@@ -627,4 +644,4 @@ private fun SecondsStepper(title: String, hint: String, seconds: Int, range: Int
 }
 
 /** The pages under Settings. */
-private enum class SettingsPage { ACCOUNT, REST, TRAINING, LOOK, DATA }
+private enum class SettingsPage { ACCOUNT, REST, TRAINING, LOOK, AI, DATA }

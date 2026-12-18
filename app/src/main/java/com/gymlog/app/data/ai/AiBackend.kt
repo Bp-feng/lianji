@@ -1,0 +1,171 @@
+package com.gymlog.app.data.ai
+
+import android.content.Context
+import android.content.pm.ApplicationInfo
+import com.gymlog.app.data.GymLogDatabase
+import com.gymlog.app.data.ai.CoachApi.CoachError
+import com.gymlog.app.data.core.AiTurn
+import com.gymlog.app.data.core.CoreSource
+import com.gymlog.app.data.core.LianjiNames
+import com.gymlog.app.data.core.coreSource
+import com.gymlog.app.data.core.taskInput
+import com.gymlog.app.data.sync.SyncManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import java.io.File
+import java.time.LocalDate
+
+/**
+ * Where the app's AI requests go. [body] is a task as [CoachTasks] writes it (chat, review, plan, food),
+ * [images] base64 JPEG. [onText] sees the answer so far; [cancelled] and [abort] stop it, with
+ * CoachError("cancelled"). Every failure is a CoachError.
+ */
+interface AiBackend {
+    suspend fun ask(
+        body: JsonObject,
+        images: List<String> = emptyList(),
+        onText: (String) -> Unit = {},
+        cancelled: () -> Boolean = { false },
+        abort: CoachApi.Abort? = null,
+    ): String
+}
+
+/**
+ * The 练迹 coach function: needs the user signed in, and builds the prompt from their cloud data, so
+ * the phone's changes are sent first (except for a food estimate, which reads no data).
+ */
+class ServerAi(private val api: CoachApi = CoachApi()) : AiBackend {
+    override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, cancelled: () -> Boolean, abort: CoachApi.Abort?): String =
+        withContext(Dispatchers.IO) {
+            if (body.str("task") != "food") SyncManager.pushPending()
+            val token = SyncManager.freshSession()?.accessToken ?: throw CoachError("signed_out")
+            api.ask(body, images, token, onText, cancelled, abort)
+        }
+}
+
+/**
+ * The user's own key, straight from the phone to their AI company: the coach function's work, done here.
+ * The prompt is built from this phone's data (CorePrompts, word for word the function's), nothing goes
+ * through the 练迹 server, and no sign-in is needed. Before anything is sent: the user must have agreed
+ * to send their data to that company, have a key, and have requests left today ([AiPrefs.take]).
+ */
+class DirectAi(
+    private val prefs: AiPrefsStore,
+    private val keys: KeyVault,
+    private val source: suspend (LocalDate) -> CoreSource,
+    private val latestReview: suspend () -> String?,
+    private val call: (AiProvider) -> AiCall = ::defaultCall,
+    private val now: () -> LocalDate = LocalDate::now,
+) : AiBackend {
+    override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, cancelled: () -> Boolean, abort: CoachApi.Abort?): String =
+        withContext(Dispatchers.IO) {
+            val stopped = { cancelled() || abort?.aborted == true }
+            val settings = prefs.load()
+            val provider = settings.provider
+            val label = provider.label
+            if (provider.id !in settings.consented) throw CoachError("no_consent", provider = label)
+            val key = keys.load(provider) ?: throw CoachError("no_key", provider = label)
+            // The coach function's checks on what it is sent.
+            if (images.size > MAX_IMAGES || images.any { it.length > 7_000_000 }) throw CoachError("image_rejected")
+            val task = body.str("task") ?: throw CoachError("bad_request", "no task")
+            val text = body.str("text").orEmpty()
+            val history = turnsOf(body["history"])
+            if (text.length + history.sumOf { it.content.length + 30 } > MAX_INPUT_CHARS) throw CoachError("prompt_too_large")
+            val today = body.str("today")?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: now()
+            val input = source(today).taskInput(
+                task, text = text, history = history, tier = body.str("tier"), hasImg = images.isNotEmpty(),
+                advice = if (task == "plan") latestReview() else null,
+            ) ?: throw CoachError("bad_request", "unknown task")
+            if (input.turns.sumOf { it.content.length + 30 } > MAX_INPUT_CHARS) throw CoachError("prompt_too_large")
+            if (input.turns.lastOrNull()?.role != "user") throw CoachError("bad_request", "input must end with a user turn")
+            if (stopped()) throw CoachError("cancelled")
+            // Counted when sent: a stopped or failed request has still been paid for.
+            synchronized(COUNT_LOCK) { prefs.save(prefs.load().take(now())) }
+            val req = AiRequest(input.turns, images, input.tier ?: "default", input.json)
+            call(provider).ask(req, key, settings.model, onText, stopped, abort)
+        }
+
+    companion object {
+        private const val MAX_IMAGES = 4
+        private const val MAX_INPUT_CHARS = 400_000
+        private val COUNT_LOCK = Any()
+
+        fun defaultCall(p: AiProvider): AiCall = callFor(p, null)
+
+        /**
+         * The call for [p]; [base] (debug builds only, see [Ai.debugBase]) sends all three companies' requests
+         * to one test server instead, at the same paths.
+         */
+        fun callFor(p: AiProvider, base: String?): AiCall = when {
+            base == null -> when (p) {
+                AiProvider.DEEPSEEK -> ChatCompletionsCall.deepSeek()
+                AiProvider.CLAUDE -> ClaudeCall()
+                AiProvider.OPENROUTER -> ChatCompletionsCall.openRouter()
+            }
+            p == AiProvider.DEEPSEEK -> ChatCompletionsCall(p, "$base/chat/completions", "$base/user/balance")
+            p == AiProvider.CLAUDE -> ClaudeCall(base)
+            else -> ChatCompletionsCall(p, "$base/api/v1/chat/completions", "$base/api/v1/key")
+        }
+
+        /** The chat's turns as the function's toTurns reads them: only user and assistant turns with words. */
+        internal fun turnsOf(e: Any?): List<AiTurn> = (e as? JsonArray).orEmpty().mapNotNull { t ->
+            val o = t as? JsonObject ?: return@mapNotNull null
+            val role = o.str("role")
+            val content = (o["content"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+            if ((role == "user" || role == "assistant") && !content.isNullOrBlank()) AiTurn(role, content) else null
+        }
+    }
+}
+
+/**
+ * The app's AI, the way the settings say: off, the 练迹 server, or the user's own key. With no mode
+ * picked yet, the server when signed in and off when not ([AiPrefs.modeFor]).
+ */
+class Ai(
+    private val prefs: AiPrefsStore,
+    private val server: AiBackend,
+    private val direct: AiBackend,
+    private val signedIn: () -> Boolean = { SyncManager.status.value.signedIn },
+) : AiBackend {
+    override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, cancelled: () -> Boolean, abort: CoachApi.Abort?): String {
+        val p = withContext(Dispatchers.IO) { prefs.load() }
+        return when (p.modeFor(signedIn())) {
+            AiMode.OFF -> throw CoachError(if (p.mode == null) "signed_out" else "ai_off")
+            AiMode.SERVER -> server.ask(body, images, onText, cancelled, abort)
+            AiMode.OWN_KEY -> direct.ask(body, images, onText, cancelled, abort)
+        }
+    }
+
+    companion object {
+        fun of(context: Context): Ai {
+            val app = context.applicationContext
+            val prefs = SharedAiPrefs(app)
+            val dao = GymLogDatabase.getDatabase(app).lianjiDao()
+            val base = debugBase(app)
+            val direct = DirectAi(
+                prefs, KeyVault.of(app),
+                source = { today -> dao.coreSource(LianjiNames.load(app), today) },
+                latestReview = { dao.latestCoachNote()?.text },
+                call = { p -> DirectAi.callFor(p, base) },
+            )
+            return Ai(prefs, ServerAi(), direct)
+        }
+
+        /**
+         * Debug builds only: a test server for all three companies, from the file ai_debug_base.txt in the
+         * app's private folder (written with adb run-as for the emulator check; cleartext is allowed only to
+         * the emulator's host, 10.0.2.2, and only in debug builds). Release builds never read it.
+         */
+        fun debugBase(context: Context): String? {
+            if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) return null
+            val f = File(context.filesDir, "ai_debug_base.txt")
+            return f.takeIf { it.isFile }?.readText()?.trim()?.takeIf { it.startsWith("http://10.0.2.2:") }
+        }
+    }
+}
+
+private fun JsonObject.str(k: String) = (this[k] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull

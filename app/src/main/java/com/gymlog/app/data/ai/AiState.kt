@@ -1,0 +1,95 @@
+package com.gymlog.app.data.ai
+
+import android.content.Context
+import com.gymlog.app.data.ai.CoachApi.CoachError
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withContext
+
+/** The AI settings and which companies have a key stored, as the screens show them. */
+data class AiSetup(val prefs: AiPrefs = AiPrefs(), val withKey: Set<AiProvider> = emptySet()) {
+    /**
+     * What keeps the AI from being asked now, as an error code for [CoachApi.message] (with
+     * [AiPrefs.provider]'s label), or null when nothing does. Running out of requests today shows only
+     * when it happens.
+     */
+    fun blocker(signedIn: Boolean): String? = when (prefs.modeFor(signedIn)) {
+        AiMode.OFF -> if (prefs.mode == null) "signed_out" else "ai_off"
+        AiMode.SERVER -> if (signedIn) null else "signed_out"
+        AiMode.OWN_KEY -> when {
+            prefs.provider.id !in prefs.consented -> "no_consent"
+            prefs.provider !in withKey -> "no_key"
+            else -> null
+        }
+    }
+}
+
+/**
+ * The one place the AI settings and keys change, so every screen watching [flow] sees it (the daily
+ * count too: [SharedAiPrefs.save] reports here). The keys never enter the flow, only which companies have one.
+ */
+object AiState {
+    private val state = MutableStateFlow<AiSetup?>(null)
+
+    fun flow(context: Context): StateFlow<AiSetup?> {
+        if (state.value == null) refresh(context)
+        return state.asStateFlow()
+    }
+
+    fun refresh(context: Context) {
+        val vault = KeyVault.of(context)
+        state.value = AiSetup(SharedAiPrefs(context).load(), AiProvider.entries.filter { vault.stored(it) }.toSet())
+    }
+
+    internal fun saved(prefs: AiPrefs) {
+        state.update { it?.copy(prefs = prefs) }
+    }
+
+    /** Changes the settings (the daily count is never changed here). */
+    fun update(context: Context, change: (AiPrefs) -> AiPrefs) {
+        val store = SharedAiPrefs(context)
+        synchronized(this) {
+            val now = store.load()
+            store.save(change(now).copy(usedOn = now.usedOn, usedCount = now.usedCount))
+        }
+        refresh(context)
+    }
+
+    /** The user agreed to send their data to [p]: it becomes the company used, in the own-key mode. */
+    fun consent(context: Context, p: AiProvider) =
+        update(context) { it.copy(mode = AiMode.OWN_KEY, provider = p, consented = it.consented + p.id) }
+
+    fun withdraw(context: Context, p: AiProvider) = update(context) { it.copy(consented = it.consented - p.id) }
+
+    suspend fun saveKey(context: Context, p: AiProvider, key: String) = withContext(Dispatchers.IO) {
+        KeyVault.of(context).save(p, key)
+        refresh(context)
+    }
+
+    suspend fun deleteKey(context: Context, p: AiProvider) = withContext(Dispatchers.IO) {
+        KeyVault.of(context).delete(p)
+        refresh(context)
+    }
+
+    /** "…a1b2" for [p]'s stored key, or null. */
+    suspend fun hint(context: Context, p: AiProvider): String? = withContext(Dispatchers.IO) { KeyVault.of(context).hint(p) }
+
+    /**
+     * Checks [p]'s stored key with [model] through the company's free endpoint (no AI is asked, nothing
+     * counted). Null when it works, or the error.
+     */
+    suspend fun check(context: Context, p: AiProvider, model: String): CoachError? = withContext(Dispatchers.IO) {
+        val key = KeyVault.of(context).load(p) ?: return@withContext CoachError("no_key", provider = p.label)
+        try {
+            DirectAi.callFor(p, Ai.debugBase(context)).check(key, model)
+            null
+        } catch (e: CoachError) {
+            e
+        } catch (e: Exception) {
+            CoachError("upstream_error", e.message, p.label)
+        }
+    }
+}

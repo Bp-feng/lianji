@@ -97,7 +97,8 @@ fun CoachScreen(
     val busy by vm.busy.collectAsState()
     val tier by vm.tier.collectAsState()
     val plan by vm.plan.collectAsState()
-    val signedIn by vm.signedIn.collectAsState()
+    val aiBlocked by vm.aiBlocked.collectAsState()
+    val canAsk = aiBlocked == null
     val sees by vm.sees.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     var input by rememberSaveable { mutableStateOf("") }
@@ -134,7 +135,7 @@ fun CoachScreen(
                     BarBack(onBack)
                 },
                 actions = {
-                    TextButton(onClick = vm::writePlan, enabled = signedIn) { Text(tr("排 7 天计划", "Plan 7 days", "Piano di 7 giorni")) }
+                    TextButton(onClick = vm::writePlan, enabled = canAsk) { Text(tr("排 7 天计划", "Plan 7 days", "Piano di 7 giorni")) }
                     IconButton(onClick = { seesOpen = true }) { Icon(Icons.Default.Info, contentDescription = tr("教练能看到什么", "What the coach sees", "Cosa vede il coach")) }
                     IconButton(onClick = { confirmClear = true }, enabled = chat.isNotEmpty()) {
                         Icon(Icons.Default.DeleteSweep, contentDescription = tr("清空对话", "Clear the chat", "Cancella la chat"))
@@ -153,7 +154,7 @@ fun CoachScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Bottom),
             ) {
                 if (compact) {
-                    item(key = "chips") { QuickChips(enabled = signedIn && !busy, onAsk = ::ask, padding = PaddingValues(0.dp)) }
+                    item(key = "chips") { QuickChips(enabled = canAsk && !busy, onAsk = ::ask, padding = PaddingValues(0.dp)) }
                 }
                 if (chat.isEmpty()) {
                     item(key = "hello") { Hello() }
@@ -161,9 +162,9 @@ fun CoachScreen(
                 val newestFirst = chat.asReversed()
                 itemsIndexed(newestFirst) { i, m -> Bubble(m, writing = busy && i == 0) }
             }
-            if (!signedIn) {
+            aiBlocked?.let { why ->
                 Text(
-                    CoachApi.message("signed_out"), color = MaterialTheme.colorScheme.error,
+                    why, color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp),
                 )
             }
@@ -171,7 +172,7 @@ fun CoachScreen(
                 input = input,
                 onInput = { input = it },
                 busy = busy,
-                enabled = signedIn,
+                enabled = canAsk,
                 showChips = !compact,
                 tier = tier,
                 onTier = vm::setTier,

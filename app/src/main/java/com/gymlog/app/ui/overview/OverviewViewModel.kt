@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.InvalidationTracker
 import com.gymlog.app.data.GymLogDatabase
+import com.gymlog.app.data.ai.Ai
 import com.gymlog.app.data.ai.CoachApi
 import com.gymlog.app.data.ai.CoachTasks
 import com.gymlog.app.data.core.CoreSource
@@ -19,7 +20,6 @@ import com.gymlog.app.data.lianji.BodyLog
 import com.gymlog.app.data.lianji.CoachNote
 import com.gymlog.app.data.lianji.bodyDelete
 import com.gymlog.app.data.lianji.bodyFormSave
-import com.gymlog.app.data.sync.SyncManager
 import com.gymlog.app.data.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -78,7 +78,7 @@ sealed interface Review {
 class OverviewViewModel(app: Application) : AndroidViewModel(app) {
     private val db = GymLogDatabase.getDatabase(app)
     private val dao = db.lianjiDao()
-    private val coach = CoachApi()
+    private val ai = Ai.of(app)
     private val zone = ZoneId.systemDefault()
 
     /** Bumped when the page is shown again, so "today" is today. */
@@ -154,20 +154,16 @@ class OverviewViewModel(app: Application) : AndroidViewModel(app) {
         writing = viewModelScope.launch {
             val job = coroutineContext[Job]
             _review.value = try {
-                val text = withContext(Dispatchers.IO) {
-                    SyncManager.pushPending()
-                    val token = SyncManager.freshSession()?.accessToken ?: throw CoachApi.CoachError("signed_out")
-                    coach.ask(
-                        CoachTasks.review(LocalDate.now()), emptyList(), token,
-                        onText = { _review.value = Review.Writing(it) },
-                        cancelled = { job?.isActive != true },
-                    )
-                }
+                val text = ai.ask(
+                    CoachTasks.review(LocalDate.now()),
+                    onText = { _review.value = Review.Writing(it) },
+                    cancelled = { job?.isActive != true },
+                )
                 if (!isActive) return@launch
                 if (text.isNotBlank()) dao.insertCoachNote(CoachNote(text = text, createdAt = Instant.now()))
                 Review.Idle
             } catch (e: CoachApi.CoachError) {
-                Review.Failed(CoachApi.message(e.code))
+                Review.Failed(CoachApi.message(e))
             }
         }
     }

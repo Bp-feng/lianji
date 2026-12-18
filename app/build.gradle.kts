@@ -60,6 +60,18 @@ android {
     testOptions.unitTests.all { it.systemProperty("user.language", "zh") }
 }
 
+// The Anthropic SDK is built with a newer Kotlin and asks for its standard library (2.3); that one breaks
+// this project's Kotlin 2.2 compiler and Room's KSP. Keep the standard library and kotlin-reflect at the
+// compiler's own version (CoachApi tests run the SDK on it: ClaudeCallTest).
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.jetbrains.kotlin" && (requested.name.startsWith("kotlin-stdlib") || requested.name == "kotlin-reflect")) {
+            useVersion(libs.versions.kotlin.get())
+            because("the compiler is Kotlin ${libs.versions.kotlin.get()}")
+        }
+    }
+}
+
 ksp {
     // Keep a JSON copy of every database version so future migrations can be checked against it.
     arg("room.schemaLocation", "$projectDir/schemas")
@@ -86,6 +98,8 @@ dependencies {
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)
     implementation(libs.zxing.core)
+    // Claude in the own-key mode, where the phone asks the AI itself (data/ai/ClaudeCall.kt): Anthropic's official SDK.
+    implementation(libs.anthropic.java)
     testImplementation(libs.junit)
     // Real SQLite in JVM tests, for the sync triggers (the same driver Room's compiler uses).
     testImplementation("org.xerial:sqlite-jdbc:3.41.2.2")
