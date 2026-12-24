@@ -1,16 +1,16 @@
 # 练迹 Lianji
 
-一个记录力量训练和饮食的安卓 App，组间休息自动计时，有中文、English、Italiano 三种语言。无广告，不用账号，数据只存在手机上。AI 教练用你自己的 Key（DeepSeek、Claude 或 OpenRouter），手机直接连到你选的公司。
+一个记录力量训练和饮食的安卓 App，组间休息自动计时，有中文、English、Italiano 三种语言。无广告，不用账号，数据只存在手机上。AI 教练用你自己的 ChatGPT 会员登录，或用 DeepSeek、Claude、OpenRouter 的 Key，手机直接连到你选的公司。
 
 练迹基于开源项目 [GymLog](https://github.com/dcmcand/gymlog)（作者 David McAndrew，MIT 许可证）修改而来，部分训练逻辑移植自 [openGym](https://github.com/DuarteSantos8/openGym)（AGPL v3.0），所以整个 App 按 AGPL v3.0 发布。
 
-> **English.** Lianji is an Android app for logging strength training and meals, in Chinese, English and Italian. No ads, no account: the data stays on the phone. The AI coach uses your own DeepSeek, Claude or OpenRouter key, straight from the phone. Download the APK from the [latest release](https://github.com/Bp-feng/lianji/releases/latest) (Android 12 or later). It is a fork of [GymLog](https://github.com/dcmcand/gymlog) (MIT) with training logic ported from [openGym](https://github.com/DuarteSantos8/openGym), and is licensed under the AGPL v3.0. Sync needs a Supabase project of your own: see [自己搭同步服务器](#自己搭同步服务器可选) below.
+> **English.** Lianji is an Android app for logging strength training and meals, in Chinese, English and Italian. No ads, no account: the data stays on the phone. The AI coach runs on your own ChatGPT plan, or on your own DeepSeek, Claude or OpenRouter key, straight from the phone. Download the APK from the [latest release](https://github.com/Bp-feng/lianji/releases/latest) (Android 12 or later). It is a fork of [GymLog](https://github.com/dcmcand/gymlog) (MIT) with training logic ported from [openGym](https://github.com/DuarteSantos8/openGym), and is licensed under the AGPL v3.0. Sync needs a Supabase project of your own: see [自己搭同步服务器](#自己搭同步服务器可选) below.
 
 ## 安装
 
 手机需要 Android 12 或更高版本。到 [最新版本的下载页](https://github.com/Bp-feng/lianji/releases/latest) 下载 `lianji-版本号.apk`，在手机上点开安装。第一次从浏览器安装应用时，系统会先请你允许。
 
-这个安装包是完整的离线版：没有账号和同步，AI 用自己的 Key。需要同步的话，见下面的「[自己搭同步服务器](#自己搭同步服务器可选)」。卸载会删掉手机上的所有数据，卸载前请先在「设置 → 备份与导入」里导出一份。
+这个安装包是完整的离线版：没有账号和同步，AI 用自己的 ChatGPT 会员或 Key。需要同步的话，见下面的「[自己搭同步服务器](#自己搭同步服务器可选)」。卸载会删掉手机上的所有数据，卸载前请先在「设置 → 备份与导入」里导出一份。
 
 ## 功能
 
@@ -43,8 +43,10 @@
 - **减载周**：设置里可选每 4/5/6/8 周减载一周。减载周日历上会提醒，可推迟一周或这周不减；从计划开始的训练每个动作约 6 成组数、重量不加，这些训练不算进加重和退重（但算作练过，回来后不会当成隔了很久）。最近两周多数动作的预估 1RM 比前两周低 2% 以上时，日历上会问下周要不要减载。
 - **总览**：体重趋势、力量进展、每周训练量、每日消耗估算、训练提示和近 7 天各肌群组数。
 - **饮食**：按餐次记吃了什么，按克数或份量；内置食材库（台湾食药署和美国农业部的数据，见 [food-library](food-library/README.md)），也可以加自己的食物；算热量、蛋白质、碳水、脂肪等。也可以用一句话或一张饭菜照片让 AI 估算。
-- **AI 教练**（可选）：聊天、排 7 天训练计划、每周点评、估算食物。在「设置 → AI」选「自己的 Key」，用 DeepSeek、Claude（Anthropic）或 OpenRouter 的 Key：
-  - Key 加密存在这台手机上，手机直接连到你选的公司，费用记在你自己的账户上。
+- **AI 教练**（可选）：聊天、排 7 天训练计划、每周点评、估算食物。在「设置 → AI」选「自己的 ChatGPT 或 Key」，再选一家公司：
+  - **ChatGPT**：用自己的 ChatGPT 会员（比如 Plus、Pro）登录，不用 Key，练迹不收费。用的是会员额度，和你平时用 ChatGPT 共用一份，可以在 ChatGPT 的用量设置里给练迹设每周上限。在浏览器里 OpenAI 的页面上登录，练迹看不到你的密码。这个登录方式是 OpenAI 的预览功能，以后可能会变；OpenAI 不提供服务的国家和地区用不了。
+  - **DeepSeek、Claude（Anthropic）、OpenRouter**：填自己的 Key，费用记在你自己的账户上。
+  - 登录信息和 Key 加密存在这台手机上，手机直接连到你选的公司。
   - 每家公司第一次用之前，会说明发送哪些数据、不发送什么，请你同意；同意可以随时撤回。
   - 每天有次数上限（默认 30 次），可以调。
   - 排好的计划先给你看，再决定要不要放进去：动作库里没有的动作、比你的记录重很多的重量，会标成橙色。
@@ -65,7 +67,7 @@
 ./gradlew assembleDebug
 ```
 
-APK 在 `app/build/outputs/apk/debug/app-debug.apk`。不做任何设置编出来的就是完整的离线版：没有账号和同步，AI 用自己的 Key。
+APK 在 `app/build/outputs/apk/debug/app-debug.apk`。不做任何设置编出来的就是完整的离线版：没有账号和同步，AI 用自己的 ChatGPT 会员或 Key。
 
 运行单元测试：
 
