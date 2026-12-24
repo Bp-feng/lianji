@@ -3,11 +3,11 @@
 coach 函数有两个文件，要一起部署：
 
 - `index.ts`：入口
-- `lianji-core.js`：网页的共用规则，由 `运动/lianji-web/sync_core.py` 从母版复制过来，不要手改
+- `lianji-core.js`：网页的共用规则，由 `网页版/lianji-web/sync_core.py` 从母版复制过来，不要手改
 
 密钥（`DEEPSEEK_API_KEY` 或 `ANTHROPIC_API_KEY`）存在 Supabase 后台的 Secrets 里，部署不会动它们。
 
-**顺序**：先部署函数，再上传网页（`运动/lianji-web`）。新网页发的是任务格式，旧函数不认识。
+**顺序**：先部署函数，再上传网页（`网页版/lianji-web`）。新网页发的是任务格式，旧函数不认识。
 
 ## 方法一：后台编辑器
 
@@ -45,6 +45,6 @@ npx supabase@latest functions deploy coach --project-ref <project-ref> --use-api
 
 ## 改了规则或提示词以后
 
-1. `python 运动/lianji-web/sync_core.py`
-2. `node 健身/GymLog/supabase/functions/coach/test.mjs`（Node 22 以上），应该全部通过。
+1. `python 网页版/lianji-web/sync_core.py`
+2. `node GymLog/supabase/functions/coach/test.mjs`（Node 22 以上），应该全部通过。
 3. 按上面的方法重新部署函数，再上传网页。

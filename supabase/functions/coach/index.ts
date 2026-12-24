@@ -12,7 +12,7 @@
 // With the secret COACH_ALLOWED_USERS (user ids, separated by commas or spaces) only those users may;
 // anyone else gets 403 owner_only, and the App tells them to use their own key. Unset: every user.
 import Anthropic from "npm:@anthropic-ai/sdk";
-// The page's shared rules, copied from 运动/fitness-tracker.html by 运动/lianji-web/sync_core.py.
+// The page's shared rules, copied from 网页版/fitness-tracker.html by 网页版/lianji-web/sync_core.py.
 import { lianjiCore } from "./lianji-core.js";
 
 const ANTHROPIC_KEY = Deno.env.get("ANTHROPIC_API_KEY");

@@ -8,7 +8,7 @@
 //   - the older { input } form is still forwarded as before;
 //   - tiers pick the right DeepSeek model, and errors become the codes the page knows.
 // The data are the fictional fixtures in app/src/test/resources/golden/expected.json (made by
-// 运动/core-tests), turned into the rows the App syncs.
+// 网页版/core-tests), turned into the rows the App syncs.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

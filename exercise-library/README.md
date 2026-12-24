@@ -34,7 +34,7 @@ App 切到英文时用的是：动作名对照表 `EnglishExercises.kt`（也由
 手机、网页和云端教练各自要认识新动作：
 
 - **手机**：运行时把构建生成的 `library/names.txt` 叠加到 `lianji-names.json` 上，不用更新设备数据库。每行是 `id|肌群|标记|名字|别名…`，标记 `b` 是杠铃动作（重量会换算成配片），`t` 是按时间记录的动作。
-- **网页和云端教练**：规则在网页里（网页不在这个仓库里）。改完动作库后依次运行 `运动/lianji-web/sync_library.py`、`sync_core.py`、`node 运动/core-tests/golden.mjs`、`build_web.py`，再重新部署 coach 函数、上传网页。漏了的话 `CatalogTest` 会失败。
+- **网页和云端教练**：规则在网页里（网页不在这个仓库里）。改完动作库后依次运行 `网页版/lianji-web/sync_library.py`、`sync_core.py`、`node 网页版/core-tests/golden.mjs`、`build_web.py`，再重新部署 coach 函数、上传网页。漏了的话 `CatalogTest` 会失败。
 - **新增有氧动作**：在网页的 `FIT_CARDIO`、`CARDIO_LIST`、`MET` 和 App 的 `CoreRows.FIT_CARDIO`、`EnergyTables.MET` 里各加一项，`CoreRowsTest` 会核对两边。
 - **新增主项的变式**（例如另一种杠铃深蹲）：看是否要算进 App 的 `StandardLift`（力量水平），以及网页的 `MAIN`、`BIG_LOWER`。
 

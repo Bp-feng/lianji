@@ -27,7 +27,7 @@ import kotlin.math.max
 
 /**
  * The Kotlin port against what the web page's own code computed for the fictional fixtures
- * (golden/expected.json, made by 运动/core-tests/golden.mjs in Europe/Rome). Numbers must agree to
+ * (golden/expected.json, made by 网页版/core-tests/golden.mjs in Europe/Rome). Numbers must agree to
  * 1e-9 (relative), text exactly. When the page's rules change, regenerate expected.json and this
  * test says what to port.
  */

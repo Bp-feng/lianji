@@ -10,7 +10,7 @@ import com.gymlog.app.data.core.LianjiNames
 import com.gymlog.app.data.core.PlanSpec
 
 // The AI's plans written straight into the phone's plans, by the rules the web page uses to write
-// them to the cloud (savePlans and ensureExercise in 运动/lianji-web/cloud.js), so a plan comes out
+// them to the cloud (savePlans and ensureExercise in 网页版/lianji-web/cloud.js), so a plan comes out
 // the same whichever side saved it. Worked out here without the database; LianjiDao.savePlans
 // applies it in one transaction.
 

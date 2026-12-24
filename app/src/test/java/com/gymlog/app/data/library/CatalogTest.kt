@@ -97,7 +97,7 @@ class CatalogTest {
 
     /**
      * What the web page and the coach function know (lianji-names.json comes from their rules) is this
-     * library: a new exercise here needs 运动/lianji-web/sync_library.py and the steps after it (see
+     * library: a new exercise here needs 网页版/lianji-web/sync_library.py and the steps after it (see
      * exercise-library/README.md). The phone's own index gives the same without that.
      */
     @Test fun theWebRulesKnowEveryExerciseAndHowItIsLogged() {

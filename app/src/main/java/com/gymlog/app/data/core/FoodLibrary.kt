@@ -11,7 +11,7 @@ data class LibraryFood(val name: String, val unit: String, val kcal: Double, val
 private data class FoodsFile(val foods: List<LibraryFood>)
 
 /**
- * The web page's built-in food list (FOODS), shipped as assets/foods.json by 运动/core-tests/golden.mjs.
+ * The web page's built-in food list (FOODS), shipped as assets/foods.json by 网页版/core-tests/golden.mjs.
  * The app now offers the food library (FoodDb) instead; this list stays because entries logged from
  * it, on the web or before, keep its names and servings (Language.kt has them in English).
  */

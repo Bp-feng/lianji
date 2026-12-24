@@ -6,7 +6,7 @@ import kotlinx.serialization.json.Json
 
 /**
  * Exercise names as 练迹 knows them, from the CORE block (written to assets/lianji-names.json by
- * 运动/core-tests/golden.mjs): the library's name for each id, every name (and other name) it knows,
+ * 网页版/core-tests/golden.mjs): the library's name for each id, every name (and other name) it knows,
  * the muscle group of each, and the keyword rules for names it doesn't know.
  */
 @Serializable

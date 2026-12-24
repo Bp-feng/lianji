@@ -13,10 +13,10 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.floor
 
-// 练迹's rules ported from the web page's CORE block (运动/fitness-tracker.html, lianjiCore). The
+// 练迹's rules ported from the web page's CORE block (网页版/fitness-tracker.html, lianjiCore). The
 // data here is the page's view: workouts as documents with named exercises, the body log, food per
 // day and the profile. Every function is checked against app/src/test/resources/golden/expected.json,
-// which the page's own code produced (运动/core-tests/golden.mjs), so the phone and the web page
+// which the page's own code produced (网页版/core-tests/golden.mjs), so the phone and the web page
 // can't compute different numbers. Keep the JavaScript's quirks: they are what the web shows.
 
 /** [fs]: the App's own mark for the set (EASY, HARD, PARTIAL, FAILED), on workouts logged in the App. */

@@ -18,7 +18,7 @@ import java.util.Locale
 
 /**
  * The AI's prompts built on the phone (CorePrompts) against what the page's own code wrote for the
- * fictional fixtures (golden/expected.json, "prompts" and "context", made by 运动/core-tests/golden.mjs).
+ * fictional fixtures (golden/expected.json, "prompts" and "context", made by 网页版/core-tests/golden.mjs).
  * Word for word: the own-key mode must ask the AI exactly what the coach function asks.
  */
 class CorePromptsTest {

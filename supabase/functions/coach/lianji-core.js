@@ -1,4 +1,4 @@
-// Generated from 运动/fitness-tracker.html by 运动/lianji-web/sync_core.py. Do not edit: change the
+// Generated from 网页版/fitness-tracker.html by 网页版/lianji-web/sync_core.py. Do not edit: change the
 // CORE block in the page and run sync_core.py again.
 /* The page's pure rules: formatting, the exercise library, stats, tips, energy, diet totals and the AI
    prompts. Shared with the coach function (lianji-web/sync_core.py copies this block) and checked
