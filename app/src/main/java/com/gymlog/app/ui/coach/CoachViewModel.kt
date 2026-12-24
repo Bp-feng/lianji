@@ -13,6 +13,7 @@ import com.gymlog.app.data.ai.AiSetup
 import com.gymlog.app.data.ai.AiState
 import com.gymlog.app.data.ai.CoachApi
 import com.gymlog.app.data.ai.CoachTasks
+import com.gymlog.app.data.ai.chatToSend
 import com.gymlog.app.data.ai.chatTurns
 import com.gymlog.app.data.core.LianjiNames
 import com.gymlog.app.data.core.PlanDay
@@ -131,7 +132,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
     fun send(text: String): Boolean {
         val q = text.trim()
         if (q.isEmpty() || _busy.value) return false
-        val asked = _chat.value.filter { it.content.isNotEmpty() && !it.err } + ChatMessage(ChatMessage.USER, q)
+        val asked = chatToSend(_chat.value, q)
         _chat.value = _chat.value + ChatMessage(ChatMessage.USER, q) + ChatMessage(ChatMessage.ASSISTANT, "")
         _busy.value = true
         val stop = CoachApi.Abort().also { abort = it }

@@ -30,6 +30,16 @@ fun chatTurns(history: List<ChatMessage>): List<Pair<String, String>> {
     return turns
 }
 
+/**
+ * What goes to the AI with the new question [q]: the chat without failed answers. A question asked again
+ * because it got no answer goes once, not once for every try.
+ */
+fun chatToSend(chat: List<ChatMessage>, q: String): List<ChatMessage> {
+    val said = chat.filter { it.content.isNotEmpty() && !it.err } + ChatMessage(ChatMessage.USER, q)
+    // Between two answers, a question stays only where it was asked last.
+    return said.filterIndexed { i, m -> !m.fromUser || said.drop(i + 1).takeWhile { it.fromUser }.none { it.content == m.content } }
+}
+
 /** What of a chat is kept: the last 20 messages that have words (the web page keeps the same). */
 fun chatToKeep(chat: List<ChatMessage>): List<ChatMessage> = chat.filter { it.content.isNotEmpty() }.takeLast(20)
 

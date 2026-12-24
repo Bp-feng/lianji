@@ -2,6 +2,7 @@ package com.gymlog.app.ui.coach
 
 import com.gymlog.app.data.ai.ChatMessage
 import com.gymlog.app.data.ai.chatToKeep
+import com.gymlog.app.data.ai.chatToSend
 import com.gymlog.app.data.core.CoreBody
 import com.gymlog.app.data.core.CoreFood
 import com.gymlog.app.data.core.CoreMealDay
@@ -59,6 +60,21 @@ class CoachRulesTest {
         assertEquals("1.5 分钟", fmtRest(90))
         assertEquals("75 秒", fmtRest(75))
         assertEquals("45 秒", fmtRest(45))
+    }
+
+    @Test
+    fun `a question asked again after it got no answer goes once`() {
+        fun q(s: String) = ChatMessage("user", s)
+        fun a(s: String, note: String? = null, err: Boolean = false) = ChatMessage("assistant", s, note, err)
+        fun sent(vararg chat: ChatMessage, q: String) = chatToSend(chat.toList(), q).map { it.content }
+        val failed = a("", "网络连不上", err = true)
+        assertEquals(listOf("深蹲怎么加重"), sent(q("深蹲怎么加重"), failed, q("深蹲怎么加重"), failed, q = "深蹲怎么加重"))
+        // Opened again, the app has kept the questions but not the failures.
+        assertEquals(listOf("深蹲怎么加重", "每周加 2.5 kg", "卧推呢"), sent(q("深蹲怎么加重"), q("深蹲怎么加重"), a("每周加 2.5 kg"), q = "卧推呢"))
+        // What the failed question said still counts for another one.
+        assertEquals(listOf("我膝盖疼", "怎么练腿"), sent(q("我膝盖疼"), failed, q = "怎么练腿"))
+        // An answered question may be asked again, and a stopped answer's words go along.
+        assertEquals(listOf("今天练什么", "先热身", "今天练什么"), sent(q("今天练什么"), a("先热身", "已停止"), q = "今天练什么"))
     }
 
     @Test
