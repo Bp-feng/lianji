@@ -95,6 +95,12 @@ SOFTWARE.
 - U.S. Department of Agriculture, Agricultural Research Service, Beltsville Human Nutrition Research Center. FoodData Central, SR Legacy (April 2018). Available from https://fdc.nal.usda.gov/. 公共领域（CC0 1.0）。
 - 家常菜和成品（`food-library/dishes.txt`）是练迹按常见份量估算的，不是实测。
 
+## ChatGPT 的名称和标志
+
+ChatGPT 的名称和标志（`app/src/main/res/drawable/ic_chatgpt.xml`）属于 OpenAI，照 OpenAI 的[界面规范](https://developers.openai.com/siwc/ui-ux-guidelines)用在登录按钮和会员额度的提示上，**不在**本项目的许可证范围内。练迹不是 OpenAI 的产品，和 OpenAI 没有关系，也没有得到它的认可。登录和提问的代码是照 OpenAI 公开的[说明](https://developers.openai.com/siwc/token-sharing-open-source)自己写的，没有用它的示例代码。
+
+The ChatGPT name and logo belong to OpenAI and are **not** covered by this project's licence. Lianji is not made by, affiliated with or endorsed by OpenAI.
+
 ## 其他
 
 - 内置动作库的数据和图片来源见 [exercise-library/README.md](exercise-library/README.md)。图库来自 open-exercise-illustrations（CC0 1.0），另有练迹绘制的 111 组动作图示，其中 98 组变式由项目内的 3D 绘制工具生成。

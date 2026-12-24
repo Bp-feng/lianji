@@ -68,7 +68,9 @@ class ItalianTest {
         listOf(
             null, "signed_out", "set_up_ai", "ai_off", "not_declared", "rate_limited", "session_expired", "refused", "empty_completion", "invalid_json",
             "prompt_too_large", "image_rejected", "no_balance", "network", "data_unavailable", "upstream_error", "bad_request",
-            "truncated", "unfinished", "unreachable",
+            "truncated", "unfinished", "unreachable", "no_consent", "no_key", "key_rejected", "forbidden",
+            "chatgpt_signed_out", "chatgpt_no_plan_use", "chatgpt_limit", "chatgpt_not_eligible", "chatgpt_not_signed_in", "chatgpt_declined",
+            "chatgpt_other_account", "chatgpt_clock", "chatgpt_timeout", "chatgpt_no_browser",
         ).forEach { code ->
             assertItalian(CoachApi.message(code))
             AiProvider.entries.forEach { assertItalian(CoachApi.message(code, it.label)) }

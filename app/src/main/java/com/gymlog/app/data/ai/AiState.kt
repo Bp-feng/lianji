@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 
-/** The AI settings and which companies have a key stored, as the screens show them. */
-data class AiSetup(val prefs: AiPrefs = AiPrefs(), val withKey: Set<AiProvider> = emptySet()) {
+/** The AI settings, which companies have a key stored (for ChatGPT: a sign-in), and the ChatGPT account, as the screens show them. */
+data class AiSetup(val prefs: AiPrefs = AiPrefs(), val withKey: Set<AiProvider> = emptySet(), val chatGpt: ChatGptProfile = ChatGptProfile()) {
     /**
      * What keeps the AI from being asked now, as an error code for [CoachApi.message] (with
      * [AiPrefs.provider]'s label), or null when nothing does. Running out of requests today shows only
@@ -20,7 +20,11 @@ data class AiSetup(val prefs: AiPrefs = AiPrefs(), val withKey: Set<AiProvider> 
     fun blocker(signedIn: Boolean, server: Boolean = true): String? = when (prefs.modeFor(signedIn, server)) {
         AiMode.OFF -> prefs.offReason(server)
         AiMode.SERVER -> if (signedIn) null else "signed_out"
-        AiMode.OWN_KEY -> prefs.notAgreed() ?: if (prefs.provider !in withKey) "no_key" else null
+        AiMode.OWN_KEY -> prefs.notAgreed() ?: when {
+            prefs.provider !in withKey -> "no_key"
+            prefs.provider == AiProvider.CHATGPT && !chatGpt.planUse -> "chatgpt_no_plan_use"
+            else -> null
+        }
     }
 }
 
@@ -43,7 +47,7 @@ object AiState {
         val space = context.dataSpace()
         val vault = KeyVault.of(context, space)
         dataKey = space.suffix
-        state.value = AiSetup(SharedAiPrefs(context, space).load(), AiProvider.entries.filter { vault.stored(it) }.toSet())
+        state.value = AiSetup(SharedAiPrefs(context, space).load(), AiProvider.entries.filter { vault.stored(it) }.toSet(), SharedChatGptStore(context, space).load())
     }
 
     @Synchronized
@@ -65,7 +69,11 @@ object AiState {
     fun consent(context: Context, p: AiProvider) =
         update(context) { it.copy(mode = AiMode.OWN_KEY, provider = p, consented = it.consented + p.id) }
 
-    fun withdraw(context: Context, p: AiProvider) = update(context) { it.copy(consented = it.consented - p.id) }
+    /** The user no longer agrees to that. A sign-in that is still going on for it ends too. */
+    fun withdraw(context: Context, p: AiProvider) {
+        if (p == AiProvider.CHATGPT) ChatGptLogin.cancel()
+        update(context) { it.copy(consented = it.consented - p.id) }
+    }
 
     suspend fun saveKey(context: Context, p: AiProvider, key: String) = withContext(Dispatchers.IO) {
         KeyVault.of(context).save(p, key)
@@ -87,7 +95,7 @@ object AiState {
     suspend fun check(context: Context, p: AiProvider, model: String): CoachError? = withContext(Dispatchers.IO) {
         val key = KeyVault.of(context).load(p) ?: return@withContext CoachError("no_key", provider = p.label)
         try {
-            DirectAi.callFor(p, Ai.debugBase(context)).check(key, model)
+            DirectAi.callFor(p, Ai.debugBase(context)) { ChatGptAccount.of(context) }.check(key, model)
             null
         } catch (e: CoachError) {
             e

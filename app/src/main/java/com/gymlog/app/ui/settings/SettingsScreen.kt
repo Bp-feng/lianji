@@ -335,8 +335,8 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                             Section(title = tr("AI", "AI", "IA")) {
                                 ListRow(
                                     tr("AI 教练", "AI coach", "Coach IA"),
-                                    subtitle = if (SyncConfig.enabled && !sync.inRestore) tr("关闭、练迹服务器或自己的 Key", "Off, the Lianji server or your own key", "Disattivata, server di Lianji o la tua chiave")
-                                    else tr("关闭或自己的 Key", "Off or your own key", "Disattivata o la tua chiave"),
+                                    subtitle = if (SyncConfig.enabled && !sync.inRestore) tr("关闭、练迹服务器、自己的 ChatGPT 或 Key", "Off, the Lianji server, or your own ChatGPT or key", "Disattivata, server di Lianji, il tuo ChatGPT o la tua chiave")
+                                    else tr("关闭、自己的 ChatGPT 或 Key", "Off, or your own ChatGPT or key", "Disattivata, il tuo ChatGPT o la tua chiave"),
                                     icon = Icons.Default.AutoAwesome, iconTint = Tints.Indigo,
                                     value = aiSummary(aiSetup, sync.signedIn, SyncConfig.enabled && !sync.inRestore), chevron = true,
                                     onClick = { page = SettingsPage.AI },

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Only used after signing in, to sync with the cloud (Settings → 账号与同步). -->
+    <!-- For what the user turns on: the AI, and the sync after signing in (Settings → 账号与同步). And for the videos. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -17,6 +17,15 @@
         android:maxSdkVersion="32" />
     <!-- Lets Settings offer to exempt the app from battery optimisation, which can pause the timer. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- The browsers, to open OpenAI's sign-in page in the user's own (openInBrowser). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="false"
@@ -49,6 +58,20 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+        <!-- 「回到练迹」 on the page the browser shows after a sign-in to ChatGPT (LoopbackListener). -->
+        <activity
+            android:name=".ui.chatgpt.BackToAppActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${applicationId}" />
+            </intent-filter>
+        </activity>
         <service
             android:name=".service.RestTimerService"
             android:foregroundServiceType="specialUse"
@@ -56,6 +79,14 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Countdown of the rest between gym sets and of timed exercise holds, started by the user" />
+        </service>
+        <service
+            android:name=".service.ChatGptSignInService"
+            android:foregroundServiceType="specialUse"
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Waits, for ten minutes at most, for the user to come back from signing in in the browser, started by the user" />
         </service>
         <receiver
             android:name=".service.RestAlarmReceiver"
