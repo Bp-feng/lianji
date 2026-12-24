@@ -9,6 +9,7 @@ import com.gymlog.app.data.core.CoreSource
 import com.gymlog.app.data.core.LianjiNames
 import com.gymlog.app.data.core.coreSource
 import com.gymlog.app.data.core.taskInput
+import com.gymlog.app.data.lianji.CoachNote
 import com.gymlog.app.data.sync.dataSpace
 import com.gymlog.app.data.sync.SyncConfig
 import com.gymlog.app.data.sync.SyncManager
@@ -22,6 +23,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import java.io.File
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 
 /**
@@ -136,7 +139,12 @@ class DirectAi(
     companion object {
         private const val MAX_IMAGES = 4
         private const val MAX_INPUT_CHARS = 400_000
+        private val REVIEW_AGE: Duration = Duration.ofDays(10)
         private val COUNT_LOCK = Any()
+
+        /** The words of [review] that go along when a plan is asked for: none once it is over 10 days old, they are no longer about now. */
+        internal fun recentReview(review: CoachNote?, now: Instant): String? =
+            review?.takeIf { Duration.between(it.createdAt, now) <= REVIEW_AGE }?.text
 
         fun defaultCall(p: AiProvider): AiCall = callFor(p, null)
 
@@ -196,7 +204,7 @@ class Ai(
             val direct = DirectAi(
                 prefs, KeyVault.of(app, space),
                 source = { today -> dao.coreSource(LianjiNames.load(app), today) },
-                latestReview = { dao.latestCoachNote()?.text },
+                latestReview = { DirectAi.recentReview(dao.latestCoachNote(), Instant.now()) },
                 call = { p -> DirectAi.callFor(p, base) },
             )
             return Ai(prefs, ServerAi(space.suffix), direct, hasServer = SyncConfig.enabled && !space.restored)

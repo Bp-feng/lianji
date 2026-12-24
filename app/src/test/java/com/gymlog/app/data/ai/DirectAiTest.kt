@@ -3,6 +3,7 @@ package com.gymlog.app.data.ai
 import com.gymlog.app.data.ai.CoachApi.CoachError
 import com.gymlog.app.data.core.AiTurn
 import com.gymlog.app.data.core.CoreGoldenTest
+import com.gymlog.app.data.lianji.CoachNote
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
@@ -27,6 +28,8 @@ import org.junit.Test
 import java.io.File
 import java.nio.file.Files
 import java.security.SecureRandom
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.util.Locale
 import java.util.concurrent.CountDownLatch
@@ -268,6 +271,15 @@ class DirectAiTest {
         assertTrue(closed.await(5, TimeUnit.SECONDS))
         release.countDown()
         assertEquals(emptyList<String>(), heard)
+    }
+
+    @Test
+    fun `a review over 10 days old doesn't go with a plan`() {
+        val now = Instant.parse("2026-11-27T08:00:00Z")
+        fun after(days: Long, minutes: Long = 0) =
+            DirectAi.recentReview(CoachNote(text = "下周卧推 82.5 kg", createdAt = now.minus(Duration.ofDays(days)).minusSeconds(60 * minutes)), now)
+        assertEquals(listOf("下周卧推 82.5 kg", "下周卧推 82.5 kg", null, null), listOf(after(0), after(10), after(10, minutes = 1), after(60)))
+        assertNull(DirectAi.recentReview(null, now))
     }
 
     /** An AI that gives [answers] one after the other; an error is thrown. */

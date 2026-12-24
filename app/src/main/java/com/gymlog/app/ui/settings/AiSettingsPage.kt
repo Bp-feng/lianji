@@ -384,9 +384,9 @@ private fun ConsentDialog(p: AiProvider, onAgree: () -> Unit, onCancel: () -> Un
         )
     }
     val sent = tr(
-        "每次用 AI，会把这些发过去：你的资料（身高、年龄、目标、伤病、器材等）、最近 5 周的训练明细和 12 周的每周汇总、主要动作的估算 1RM、最近 15 条身体数据、最近 7 天的饮食和估算的消耗；还有你的提问和最近几轮对话。排计划时加上最近一次 AI 周点评，拍照估算时还有那张照片。",
-        "Each time you use the AI, this is sent: your profile (height, age, goals, injuries, equipment and so on), the last 5 weeks of training in detail and 12 weeks of weekly totals, estimated 1RMs of the main lifts, your last 15 body entries, the last 7 days of food and the energy estimates; and your question with the last few turns of the chat. A plan also sends the latest AI weekly review; a food photo sends that photo.",
-        "Ogni volta che usi l'IA viene inviato: il tuo profilo (altezza, età, obiettivi, infortuni, attrezzatura ecc.), le ultime 5 settimane di allenamento in dettaglio e 12 settimane di totali settimanali, gli 1RM stimati degli esercizi principali, le ultime 15 misure del corpo, gli ultimi 7 giorni di alimentazione con le stime di consumo; e la tua domanda con gli ultimi scambi della chat. Un piano invia anche l'ultima analisi settimanale dell'IA; una foto del cibo invia quella foto.",
+        "每次用 AI，会把这些发过去：你的资料（身高、年龄、目标、伤病、器材等）、最近 5 周的训练明细和 12 周的每周汇总、主要动作的估算 1RM、最近 15 条身体数据、最近 7 天的饮食和估算的消耗；还有你的提问和最近几轮对话。排计划时加上最近一次 AI 周点评（10 天内的），拍照估算时还有那张照片。",
+        "Each time you use the AI, this is sent: your profile (height, age, goals, injuries, equipment and so on), the last 5 weeks of training in detail and 12 weeks of weekly totals, estimated 1RMs of the main lifts, your last 15 body entries, the last 7 days of food and the energy estimates; and your question with the last few turns of the chat. A plan also sends the latest AI weekly review, if it is from the last 10 days; a food photo sends that photo.",
+        "Ogni volta che usi l'IA viene inviato: il tuo profilo (altezza, età, obiettivi, infortuni, attrezzatura ecc.), le ultime 5 settimane di allenamento in dettaglio e 12 settimane di totali settimanali, gli 1RM stimati degli esercizi principali, le ultime 15 misure del corpo, gli ultimi 7 giorni di alimentazione con le stime di consumo; e la tua domanda con gli ultimi scambi della chat. Un piano invia anche l'ultima analisi settimanale dell'IA, se è degli ultimi 10 giorni; una foto del cibo invia quella foto.",
     )
     val notSent = tr(
         "不会发：你的练迹账号、邮箱和手机的信息。",
