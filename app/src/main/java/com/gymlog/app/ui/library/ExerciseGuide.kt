@@ -38,8 +38,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.remember
-import com.gymlog.app.data.muscles.muscleWeights
-import com.gymlog.app.ui.common.BodyMap
+import com.gymlog.app.data.muscles.musclePart
+import com.gymlog.app.data.library.MuscleRole
+import com.gymlog.app.data.muscles.regionName
+import com.gymlog.app.ui.common.MuscleMap3D
+import androidx.compose.runtime.key
 import com.gymlog.app.ui.common.BodyMapLegend
 import com.gymlog.app.ui.common.BodyMapStyle
 import androidx.compose.ui.res.stringResource
@@ -97,28 +100,39 @@ fun ExerciseGuideContent(entry: LibraryEntry, library: ExerciseLibrary, modifier
             }
         )
         fun list(words: List<String>) = words.joinToString(tr("、", ", ", ", ")) { term(it) }
+        val levels = entry.roles.mapValues { if (it.value == MuscleRole.PRIMARY) 4 else 2 }
+        fun targets(level: Int) = levels.filterValues { it == level }.keys.joinToString(tr("、", ", ", ", "), transform = ::regionName)
         Section {
             Fact(stringResource(R.string.guide_category), "${term(library.categoryName(entry.category))} · $kind", divider = false)
             Fact(stringResource(R.string.guide_equipment), list(entry.equipment))
-            Fact(stringResource(R.string.guide_primary_muscles), list(entry.primaryMuscles))
-            if (entry.secondaryMuscles.isNotEmpty()) {
-                Fact(stringResource(R.string.guide_secondary_muscles), list(entry.secondaryMuscles))
+            Fact(stringResource(R.string.guide_primary_muscles), targets(4).ifEmpty { list(entry.primaryMuscles) })
+            if (2 in levels.values) {
+                Fact(stringResource(R.string.guide_secondary_muscles), targets(2))
             }
         }
 
-        // Where it works: the prime movers in full, the helpers lighter (MuscleMap's outlines, see NOTICE.md).
-        val weights = remember(entry.id) { muscleWeights(entry) }
-        if (weights.isNotEmpty()) {
+        if (levels.isNotEmpty()) {
+            val major = tr("主要", "Prime mover", "Principale")
+            val minor = tr("辅助", "Helper", "Secondario")
+            val first = levels.entries.firstOrNull { it.value == 4 }?.key
             Section {
-                Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
-                    BodyMap(
-                        weights.mapValues { if (it.value >= 1.0) 4 else 2 },
-                        Modifier.fillMaxWidth(),
-                        height = 190.dp,
-                        description = tr("人体图：主要发力 ${list(entry.primaryMuscles)}", "Body map, prime movers: ${list(entry.primaryMuscles)}", "Mappa del corpo, muscoli principali: ${list(entry.primaryMuscles)}"),
-                    )
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    key(entry.id) {
+                        MuscleMap3D(
+                            selectedContent = { RelatedExercises(it) },
+                            levels = levels, initialBack = first?.let { musclePart(it)?.back } == true, height = 300.dp,
+                            description = tr("主要发力 ${targets(4)}", "Prime movers ${targets(4)}", "Muscoli principali ${targets(4)}"),
+                            detail = { slug ->
+                                when (levels[slug]) {
+                                    4 -> major
+                                    2 -> minor
+                                    else -> tr("未列为目标肌肉", "Not a target", "Non coinvolto direttamente")
+                                }
+                            },
+                        )
+                    }
                     Spacer(Modifier.height(10.dp))
-                    BodyMapLegend(listOf(4 to tr("主要", "Prime movers", "Principali"), 2 to tr("辅助", "Helpers", "Secondari")), BodyMapStyle.VOLUME)
+                    BodyMapLegend(listOf(4 to major, 2 to minor), BodyMapStyle.VOLUME)
                 }
             }
         }

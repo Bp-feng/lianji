@@ -54,6 +54,10 @@ SOFTWARE.
 
 openGym 的动作图片和动画（© Gym visual）不在 AGPL 范围内，练迹**没有使用**其中任何一张。
 
+## Free Muscle / Z-Anatomy / BodyParts3D（CC BY-SA 4.0）
+
+3D 人体模型 `app/src/main/assets/body/anatomy.bin` 改编自 tiralonghipol 的 [Free Muscle · anatomy.glb](https://github.com/tiralonghipol/free-muscles/blob/605dd1ca351421ad874a03f673a2a3f915ab254e/public/anatomy.glb)，上游来自 [Z-Anatomy](https://www.z-anatomy.com/) 和 BodyParts3D（© The Database Center for Life Science）。原项目提取骨骼和肌肉，移除结缔组织，精简并标注网格，用 Draco 压缩。练迹用 `tools/pack_anatomy.py` 解码、应用坐标变换、按训练部位分组、量化并重新打包，显示时按本地统计着色。改编后的模型继续按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 发布。模型署名和上游声明随应用保存在 `app/src/main/assets/licenses/free-muscle.txt`。练迹的渲染代码独立实现。
+
 ## MuscleMap（MIT）
 
 人体图的肌肉轮廓（`app/src/main/assets/body/body-paths.json`）来自 [MuscleMap](https://github.com/melihcolpan/MuscleMap)（Copyright (c) 2026 Melih Colpan，MIT），经 openGym 的 `frontend/src/lib/body-paths.js` 转成 JSON；背阔肌和前锯肌按 openGym 的 `body-geometry.js` 单独分出，图形本身没有改。许可证全文见 `app/src/main/assets/licenses/musclemap.txt`：

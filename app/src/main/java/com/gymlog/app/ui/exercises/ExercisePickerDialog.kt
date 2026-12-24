@@ -59,6 +59,8 @@ import com.gymlog.app.data.library.sameMuscle
 import com.gymlog.app.data.term
 import com.gymlog.app.data.tr
 import com.gymlog.app.ui.library.LibraryFilters
+import com.gymlog.app.ui.library.rememberLibraryFilter
+import com.gymlog.app.data.library.LibraryFilter
 import com.gymlog.app.ui.library.LibraryRow
 import com.gymlog.app.ui.library.LibraryThumbnail
 import com.gymlog.app.ui.workouts.label
@@ -90,6 +92,7 @@ fun ExercisePickerDialog(
 
     var query by remember { mutableStateOf("") }
     var category by remember { mutableStateOf<String?>(null) }
+    var filter by rememberLibraryFilter()
     val listState = rememberLazyListState()
     // Cardio needs its distance or time set before it can be added.
     var cardioEntry by remember { mutableStateOf<LibraryEntry?>(null) }
@@ -121,11 +124,11 @@ fun ExercisePickerDialog(
             val lib = library ?: return@Scaffold
             val mine = loadedExercises ?: return@Scaffold
             val addedIds = remember(mine) { mine.mapNotNull { it.libraryId }.toSet() }
-            val myMatches = remember(mine, excludeIds, lib, query, category) {
-                mine.filter { it.id !in excludeIds && lib.matches(it.name, it.libraryId, query, category) }
+            val myMatches = remember(mine, excludeIds, lib, query, category, filter) {
+                mine.filter { it.id !in excludeIds && lib.matches(it.name, it.libraryId, query, category, filter) }
             }
-            val libraryMatches = remember(addedIds, lib, query, category) {
-                lib.search(query, category).filter { it.id !in addedIds }
+            val libraryMatches = remember(addedIds, lib, query, category, filter) {
+                lib.search(query, category, filter).filter { it.id !in addedIds }
             }
             // Same muscle: the user's own exercises first (by their library link), then the library's.
             val swapEntry = remember(lib, swapFrom) { swapFrom?.let { lib.entryFor(it.name, it.libraryId) } }
@@ -137,7 +140,7 @@ fun ExercisePickerDialog(
                     if (own == null && entry.id in addedIds) null else own to entry
                 }.sortedBy { if (it.first != null) 0 else 1 }.take(12)
             }
-            val showSame = same.isNotEmpty() && query.isBlank() && category == null
+            val showSame = same.isNotEmpty() && query.isBlank() && category == null && filter == LibraryFilter()
 
             Column(
                 Modifier
@@ -156,7 +159,9 @@ fun ExercisePickerDialog(
                     {
                         category = it
                         listState.requestScrollToItem(0)
-                    }
+                    },
+                    filter, { filter = it; listState.requestScrollToItem(0) },
+                    myMatches.size + libraryMatches.size
                 )
 
                 if (myMatches.isEmpty() && libraryMatches.isEmpty()) {
@@ -188,7 +193,7 @@ fun ExercisePickerDialog(
                     if (libraryMatches.isNotEmpty()) {
                         item(key = "header-library") { GroupTitle(stringResource(R.string.library_title)) }
                         itemsIndexed(libraryMatches, key = { _, it -> "library-${it.id}" }) { i, entry ->
-                            LibraryRow(entry, added = false, onClick = { pickFromLibrary(entry) }, modifier = Modifier.groupedRow(i, libraryMatches.size, inset = ThumbRowInset))
+                            LibraryRow(entry, added = false, onClick = { pickFromLibrary(entry) }, part = filter.part, modifier = Modifier.groupedRow(i, libraryMatches.size, inset = ThumbRowInset))
                         }
                     }
                 }

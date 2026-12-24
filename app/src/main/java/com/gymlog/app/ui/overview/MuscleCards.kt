@@ -33,7 +33,8 @@ import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.data.muscles.Fatigue
 import com.gymlog.app.data.muscles.READY_BELOW
 import com.gymlog.app.data.muscles.RECOVERING_BELOW
-import com.gymlog.app.data.muscles.REGIONS
+import com.gymlog.app.data.muscles.MUSCLE_PARTS
+import com.gymlog.app.data.muscles.musclePart
 import com.gymlog.app.data.muscles.ReadyAt
 import com.gymlog.app.data.muscles.fatigueOf
 import com.gymlog.app.data.muscles.muscleLoads
@@ -44,7 +45,8 @@ import com.gymlog.app.data.records.StrengthLevel
 import com.gymlog.app.data.records.levelName
 import com.gymlog.app.data.records.strengthLevels
 import com.gymlog.app.data.tr
-import com.gymlog.app.ui.common.BodyMap
+import com.gymlog.app.ui.common.MuscleMap3D
+import com.gymlog.app.ui.library.RelatedExercises
 import com.gymlog.app.ui.common.BodyMapLegend
 import com.gymlog.app.ui.common.BodyMapStyle
 import com.gymlog.app.ui.common.LianjiCard
@@ -72,7 +74,7 @@ data class MuscleUi(
 
 fun muscleUi(src: CoreSource, lib: ExerciseLibrary, nowMs: Long): MuscleUi {
     val loads = src.muscleLoads(lib)
-    val fatigue = fatigueOf(loads, nowMs)
+    val fatigue = fatigueOf(loads, nowMs).filterKeys { musclePart(it) != null }
     return MuscleUi(
         fatigue = fatigue,
         weekSets = setsOver(loads, nowMs, 7),
@@ -81,7 +83,7 @@ fun muscleUi(src: CoreSource, lib: ExerciseLibrary, nowMs: Long): MuscleUi {
         female = src.profile.sex == "女",
         nowMs = nowMs,
         zone = src.zone,
-        anyRecent = loads.any { it.atMs > nowMs - 30L * 86_400_000 && it.sets.isNotEmpty() },
+        anyRecent = loads.any { it.atMs <= nowMs && it.atMs > nowMs - 30L * 86_400_000 && it.sets.isNotEmpty() },
     )
 }
 
@@ -93,9 +95,9 @@ fun fatigueLevel(v: Double): Int = when {
     else -> 4
 }
 
-/** The week's hard sets: none, under 3, 3–5, 6–9, 10 and more. */
+/** The week's weighted sets: none, under 3, 3–5, 6–9, 10 and more. */
 fun weekLevel(sets: Double): Int = when {
-    sets <= 0.05 -> 0
+    sets <= 0.0 -> 0
     sets < 3 -> 1
     sets < 6 -> 2
     sets < 10 -> 3
@@ -129,6 +131,8 @@ fun readyText(r: ReadyAt, nowMs: Long, zone: ZoneId): String {
     return tr("约 $hours 小时后（$day ${at.format(CLOCK)}）", "in about $hours h ($day ${at.format(CLOCK)})", "tra circa $hours h ($day alle ${at.format(CLOCK)})")
 }
 
+private fun partSets(n: Double?): String = if (n != null && n > 0 && n < 0.05) "<" + fmt(0.05, 2) else fmt(n ?: 0.0, 1)
+
 @Composable
 fun MuscleSection(m: MuscleUi) {
     val c = LocalLianjiColors.current
@@ -137,7 +141,7 @@ fun MuscleSection(m: MuscleUi) {
     LianjiCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(tr("肌肉状态", "Muscles", "Muscoli"), color = c.label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            Segmented(listOf(tr("恢复", "Recovery", "Recupero"), tr("7 天练量", "7-day sets", "Serie 7 gg")), mode, { mode = it }, Modifier.width(170.dp))
+            Segmented(listOf(tr("恢复", "Recovery", "Recupero"), tr("7 天训练量", "7-day sets", "Serie 7 gg")), mode, { mode = it }, Modifier.width(180.dp))
         }
         Spacer(Modifier.height(12.dp))
         val levels = if (fatigueView) m.fatigue.mapValues { fatigueLevel(it.value) } else m.weekSets.mapValues { weekLevel(it.value) }
@@ -146,22 +150,43 @@ fun MuscleSection(m: MuscleUi) {
             if (tired.isEmpty()) tr("人体图：没有疲劳的肌肉", "Body map: no tired muscles", "Mappa del corpo: nessun muscolo affaticato")
             else tr("人体图：疲劳的肌肉有 ${tired.joinToString("、")}", "Body map: tired muscles: ${tired.joinToString(", ")}", "Mappa del corpo, muscoli affaticati: ${tired.joinToString(", ")}")
         } else {
-            val worked = REGIONS.filter { (m.weekSets[it.slug] ?: 0.0) > 0.05 }.map { regionName(it.slug) + " " + fmt(m.weekSets[it.slug], 1) }
+            val worked = MUSCLE_PARTS.filter { (m.weekSets[it.slug] ?: 0.0) > 0 }.map { it.name + " " + partSets(m.weekSets[it.slug]) }
             tr("人体图：近 7 天各肌肉组数 ${worked.joinToString("、")}", "Body map, sets in the last 7 days: ${worked.joinToString(", ")}", "Mappa del corpo, serie negli ultimi 7 giorni: ${worked.joinToString(", ")}")
         }
-        BodyMap(levels, Modifier.fillMaxWidth().padding(horizontal = 12.dp), if (fatigueView) BodyMapStyle.FATIGUE else BodyMapStyle.VOLUME, m.female, description = described)
+        MuscleMap3D(
+            levels = levels, description = described, female = m.female,
+            selectedContent = { RelatedExercises(it) },
+            style = if (fatigueView) BodyMapStyle.FATIGUE else BodyMapStyle.VOLUME,
+            detail = { slug ->
+                val sets = partSets(m.weekSets[slug])
+                val volume = tr("7 天 $sets 组", "$sets sets in 7 days", "$sets serie in 7 gg")
+                val r = m.ready.firstOrNull { it.slug == slug }
+                val state = when (fatigueLevel(m.fatigue[slug] ?: 0.0)) {
+                    4 -> tr("很累", "Very tired", "Molto affaticato")
+                    3 -> tr("疲劳", "Tired", "Affaticato")
+                    2 -> tr("恢复中", "Recovering", "In recupero")
+                    else -> tr("已恢复", "Ready", "Pronto")
+                }
+                val summary = if (fatigueView) "$state · $volume" else "$volume · $state"
+                if (r == null) summary else summary + "\n" + readyText(r, m.nowMs, m.zone)
+            },
+        )
         Spacer(Modifier.height(10.dp))
         if (fatigueView) {
             BodyMapLegend(listOf(0 to tr("已恢复", "Ready", "Pronto"), 2 to tr("恢复中", "Recovering", "In recupero"), 3 to tr("疲劳", "Tired", "Affaticato"), 4 to tr("很累", "Very tired", "Molto affaticato")), BodyMapStyle.FATIGUE)
         } else {
-            BodyMapLegend(listOf(0 to tr("没练", "None", "Nessuna"), 1 to "1–2", 2 to "3–5", 3 to "6–9", 4 to tr("10+ 组", "10+", "10+")), BodyMapStyle.VOLUME)
+            BodyMapLegend(listOf(0 to tr("没练", "None", "Nessuna"), 1 to "<3", 2 to "3–<6", 3 to "6–<10", 4 to tr("10+ 组", "10+", "10+")), BodyMapStyle.VOLUME)
         }
         Spacer(Modifier.height(10.dp))
+        Text(
+            tr("各部位按动作估算，左右合计。", "Estimates by exercise, both sides combined.", "Stime per esercizio, entrambi i lati insieme."),
+            color = c.label2, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(bottom = 4.dp),
+        )
         if (!m.anyRecent) {
-            Text(tr("最近 30 天没有训练记录，所有肌肉都已恢复。", "No workouts in the last 30 days: everything is recovered.", "Nessun allenamento negli ultimi 30 giorni: è tutto recuperato."), color = c.label2, fontSize = 13.sp)
+            Text(tr("近 30 天没有可用于估算的训练记录。", "No recent training data for this estimate.", "Nessun dato recente per la stima."), color = c.label2, fontSize = 13.sp)
         } else if (fatigueView) {
             if (m.ready.isEmpty()) {
-                Text(tr("所有肌肉都已恢复，今天练什么都行。", "Everything is recovered: train whatever you like today.", "Tutto recuperato: oggi allena quello che vuoi."), color = c.label2, fontSize = 13.sp)
+                Text(tr("按近期训练估算，各部位均已恢复。", "All regions appear recovered.", "Tutte le zone risultano recuperate."), color = c.label2, fontSize = 13.sp)
             } else {
                 m.ready.take(6).forEach { r ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -173,13 +198,13 @@ fun MuscleSection(m: MuscleUi) {
                 }
                 Text(
                     tr("按近期每块肌肉的组数和用力程度估算，过一段时间自然消退；仅供参考。", "Estimated from each muscle's recent sets and effort, fading with time. A rough guide.", "Stimato dalle serie recenti di ogni muscolo e dallo sforzo, e cala col tempo. Un'indicazione di massima."),
-                    color = c.label3, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 6.dp),
+                    color = c.label2, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 6.dp),
                 )
             }
         } else {
             Text(
-                tr("主要发力的肌肉每组算 1 组，辅助的算 0.4 组；有氧每 30 分钟算 1 组。", "A prime mover's set counts 1, a helper's 0.4; 30 minutes of cardio counts as one set.", "Una serie conta 1 per i muscoli principali e 0,4 per quelli secondari; 30 minuti di cardio contano come una serie."),
-                color = c.label3, fontSize = 12.sp, lineHeight = 16.sp,
+                tr("每组主力肌群计 1 组，辅助肌群计 0.4 组，按动作分配到各部位。有氧每 30 分钟折 1 组。组数不随疲劳衰减。", "Each primary group gets 1 set, helpers 0.4, split by exercise. 30 min of cardio counts as one set. No fatigue adjustment.", "1 serie per i gruppi principali, 0,4 per gli altri, ripartite per esercizio. 30 min di cardio valgono una serie. Nessuna correzione per la fatica."),
+                color = c.label2, fontSize = 12.sp, lineHeight = 16.sp,
             )
         }
     }

@@ -22,7 +22,14 @@ import kotlin.math.floor
 /** [fs]: the App's own mark for the set (EASY, HARD, PARTIAL, FAILED), on workouts logged in the App. */
 data class CoreSet(val w: Double?, val r: Double?, val rpe: Double? = null, val fs: String? = null)
 
-data class CoreExercise(val name: String, val group: String? = null, val sets: List<CoreSet>)
+data class CoreExercise(
+    val name: String, val group: String? = null, val sets: List<CoreSet>,
+    /** Read-only local link, preserved even when a user has renamed the exercise. */
+    val libraryId: String? = null,
+)
+
+/** A completed isometric set, kept separate from reps and the web statistics. */
+data class CoreHold(val name: String, val libraryId: String?, val rpe: Double?, val status: String)
 
 data class CoreCardio(
     val type: String?,
@@ -32,6 +39,8 @@ data class CoreCardio(
     val incline: Double? = null,
     val hr: Double? = null,
     val kcal: Double? = null,
+    /** Two different machines can have the same generic cardio name. */
+    val libraryId: String? = null,
 )
 
 data class CoreWorkout(
@@ -47,6 +56,7 @@ data class CoreWorkout(
     val notes: String? = null,
     /** The phone's own id, so the 总览 can open it; null for workouts that aren't on the phone. */
     val sessionId: Long? = null,
+    val holds: List<CoreHold> = emptyList(),
 )
 
 data class CoreBody(

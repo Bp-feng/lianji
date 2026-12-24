@@ -59,11 +59,14 @@ import com.gymlog.app.data.GymLogDatabase
 import com.gymlog.app.data.exerciseTerm
 import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.data.library.LibraryEntry
+import com.gymlog.app.data.library.LibraryFilter
+import com.gymlog.app.data.library.MuscleRole
+import com.gymlog.app.data.tr
 import com.gymlog.app.data.term
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LibraryScreen(onEntryClick: (String) -> Unit, onNavigateBack: () -> Unit) {
+fun LibraryScreen(onEntryClick: (String) -> Unit, onNavigateBack: () -> Unit, initialPart: String? = null) {
     val context = LocalContext.current
     val library by produceState<ExerciseLibrary?>(null) { value = ExerciseLibrary.load(context) }
     val exerciseDao = remember { GymLogDatabase.getDatabase(context).exerciseDao() }
@@ -72,6 +75,7 @@ fun LibraryScreen(onEntryClick: (String) -> Unit, onNavigateBack: () -> Unit) {
 
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf<String?>(null) }
+    var filter by rememberLibraryFilter(initialPart)
     val listState = rememberLazyListState()
 
     val barScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -88,7 +92,7 @@ fun LibraryScreen(onEntryClick: (String) -> Unit, onNavigateBack: () -> Unit) {
         }
     ) { padding ->
         val lib = library ?: return@Scaffold
-        val results = remember(lib, query, category) { lib.search(query, category) }
+        val results = remember(lib, query, category, filter) { lib.search(query, category, filter) }
 
         Column(Modifier.padding(padding).fillMaxSize()) {
             LibraryFilters(
@@ -102,7 +106,8 @@ fun LibraryScreen(onEntryClick: (String) -> Unit, onNavigateBack: () -> Unit) {
                 {
                     category = it
                     listState.requestScrollToItem(0)
-                }
+                },
+                filter, { filter = it; listState.requestScrollToItem(0) }, results.size
             )
 
             if (results.isEmpty()) {
@@ -116,7 +121,7 @@ fun LibraryScreen(onEntryClick: (String) -> Unit, onNavigateBack: () -> Unit) {
                 LazyColumn(state = listState, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp)) {
                     itemsIndexed(results, key = { _, it -> it.id }) { i, entry ->
                         LibraryRow(
-                            entry = entry,
+                            entry = entry, part = filter.part,
                             added = entry.id in addedIds,
                             onClick = { onEntryClick(entry.id) },
                             modifier = Modifier.groupedRow(i, results.size, inset = ThumbRowInset)
@@ -138,7 +143,10 @@ internal fun LibraryFilters(
     query: String,
     onQueryChange: (String) -> Unit,
     category: String?,
-    onCategoryChange: (String?) -> Unit
+    onCategoryChange: (String?) -> Unit,
+    filter: LibraryFilter,
+    onFilterChange: (LibraryFilter) -> Unit,
+    count: Int,
 ) {
     SearchField(
         value = query,
@@ -147,6 +155,7 @@ internal fun LibraryFilters(
         modifier = Modifier.padding(horizontal = 16.dp),
     )
 
+    MuscleFilters(library, filter, onFilterChange, count)
     LazyRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
@@ -159,10 +168,15 @@ internal fun LibraryFilters(
 }
 
 @Composable
-internal fun LibraryRow(entry: LibraryEntry, added: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun LibraryRow(entry: LibraryEntry, added: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, part: String? = null) {
+    val involvement = when (entry.roles[part]) {
+        MuscleRole.PRIMARY -> tr("主要", "Primary", "Principale")
+        MuscleRole.SECONDARY -> tr("辅助", "Assisting", "Secondario")
+        null -> null
+    }
     ThumbRow(
         title = exerciseTerm(entry.name),
-        subtitle = (entry.primaryMuscles + entry.equipment).joinToString(" · ") { term(it) },
+        subtitle = (listOfNotNull(involvement) + (entry.primaryMuscles + entry.equipment).map(::term)).joinToString(" · "),
         thumb = { LibraryThumbnail(entry, it) },
         modifier = modifier,
         onClick = onClick,

@@ -15,7 +15,11 @@ fun ExerciseLibrary.entryFor(name: String, libraryId: String?): LibraryEntry? =
 fun ExerciseLibrary.sameMuscle(from: LibraryEntry): List<LibraryEntry> {
     val muscle = from.primaryMuscles.firstOrNull() ?: return emptyList()
     val gear = from.equipment.firstOrNull()
+    val targets = from.roles.filter { (part, role) ->
+        role == MuscleRole.PRIMARY && com.gymlog.app.data.muscles.regionOf(part)?.name == muscle
+    }.keys
     return entries
         .filter { it.id != from.id && it.kind == from.kind && it.primaryMuscles.firstOrNull() == muscle }
-        .sortedBy { if (gear != null && it.equipment.firstOrNull() == gear) 0 else 1 }
+        .sortedWith(compareBy<LibraryEntry> { gear == null || it.equipment.firstOrNull() != gear }
+            .thenBy { e -> targets.none { e.roles[it] == MuscleRole.PRIMARY } })
 }

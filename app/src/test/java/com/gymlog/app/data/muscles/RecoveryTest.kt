@@ -31,7 +31,9 @@ class RecoveryTest {
 
     @Test
     fun `a session caps each muscle at 12 sets`() {
-        val l = sessionLoad(t0, listOf(mapOf("chest" to 1.0, "deltoids" to 0.4) to List(16) { 1.0 }))
+        val weights = mapOf("chest" to 1.0, "deltoids" to 0.4)
+        val l = sessionLoad(t0, listOf(ExerciseLoad(PartWeights(weights, weights), 16.0, 16.0)))
+        assertEquals(16.0, setsOver(listOf(l), t0)["chest"]!!, 0.0)
         assertEquals(12.0, l.sets["chest"]!!, 1e-9)
         assertEquals(6.4, l.sets["deltoids"]!!, 1e-9)
     }
@@ -39,7 +41,7 @@ class RecoveryTest {
     @Test
     fun `eight hard sets right after read as one unit on the saturation curve, then fade with the half-life`() {
         // A first session (no history) is scored up: (8 + 4) / (8 / 4 + 4) = 2.
-        val loads = listOf(MuscleLoad(t0, mapOf("chest" to 8.0)))
+        val loads = listOf(MuscleLoad(t0, mapOf("chest" to 8.0), emptyMap()))
         val now = fatigueOf(loads, t0)["chest"]!!
         assertEquals(1 - exp(-2.0), now, 1e-9)
         val later = fatigueOf(loads, t0 + 30 * h)["chest"]!!
@@ -57,7 +59,7 @@ class RecoveryTest {
         val ms = msUntilReady(1 - exp(-1.0), "chest")!!
         // From 1 unit down to −ln(0.75) ≈ 0.288 units: log2(1 / 0.288) half-lives of 30 h.
         assertEquals(30 * h * 1.796, ms.toDouble(), 30 * h * 0.01)
-        val loads = listOf(MuscleLoad(t0, mapOf("quadriceps" to 10.0, "biceps" to 2.0)))
+        val loads = listOf(MuscleLoad(t0, mapOf("quadriceps" to 10.0, "biceps" to 2.0), emptyMap()))
         val ready = readyTimes(fatigueOf(loads, t0 + h))
         assertTrue(ready.isNotEmpty())
         assertEquals("quadriceps", ready.last().slug)
@@ -65,7 +67,10 @@ class RecoveryTest {
 
     @Test
     fun `old sessions and the week's sets`() {
-        val loads = listOf(MuscleLoad(t0 - 40 * 24 * h, mapOf("chest" to 12.0)), MuscleLoad(t0 - 2 * 24 * h, mapOf("chest" to 3.0, "lats" to 4.0)))
+        val loads = listOf(
+            MuscleLoad(t0 - 40 * 24 * h, mapOf("chest" to 12.0), mapOf("chest" to 16.0)),
+            MuscleLoad(t0 - 2 * 24 * h, mapOf("chest" to 2.0, "lats" to 3.0), mapOf("chest" to 3.0, "lats" to 4.0)),
+        )
         assertEquals(mapOf("chest" to 3.0, "lats" to 4.0), setsOver(loads, t0))
         assertTrue(fatigueOf(loads, t0)["chest"]!! < 0.25)
     }

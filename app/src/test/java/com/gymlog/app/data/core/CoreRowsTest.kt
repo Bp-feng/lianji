@@ -81,7 +81,8 @@ class CoreRowsTest {
         // The row came first: its own name; 545 s is 9.08 min; the fixed 2000 m.
         assertEquals(CoreCardio("我的划船", min = 9.1, km = 2.0), w.cardio[0])
         // The machine's 练迹 name, its fixed 20 minutes.
-        assertEquals(CoreCardio("跑步机", min = 20.0, speed = 9.0, km = null, incline = 1.0, hr = 150.0, kcal = 210.0), w.cardio[1])
+        assertEquals(CoreCardio("跑步机", min = 20.0, speed = 9.0, km = null, incline = 1.0, hr = 150.0, kcal = 210.0, libraryId = "treadmill-run"), w.cardio[1])
+        assertEquals(listOf(CoreHold("平板支撑", null, null, "EASY")), w.holds)
     }
 
     @Test

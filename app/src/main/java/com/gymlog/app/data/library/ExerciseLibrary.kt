@@ -6,6 +6,9 @@ import com.gymlog.app.data.Lang
 import com.gymlog.app.data.appLang
 import com.gymlog.app.data.exerciseTerm
 import com.gymlog.app.data.inChinese
+import com.gymlog.app.data.muscles.MUSCLE_PARTS
+import com.gymlog.app.data.muscles.musclePart
+import com.gymlog.app.data.muscles.partWeights
 import com.gymlog.app.data.term
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -48,7 +51,25 @@ data class LibraryEntry(
     val aliases: List<String> = emptyList(),
     val imageOf: String? = null,
     val diagram: Boolean = false,
-)
+) {
+    // All catalogue views use the same emphasis threshold as the original 3D guide.
+    val roles: Map<String, MuscleRole> by lazy {
+        partWeights(this).stimulus.mapValues { (_, value) ->
+            if (value >= 0.65) MuscleRole.PRIMARY else MuscleRole.SECONDARY
+        }
+    }
+}
+
+enum class MuscleRole { PRIMARY, SECONDARY }
+
+data class LibraryFilter(val part: String? = null, val role: MuscleRole? = null, val gear: String? = null) {
+    fun accepts(entry: LibraryEntry?): Boolean {
+        if (gear != null && (entry == null || gear !in entry.equipment)) return false
+        if (part == null) return true
+        val involvement = entry?.roles?.get(part) ?: return false
+        return role == null || role == involvement
+    }
+}
 
 @Serializable
 private data class LibraryFile(
@@ -71,38 +92,50 @@ class ExerciseLibrary(val categories: List<LibraryCategory>, val entries: List<L
 
     fun categoryName(key: String): String = categoryNames[key] ?: key
 
-    /**
-     * Entries in [category] (null for all) whose name, English name, category, equipment or
-     * muscles contain every whitespace-separated word of [query], ignoring case.
-     */
-    fun search(query: String, category: String? = null): List<LibraryEntry> {
+    val equipment = entries.flatMap { it.equipment }.groupingBy { it }.eachCount().entries
+        .sortedByDescending { it.value }.map { it.key }
+
+    // Built once per loaded language on the IO dispatcher. No anatomical calculations per keystroke.
+    private val texts = entries.associate { e ->
+        val labels = listOf(e.name, e.nameEn, exerciseTerm(e.name), categoryName(e.category)) +
+            e.aliases + e.equipment + e.primaryMuscles + e.secondaryMuscles
+        val words = labels.joinToString(" ") { if (inChinese) it else "$it ${term(it)}" }
+        val muscles = e.roles.keys.joinToString(" ") { musclePart(it)?.keywords.orEmpty() }
+        e.id to "$words $muscles".lowercase()
+    }
+
+    private val partsByWord = MUSCLE_PARTS.flatMap { part ->
+        part.keywords.lowercase().split(" ").filter { it.length >= 2 }.map { it to part.slug }
+    }.groupBy({ it.first }, { it.second })
+
+    fun search(query: String, category: String? = null, filter: LibraryFilter = LibraryFilter()): List<LibraryEntry> {
         val words = searchWords(query)
-        return entries.filter { entry ->
-            (category == null || entry.category == category) && words.all { word ->
-                entry.searchText().contains(word)
+        val hits = entries.filter { e ->
+            (category == null || e.category == category) && filter.accepts(e) &&
+                words.all { it in texts.getValue(e.id) }
+        }
+        val targets = filter.part?.let(::listOf) ?: words.flatMap { partsByWord[it].orEmpty() }
+        if (targets.isEmpty()) return hits
+        return hits.sortedBy { e ->
+            when {
+                e.category == "stretch" -> 2
+                targets.any { e.roles[it] == MuscleRole.PRIMARY } -> 0
+                else -> 1
             }
         }
     }
 
-    /**
-     * The same search for one of the user's own exercises: [name] is theirs to change, and one
-     * added from the library ([libraryId]) also matches on that entry. One they made up belongs
-     * to no category.
-     */
-    fun matches(name: String, libraryId: String?, query: String, category: String? = null): Boolean {
+    /** A renamed exercise is still searchable by its library link. Unlinked names stay private. */
+    fun matches(name: String, libraryId: String?, query: String, category: String? = null,
+                filter: LibraryFilter = LibraryFilter()): Boolean {
         val entry = get(libraryId)
-        if (category != null && entry?.category != category) return false
-        val text = (name + " " + (entry?.searchText() ?: "")).lowercase()
-        return searchWords(query).all { text.contains(it) }
+        if (category != null && entry?.category != category || !filter.accepts(entry)) return false
+        val text = name.lowercase() + " " + texts[libraryId].orEmpty()
+        return searchWords(query).all { it in text }
     }
 
     private fun searchWords(query: String): List<String> =
         query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
-
-    private fun LibraryEntry.searchText(): String =
-        (listOf(name, nameEn, exerciseTerm(name), categoryName(category)) + aliases + equipment + primaryMuscles + secondaryMuscles)
-            .joinToString(" ") { if (inChinese) it else "$it ${term(it)}" }
-            .lowercase()
 
     companion object {
         const val ASSET_DIR = "library"

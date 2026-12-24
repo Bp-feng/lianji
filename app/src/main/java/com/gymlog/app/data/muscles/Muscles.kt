@@ -41,10 +41,10 @@ val REGIONS = listOf(
 private val BY_SLUG = REGIONS.associateBy { it.slug }
 private val BY_NAME = REGIONS.associateBy { it.name }
 
-fun regionOf(slug: String): MuscleRegion? = BY_SLUG[slug]
+fun regionOf(slug: String): MuscleRegion? = BY_SLUG[musclePart(slug)?.parent ?: slug]
 
 /** The region's name in the app's language: 「股四头肌」, "Quadriceps". */
-fun regionName(slug: String): String = BY_SLUG[slug]?.let { term(it.name) } ?: slug
+fun regionName(slug: String): String = musclePart(slug)?.name ?: BY_SLUG[slug]?.let { term(it.name) } ?: slug
 
 /** How much a supporting muscle counts against a primary one. */
 const val SECONDARY_SHARE = 0.4

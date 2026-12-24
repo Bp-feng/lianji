@@ -21,8 +21,10 @@ import kotlin.math.pow
  * openGym counts a set whose effort it can't tell.
  */
 
-/** One workout as the model reads it: when, and its hard sets per region (already capped). */
-data class MuscleLoad(val atMs: Long, val sets: Map<String, Double>)
+/** Keep the uncapped volume separate from the effort-adjusted dose used for recovery. */
+data class MuscleLoad(val atMs: Long, val sets: Map<String, Double>, val volume: Map<String, Double>)
+
+data class ExerciseLoad(val weights: PartWeights, val count: Double, val effort: Double)
 
 const val SETS_PER_UNIT = 8.0
 const val MAX_SETS_PER_SESSION = 12.0
@@ -60,17 +62,17 @@ fun setEffort(rpe: Double?, status: String?): Double {
 }
 
 /**
- * A workout's load: for each exercise its region weights and the effort of each done set (a cardio
- * row: its minutes / 30). Capped at [MAX_SETS_PER_SESSION] per region.
+ * The session cap applies only to recovery. Volume includes every completed set.
  */
-fun sessionLoad(atMs: Long, exercises: List<Pair<Map<String, Double>, List<Double>>>): MuscleLoad {
+fun sessionLoad(atMs: Long, exercises: List<ExerciseLoad>): MuscleLoad {
+    val volume = HashMap<String, Double>()
     val sums = HashMap<String, Double>()
-    for ((weights, sets) in exercises) {
-        val n = sets.sum()
-        if (n <= 0) continue
-        weights.forEach { (slug, w) -> sums[slug] = (sums[slug] ?: 0.0) + n * w }
+    for ((weights, count, effort) in exercises) {
+        if (count <= 0 || !count.isFinite()) continue
+        weights.volume.forEach { (slug, w) -> volume[slug] = (volume[slug] ?: 0.0) + count * w }
+        weights.stimulus.forEach { (slug, w) -> sums[slug] = (sums[slug] ?: 0.0) + effort * w }
     }
-    return MuscleLoad(atMs, sums.mapValues { min(it.value, MAX_SETS_PER_SESSION) }.filterValues { it > 0 })
+    return MuscleLoad(atMs, sums.mapValues { min(it.value, MAX_SETS_PER_SESSION) }.filterValues { it > 0 }, volume)
 }
 
 private fun halfLifeMs(slug: String) = (regionOf(slug)?.halfLifeHours ?: 30) * HOUR
@@ -95,25 +97,26 @@ fun fatigueOf(loads: List<MuscleLoad>, nowMs: Long): Map<String, Double> {
             events.getOrPut(slug) { mutableListOf() } += s.atMs to sets / SETS_PER_UNIT * gain
         }
     }
-    return REGIONS.associate { r ->
-        val list = events[r.slug].orEmpty()
+    val slugs = (REGIONS.map { it.slug } + MUSCLE_PARTS.map { it.slug }).distinct()
+    return slugs.associateWith { slug ->
+        val list = events[slug].orEmpty()
         var v = 0.0
         var last = list.firstOrNull()?.first ?: nowMs
         for ((at, x) in list) {
-            v *= 0.5.pow((at - last).toDouble() / halfLifeMs(r.slug))
+            v *= 0.5.pow((at - last).toDouble() / halfLifeMs(slug))
             v += x
             last = at
         }
-        v *= 0.5.pow(max(0L, nowMs - last).toDouble() / halfLifeMs(r.slug))
-        r.slug to (1 - exp(-v))
+        v *= 0.5.pow(max(0L, nowMs - last).toDouble() / halfLifeMs(slug))
+        1 - exp(-v)
     }
 }
 
 /** How long until a muscle at level [v] is ready again with no more training; null if it is. */
 fun msUntilReady(v: Double, slug: String): Long? {
-    if (!(v > READY_BELOW)) return null
+    if (!(v >= READY_BELOW)) return null
     val v0 = -ln(1 - min(v, 1 - 1e-9))
-    return max(0.0, halfLifeMs(slug) * log2(v0 / -ln(1 - READY_BELOW))).toLong()
+    return max(1.0, halfLifeMs(slug) * log2(v0 / -ln(1 - READY_BELOW))).toLong()
 }
 
 /** The tired and recovering muscles and when each is ready, soonest first. */
@@ -123,10 +126,10 @@ fun readyTimes(fatigue: Map<String, Double>): List<ReadyAt> =
     fatigue.mapNotNull { (slug, v) -> msUntilReady(v, slug)?.takeIf { it > 0 }?.let { ReadyAt(slug, it, fatigueState(v)) } }
         .sortedWith(compareBy<ReadyAt> { it.ms }.thenBy { it.slug })
 
-/** Hard sets per region over the last [days] days, unscaled: the week's balance. */
+/** Completed sets per region over the last [days] days, independent of effort and recovery. */
 fun setsOver(loads: List<MuscleLoad>, nowMs: Long, days: Int = 7): Map<String, Double> {
     val out = HashMap<String, Double>()
     loads.filter { it.atMs <= nowMs && it.atMs > nowMs - days * DAY }
-        .forEach { l -> l.sets.forEach { (k, v) -> out[k] = (out[k] ?: 0.0) + v } }
+        .forEach { l -> l.volume.forEach { (k, v) -> out[k] = (out[k] ?: 0.0) + v } }
     return out
 }

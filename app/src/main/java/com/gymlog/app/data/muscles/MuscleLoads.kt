@@ -1,28 +1,37 @@
 package com.gymlog.app.data.muscles
 
 import com.gymlog.app.data.core.CoreSource
-import com.gymlog.app.data.core.FIT_CARDIO
+import com.gymlog.app.data.core.APP_CARDIO
 import com.gymlog.app.data.library.ExerciseLibrary
+import com.gymlog.app.data.library.LibraryEntry
 import java.time.LocalTime
 
-/**
- * Every workout on the phone (the web's too) as muscle loads: an exercise's muscles from the
- * library (by its name, as 练迹 names it), else spread over its muscle group; cardio by its
- * minutes. A workout counts from when it started; one with no start time from noon of its day.
- */
+/** Read-only projection. A workout without a start time counts from local noon. */
 fun CoreSource.muscleLoads(lib: ExerciseLibrary): List<MuscleLoad> {
-    val cardioIds = FIT_CARDIO.entries.groupBy({ it.value }, { it.key }).mapValues { it.value.first() }
+    val cardioIds = APP_CARDIO.entries.groupBy({ it.value }, { it.key }).mapValues { it.value.first() }
+    val byName = lib.entries.associateBy { it.name }
+    val cache = mutableMapOf<String, PartWeights>()
+    fun find(name: String) = lib[names.libId[name.trim()]] ?: byName[name.trim()]
+    fun weights(entry: LibraryEntry?, group: String? = null): PartWeights =
+        if (entry != null) cache.getOrPut(entry.id) { partWeights(entry) } else splitWeights(groupWeights(group))
     return workouts.map { w ->
         val at = w.createdAt ?: w.date.atTime(LocalTime.NOON).atZone(zone).toInstant().toEpochMilli()
-        val strength = w.exercises.map { e ->
-            val entry = names.libId[e.name]?.let { lib[it] }
-            (entry?.let(::muscleWeights) ?: groupWeights(names.group(e))) to
-                e.sets.filter { (it.r ?: 0.0) > 0 }.map { setEffort(it.rpe, it.fs) }
+        val strength = w.exercises.mapNotNull { e ->
+            val entry = lib[e.libraryId] ?: find(e.name)
+            if (entry?.category == "stretch") return@mapNotNull null
+            val done = e.sets.filter { (it.r ?: 0.0) > 0 }
+            ExerciseLoad(weights(entry, names.group(e)), done.size.toDouble(), done.sumOf { setEffort(it.rpe, it.fs) })
+        }
+        val holds = w.holds.mapNotNull { hold ->
+            val entry = lib[hold.libraryId] ?: find(hold.name)
+            if (entry?.category == "stretch") return@mapNotNull null
+            ExerciseLoad(weights(entry, names.guessGroup(hold.name)), 1.0, setEffort(hold.rpe, hold.status))
         }
         val cardio = w.cardio.map { c ->
-            val entry = c.type?.let { t -> cardioIds[t] ?: names.libId[t] }?.let { lib[it] }
-            (entry?.let(::muscleWeights) ?: emptyMap()) to listOf((c.min ?: 0.0).coerceAtLeast(0.0) / CARDIO_MINUTES_PER_SET)
+            val entry = lib[c.libraryId] ?: c.type?.let { lib[cardioIds[it]] ?: find(it) }
+            val count = (c.min ?: 0.0) / CARDIO_MINUTES_PER_SET
+            ExerciseLoad(weights(entry), count, count)
         }
-        sessionLoad(at, strength + cardio)
+        sessionLoad(at, strength + holds + cardio)
     }
 }

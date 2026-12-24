@@ -50,7 +50,7 @@ private fun round1(v: Double) = CoreFormat.jsRound(v * 10) / 10
  * A finished workout, as the web's rowsToDocs makes it: exercises in the order their sets were
  * logged, strength ones under 练迹's names with their muscle group and their done sets that have
  * reps (with the App's set mark on workouts logged in the App), one cardio entry per done cardio
- * set. Timed holds count for nothing here (on the web they only go into the notes). [sets] come
+ * set. Timed holds are separate for the muscle map only (on the web they go into the notes). [sets] come
  * with when each last changed; [planName] is the name of the workout's plan, if it has one.
  */
 fun coreWorkout(
@@ -64,6 +64,7 @@ fun coreWorkout(
     val done = sets.filter { it.set.status != SetStatus.PENDING }
         .sortedWith(compareBy<TimedSet> { it.changedAt ?: 0L }.thenBy { it.set.setNumber })
     val strength = mutableListOf<CoreExercise>()
+    val holds = mutableListOf<CoreHold>()
     val cardio = mutableListOf<CoreCardio>()
     for ((exerciseId, list) in done.map { it.set }.groupBy { it.exerciseId }) {
         val e = exercises[exerciseId] ?: continue
@@ -80,15 +81,18 @@ fun coreWorkout(
                     incline = s.inclinePct,
                     hr = s.avgHr?.toDouble(),
                     kcal = s.kcal?.toDouble(),
+                    libraryId = e.libraryId,
                 )
             }
-            ExerciseType.TIMED -> Unit
+            ExerciseType.TIMED -> inOrder.filter { (it.durationSec ?: 0) > 0 }.forEach {
+                holds += CoreHold(e.name, e.libraryId, it.rpe, it.status.name)
+            }
             ExerciseType.WEIGHT -> {
                 val name = e.libraryId?.let(names.libName::get) ?: e.name
                 val out = inOrder.filter { (it.repsCompleted ?: 0) > 0 }.map {
                     CoreSet(w = it.weightKg ?: 0.0, r = it.repsCompleted!!.toDouble(), rpe = it.rpe, fs = if (fromFit) it.status.name else null)
                 }
-                if (out.isNotEmpty()) strength += CoreExercise(name, names.libMap[name] ?: names.guessGroup(name) ?: "其他", out)
+                if (out.isNotEmpty()) strength += CoreExercise(name, names.libMap[name] ?: names.guessGroup(name) ?: "其他", out, e.libraryId)
             }
         }
     }
@@ -98,6 +102,7 @@ fun coreWorkout(
         date = session.date,
         title = session.title ?: planName ?: "",
         exercises = strength,
+        holds = holds,
         cardio = cardio,
         duration = minutes,
         rpe = session.rpe,
