@@ -69,7 +69,8 @@ data class OverviewUi(
 sealed interface Review {
     data object Idle : Review
     data class Writing(val text: String) : Review
-    data class Failed(val message: String) : Review
+    /** [text]: the words it got to, shown but not kept. */
+    data class Failed(val message: String, val text: String = "") : Review
 }
 
 /**
@@ -149,22 +150,29 @@ class OverviewViewModel(app: Application) : AndroidViewModel(app) {
 
     fun zone(): ZoneId = zone
 
-    /** Asks the AI for this week's review; the answer streams in and is kept as the latest review. */
+    /**
+     * Asks the AI for this week's review; the answer streams in and is kept as the latest review. When it
+     * fails, the review before stays, and the words it got to stay in view (not those of a declined answer).
+     */
     fun writeReview() {
         if (_review.value is Review.Writing) return
         _review.value = Review.Writing("")
         writing = viewModelScope.launch {
+            var soFar = ""
             _review.value = try {
                 val text = ai.ask(
                     CoachTasks.review(LocalDate.now()),
-                    // Not after 停止: a last piece can still come then.
-                    onText = { t -> _review.update { if (isActive) Review.Writing(t) else it } },
+                    onText = { t ->
+                        soFar = t
+                        // Not after 停止: a last piece can still come then.
+                        _review.update { if (isActive) Review.Writing(t) else it }
+                    },
                 )
                 dao.insertCoachNote(CoachNote(text = text, createdAt = Instant.now()))
                 Review.Idle
             } catch (e: CoachApi.CoachError) {
                 ensureActive() // it failed just as it was stopped
-                Review.Failed(CoachApi.message(e))
+                Review.Failed(CoachApi.message(e), if (e.code == "refused") "" else soFar)
             }
         }
     }
