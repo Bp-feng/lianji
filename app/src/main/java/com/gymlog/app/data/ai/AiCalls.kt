@@ -122,6 +122,9 @@ class ChatCompletionsCall internal constructor(
         }
     } catch (e: IOException) {
         throw failed(e, stopped)
+    } catch (_: IllegalArgumentException) {
+        // A character in the key can't be sent, such as a line break pasted with it.
+        throw CoachError("key_rejected", provider = provider.label)
     }
 
     companion object {

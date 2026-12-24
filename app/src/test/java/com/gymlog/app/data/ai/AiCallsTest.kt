@@ -367,6 +367,15 @@ class AiCallsTest {
     }
 
     @Test
+    fun `a key with a line break in it is a rejected key`() {
+        for (call in listOf(deepSeek, openRouter, claude)) {
+            assertEquals("key_rejected", failure { call.ask(AiRequest(question), "sk-one\ntwo", "claude-opus-5-5", {}, { false }, null) }.code)
+            assertEquals("key_rejected", failure { call.check("sk-one\ntwo", "claude-opus-5-5") }.code)
+        }
+        assertTrue(seen.isEmpty())
+    }
+
+    @Test
     fun `Claude's key check looks the model up`() {
         answer = { _, ex -> reply(ex, 200, """{"id":"claude-opus-5-5","type":"model","display_name":"Claude Opus 5.5","created_at":"2026-01-01T00:00:00Z"}""") }
         claude.check("test-key", "claude-opus-5-5")

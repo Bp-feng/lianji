@@ -125,6 +125,7 @@ class ClaudeCall internal constructor(private val baseUrl: String?) : AiCall {
             val said = (e as? AnthropicServiceException)?.apiMessage()?.orElse(null) ?: e.message
             val code = when (e) {
                 is UnauthorizedException -> "key_rejected"
+                is IllegalArgumentException -> "key_rejected" // a character in the key can't be sent, such as a line break pasted with it
                 is PaymentRequiredException -> "no_balance"
                 is BadRequestException -> if (said.orEmpty().contains("credit balance", ignoreCase = true)) "no_balance" else "bad_request"
                 is NotFoundException -> "bad_request" // no such model
