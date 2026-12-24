@@ -338,9 +338,9 @@ private fun DailyLimit(prefs: AiPrefs) {
     Section(
         title = tr("每天上限", "Daily limit", "Limite giornaliero"),
         footer = tr(
-            "只算用自己的 Key 发出的请求：每次提问、周点评、排计划、估算食物各算一次，发出就算，第二天重新计。0 = 不限，最多 200。今天已用 $used 次。",
-            "Only requests with your own key count: each question, weekly review, plan and food estimate is one, counted when sent, and the count starts again each day. 0 = no limit, at most 200. Used today: $used.",
-            "Contano solo le richieste con la tua chiave: ogni domanda, analisi settimanale, piano e stima del cibo vale una, contata all'invio, e il conto riparte ogni giorno. 0 = nessun limite, massimo 200. Usate oggi: $used.",
+            "只算用自己的 Key 发出的请求：每次提问、周点评、排计划、估算食物各算一次，发出就算；没连上网不算，格式不对自动重问的那次也算。第二天重新计。0 = 不限，最多 200。今天已用 $used 次。",
+            "Only requests with your own key count: each question, weekly review, plan and food estimate is one, counted when sent. One that found no connection doesn't count; asking again by itself after an answer in the wrong format does. The count starts again each day. 0 = no limit, at most 200. Used today: $used.",
+            "Contano solo le richieste con la tua chiave: ogni domanda, analisi settimanale, piano e stima del cibo vale una, contata all'invio. Una senza connessione non conta; quella rifatta da sola dopo una risposta nel formato sbagliato sì. Il conto riparte ogni giorno. 0 = nessun limite, massimo 200. Usate oggi: $used.",
         ),
     ) {
         Row(
