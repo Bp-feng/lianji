@@ -215,6 +215,7 @@
     </plurals>
     <string name="backup_exported">Esportato %1$s</string>
     <string name="backup_imported">Importato %1$s</string>
+    <string name="switch_workout">Termina l’allenamento in corso prima di cambiare account.</string>
     <string name="backup_confirm">Su questo dispositivo: %1$s. Nel file: %2$s. I dati del dispositivo verranno sostituiti da quelli del file. Non si può annullare.</string>
     <string name="backup_error_not_a_backup">Questo file non è un backup.</string>
     <string name="backup_error_newer">Questo backup è stato creato da una versione più recente di Lianji. Aggiorna l\'app e riprova.</string>
@@ -253,7 +254,7 @@
     <string name="auth_password">Password</string>
     <string name="auth_password_again">Ripeti la password</string>
     <string name="auth_sign_up_hint">Almeno 6 caratteri. Riceverai un\'email di conferma: apri il link, poi torna qui e accedi.</string>
-    <string name="auth_backup_hint">Il primo accesso carica i dati di questo telefono. Per sicurezza, prima esporta un backup qui sotto.</string>
+    <string name="auth_backup_hint">Il primo account sincronizza i dati già presenti sul telefono. Gli altri account usano archivi separati.</string>
     <string name="auth_err_wrong">Email o password errate</string>
     <string name="auth_err_unconfirmed">Prima conferma l\'email: apri il link nell\'email di conferma</string>
     <string name="auth_err_weak">Password troppo debole: almeno 6 caratteri</string>
@@ -264,9 +265,9 @@
     <string name="auth_err_mismatch">Le password non coincidono</string>
     <string name="auth_confirm_sent">Email di conferma inviata a %1$s. Apri il link (se poi compare una pagina di errore va bene lo stesso), poi torna qui e tocca Accedi. Non è arrivato niente? Controlla lo spam, oppure l\'indirizzo ha già un account: basta accedere.</string>
     <string name="sync_sign_out_title">Uscire?</string>
-    <string name="sync_sign_out_text">Tutto ciò che è su questo telefono resta; smette solo di sincronizzarsi.</string>
+    <string name="sync_sign_out_text">I dati restano disponibili offline. Accedi di nuovo per sincronizzarli. Ogni altro account apre i propri dati locali.</string>
     <string name="sync_delete_title">Eliminare account e dati nel cloud?</string>
-    <string name="sync_delete_text">L\'account nel cloud e tutti i suoi dati (allenamenti, schede, dati corporei e dieta) verranno eliminati per sempre. I dati di questo telefono restano.</string>
+    <string name="sync_delete_text">L\'account nel cloud e tutti i suoi dati (allenamenti, schede, dati corporei e dieta) verranno eliminati per sempre. I dati di questo telefono restano e passeranno al prossimo nuovo account che accede qui.</string>
     <string name="sync_deleted">Account e dati nel cloud eliminati</string>
     <!-- Cardio details -->
     <string name="settings_cardio">Cardio</string>

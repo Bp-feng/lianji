@@ -1,6 +1,7 @@
 package com.gymlog.app.data.ai
 
 import android.content.Context
+import com.gymlog.app.data.sync.dataSpace
 import android.util.AtomicFile
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -37,7 +38,7 @@ fun chatToKeep(chat: List<ChatMessage>): List<ChatMessage> = chat.filter { it.co
  * synced, not in backups. One small JSON file in the app's private files.
  */
 class ChatStore(context: Context) {
-    private val file = AtomicFile(File(context.applicationContext.filesDir, "coach_chat.json"))
+    private val file = AtomicFile(File(context.applicationContext.filesDir, "coach_chat${context.dataSpace().suffix}.json"))
 
     fun load(): List<ChatMessage> = runCatching {
         json.decodeFromString(serializer, file.readFully().toString(Charsets.UTF_8))

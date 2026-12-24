@@ -8,6 +8,8 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -44,11 +46,15 @@ class MainActivity : ComponentActivity() {
         }
         if (dark) window.setBackgroundDrawable(ColorDrawable(android.graphics.Color.BLACK))
         setContent {
-            GymLogTheme {
-                GymLogNavigation(
-                    pendingSessionId = pendingSessionId,
-                    onPendingSessionConsumed = { pendingSessionId = null }
-                )
+            val sync by SyncManager.status.collectAsState()
+            // Never reuse a previous database's saved navigation, forms or row IDs.
+            key(sync.dataKey) {
+                GymLogTheme {
+                    GymLogNavigation(
+                        pendingSessionId = pendingSessionId,
+                        onPendingSessionConsumed = { pendingSessionId = null }
+                    )
+                }
             }
         }
     }

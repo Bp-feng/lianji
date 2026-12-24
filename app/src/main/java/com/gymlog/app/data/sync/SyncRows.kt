@@ -29,9 +29,9 @@ import java.time.OffsetDateTime
 
 /**
  * Local rows <-> server rows (supabase/migrations). Values outside the server's checks are sent
- * as null rather than failing the whole batch. Only columns Fit keeps are sent, so a push never
- * blanks a field only another client (练迹) has, such as a session's title. A set's RPE and a
- * session's notes and RPE are kept on both sides since database version 12.
+ * as null rather than failing the whole batch. A session's title, which only another client (练迹)
+ * edits, is sent just for a row the server doesn't have, so a push never undoes a change to it.
+ * A set's RPE and a session's notes and RPE are kept on both sides since database version 12.
  */
 object SyncRows {
     private fun Int?.within(lo: Int, hi: Int) = this?.takeIf { it in lo..hi }
@@ -79,8 +79,8 @@ object SyncRows {
             put("deleted", false)
         }
 
-    /** Null for a workout still in progress: it is pushed once it's finished. */
-    fun session(s: WorkoutSession, uid: String, planUid: String?, modifiedAt: Long): JsonObject? {
+    /** Null for a workout still in progress: it is pushed once it's finished. [remote]: the server has the row. */
+    fun session(s: WorkoutSession, uid: String, planUid: String?, modifiedAt: Long, remote: Boolean): JsonObject? {
         if (s.status != SessionStatus.COMPLETED) return null
         val minutes = s.completedAt?.let { ((it.toEpochMilli() - s.startedAt.toEpochMilli()) / 60_000).toInt() }
         return buildJsonObject {
@@ -91,6 +91,7 @@ object SyncRows {
             put("started_at", s.startedAt.toString())
             put("completed_at", s.completedAt?.toString())
             put("duration_min", minutes.within(0, 1440))
+            if (!remote) put("title", text(s.title, 80))
             put("notes", s.notes?.trim()?.takeIf { it.isNotEmpty() }?.take(2000))
             put("rpe", s.rpe.within(1.0, 10.0))
             put("source", s.source ?: "fit")

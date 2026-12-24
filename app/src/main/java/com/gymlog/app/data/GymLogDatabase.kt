@@ -18,6 +18,8 @@ import com.gymlog.app.data.lianji.MealItem
 import com.gymlog.app.data.lianji.Profile
 import com.gymlog.app.data.progression.ExerciseProgression
 import com.gymlog.app.data.progression.ExerciseProgressionDao
+import com.gymlog.app.data.sync.DataSpace
+import com.gymlog.app.data.sync.dataSpace
 import com.gymlog.app.data.sync.SyncDao
 import com.gymlog.app.data.sync.SyncId
 import com.gymlog.app.data.sync.SyncSchema
@@ -66,9 +68,12 @@ abstract class GymLogDatabase : RoomDatabase() {
     abstract fun progressionDao(): ExerciseProgressionDao
     abstract fun warmupDao(): WarmupDao
 
+    internal lateinit var storageName: String
+        private set
+
     companion object {
-        @Volatile
-        private var INSTANCE: GymLogDatabase? = null
+        // Old screens and background work keep their original DAO until disposed.
+        private val databases = mutableMapOf<String, GymLogDatabase>()
 
         private val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -199,12 +204,14 @@ abstract class GymLogDatabase : RoomDatabase() {
         // update) rather than silently wipe the user's whole training history.
         internal val ALL_MIGRATIONS = arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18)
 
-        fun getDatabase(context: Context): GymLogDatabase {
-            return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
+        fun getDatabase(context: Context) = forSpace(context, context.dataSpace())
+
+        internal fun forSpace(context: Context, space: DataSpace): GymLogDatabase = synchronized(this) {
+            databases.getOrPut(space.databaseName) {
+                Room.databaseBuilder(
                     context.applicationContext,
                     GymLogDatabase::class.java,
-                    "gymlog_database"
+                    space.databaseName
                 ).addMigrations(*ALL_MIGRATIONS)
                     // Room doesn't create triggers: make sure the change-tracking ones exist (fresh installs too).
                     .addCallback(object : Callback() {
@@ -212,9 +219,9 @@ abstract class GymLogDatabase : RoomDatabase() {
                             SyncSchema.onOpen.forEach(db::execSQL)
                         }
                     })
-                    .build()
-                INSTANCE = instance
-                instance
+                    .build().also {
+                        it.storageName = space.databaseName
+                    }
             }
         }
     }

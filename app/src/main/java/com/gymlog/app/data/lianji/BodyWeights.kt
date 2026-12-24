@@ -1,6 +1,7 @@
 package com.gymlog.app.data.lianji
 
 import android.content.Context
+import com.gymlog.app.data.sync.dataSpace
 import androidx.core.content.edit
 import com.gymlog.app.data.GymLogDatabase
 import kotlinx.coroutines.Dispatchers
@@ -34,9 +35,9 @@ object BodyWeights {
     }
 
     /** Today's weight as typed in Settings; null clears today's. Uploaded with the next sync. */
-    suspend fun setToday(context: Context, kg: Double?) = writes.withLock {
+    suspend fun setToday(dao: LianjiDao, kg: Double?) = writes.withLock {
         withContext(Dispatchers.IO) {
-            GymLogDatabase.getDatabase(context).lianjiDao().setWeight(LocalDate.now(), kg?.takeIf(::valid), System.currentTimeMillis())
+            dao.setWeight(LocalDate.now(), kg?.takeIf(::valid), System.currentTimeMillis())
         }
     }
 
@@ -53,7 +54,7 @@ object BodyWeights {
         prefs.edit { putBoolean(K_MOVED, true) }
     }
 
-    private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS + context.dataSpace().suffix, Context.MODE_PRIVATE)
 
     private fun legacyKg(context: Context): Double? =
         // Stored as a float: 81.3 comes back as 81.30000305.

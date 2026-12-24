@@ -1,6 +1,8 @@
 package com.gymlog.app.data.ai
 
 import android.content.Context
+import com.gymlog.app.data.sync.DataSpace
+import com.gymlog.app.data.sync.dataSpace
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import java.io.File
@@ -99,6 +101,9 @@ class KeyVault(private val dir: File, private val box: SecretBox) {
     }
 
     companion object {
-        fun of(context: Context) = KeyVault(File(context.applicationContext.filesDir, "ai_keys"), KeystoreBox())
+        internal fun of(context: Context, space: DataSpace = context.dataSpace()): KeyVault {
+            val suffix = space.suffix
+            return KeyVault(File(context.applicationContext.filesDir, "ai_keys$suffix"), KeystoreBox("lianji_ai_keys$suffix"))
+        }
     }
 }

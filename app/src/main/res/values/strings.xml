@@ -216,6 +216,7 @@
     </plurals>
     <string name="backup_exported">Exported %1$s</string>
     <string name="backup_imported">Imported %1$s</string>
+    <string name="switch_workout">Finish the current workout before changing accounts.</string>
     <string name="backup_confirm">This device\'s %1$s will be replaced by the file\'s %2$s. This can\'t be undone.</string>
     <string name="backup_error_not_a_backup">That file isn\'t a backup.</string>
     <string name="backup_error_newer">This backup was made by a newer version of Lianji. Update the app, then try again.</string>
@@ -254,7 +255,7 @@
     <string name="auth_password">Password</string>
     <string name="auth_password_again">Password again</string>
     <string name="auth_sign_up_hint">At least 6 characters. You\'ll get a confirmation email: open its link, then come back and sign in.</string>
-    <string name="auth_backup_hint">The first sign-in uploads this phone\'s data. To be safe, export a backup below first.</string>
+    <string name="auth_backup_hint">The first account uses the existing local data. Other accounts use separate data on this phone.</string>
     <string name="auth_err_wrong">Wrong email or password</string>
     <string name="auth_err_unconfirmed">Confirm your email first: open the link in the confirmation email</string>
     <string name="auth_err_weak">Password too weak: at least 6 characters</string>
@@ -265,9 +266,9 @@
     <string name="auth_err_mismatch">The passwords don\'t match</string>
     <string name="auth_confirm_sent">Confirmation email sent to %1$s. Open its link (an error page afterwards is fine), then come back and tap Sign in. Nothing arrived? Check spam, or the address may already have an account: just sign in.</string>
     <string name="sync_sign_out_title">Sign out?</string>
-    <string name="sync_sign_out_text">Everything on this phone stays; it just stops syncing.</string>
+    <string name="sync_sign_out_text">Your data stays available offline. Sign back in to sync it. A different account opens its own local data.</string>
     <string name="sync_delete_title">Delete cloud account and data?</string>
-    <string name="sync_delete_text">The cloud account and all its data (workouts, plans, body and diet logs) will be deleted for good. This phone\'s data stays.</string>
+    <string name="sync_delete_text">The cloud account and all its data (workouts, plans, body and diet logs) will be deleted for good. This phone\'s data stays, and goes to the next new account that signs in here.</string>
     <string name="sync_deleted">Cloud account and data deleted</string>
     <!-- Cardio details -->
     <string name="settings_cardio">Cardio</string>

@@ -1,6 +1,7 @@
 package com.gymlog.app.data
 
 import android.content.Context
+import com.gymlog.app.data.sync.dataSpace
 import androidx.core.content.edit
 import com.gymlog.app.data.lianji.TimedSet
 
@@ -15,7 +16,7 @@ import com.gymlog.app.data.lianji.TimedSet
  * were logged, which follows the new order anyway once it is done that way.
  */
 class SessionExtras(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME + context.dataSpace().suffix, Context.MODE_PRIVATE)
 
     /** The exercise ids in the order the user put them, or null if they never moved any. */
     fun order(sessionId: Long): List<Long>? =

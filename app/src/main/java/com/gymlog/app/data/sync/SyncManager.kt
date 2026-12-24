@@ -6,6 +6,7 @@ import android.net.Network
 import android.util.Log
 import androidx.room.InvalidationTracker
 import com.gymlog.app.data.GymLogDatabase
+import com.gymlog.app.data.ai.AiState
 import com.gymlog.app.data.lianji.BodyWeights
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +35,8 @@ data class SyncStatus(
     val rejected: Int = 0,
     /** Local changes not on the server yet (a workout in progress counts once it's finished). */
     val pending: Int = 0,
+    val dataKey: String = "",
+    val canOpenUnlinked: Boolean = false,
 )
 
 /** Result of signing up. */
@@ -53,34 +56,25 @@ object SyncManager {
     val status: StateFlow<SyncStatus> = _status.asStateFlow()
 
     @Volatile private var initialized = false
-    private lateinit var db: GymLogDatabase
-    private lateinit var store: SyncStore
+    private class Binding(val store: SyncStore, val db: GymLogDatabase)
+    @Volatile private lateinit var active: Binding
+    private val store get() = active.store
+    private val db get() = active.db
+    private var observer: InvalidationTracker.Observer? = null
     private lateinit var app: Context
     private val api = SupabaseApi()
     private var delayed: Job? = null
 
-    /** Starts watching for changes; nothing at all in a build without a server ([SyncConfig.enabled]). */
+    /** Select local files even on offline builds. Only the original can have a cloud session. */
     fun init(context: Context) {
-        if (initialized || !SyncConfig.enabled) return
+        if (initialized) return
         synchronized(this) {
             if (initialized) return
             app = context.applicationContext
-            db = GymLogDatabase.getDatabase(app)
-            store = SyncStore(app)
+            val initial = SyncStore(app).let { if (SyncConfig.enabled) it.useServer(SyncConfig.URL) else it }
+            bind(initial, GymLogDatabase.forSpace(app, initial.space))
             initialized = true
-            db.invalidationTracker.addObserver(object : InvalidationTracker.Observer(
-                arrayOf(
-                    "exercises", "workouts", "workout_exercises", "workout_sessions", "exercise_sets",
-                    "meal_items", "coach_notes", "body_logs", "profile",
-                ),
-            ) {
-                override fun onInvalidated(tables: Set<String>) {
-                    scope.launch {
-                        refreshStatus()
-                        if (db.workoutSessionDao().getInProgressSession() == null) requestSync(CHANGE_DELAY_MS)
-                    }
-                }
-            })
+            if (!SyncConfig.enabled) return
             runCatching {
                 app.getSystemService(ConnectivityManager::class.java)?.registerDefaultNetworkCallback(
                     object : ConnectivityManager.NetworkCallback() {
@@ -90,19 +84,60 @@ object SyncManager {
                     },
                 )
             }
-            scope.launch { refreshStatus() }
+            scope.launch { mutex.withLock { refreshStatus(running = false) } }
         }
     }
 
-    /** Sync after [delayMs], replacing a sync already waiting. Does nothing when signed out. */
+    // Called at startup or with mutex held. Invalidation callbacks and queued jobs retain
+    // their binding, so a late callback can never start a sync on behalf of the next account.
+    @Synchronized
+    private fun bind(next: SyncStore, target: GymLogDatabase) {
+        check(next.space.databaseName == target.storageName)
+        if (initialized) {
+            delayed?.cancel()
+            observer?.let { db.invalidationTracker.removeObserver(it) }
+        }
+        val binding = Binding(next, target)
+        active = binding
+        val online = SyncConfig.enabled && !next.space.restored
+        val session = if (online) next.session else null
+        if (initialized) AiState.refresh(app)
+        _status.value = SyncStatus(
+            signedIn = session != null, email = session?.email ?: next.lastEmail,
+            lastSyncAt = if (online) next.lastSyncAt else null,
+            dataKey = next.space.suffix,
+            canOpenUnlinked = next.canOpenUnlinked,
+        )
+        observer = null
+        if (!online) return
+        val watcher = object : InvalidationTracker.Observer(
+            arrayOf("exercises", "workouts", "workout_exercises", "workout_sessions", "exercise_sets",
+                "meal_items", "coach_notes", "body_logs", "profile"),
+        ) {
+            override fun onInvalidated(tables: Set<String>) {
+                scope.launch {
+                    mutex.withLock {
+                        if (binding !== active) return@withLock
+                        refreshStatus(running = false)
+                        if (db.workoutSessionDao().getInProgressSession() == null) requestSync(CHANGE_DELAY_MS)
+                    }
+                }
+            }
+        }
+        observer = watcher
+        target.invalidationTracker.addObserver(watcher)
+    }
+
     fun requestSync(delayMs: Long = 0) {
-        if (!initialized || store.session == null) return
+        if (!initialized || !SyncConfig.enabled) return
+        val binding = active
+        if (binding.store.session == null) return
         synchronized(this) {
+            if (binding !== active) return
             delayed?.cancel()
             delayed = scope.launch {
                 delay(delayMs)
-                // Outside the cancellable job: a later request must not cut a running sync short.
-                scope.launch { runSync() }
+                scope.launch { runSync(binding) }
             }
         }
     }
@@ -112,14 +147,16 @@ object SyncManager {
      * otherwise go [CHANGE_DELAY_MS] after they were made), so the coach sees the latest. Waits at
      * most [timeoutMs]; the sync itself goes on if it takes longer. Never fails.
      */
-    suspend fun pushPending(timeoutMs: Long = 8_000) {
-        if (!initialized || store.session == null || _status.value.pending == 0) return
-        val job = scope.launch { runSync() }
+    suspend fun pushPending(dataKey: String, timeoutMs: Long = 8_000) {
+        if (!initialized || !SyncConfig.enabled || _status.value.pending == 0) return
+        val binding = active
+        if (dataKey != binding.store.space.suffix || binding.store.session == null) return
+        val job = scope.launch { runSync(binding) }
         withTimeoutOrNull(timeoutMs) { job.join() }
     }
 
-    private suspend fun runSync() = mutex.withLock {
-        if (store.session == null) return@withLock
+    private suspend fun runSync(binding: Binding) = mutex.withLock {
+        if (active !== binding || store.session == null || !SyncConfig.enabled) return@withLock
         _status.update { it.copy(running = true) }
         val outcome = runCatching {
             // A weight typed in Settings before version 13 and never synced: into the body log first.
@@ -141,25 +178,27 @@ object SyncManager {
      * here when it's about to run out, because a refresh token works only once and the app is
      * its only owner. Null when signed out (or when the refresh says the session is gone).
      */
-    suspend fun freshSession(): AuthSession? = withContext(Dispatchers.IO) {
-        if (!initialized) return@withContext null
+    suspend fun freshSession(dataKey: String): AuthSession? = withContext(Dispatchers.IO) {
+        if (!initialized || !SyncConfig.enabled) return@withContext null
+        val binding = active
+        if (dataKey != binding.store.space.suffix) return@withContext null
         fun usable(s: AuthSession?) = s != null && s.expiresAt - System.currentTimeMillis() / 1000 > 120
-        store.session?.let { if (usable(it)) return@withContext it }
-        val out = mutex.withLock {
+        binding.store.session?.let { if (usable(it)) return@withContext it }
+        mutex.withLock {
+            if (binding !== active) return@withLock null
             val s = store.session ?: return@withLock null
             if (usable(s)) return@withLock s
             try {
                 api.refresh(s.refreshToken).also { store.session = it }
             } catch (e: SyncError.SessionExpired) {
                 store.session = null
+                refreshStatus(running = false)
                 null
             } catch (e: Exception) {
                 // Offline or a server hiccup: the old token may still have a little time left.
                 s.takeIf { it.expiresAt > System.currentTimeMillis() / 1000 }
             }
         }
-        if (out == null) refreshStatus()
-        out
     }
 
     private suspend fun refreshStatus(
@@ -167,12 +206,13 @@ object SyncManager {
         error: Throwable? = _status.value.error,
         rejected: Int = _status.value.rejected,
     ) {
-        if (!initialized) return
+        if (!initialized || !SyncConfig.enabled || store.space.restored) return
         val session = store.session
         val pending = runCatching { db.syncDao().pendingCount() }.getOrDefault(0)
-        _status.value = SyncStatus(
+        _status.value = _status.value.copy(
             signedIn = session != null,
             email = session?.email ?: store.lastEmail,
+            canOpenUnlinked = store.canOpenUnlinked,
             running = running,
             lastSyncAt = store.lastSyncAt,
             // Signed out, the only error worth showing is why: the session ran out.
@@ -186,45 +226,61 @@ object SyncManager {
 
     // --- account actions (call from a coroutine; they switch to IO themselves) ---
 
-    suspend fun signIn(email: String, password: String) = withContext(Dispatchers.IO) {
-        store.session = api.signIn(email, password)
-        refreshStatus(error = null, rejected = 0)
+    private suspend fun accept(session: AuthSession) {
+        val next = store.spaceFor(session)
+        if (next.home != store.space.home && db.backupDao().hasWorkoutInProgress()) throw SyncError.ActiveWorkout()
+        val target = GymLogDatabase.forSpace(app, next)
+        // Open and validate the database before committing the new identity.
+        target.backupDao().countSessions()
+        bind(store.login(session), target)
         requestSync()
     }
 
+    suspend fun signIn(email: String, password: String) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            check(SyncConfig.enabled && !store.space.restored && store.session == null)
+            accept(api.signIn(email, password))
+        }
+    }
+
     suspend fun signUp(email: String, password: String): SignUpResult = withContext(Dispatchers.IO) {
-        val session = api.signUp(email, password)
-        if (session == null) {
-            SignUpResult.CONFIRM_EMAIL
-        } else {
-            store.session = session
-            refreshStatus(error = null, rejected = 0)
-            requestSync()
+        mutex.withLock {
+            check(SyncConfig.enabled && !store.space.restored && store.session == null)
+            val session = api.signUp(email, password) ?: return@withLock SignUpResult.CONFIRM_EMAIL
+            accept(session)
             SignUpResult.SIGNED_IN
         }
     }
 
-    /** Local data stays on the phone. */
+    /** Local data, its owner and pending changes stay on the phone. */
     suspend fun signOut() = withContext(Dispatchers.IO) {
         mutex.withLock {
             store.session?.let { api.signOut(it.accessToken) }
             store.session = null
+            refreshStatus(running = false, error = null, rejected = 0)
         }
-        refreshStatus(error = null, rejected = 0)
     }
 
-    /** Deletes the account and everything stored with it on the server; local data stays. */
+    /** The data stay on the phone, and go to the next new account that signs in here. */
     suspend fun deleteAccount() = withContext(Dispatchers.IO) {
         mutex.withLock {
             val s = store.session ?: throw NotSignedIn()
-            val token = if (s.expiresAt - System.currentTimeMillis() / 1000 > 60) s.accessToken else api.refresh(s.refreshToken).accessToken
-            api.deleteMyAccount(token)
-            store.session = null
-            store.resetSyncState()
-            store.syncedUserId = null
-            db.syncDao().markEverythingForUpload()
-            db.syncDao().clearAllTombstones()
+            val auth = if (s.expiresAt - System.currentTimeMillis() / 1000 > 60) s else api.refresh(s.refreshToken)
+            check(store.space.accepts(auth.userId))
+            api.deleteMyAccount(auth.accessToken)
+            store.release()
+            refreshStatus(running = false, error = null, rejected = 0)
         }
-        refreshStatus(error = null, rejected = 0)
+    }
+
+    /** Records no account can open: a deleted one's, or an old installation's with no surviving user ID. */
+    suspend fun openUnlinked() = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val next = checkNotNull(store.unlinked)
+            if (db.backupDao().hasWorkoutInProgress()) throw SyncError.ActiveWorkout()
+            val target = GymLogDatabase.forSpace(app, next)
+            target.backupDao().countSessions()
+            bind(store.openUnlinked(), target)
+        }
     }
 }

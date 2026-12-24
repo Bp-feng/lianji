@@ -51,6 +51,19 @@ fun AccountSyncSection() {
 
     if (!status.signedIn) {
         Text(stringResource(R.string.sync_signed_out_text), style = MaterialTheme.typography.bodyMedium)
+        if (status.canOpenUnlinked) {
+            TextButton(onClick = {
+                scope.launch {
+                    try {
+                        SyncManager.openUnlinked()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        note = authErrorText(res, e)
+                    }
+                }
+            }) { Text(tr("打开没有账号的本机数据", "Open data on this phone with no account", "Apri i dati senza account su questo telefono")) }
+        }
         if (status.error is SyncError.SessionExpired && note == null) {
             // Signed out by an expired session rather than by choice.
             Text(
@@ -170,6 +183,7 @@ private fun relativeTime(epochMs: Long): String {
 }
 
 private fun authErrorText(res: android.content.res.Resources, e: Throwable): String = when (e) {
+    is SyncError.ActiveWorkout -> res.getString(R.string.switch_workout)
     is SyncError.WrongCredentials -> res.getString(R.string.auth_err_wrong)
     is SyncError.EmailNotConfirmed -> res.getString(R.string.auth_err_unconfirmed)
     is SyncError.WeakPassword -> res.getString(R.string.auth_err_weak)

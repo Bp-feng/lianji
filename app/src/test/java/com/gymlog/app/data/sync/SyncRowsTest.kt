@@ -7,7 +7,12 @@ import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.SessionStatus
 import com.gymlog.app.data.SetStatus
 import com.gymlog.app.data.Workout
+import com.gymlog.app.data.WorkoutExercise
 import com.gymlog.app.data.WorkoutSession
+import com.gymlog.app.data.lianji.BodyLog
+import com.gymlog.app.data.lianji.CoachNote
+import com.gymlog.app.data.lianji.MealItem
+import com.gymlog.app.data.lianji.Profile
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
@@ -15,6 +20,7 @@ import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.io.File
 import java.time.Instant
 import java.time.LocalDate
 
@@ -57,10 +63,10 @@ class SyncRowsTest {
             startedAt = Instant.parse("2026-11-25T09:00:00Z"), completedAt = Instant.parse("2026-11-25T10:00:00Z"),
             notes = "  卧推状态好  ", rpe = 8.0,
         )
-        val up = SyncRows.session(s, "u", null, 1)!!
+        val up = SyncRows.session(s, "u", null, 1, remote = true)!!
         assertEquals(JsonPrimitive("卧推状态好"), up["notes"])
         assertEquals(JsonPrimitive(8.0), up["rpe"])
-        assertEquals(JsonNull, SyncRows.session(s.copy(notes = " ", rpe = 0.0), "u", null, 1)!!["notes"])
+        assertEquals(JsonNull, SyncRows.session(s.copy(notes = " ", rpe = 0.0), "u", null, 1, remote = true)!!["notes"])
         val down = SyncRows.toSession(
             Json.parseToJsonElement(
                 """{"id":"u","date":"2026-11-25","status":"COMPLETED","started_at":"2026-11-25T09:00:00+00:00",
@@ -82,9 +88,12 @@ class SyncRowsTest {
         assertEquals("背部", down.title)
         assertEquals("web", down.source)
         // Edited here, it still goes back as logged on the web; one made here goes as the app's.
-        assertEquals(JsonPrimitive("web"), SyncRows.session(down, "u", null, 1)!!["source"])
-        assertEquals(JsonPrimitive("fit"), SyncRows.session(down.copy(source = null), "u", null, 1)!!["source"])
-        assertNull(SyncRows.session(down, "u", null, 1)!!["title"])
+        val up = SyncRows.session(down, "u", null, 1, remote = true)!!
+        assertEquals(JsonPrimitive("web"), up["source"])
+        assertEquals(JsonPrimitive("fit"), SyncRows.session(down.copy(source = null), "u", null, 1, remote = true)!!["source"])
+        // The title is 练迹's to change: left out, it can't be undone. A cloud without the workout needs it.
+        assertNull(up["title"])
+        assertEquals(JsonPrimitive("背部"), SyncRows.session(down, "u", null, 1, remote = false)!!["title"])
     }
 
     @Test
@@ -93,15 +102,40 @@ class SyncRowsTest {
             id = 1, workoutId = 2, date = LocalDate.parse("2026-11-25"), status = SessionStatus.IN_PROGRESS,
             startedAt = Instant.parse("2026-11-25T09:00:00Z"),
         )
-        assertNull(SyncRows.session(s, "u", null, 1))
+        assertNull(SyncRows.session(s, "u", null, 1, remote = false))
         val done = SyncRows.session(
             s.copy(status = SessionStatus.COMPLETED, completedAt = Instant.parse("2026-11-25T11:30:00Z")), "u", "u-plan", 1,
+            remote = true,
         )!!
         assertEquals(JsonPrimitive(150), done["duration_min"])
         assertEquals(JsonPrimitive("u-plan"), done["plan_id"])
         assertEquals(JsonNull, done["notes"])
-        // The title only 练迹 has is never sent, so it can't be blanked.
-        assertNull(done["title"])
+    }
+
+    /** An account that takes over another's data starts with an empty cloud: what isn't sent is lost there. */
+    @Test
+    fun `a row the server doesn't have goes up with every column`() {
+        val sql = File("../supabase/migrations").listFiles()!!.sorted().joinToString("\n") { it.readText().replace("\r\n", "\n") }
+        val now = Instant.parse("2026-11-25T09:00:00Z")
+        val day = LocalDate.parse("2026-11-25")
+        val sent = mapOf(
+            "exercises" to SyncRows.exercise(Exercise(name = "卧推", type = ExerciseType.WEIGHT), "u", 1),
+            "plans" to SyncRows.plan(Workout(name = "推日"), "u", 1),
+            "plan_items" to SyncRows.planItem(WorkoutExercise(workoutId = 1, exerciseId = 1, targetSets = 3, sortOrder = 0), "u", "p", "e", 1),
+            "sessions" to SyncRows.session(
+                WorkoutSession(workoutId = 1, date = day, status = SessionStatus.COMPLETED, startedAt = now), "u", "p", 1, remote = false,
+            )!!,
+            "sets" to SyncRows.set(ExerciseSet(sessionId = 1, exerciseId = 1, setNumber = 1, status = SetStatus.EASY), "u", "s", "e", 1),
+            "meal_items" to SyncRows.meal(MealItem(date = day, meal = "早餐", name = "燕麦"), "u", 1),
+            "coach_notes" to SyncRows.coachNote(CoachNote(text = "点评", createdAt = now), "u", 1),
+            "body_logs" to SyncRows.bodyLog(BodyLog(date = day, modifiedAt = 1, dirty = true), "u"),
+            "profiles" to SyncRows.profile(Profile(modifiedAt = 1, dirty = true), "u"),
+        )
+        val tables = Regex("create table if not exists public\\.(\\w+) \\((.*?)\n\\);", RegexOption.DOT_MATCHES_ALL).findAll(sql)
+            .associate { m -> m.groupValues[1] to Regex("(?m)^  (?!primary key)(\\w+) ").findAll(m.groupValues[2]).map { it.groupValues[1] }.toSet() }
+        assertEquals(tables.keys, sent.keys)
+        // The server fills in whose row it is, and its own time.
+        tables.forEach { (t, columns) -> assertEquals(t, columns - "user_id" - "server_updated_at", sent.getValue(t).keys - "user_id") }
     }
 
     @Test

@@ -43,6 +43,7 @@ data class AuthSession(
 
 /** Why a request failed, in terms the settings screen can explain. */
 sealed class SyncError(message: String) : Exception(message) {
+    class ActiveWorkout : SyncError("workout in progress")
     class Offline(cause: Throwable) : SyncError("network: ${cause.message}")
     class WrongCredentials : SyncError("invalid login credentials")
     class EmailNotConfirmed : SyncError("email not confirmed")

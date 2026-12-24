@@ -1,5 +1,7 @@
 package com.gymlog.app.data.video
 
+import com.gymlog.app.data.sync.dataSpace
+
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -264,11 +266,11 @@ class BiliApi(private val store: BiliStore) {
     }
 
     companion object {
-        @Volatile private var shared: BiliApi? = null
+        private val clients = mutableMapOf<String, BiliApi>()
 
-        /** One for the whole app, so the signing keys are fetched once a day rather than per screen. */
-        fun shared(context: android.content.Context): BiliApi =
-            shared ?: synchronized(this) { shared ?: BiliApi(BiliStore(context.applicationContext)).also { shared = it } }
+        fun shared(context: android.content.Context): BiliApi = synchronized(this) {
+            clients.getOrPut(context.dataSpace().suffix) { BiliApi(BiliStore(context.applicationContext)) }
+        }
 
         /** A desktop browser's, since this is the web API; the stream CDN checks it with [REFERER]. */
         const val USER_AGENT =

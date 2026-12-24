@@ -60,24 +60,21 @@ abstract class SyncDao {
     )
     abstract suspend fun pendingCount(): Int
 
-    @Query("UPDATE sync_ids SET dirty = 1, remote = 0")
-    abstract suspend fun markAllForUpload()
-
-    @Query("DELETE FROM body_logs WHERE deleted = 1") abstract suspend fun dropBodyLogDeletions()
+    @Query("UPDATE sync_ids SET dirty = 1, remote = 0") abstract suspend fun markAllForUpload()
+    @Query("DELETE FROM sync_tombstones") abstract suspend fun clearAllTombstones()
     @Query("UPDATE body_logs SET dirty = 1") abstract suspend fun markBodyLogsForUpload()
+    @Query("DELETE FROM body_logs WHERE deleted = 1") abstract suspend fun dropBodyLogDeletions()
     @Query("UPDATE profile SET dirty = 1") abstract suspend fun markProfileForUpload()
 
-    /** Signed in to a different account (or the cloud data was deleted): everything uploads afresh. */
+    /** For an account that takes over another's data: its cloud has none of them, and nothing to delete. */
     @Transaction
     open suspend fun markEverythingForUpload() {
         markAllForUpload()
-        dropBodyLogDeletions() // deletions mean nothing to the other account
+        clearAllTombstones()
+        dropBodyLogDeletions()
         markBodyLogsForUpload()
         markProfileForUpload()
     }
-
-    @Query("DELETE FROM sync_tombstones")
-    abstract suspend fun clearAllTombstones()
 
     // --- rows by local id ---
 

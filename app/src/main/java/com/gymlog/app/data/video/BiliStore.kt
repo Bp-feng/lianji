@@ -1,6 +1,7 @@
 package com.gymlog.app.data.video
 
 import android.content.Context
+import com.gymlog.app.data.sync.dataSpace
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
@@ -23,7 +24,7 @@ import javax.crypto.spec.GCMParameterSpec
  * are never synced or exported.
  */
 class BiliStore(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences("bili_account", Context.MODE_PRIVATE)
+    private val prefs = context.applicationContext.getSharedPreferences("bili_account" + context.dataSpace().suffix, Context.MODE_PRIVATE)
 
     @Synchronized
     fun cookies(): Map<String, String> {

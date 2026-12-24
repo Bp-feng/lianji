@@ -210,6 +210,7 @@
     </plurals>
     <string name="backup_exported">已导出 %1$s</string>
     <string name="backup_imported">已导入 %1$s</string>
+    <string name="switch_workout">请先完成正在进行的训练，再切换账号。</string>
     <string name="backup_confirm">这台手机上的 %1$s将被文件里的 %2$s替换，无法撤销。</string>
     <string name="backup_error_not_a_backup">这个文件不是备份文件。</string>
     <string name="backup_error_newer">这个备份来自更新版本的练迹，请先升级 App 再试。</string>
@@ -248,7 +249,7 @@
     <string name="auth_password">密码</string>
     <string name="auth_password_again">再输一次密码</string>
     <string name="auth_sign_up_hint">密码至少 6 位。注册后会收到一封确认邮件，点开里面的链接，再回来登录。</string>
-    <string name="auth_backup_hint">第一次登录会把手机上的数据上传到云端。保险起见，可以先在下面的「备份」里导出一份。</string>
+    <string name="auth_backup_hint">首次登录的账号会同步本机原有数据。换用其他账号时，数据会分开保存。</string>
     <string name="auth_err_wrong">邮箱或密码不对</string>
     <string name="auth_err_unconfirmed">还没确认邮箱：先点开注册时收到的确认邮件里的链接</string>
     <string name="auth_err_weak">密码太简单，至少要 6 位</string>
@@ -259,9 +260,9 @@
     <string name="auth_err_mismatch">两次输入的密码不一样</string>
     <string name="auth_confirm_sent">确认邮件已发到 %1$s。点开邮件里的链接（打开的网页显示错误也没关系），再回来点「登录」。收不到的话看看垃圾邮件；也可能这个邮箱已经注册过了，直接登录试试。</string>
     <string name="sync_sign_out_title">退出登录？</string>
-    <string name="sync_sign_out_text">手机上的数据都会保留，只是不再自动同步。</string>
+    <string name="sync_sign_out_text">退出后仍能离线使用这些数据。重新登录原账号即可继续同步，其他账号使用独立的本机数据。</string>
     <string name="sync_delete_title">删除云端账号和数据？</string>
-    <string name="sync_delete_text">云端的账号和所有数据（训练、计划、身体数据、饮食）都会删除，无法恢复。手机上的数据会保留。</string>
+    <string name="sync_delete_text">云端的账号和所有数据（训练、计划、身体数据、饮食）都会删除，无法恢复。手机上的数据会保留，以后在这台手机上登录新账号时归新账号。</string>
     <string name="sync_deleted">云端账号和数据已删除</string>
     <!-- Cardio details -->
     <string name="settings_cardio">有氧</string>

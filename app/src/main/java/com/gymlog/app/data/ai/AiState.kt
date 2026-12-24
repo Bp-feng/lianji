@@ -1,6 +1,7 @@
 package com.gymlog.app.data.ai
 
 import android.content.Context
+import com.gymlog.app.data.sync.dataSpace
 import com.gymlog.app.data.ai.CoachApi.CoachError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,13 +40,19 @@ object AiState {
         return state.asStateFlow()
     }
 
+    private var dataKey: String? = null
+
+    @Synchronized
     fun refresh(context: Context) {
-        val vault = KeyVault.of(context)
-        state.value = AiSetup(SharedAiPrefs(context).load(), AiProvider.entries.filter { vault.stored(it) }.toSet())
+        val space = context.dataSpace()
+        val vault = KeyVault.of(context, space)
+        dataKey = space.suffix
+        state.value = AiSetup(SharedAiPrefs(context, space).load(), AiProvider.entries.filter { vault.stored(it) }.toSet())
     }
 
-    internal fun saved(prefs: AiPrefs) {
-        state.update { it?.copy(prefs = prefs) }
+    @Synchronized
+    internal fun saved(key: String, prefs: AiPrefs) {
+        if (key == dataKey) state.update { it?.copy(prefs = prefs) }
     }
 
     /** Changes the settings (the daily count is never changed here). */

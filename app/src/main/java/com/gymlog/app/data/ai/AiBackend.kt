@@ -9,6 +9,7 @@ import com.gymlog.app.data.core.CoreSource
 import com.gymlog.app.data.core.LianjiNames
 import com.gymlog.app.data.core.coreSource
 import com.gymlog.app.data.core.taskInput
+import com.gymlog.app.data.sync.dataSpace
 import com.gymlog.app.data.sync.SyncConfig
 import com.gymlog.app.data.sync.SyncManager
 import kotlinx.coroutines.Dispatchers
@@ -39,11 +40,11 @@ interface AiBackend {
  * The 练迹 coach function: needs the user signed in, and builds the prompt from their cloud data, so
  * the phone's changes are sent first (except for a food estimate, which reads no data).
  */
-class ServerAi(private val api: CoachApi = CoachApi()) : AiBackend {
+class ServerAi(private val dataKey: String, private val api: CoachApi = CoachApi()) : AiBackend {
     override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, cancelled: () -> Boolean, abort: CoachApi.Abort?): String =
         withContext(Dispatchers.IO) {
-            if (body.str("task") != "food") SyncManager.pushPending()
-            val token = SyncManager.freshSession()?.accessToken ?: throw CoachError("signed_out")
+            if (body.str("task") != "food") SyncManager.pushPending(dataKey)
+            val token = SyncManager.freshSession(dataKey)?.accessToken ?: throw CoachError("signed_out")
             api.ask(body, images, token, onText, cancelled, abort)
         }
 }
@@ -146,16 +147,17 @@ class Ai(
     companion object {
         fun of(context: Context): Ai {
             val app = context.applicationContext
-            val prefs = SharedAiPrefs(app)
-            val dao = GymLogDatabase.getDatabase(app).lianjiDao()
+            val space = app.dataSpace()
+            val prefs = SharedAiPrefs(app, space)
+            val dao = GymLogDatabase.forSpace(app, space).lianjiDao()
             val base = debugBase(app)
             val direct = DirectAi(
-                prefs, KeyVault.of(app),
+                prefs, KeyVault.of(app, space),
                 source = { today -> dao.coreSource(LianjiNames.load(app), today) },
                 latestReview = { dao.latestCoachNote()?.text },
                 call = { p -> DirectAi.callFor(p, base) },
             )
-            return Ai(prefs, ServerAi(), direct, hasServer = SyncConfig.enabled)
+            return Ai(prefs, ServerAi(space.suffix), direct, hasServer = SyncConfig.enabled && !space.restored)
         }
 
         /**

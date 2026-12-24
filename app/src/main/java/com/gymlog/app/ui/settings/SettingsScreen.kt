@@ -141,6 +141,7 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
             if (timer.isRunning || timer.sessionId != null) RestTimerService.stop(context)
         })
     }
+    val weights = remember { GymLogDatabase.getDatabase(context).lianjiDao() }
     val settings = remember { AppSettings(context) }
     var defaultRest by remember { mutableIntStateOf(settings.defaultRestSeconds) }
     var restExtend by remember { mutableIntStateOf(settings.restExtendSeconds) }
@@ -454,7 +455,7 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                                             weightTyped = true
                                             val kg = parseDecimal(v)
                                             // Today's weight in the body log (练迹's 身体数据); uploaded once typing stops.
-                                            if (v.isBlank() || BodyWeights.valid(kg)) scope.launch { BodyWeights.setToday(context, kg) }
+                                            if (v.isBlank() || BodyWeights.valid(kg)) scope.launch { BodyWeights.setToday(weights, kg) }
                                             com.gymlog.app.data.sync.SyncManager.requestSync(20_000)
                                         }
                                     },

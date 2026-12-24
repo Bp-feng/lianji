@@ -1,6 +1,7 @@
 package com.gymlog.app.data
 
 import android.content.Context
+import com.gymlog.app.data.sync.dataSpace
 import androidx.core.content.edit
 
 // Supersets and circuits: exercises done in turn, one set each, with the rest after a whole round.
@@ -57,7 +58,7 @@ internal fun groupsText(groupOf: Map<Long, Int>): String = groupOf.entries.joinT
  * they only matter while training. A workout takes its plan's when it starts (SessionExtras).
  */
 class PlanSupersets(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences("plan_supersets", Context.MODE_PRIVATE)
+    private val prefs = context.applicationContext.getSharedPreferences("plan_supersets" + context.dataSpace().suffix, Context.MODE_PRIVATE)
 
     fun groups(workoutId: Long): Map<Long, Int> = prefs.getString("plan_$workoutId", null)?.let(::parseRests) ?: emptyMap()
 

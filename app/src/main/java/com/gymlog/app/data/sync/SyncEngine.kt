@@ -37,12 +37,12 @@ class SyncEngine(
 
     suspend fun sync(): SyncReport {
         val session = store.session ?: throw NotSignedIn()
-        if (store.syncedUserId != session.userId) {
-            // Another account's cursors and upload marks mean nothing here: start over.
+        // A database's upload flags, deletions and cursors stay with it, and with its account.
+        check(store.space.accepts(session.userId) && db.storageName == store.space.databaseName)
+        if (store.cloudOwner != session.userId) {
+            // Taken over from an account that is gone ([SyncStore.spaceFor]): everything uploads afresh.
             dao.markEverythingForUpload()
-            dao.clearAllTombstones()
-            store.resetSyncState()
-            store.syncedUserId = session.userId
+            store.cloudOwner = session.userId
         }
         if (store.columnsVersion < COLUMNS_VERSION) {
             // Columns added since this phone last pulled (12: notes and RPE; 14: a session's title and
@@ -279,7 +279,8 @@ class SyncEngine(
             if (due.isEmpty()) continue
             val rows = mutableListOf<Pair<SyncId, JsonObject>>()
             for (chunk in due.chunked(CHUNK)) rows += buildRows(t, chunk)
-            for (batch in rows.chunked(BATCH)) {
+            // The server takes only rows with the same columns in one request.
+            for (batch in rows.groupBy { it.second.keys }.values.flatMap { it.chunked(BATCH) }) {
                 val (ok, bad) = upload(batch, { authed { token -> api.upsert(t.server, it, token) } }, { it.second }) { (s, _) ->
                     dao.markPushed(s.tbl, s.localId, s.modifiedAt)
                 }
@@ -358,7 +359,7 @@ class SyncEngine(
                     val s = byLocal.getValue(ws.id)
                     // A plan the server doesn't know yet: wait, rather than send the workout without it.
                     val planUid = ws.workoutId?.let { plans[it] ?: return@forEach }
-                    SyncRows.session(ws, s.uid, planUid, s.modifiedAt)?.let { out += s to it }
+                    SyncRows.session(ws, s.uid, planUid, s.modifiedAt, s.remote)?.let { out += s to it }
                 }
             }
             SyncTable.SETS -> {

@@ -1,6 +1,7 @@
 package com.gymlog.app.data
 
 import android.content.Context
+import com.gymlog.app.data.sync.dataSpace
 import androidx.core.content.edit
 import com.gymlog.app.data.progression.ProgressionRule
 import com.gymlog.app.data.warmup.WarmupAuto
@@ -11,7 +12,7 @@ import com.gymlog.app.data.warmup.WarmupAuto
  * 13 it is the body log's, see BodyWeights.)
  */
 class AppSettings(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME + context.dataSpace().suffix, Context.MODE_PRIVATE)
 
     /** Rest after a set when the workout gives the exercise no rest time of its own. */
     var defaultRestSeconds: Int

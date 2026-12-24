@@ -1,6 +1,8 @@
 package com.gymlog.app.data.ai
 
 import android.content.Context
+import com.gymlog.app.data.sync.DataSpace
+import com.gymlog.app.data.sync.dataSpace
 import java.time.LocalDate
 
 /** Where the AI runs: off, the 练迹 coach function (signed in, its owner's key), or the user's own key from the phone. */
@@ -97,8 +99,8 @@ interface AiPrefsStore {
 }
 
 /** [AiPrefs] in the app's private SharedPreferences (android:allowBackup is off). */
-class SharedAiPrefs(context: Context) : AiPrefsStore {
-    private val sp = context.applicationContext.getSharedPreferences("ai_settings", Context.MODE_PRIVATE)
+internal class SharedAiPrefs(context: Context, private val space: DataSpace = context.dataSpace()) : AiPrefsStore {
+    private val sp = context.applicationContext.getSharedPreferences("ai_settings" + space.suffix, Context.MODE_PRIVATE)
 
     @Synchronized
     override fun load(): AiPrefs = AiPrefs(
@@ -124,6 +126,6 @@ class SharedAiPrefs(context: Context) : AiPrefsStore {
             .putString("used_on", prefs.usedOn?.toString())
             .putInt("used_count", prefs.usedCount)
             .commit()
-        AiState.saved(prefs)
+        AiState.saved(space.suffix, prefs)
     }
 }
