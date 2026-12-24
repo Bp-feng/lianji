@@ -51,7 +51,7 @@ class OverviewRulesTest {
         // As the web shows it: against the first weigh-in a week or more before.
         assertEquals(Stat("体重", "80.8", "kg", "−0.5 kg 较 11/18"), s[3]) // one decimal, as fmt shows it
         assertEquals(Stat("体重", "—", null, "还没有体重记录"), stats(source(body = emptyList()))[3])
-        assertEquals("2026 年 11 月 28 日 · 周六", headerDate(today))
+        assertEquals("2026年11月28日 · 周六", headerDate(today))
     }
 
     @Test

@@ -3,6 +3,7 @@ package com.gymlog.app.ui.calendar
 import com.gymlog.app.data.pluralIt
 import android.app.Application
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,6 +22,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.AndroidViewModel
@@ -60,6 +63,7 @@ import com.gymlog.app.ui.common.RowText
 import com.gymlog.app.ui.common.Tag
 import com.gymlog.app.ui.common.Tints
 import com.gymlog.app.ui.common.TintedPill
+import com.gymlog.app.ui.common.fittingSize
 import com.gymlog.app.ui.theme.LocalLianjiColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -196,17 +200,25 @@ fun RecapCard(recap: Recap, streak: Int, onClose: () -> Unit, modifier: Modifier
             },
         )
         Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth()) {
-            RecapCell(tr("${recap.workouts} 次", "${recap.workouts}", "${recap.workouts}"), tr("训练（$before ${recap.workoutsBefore} 次）", "workouts ($before: ${recap.workoutsBefore})", "allenamenti ($before: ${recap.workoutsBefore})"), Modifier.weight(1f))
-            RecapCell(minutesText(recap.minutes), tr("时长", "time", "tempo"), Modifier.weight(1f))
-            RecapCell(fmtK(recap.volumeKg) + " kg", tr("训练量", "volume", "volume"), Modifier.weight(1f))
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth()) {
-            RecapCell("${recap.sets}", tr("组", "sets", "serie"), Modifier.weight(1f))
-            RecapCell(tr("${recap.records} 项", "${recap.records}", "${recap.records}"), tr("预估 1RM 新高", "e1RM records", "record di 1RM stimato"), Modifier.weight(1f))
-            val top = recap.topGroup
-            RecapCell(top?.let { term(it.first) } ?: "—", top?.let { tr("练得最多（${it.second} 组）", "most sets (${it.second})", "più serie (${it.second})") } ?: tr("练得最多", "most sets", "più serie"), Modifier.weight(1f))
+        val top = recap.topGroup
+        val cells = listOf(
+            tr("${recap.workouts} 次", "${recap.workouts}", "${recap.workouts}") to tr("训练（$before ${recap.workoutsBefore} 次）", "workouts ($before: ${recap.workoutsBefore})", "allenamenti ($before: ${recap.workoutsBefore})"),
+            minutesText(recap.minutes) to tr("时长", "time", "tempo"),
+            fmtK(recap.volumeKg) + " kg" to tr("训练量", "volume", "volume"),
+            "${recap.sets}" to tr("组", "sets", "serie"),
+            tr("${recap.records} 项", "${recap.records}", "${recap.records}") to tr("预估 1RM 新高", "e1RM records", "record di 1RM stimato"),
+            (top?.let { term(it.first) } ?: "—") to (top?.let { tr("练得最多（${it.second} 组）", "most sets (${it.second})", "più serie (${it.second})") } ?: tr("练得最多", "most sets", "più serie")),
+        )
+        // Two to a row: a third of a phone's width cuts 「14 小时 36 分」.
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val size = fittingSize(cells.map { it.first }, 20.sp, FontWeight.SemiBold, (maxWidth - 12.dp) / 2)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                cells.chunked(2).forEach { pair ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        pair.forEach { (value, label) -> RecapCell(value, label, size, Modifier.weight(1f)) }
+                    }
+                }
+            }
         }
         if (streak > 1) {
             Spacer(Modifier.height(10.dp))
@@ -216,10 +228,10 @@ fun RecapCard(recap: Recap, streak: Int, onClose: () -> Unit, modifier: Modifier
 }
 
 @Composable
-private fun RecapCell(value: String, label: String, modifier: Modifier) {
+private fun RecapCell(value: String, label: String, size: TextUnit, modifier: Modifier) {
     val c = LocalLianjiColors.current
     Column(modifier) {
-        Text(value, color = c.label, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(value, color = c.label, fontSize = size, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(label, color = c.label2, fontSize = 12.sp, lineHeight = 15.sp)
     }
 }

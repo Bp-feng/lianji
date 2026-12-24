@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -26,8 +27,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,13 +38,18 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gymlog.app.data.tr
@@ -354,12 +362,56 @@ fun ListRow(
             .padding(horizontal = 14.dp, vertical = 10.dp),
     ) {
         if (icon != null) IconSquare(icon, iconTint)
-        RowText(title, subtitle, titleColor = if (danger) Color(0xFFFF3B30) else null)
-        if (value != null) {
-            Text(value, color = c.label2, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 4.dp))
-        }
+        val titleColor = if (danger) Color(0xFFFF3B30) else null
+        if (value == null) RowText(title, subtitle, titleColor = titleColor) else TitleAndValue(title, subtitle, value, titleColor ?: c.label)
         trailing?.invoke()
         if (chevron) Chevron()
+    }
+}
+
+/**
+ * A row's title (and [subtitle]) with its [value] on the right. A value so long that the title would be cut or squeezed to
+ * a character a line (「2026年12月21日 星期一」 on a narrow phone) goes under the title instead.
+ */
+@Composable
+private fun RowScope.TitleAndValue(title: String, subtitle: String?, value: String, titleColor: Color) {
+    val c = LocalLianjiColors.current
+    Layout(
+        content = {
+            Text(title, color = titleColor, fontSize = 17.sp, lineHeight = 21.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(value, color = c.label2, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (subtitle != null) Text(subtitle, color = c.label2, fontSize = 13.sp, lineHeight = 17.sp)
+        },
+        modifier = Modifier.weight(1f),
+    ) { parts, limits ->
+        val gap = 16.dp.roundToPx()
+        val titleWidth = parts[0].maxIntrinsicWidth(Constraints.Infinity)
+        val valueWidth = parts[1].maxIntrinsicWidth(Constraints.Infinity)
+        val width = if (limits.hasBoundedWidth) limits.maxWidth else titleWidth + gap + valueWidth
+        val left = width - gap - valueWidth
+        // Beside its value a title may take two lines, if each has room for a few characters.
+        val beside = titleWidth <= left || (left >= 96.dp.roundToPx() && titleWidth <= left * 1.8f)
+        val room = Constraints(maxWidth = if (beside) left else width)
+        val t = parts[0].measure(room)
+        val v = parts[1].measure(Constraints(maxWidth = if (beside) valueWidth else width))
+        val s = parts.getOrNull(2)?.measure(room)
+        val under = if (s != null) s.height + 1.dp.roundToPx() else 0
+        if (beside) {
+            val height = maxOf(t.height + under, v.height)
+            layout(width, height) {
+                val top = (height - t.height - under) / 2
+                t.placeRelative(0, top)
+                s?.placeRelative(0, top + t.height + under - s.height)
+                v.placeRelative(width - v.width, (height - v.height) / 2)
+            }
+        } else {
+            val height = t.height + v.height + under
+            layout(width, height) {
+                t.placeRelative(0, 0)
+                v.placeRelative(0, t.height)
+                s?.placeRelative(0, height - s.height)
+            }
+        }
     }
 }
 
@@ -423,30 +475,52 @@ fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, mod
     }
 }
 
+/**
+ * [size], or smaller (down to 12 sp) when one of [values] is too long for a line [width] wide: numbers that stand
+ * together keep one size, and none loses its end.
+ */
+@Composable
+fun fittingSize(values: List<String>, size: TextUnit, weight: FontWeight, width: Dp): TextUnit {
+    val measurer = rememberTextMeasurer()
+    val style = LocalTextStyle.current.copy(fontWeight = weight)
+    val room = with(LocalDensity.current) { width.toPx() }
+    return remember(measurer, values, size, style, room) {
+        fun fits(sp: Float) = values.all { measurer.measure(it, style.copy(fontSize = sp.sp), softWrap = false, maxLines = 1).size.width <= room }
+        var sp = size.value
+        while (sp > 12f && !fits(sp)) sp -= 0.5f
+        sp.sp
+    }
+}
+
 /** A few numbers on one card, side by side with hairlines between ("训练 3 次 | 组数 46 | …"). */
 @Composable
 fun NumberStrip(items: List<Pair<String, String>>, modifier: Modifier = Modifier, highlight: Set<Int> = emptySet()) {
     val c = LocalLianjiColors.current
-    Row(
-        modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min)
-            .clip(CardShape)
-            .background(c.card),
-    ) {
-        items.forEachIndexed { i, (label, value) ->
-            if (i > 0) Box(Modifier.width(0.5.dp).fillMaxHeight().background(c.sep))
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 11.dp)) {
-                Text(label, color = c.label2, fontSize = 13.sp, maxLines = 2, lineHeight = 17.sp)
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    value,
-                    color = if (i in highlight) c.accentInk else c.label,
-                    fontSize = 21.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val size = fittingSize(items.map { it.second }, 21.sp, FontWeight.SemiBold, maxWidth / items.size - 25.dp)
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
+                .clip(CardShape)
+                .background(c.card),
+        ) {
+            items.forEachIndexed { i, (label, value) ->
+                if (i > 0) Box(Modifier.width(0.5.dp).fillMaxHeight().background(c.sep))
+                Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 11.dp)) {
+                    Text(label, color = c.label2, fontSize = 13.sp, maxLines = 2, lineHeight = 17.sp)
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        value,
+                        color = if (i in highlight) c.accentInk else c.label,
+                        fontSize = size,
+                        // The same for figures and 汉字, whose lines are taller, so that they stand level.
+                        lineHeight = 28.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }

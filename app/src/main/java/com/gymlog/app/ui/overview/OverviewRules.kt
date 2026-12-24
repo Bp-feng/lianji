@@ -60,9 +60,9 @@ enum class Trend { UP, DOWN }
 
 data class Stat(val k: String, val v: String, val unit: String?, val d: String, val trend: Trend? = null, val pips: Pair<Int, Int>? = null)
 
-/** "2026 年 11 月 28 日 · 周六", "Saturday, November 28, 2026", "Sabato 28 novembre 2026" */
+/** "2026年11月28日 · 周六", "Saturday, November 28, 2026", "Sabato 28 novembre 2026" */
 fun headerDate(d: LocalDate): String = when (appLang) {
-    Lang.ZH -> "${d.year} 年 ${d.monthValue} 月 ${d.dayOfMonth} 日 · ${weekdayName(d)}"
+    Lang.ZH -> "${d.year}年${d.monthValue}月${d.dayOfMonth}日 · ${weekdayName(d)}"
     Lang.EN -> DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy", Locale.ENGLISH).format(d)
     Lang.IT -> DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.ITALIAN).format(d).replaceFirstChar { it.uppercase() }
 }

@@ -192,7 +192,7 @@ fun MuscleSection(m: MuscleUi) {
                     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(8.dp).clip(RoundedCornerShape(2.dp)).background(com.gymlog.app.ui.common.bodyLevelColor(c, fatigueLevel(m.fatigue[r.slug] ?: 0.0), BodyMapStyle.FATIGUE)))
                         Spacer(Modifier.width(8.dp))
-                        Text(regionName(r.slug), color = c.label, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        Text(regionName(r.slug), color = c.label, fontSize = 14.sp, modifier = Modifier.weight(1f).padding(end = 8.dp))
                         Text(readyText(r, m.nowMs, m.zone), color = c.label2, fontSize = 13.sp)
                     }
                 }
