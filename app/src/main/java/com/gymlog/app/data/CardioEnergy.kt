@@ -25,7 +25,9 @@ object CardioEnergy {
         "ski-machine" to 6.8,
         "stair-climber" to 9.0,
         "air-bike" to 8.5,
-    )
+    ) + com.gymlog.app.data.core.NATIVE_CARDIO.mapValues { (_, activity) ->
+        com.gymlog.app.data.core.EnergyTables.MET.getValue(activity)
+    }
 
     /** Walking pace assumed when none is known: a brisk incline walk (4.8 km/h) or a flat one (6 km/h). */
     private const val DEFAULT_INCLINE_WALK_M_PER_MIN = 80.0
@@ -35,8 +37,8 @@ object CardioEnergy {
 
     fun mode(exercise: Exercise): Mode {
         when (exercise.libraryId) {
-            RUN_ID -> return Mode.RUN
-            INCLINE_WALK_ID -> return Mode.WALK
+            RUN_ID, "outdoor-run" -> return Mode.RUN
+            INCLINE_WALK_ID, "brisk-walk", "hiking" -> return Mode.WALK
             in MET_BY_LIBRARY_ID.keys -> return Mode.OTHER
         }
         val n = exercise.name.lowercase()

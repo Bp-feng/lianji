@@ -15,7 +15,7 @@ data class MuscleRegion(val slug: String, val name: String, val halfLifeHours: I
 /**
  * The regions that take a colour, with how fast each recovers (openGym's half-lives: arms and small
  * muscles 24 h, the trunk 30 h, legs and the lower back 48 h). The outlines' other parts (head,
- * hands, knees, adductors, hip flexors, serratus…) are drawn as the silhouette: the library has no
+ * hands, knees, hip flexors, serratus…) are drawn as the silhouette: the library has no
  * exercise data for them.
  */
 val REGIONS = listOf(
@@ -32,6 +32,7 @@ val REGIONS = listOf(
     MuscleRegion("obliques", "腹斜肌", 24),
     MuscleRegion("gluteal", "臀肌", 48),
     MuscleRegion("quadriceps", "股四头肌", 48),
+    MuscleRegion("adductors", "髋内收肌群", 48),
     MuscleRegion("hamstring", "腘绳肌", 48),
     MuscleRegion("calves", "小腿", 48),
     MuscleRegion("tibialis", "胫骨前肌", 24),
@@ -49,7 +50,11 @@ fun regionName(slug: String): String = BY_SLUG[slug]?.let { term(it.name) } ?: s
 const val SECONDARY_SHARE = 0.4
 
 /** An exercise's muscles as region weights: its primary movers 1, the others [SECONDARY_SHARE]. */
-fun muscleWeights(entry: LibraryEntry): Map<String, Double> = muscleWeights(entry.primaryMuscles, entry.secondaryMuscles)
+fun muscleWeights(entry: LibraryEntry): Map<String, Double> = when (entry.id) {
+    "hip-adduction-machine", "butterfly-stretch" -> mapOf("adductors" to 1.0)
+    "copenhagen-plank" -> muscleWeights(entry.primaryMuscles, entry.secondaryMuscles) + ("adductors" to 1.0)
+    else -> muscleWeights(entry.primaryMuscles, entry.secondaryMuscles)
+}
 
 fun muscleWeights(primary: List<String>, secondary: List<String>): Map<String, Double> {
     val out = LinkedHashMap<String, Double>()

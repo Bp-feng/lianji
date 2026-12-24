@@ -51,6 +51,25 @@ data class LianjiNames(
 
     fun isBarbell(name: String) = name in barbellSet
 
+    /** Overlay the native catalogue in memory. Never rewrite saved exercises, sync rows or the web fixture. */
+    internal fun withCatalog(index: String): LianjiNames {
+        val byId = libName.toMutableMap()
+        val byName = libId.toMutableMap()
+        val group = libMap.toMutableMap()
+        val choices = lib.toMutableSet()
+        index.lineSequence().filter { it.isNotBlank() }.forEach { line ->
+            val fields = line.split('|')
+            val (id, category, kind, name) = fields
+            byId[id] = name
+            fields.drop(3).forEach {
+                byName[it] = id
+                group[it] = category
+            }
+            if (kind == "strength") choices.add(name)
+        }
+        return copy(libName = byId, libId = byName, libMap = group, lib = choices.toList())
+    }
+
     companion object {
         /** No names: nothing is renamed or grouped. Only for rules that don't look at exercises. */
         val NONE = LianjiNames()
@@ -61,7 +80,8 @@ data class LianjiNames(
         fun parse(text: String): LianjiNames = json.decodeFromString(serializer(), text)
 
         fun load(context: Context): LianjiNames = cached ?: synchronized(this) {
-            cached ?: context.assets.open("lianji-names.json").bufferedReader(Charsets.UTF_8).use { parse(it.readText()) }.also { cached = it }
+            fun read(file: String) = context.assets.open(file).bufferedReader(Charsets.UTF_8).use { it.readText() }
+            cached ?: parse(read("lianji-names.json")).withCatalog(read("library/names.txt")).also { cached = it }
         }
     }
 }

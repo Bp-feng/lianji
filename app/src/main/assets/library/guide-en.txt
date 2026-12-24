@@ -163,13 +163,13 @@ paused-bench-press
 - Lower the bar under control to your chest.
 - Once it touches, hold it completely still for 1–2 seconds, staying tight all over.
 - After the pause, press up hard.
-! Competition benching needs this pause. It trains the push off the chest, usually with 5–10% less than without a pause. The picture shows a regular bench press.
+! Competition benching needs this pause. It trains the push off the chest, usually with 5–10% less than without a pause.
 spoto-press
 - Lie down as for your usual bench press, shoulder blades squeezed together.
 - Lower the bar under control and stop it 2–3 cm above your chest, without touching.
 - Hold it there for 1–2 seconds, staying tight.
 - After the pause, press up.
-! Trains control on the way down and the push off the chest, with 10–20% less than a normal bench press. The picture shows a regular bench press.
+! Trains control on the way down and the push off the chest, with 10–20% less than a normal bench press.
 standing-cable-chest-press
 - Set both pulleys at chest height, take a handle in each hand and step forward, one foot in front.
 - Lean forward slightly with your elbows at your sides and the handles beside your chest.
@@ -371,7 +371,7 @@ deficit-deadlift
 - Bend your hips and knees and grip the bar with a straight back; you start lower than usual.
 - Push with your legs and hips together, the bar staying close to your legs.
 - Stand up straight, then lower it to the floor under control.
-! The longer range trains the start of the pull. Don't stand too high, or you can't keep your back neutral. The picture shows a regular deadlift.
+! The longer range trains the start of the pull. Don't stand too high, or you can't keep your back neutral.
 machine-pullover
 - Set the seat so your shoulders line up with the machine's pivot, fasten the belt and put your upper arms against the pads.
 - Put your hands on the bar and let your arms stretch up and back behind your head.
@@ -552,13 +552,13 @@ seated-barbell-press
 - Back on the pad, feet firmly on the floor, core braced.
 - Breathe out and press the bar straight up overhead until your arms are straight.
 - Lower it to your collarbones under control.
-! Sitting takes away the help from your legs and from leaning back. Don't arch your lower back off the pad. The picture shows a standing press.
+! Sitting takes away the help from your legs and from leaning back. Don't arch your lower back off the pad.
 incline-y-raise
 - Set an incline bench to 30–45 degrees, lie face down on it and let two light dumbbells hang, thumbs up.
 - With straight arms, lift forward and up in a Y until your arms are in line with your body.
 - Pause at the top and feel your shoulder blades move down.
 - Lower under control.
-! Use very light weights. It trains the side and rear delts and lower traps, and is good for your shoulders. The picture shows the standing version.
+! Use very light weights. It trains the side and rear delts and lower traps, and is good for your shoulders.
 cable-upright-row
 - Stand at a low pulley and hold a straight bar slightly narrower than your shoulders, arms straight in front of you.
 - Breathe out, lead with your elbows and pull the bar up along your body to chest height, elbows higher than your wrists.
@@ -763,7 +763,7 @@ jm-press
 - As you lower it, move your elbows towards your feet, so the bar comes down in an arc between chin and upper chest.
 - Stop when your forearms are nearly folded against your upper arms.
 - Use your triceps to press the bar back to the start.
-! Between a close-grip bench press and a skull crusher, and hard on the triceps. Start with about half your close-grip weight. The picture shows a close-grip bench press.
+! Between a close-grip bench press and a skull crusher, and hard on the triceps. Start with about half your close-grip weight.
 single-arm-cable-curl
 - Stand at a low pulley holding the handle underhand in one hand, arm straight.
 - Keep your upper arm at your side, breathe out and curl the handle to your shoulder.
@@ -1048,7 +1048,7 @@ paused-squat
 - Go down under control to your usual depth.
 - Hold completely still at the bottom for 2–3 seconds, staying tight, without relaxing or bouncing.
 - After the pause, push up hard.
-! Without the bounce you train the start of the push and your position, usually with 70–85% of your normal squat. The picture shows a regular squat.
+! Without the bounce you train the start of the push and your position, usually with 70–85% of your normal squat.
 belt-squat
 - Step onto the machine's platform, fasten the belt around your hips, hook up the chain and stand with feet shoulder-width apart.
 - Hold the handles lightly, chest up, and release the safety.
@@ -1367,7 +1367,7 @@ barbell-rollout
 - Brace your stomach and glutes and roll the bar forward, stretching out.
 - Go as far as you can control without your back sagging.
 - Use your abs to pull the bar back towards your knees.
-! The same movement as with an ab wheel, but steadier, and you can add weight. The picture shows an ab wheel.
+! The same movement as with an ab wheel, but steadier, and you can add weight.
 horizontal-cable-twist
 - Set the pulley at chest height, stand side-on and hold the handle with both hands, arms straight in front of you.
 - Feet shoulder-width apart, knees slightly bent, core braced.
@@ -1637,3 +1637,847 @@ lying-spinal-twist
 - Bend one knee and let it fall across your body, shoulders on the floor.
 - Hold for 20–30 seconds, then switch sides.
 ! Relaxes the lower back; good at the end of a workout.
+band-chest-press
+- Fix the band behind you at chest height in a split stance.
+- Press forward from the chest and return slowly.
+! Check the band and anchor first. Keep tension on the return.
+suspension-chest-press
+- Face away from the anchor and lean forward on straight arms.
+- Lower the chest between your hands, then press back.
+! Check the suspension anchor and adjust your stance to vary resistance.
+wall-push-up
+- Plant hands on a wall at shoulder height and step back.
+- Bend the elbows to bring the chest close, then push away.
+! Keep breathing with shoulders, hips and ankles aligned.
+hindu-push-up
+- Start on hands and feet with hips high in an inverted V.
+- Swoop the chest low and forward, press up and lift hips back.
+! Relax the neck and keep shoulders away from the ears.
+medicine-ball-chest-pass
+- Hold a medicine ball at chest height facing a suitable throwing wall.
+- Extend both arms to throw straight ahead and retrieve the settled ball.
+! Practise with a light load and keep the motion smooth.
+band-row
+- Sit with legs out and secure a band around the midfeet.
+- Pull elbows toward the waist and slowly reach forward.
+! Check the band and anchor first. Keep tension on the return.
+band-lat-pulldown
+- Half-kneel facing a high band anchor.
+- Draw elbows down to your sides and slowly reach overhead again.
+! Set the shoulder blades before driving the elbows. Avoid rocking back.
+suspension-row
+- Face the anchor and lean back in a straight line holding the handles.
+- Pull your chest toward the handles and lower slowly.
+! Check the suspension anchor and adjust your stance to vary resistance.
+scap-pulls
+- Hang overhand with arms straight.
+- Depress the shoulder blades to lift the body slightly and lower slowly.
+! Start from a steady hang without swinging or kicking.
+superman-pulldown
+- Lie face down, arms overhead and chest slightly raised.
+- Pull elbows toward the waist and reach forward again.
+! Relax the neck and keep shoulders away from the ears.
+backpack-row
+- Grip the backpack with both hands and hinge forward.
+- Row it toward your abdomen and lower below the knees.
+! Zip the bag and secure the load inside.
+towel-row
+- Loop a strong towel around a secure post and lean back gripping both ends.
+- Pull the chest in by bending the elbows and lower slowly.
+! Keep breathing with shoulders, hips and ankles aligned.
+shoulder-blade-squeezes
+- Stand tall with elbows bent and arms at your sides.
+- Bring shoulder blades together, pause and release.
+! Relax the neck and keep shoulders away from the ears.
+band-internal-rotation
+- Stand side-on and hold the band with your near elbow bent at a right angle.
+- Keep elbow tucked, rotate the forearm to the belly and return slowly.
+! Resist rotation through the torso and repeat on the other side.
+band-lateral-raise
+- Stand on the middle of the band holding one end in each hand.
+- With soft elbows raise arms out to shoulder height and lower slowly.
+! Relax the neck and keep shoulders away from the ears.
+band-overhead-press
+- Stand on the band with hands by the shoulders.
+- Keep forearms upright, press overhead and lower slowly.
+! Keep the ribs down without arching the lower back.
+prone-t-raise
+- Lie face down with arms out in a T.
+- Draw shoulder blades together, lift arms and lower gently.
+! Relax the neck and keep shoulders away from the ears.
+prone-w-raise
+- Lie prone with elbows bent in a W.
+- Draw shoulder blades back and down, lift hands and elbows, then lower.
+! Relax the neck and keep shoulders away from the ears.
+prone-y-raise
+- Lie prone with arms in a Y and thumbs up.
+- Reach long, lift both arms slightly, pause and lower.
+! Keep the ribs down without arching the lower back.
+reverse-snow-angels
+- Lie prone with arms hovering beside the hips.
+- Sweep both arms overhead and reverse the arc.
+! Relax the neck and keep shoulders away from the ears.
+scap-push-ups
+- Set up in a straight-arm plank.
+- Let the chest sink between the shoulder blades, then push the floor away.
+! Keep breathing with shoulders, hips and ankles aligned.
+backpack-biceps-curl
+- Hold the strap in one hand, elbow tucked.
+- Curl to the shoulder and lower slowly. Switch sides.
+! Zip the bag and secure the load inside.
+band-bicep-curl
+- Stand on the band with palms forward.
+- Curl both ends to the shoulders and lower slowly.
+! Keep your upper arms still and avoid swinging your torso.
+band-tricep-pushdown
+- Bend elbows gripping a high anchored band.
+- Press down to the thighs and return to waist height.
+! Keep your upper arms still and avoid swinging your torso.
+suspension-biceps-curl
+- Lean back facing the anchor with an underhand grip.
+- Keep elbows high, curl hands toward forehead and extend again.
+! Check the suspension anchor and adjust your stance to vary resistance.
+suspension-triceps-extension
+- Face away from the anchor and lean forward on extended arms.
+- Bend elbows to bring forehead near hands and press back.
+! Check the suspension anchor and adjust your stance to vary resistance.
+sphinx-push-up
+- Start on forearms with palms flat pointing forward.
+- Press through palms to straighten elbows and lower onto forearms.
+! Keep breathing with shoulders, hips and ankles aligned.
+towel-wring
+- Sit gripping a rolled towel a palm apart.
+- Twist hands in opposite directions, release and reverse.
+! Keep your upper arms still and avoid swinging your torso.
+band-ankle-dorsiflexion
+- Sit with a low band anchored ahead around the forefoot.
+- Keep heel still, pull toes toward shin, release and switch.
+! Check the band and anchor first. Keep tension on the return.
+band-deadlift
+- Stand on the band, bend hips and knees and grip both ends.
+- Push the floor away to stand, then lower hands along legs.
+! Push your hips back and keep a neutral spine.
+band-leg-extension
+- Sit with a low band behind you around one ankle.
+- Keep thigh still, extend knee and slowly bend again. Switch legs.
+! Check the band and anchor first. Keep tension on the return.
+band-lying-leg-curl
+- Lie prone with a band from a low anchor behind your ankles.
+- Curl heels toward the glutes and extend knees slowly.
+! Keep the ribs down without arching the lower back.
+band-squat
+- Step on the band holding its ends by the shoulders.
+- Bend hips and knees to squat and push up through the feet.
+! Track your knees over your toes with stable feet.
+bodyweight-good-mornings
+- Stand with soft knees and hands behind the head.
+- Hinge until hamstrings stretch, then stand tall.
+! Push your hips back and keep a neutral spine.
+curtsy-lunge
+- Step diagonally behind the other leg.
+- Bend knees, press through front foot to stand and switch.
+! Track your knees over your toes with stable feet.
+hamstring-walkout
+- Lift hips into a bent-knee bridge.
+- Walk heels out in small steps and walk back.
+! Squeeze the glutes at the top without extending the lower back.
+hindu-squat
+- Stand with arms reaching forward.
+- Squat as heels rise and arms swing down, then stand and settle heels.
+! Start slowly and keep breathing evenly.
+jump-lunge
+- Start in a split stance with knees bent.
+- Jump, switch legs in the air and land in a lunge.
+! Land softly with bent hips and knees. Regain balance before repeating.
+lateral-step-up
+- Stand sideways with the near foot on a step.
+- Rise on that leg, descend slowly and switch sides.
+! Keep the working foot planted without pushing off the trailing foot.
+seated-knee-extension
+- Sit with thighs supported and lower legs hanging.
+- Straighten one knee, pause and lower slowly.
+! Keep the pelvis level and match the reps on both sides.
+single-leg-calf-raise
+- Support yourself with one forefoot on a step.
+- Rise onto the toes, lower slowly and switch sides.
+! Keep the ankle path straight and avoid bouncing at the bottom.
+sliding-hamstring-curl
+- Lie with heels on towels, legs out and hips lifted.
+- Slide heels to the hips, then slowly slide away.
+! Squeeze the glutes at the top without extending the lower back.
+stability-ball-hamstring-curl
+- Lie with heels on the ball and raise hips on straight legs.
+- Curl the ball toward you with the heels and roll it back.
+! Squeeze the glutes at the top without extending the lower back.
+stability-ball-wall-squat
+- Place ball between back and wall with feet forward.
+- Roll down into a squat and press up through the feet.
+! Track your knees over your toes with stable feet.
+standing-hamstring-curl
+- Balance on one leg with knees side by side.
+- Bend the free knee toward the glutes and lower slowly.
+! Keep the pelvis level and match the reps on both sides.
+step-down
+- Balance on one leg at the edge of a low step.
+- Bend it to tap the opposite heel on the floor, rise and switch.
+! Track your knees over your toes with stable feet.
+suspension-assisted-squat
+- Face the anchor holding both straps taut.
+- Sit into a squat and rise on your legs using straps for balance.
+! Check the suspension anchor and adjust your stance to vary resistance.
+suspension-hamstring-curl
+- Lie with heels in secure cradles and lift hips on straight legs.
+- Draw heels in by bending knees and slowly straighten.
+! Squeeze the glutes at the top without extending the lower back.
+wall-tibialis-raise
+- Lean back on the wall with feet slightly forward.
+- Keep heels down, raise the forefeet and lower slowly.
+! Keep the ankle path straight and avoid bouncing at the bottom.
+band-glute-kickback
+- Loop band around ankles and hold a support.
+- Extend one hip backward, pause and return.
+! Keep the pelvis level and match the reps on both sides.
+banded-glute-bridge
+- Lie with knees bent and loop above knees.
+- Press knees out, bridge up and lower slowly.
+! Squeeze the glutes at the top without extending the lower back.
+bodyweight-hip-thrust
+- Brace upper back on a bench with feet flat.
+- Raise hips in line with thighs and torso, then lower slowly.
+! Squeeze the glutes at the top without extending the lower back.
+frog-pumps
+- Lie with soles together and knees apart.
+- Press outer feet down, lift hips and lower.
+! Squeeze the glutes at the top without extending the lower back.
+glute-bridge-march
+- Bridge up with both feet planted.
+- Alternate lifting knees, settling each foot before switching.
+! Keep the pelvis level and match the reps on both sides.
+glute-squeeze
+- Stand with soft knees and feet planted.
+- Squeeze both glutes, hold and slowly release.
+! Keep the ribs down without arching the lower back.
+side-lying-leg-raise
+- Lie on one side with hips stacked and top leg straight.
+- Point toes forward, lift top leg and lower slowly.
+! Resist rotation through the torso and repeat on the other side.
+standing-hip-abduction
+- Stand supported with one foot lifted.
+- Without leaning, raise that leg sideways and bring it in.
+! Keep the pelvis level and match the reps on both sides.
+band-pallof-press
+- Stand side-on to a chest-high anchor holding the band at chest.
+- Resist sideways pull while pressing forward and returning.
+! Resist rotation through the torso and repeat on the other side.
+bear-plank
+- Set hands beneath shoulders and knees beneath hips.
+- Tuck toes and hover both knees just off the floor.
+! Keep the ribs down without arching the lower back.
+decline-crunch
+- Secure feet on a decline bench, arms crossed.
+- Curl the upper back toward the pelvis and lower slowly.
+! Curl your shoulder blades up with your abs without pulling on the head.
+heel-taps
+- Lie with knees bent, shoulders up and arms at sides.
+- Bend sideways to tap each heel with the same hand.
+! Keep the lower back on the mat and shorten the range if it lifts.
+hollow-body-rock
+- Lie with arms overhead, shoulders and legs raised in a curve.
+- Keep the curve and rock gently back and forth.
+! Keep the lower back on the mat and shorten the range if it lifts.
+knee-plank
+- Support yourself on knees and forearms with elbows under shoulders.
+- Hold hips aligned with shoulders and knees.
+! Keep the ribs down without arching the lower back.
+knee-side-plank
+- Lie sideways with knees bent and elbow under shoulder.
+- Press through forearm and lower knee, holding hips in line.
+! Resist rotation through the torso and repeat on the other side.
+oblique-crunch
+- Lie sideways with knees bent and hand by ear.
+- Curl upper ribs toward hip, lower and switch sides.
+! Curl your shoulder blades up with your abs without pulling on the head.
+plank-jack
+- Start in a high plank with feet together.
+- Hop feet apart and together keeping hands planted.
+! Keep breathing with shoulders, hips and ankles aligned.
+plank-up-down
+- Set up on forearms with feet apart.
+- Press to hands one at a time and lower. Alternate leading hands.
+! Keep the pelvis level and match the reps on both sides.
+reverse-plank
+- Sit with legs straight, hands behind shoulders.
+- Press through heels and palms to hold hips up in line.
+! Squeeze the glutes at the top without extending the lower back.
+seated-knee-tuck
+- Sit leaning back on hands with feet raised.
+- Tuck knees to chest and slowly extend legs.
+! Keep the ribs down without arching the lower back.
+side-plank-hip-dip
+- Start on one forearm and edges of feet.
+- Lower hips slowly and lift back into line.
+! Resist rotation through the torso and repeat on the other side.
+side-plank-leg-raise
+- Set up in a side plank with straight stacked legs.
+- Hold hips high while lifting and lowering top leg.
+! Resist rotation through the torso and repeat on the other side.
+stability-ball-crunch
+- Rest back on ball with knees bent and feet apart.
+- Curl ribs toward hips, then slowly extend back.
+! Curl your shoulder blades up with your abs without pulling on the head.
+stability-ball-knee-tuck
+- Place shins on ball in a high plank.
+- Bend knees to roll ball toward chest and push back slowly.
+! Keep the ribs down without arching the lower back.
+stability-ball-pike
+- Brace on hands with shins on ball and torso straight.
+- Keep legs long, pike hips to roll ball in and lower slowly.
+! Relax the neck and keep shoulders away from the ears.
+stability-ball-rollout
+- Kneel with forearms resting on ball.
+- Roll forward lengthening the torso and pull back using abs.
+! Keep the ribs down without arching the lower back.
+standing-knee-drive
+- Stand with hands by ears.
+- Lift knee and turn chest toward it with opposite elbow. Alternate.
+! Relax the neck and keep shoulders away from the ears.
+toe-touches
+- Lie with legs vertical, arms reaching up.
+- Curl shoulder blades up toward toes and lower slowly.
+! Curl your shoulder blades up with your abs without pulling on the head.
+windshield-wipers
+- Lie with arms spread and legs raised together.
+- Keep shoulders down, lower legs sideways, centre and alternate.
+! Work both sides within a comfortable range without forcing it.
+bear-crawl
+- Hover knees on all fours.
+- Advance opposite hand and foot together, alternating sides.
+! Keep the pelvis level and match the reps on both sides.
+crab-walk
+- Sit with knees bent, hands behind and hips up.
+- Step with opposite hand and foot in turn keeping hips lifted.
+! Keep the pelvis level and match the reps on both sides.
+broad-jump
+- Stand with feet apart and swing arms back as you hinge.
+- Swing arms and jump forward landing on both feet.
+! Land softly with bent hips and knees. Regain balance before repeating.
+inchworm
+- Fold forward bending knees as needed to reach floor.
+- Walk hands to a plank, walk back and stand.
+! Keep the ribs down without arching the lower back.
+skater-jump
+- Bend one knee with free leg behind.
+- Bound sideways to opposite foot, balance and reverse.
+! Land softly with bent hips and knees. Regain balance before repeating.
+squat-thrust
+- Squat and plant hands in front of feet.
+- Hop feet back to plank, hop in and stand.
+! Keep the ribs down without arching the lower back.
+tuck-jump
+- Bend hips and knees with feet apart.
+- Jump up tucking knees toward torso and extend to land.
+! Land softly with bent hips and knees. Regain balance before repeating.
+marching-in-place
+- Stand with feet hip-width and elbows bent.
+- Alternate lifting knees with opposite arm swings.
+! Start slowly and keep breathing evenly.
+step-jack
+- Stand feet together with arms down.
+- Step sideways and raise arms, then close and lower. Alternate.
+! Start slowly and keep breathing evenly.
+shadow-boxing
+- Stagger feet with guard by cheeks.
+- Rotate hips with alternating punches and return to guard.
+! Keep wrists in line with forearms as you grip.
+butt-kicks
+- Stand tall with elbows relaxed.
+- Jog in place lifting heels toward glutes in turn.
+! Start slowly and keep breathing evenly.
+adductor-rock-backs
+- On all fours extend one leg sideways.
+- Rock hips back until inner thigh stretches and return.
+! Work both sides within a comfortable range without forcing it.
+ankle-circles
+- Stand supported lifting one foot.
+- Circle ankle slowly, reverse and switch feet.
+! Work both sides within a comfortable range without forcing it.
+ankle-rocks
+- Half-kneel with front foot flat.
+- Move knee over toes keeping heel down and return.
+! Work both sides within a comfortable range without forcing it.
+arm-crossovers
+- Stand with arms out at shoulder height.
+- Cross arms in front and reopen, alternating top arm.
+! Relax the neck and keep shoulders away from the ears.
+figure-four-stretch
+- Lie with one ankle across the opposite thigh.
+- Clasp behind supporting thigh and draw it gently toward chest.
+! Work both sides within a comfortable range without forcing it.
+foam-rolling-quads
+- Lie on forearms with roller under front thighs.
+- Move on forearms, rolling between knees and hips.
+! Support some weight on your limbs and avoid joints and bony points.
+foam-rolling-upper-back
+- Lie knees bent with roller across upper back and hands supporting head.
+- Push with feet to roll slowly around shoulder blades.
+! Support some weight on your limbs and avoid joints and bony points.
+knees-to-chest
+- Lie on back with hands around bent shins.
+- Gently draw knees to chest and relax shoulders.
+! Stop at a gentle stretch and breathe evenly without bouncing.
+ninety-ninety-hip-stretch
+- Sit with one shin in front and one behind, knees near right angles.
+- Keep spine long and hinge over front leg.
+! Work both sides within a comfortable range without forcing it.
+overhead-lat-side-bend
+- Stand with one arm overhead, holding its wrist lightly.
+- Reach tall and lean to opposite side.
+! Work both sides within a comfortable range without forcing it.
+seated-hamstring-stretch
+- Sit with one leg extended and the other bent out.
+- Hinge forward and reach along the straight shin.
+! Work both sides within a comfortable range without forcing it.
+seated-spinal-twist
+- Sit with one foot across the straight leg.
+- Brace hand behind you, turning chest toward bent knee.
+! Work both sides within a comfortable range without forcing it.
+side-lunge-adductor-stretch
+- Take a wide stance with feet planted.
+- Shift over one bent knee to stretch the opposite inner thigh.
+! Work both sides within a comfortable range without forcing it.
+squat-to-stand
+- Fold forward and hold toes or ankles with knees soft.
+- Keep grip, squat with chest up and then raise hips slowly.
+! Stop at a gentle stretch and breathe evenly without bouncing.
+thoracic-extensions
+- Support head with roller across upper back.
+- Keep hips down and extend upper back over roller, then return.
+! Keep the ribs down without arching the lower back.
+thoracic-rotations
+- On all fours place one hand by ear.
+- Draw elbow toward supporting arm and turn chest to open upward.
+! Keep the pelvis level and match the reps on both sides.
+wall-slides
+- Stand against a wall with elbows bent near wall.
+- Slide arms up comfortably and return slowly.
+! Keep the ribs down without arching the lower back.
+wrist-extensor-stretch
+- Reach forward with palm down.
+- Flex wrist pointing fingers down and gently press back of hand.
+! Work both sides within a comfortable range without forcing it.
+wrist-flexor-stretch
+- Reach forward with palm up.
+- Draw fingers gently down and back to stretch inner forearm.
+! Work both sides within a comfortable range without forcing it.
+neutral-dumbbell-press
+- Lie on a flat bench with dumbbells above chest, palms facing throughout.
+- Lower the dumbbells beside the chest and press back up.
+! Keep your shoulder blades against the bench and your feet planted.
+neutral-incline-dumbbell-press
+- Lie on an incline, palms facing above upper chest.
+- Lower the dumbbells beside the chest and press back up.
+! Keep your shoulder blades against the bench and your feet planted.
+single-arm-dumbbell-press
+- Lie on a bench, feet apart and one dumbbell above chest.
+- Lower to one side of the chest and press up. Repeat on the other side.
+! Resist rotation through the torso and repeat on the other side.
+single-arm-floor-press
+- Lie on floor with knees bent and one weight raised. Let upper arm touch down gently.
+- Lower to one side of the chest and press up. Repeat on the other side.
+! Resist rotation through the torso and repeat on the other side.
+alternating-dumbbell-press
+- Lie with both dumbbells above chest on a flat bench.
+- Keep one high as the other presses, then alternate.
+! Keep your shoulder blades against the bench and your feet planted.
+smith-decline-bench-press
+- Secure a decline bench and feet under the Smith bar. Set stops, align over lower chest and unrack.
+- Lower to lower chest on rails, press up and rack securely when done.
+! Set the safeties or use a spotter. Do not bounce the bar off the chest.
+smith-close-grip-press
+- Set stops, lie flat and unrack with shoulder-width grip and elbows close.
+- Lower the bar under control to the chest and press above the shoulders.
+! Keep wrists in line with forearms as you grip.
+single-arm-chest-machine
+- Use an independent press, back supported and one handle at chest height.
+- Press forward until elbows are nearly straight and return slowly.
+! Resist rotation through the torso and repeat on the other side.
+single-arm-cable-press
+- Stand staggered facing away from a chest-high cable, handle by chest.
+- Press forward until elbows are nearly straight and return slowly.
+! Resist rotation through the torso and repeat on the other side.
+single-arm-cable-fly
+- Stand sideways holding a chest-high handle with near arm open and elbow soft.
+- Sweep hand slightly across midline and return slowly.
+! Resist rotation through the torso and repeat on the other side.
+decline-dumbbell-fly
+- Secure feet on a decline bench and open dumbbells out to sides.
+- Sweep arms together in front of the chest and slowly reopen.
+! Maintain a soft bend at the elbows and open only as far as comfortable.
+incline-squeeze-press
+- Lie on incline with dumbbells pressed together at chest.
+- Keep squeezing as you press up and return to upper chest.
+! Keep your shoulder blades against the bench and your feet planted.
+weighted-dips
+- Wear a fitted weight vest, support yourself on bars and lean slightly forward.
+- Bend elbows to a controlled depth and press up.
+! Relax the neck and keep shoulders away from the ears.
+weighted-push-up
+- Secure a weighted vest and set hands slightly wider than shoulders.
+- Lower chest toward floor in a straight line and push back up.
+! Keep breathing with shoulders, hips and ankles aligned.
+staggered-push-up
+- Offset one hand forward and one back half a palm. Swap each set.
+- Lower chest toward floor in a straight line and push back up.
+! Keep breathing with shoulders, hips and ankles aligned.
+single-arm-cable-lat-pulldown
+- Half-kneel toward high pulley reaching up for one handle.
+- Draw shoulder down, bring elbow to same-side ribs and extend slowly.
+! Resist rotation through the torso and repeat on the other side.
+weighted-pull-up
+- Wear a secured weight vest, grip bar overhand just beyond shoulders.
+- Depress shoulders and pull chin over the bar, then lower slowly.
+! Start from a steady hang without swinging or kicking.
+weighted-chin-up
+- Secure a weight vest and take a shoulder-width underhand grip.
+- Depress shoulders and pull chin over the bar, then lower slowly.
+! Start from a steady hang without swinging or kicking.
+close-pull-up
+- Hang overhand with grip just inside shoulder width.
+- Depress shoulders and pull chin over the bar, then lower slowly.
+! Start from a steady hang without swinging or kicking.
+band-assisted-pull-up
+- Secure loop to bar and use a stable step to place one knee inside, gripping bar.
+- Depress shoulders and pull chin over the bar, then lower slowly.
+! Check the band and anchor first. Keep tension on the return.
+neutral-lat-pulldown
+- Secure thighs and use shoulder-width parallel handles, palms facing.
+- Draw elbows toward the ribs, then slowly extend overhead.
+! Set the shoulder blades before driving the elbows. Avoid rocking back.
+half-kneeling-pulldown
+- Kneel between high pulleys and reach up for both handles.
+- Draw elbows toward the ribs, then slowly extend overhead.
+! Keep the ribs down without arching the lower back.
+single-arm-straight-pulldown
+- Face high cable, hinge with one handle and soft elbow.
+- Keep elbow angle fixed and sweep to thigh, then return slowly.
+! Resist rotation through the torso and repeat on the other side.
+wide-cable-row
+- Sit braced, grip a long bar wide with elbows out.
+- Pull to lower chest, squeeze shoulder blades and extend slowly.
+! Set the shoulder blades before driving the elbows. Avoid rocking back.
+underhand-cable-row
+- Sit tall holding straight bar palms up with elbows tucked.
+- Drive elbows back, pull toward abdomen and slowly extend arms.
+! Set the shoulder blades before driving the elbows. Avoid rocking back.
+one-arm-machine-row
+- Use independent handles with chest braced and grip one side.
+- Draw the elbow close toward the hip, extend slowly and switch sides.
+! Resist rotation through the torso and repeat on the other side.
+one-arm-high-row
+- Support chest against pad and reach up for one high handle.
+- Draw the elbow close toward the hip, extend slowly and switch sides.
+! Resist rotation through the torso and repeat on the other side.
+dumbbell-bent-row
+- Hold two dumbbells and hinge forward with arms hanging.
+- Drive elbows back, pull toward abdomen and slowly extend arms.
+! Push your hips back and keep a neutral spine.
+paused-deadlift
+- Brace gripping bar over midfoot with hips and knees bent.
+- Pause a second just off floor, stand with bar close and lower along legs.
+! Push your hips back and keep a neutral spine.
+snatch-grip-deadlift
+- Bend hips and knees over bar using a wide snatch grip.
+- Keep bar close, drive to standing and lower to floor.
+! Push your hips back and keep a neutral spine.
+weighted-back-extensions
+- Set pad below hip crease and hold plate to chest.
+- Hinge down and extend until torso lines up with legs.
+! Squeeze the glutes at the top without extending the lower back.
+cable-rear-delt-fly
+- Face two shoulder-high pulleys and grip opposite handles with crossed cables.
+- Keep elbows soft, spread arms to shoulder line and return slowly.
+! Maintain a soft bend at the elbows and open only as far as comfortable.
+single-arm-rear-delt-fly
+- Stand sideways, reach across chest with far hand for shoulder-high pulley.
+- Open the arm sideways with a soft elbow and retrace the arc.
+! Resist rotation through the torso and repeat on the other side.
+incline-rear-delt-fly
+- Lie face down on incline with weights below shoulders.
+- Keep elbows soft, spread arms to shoulder line and return slowly.
+! Relax the neck and keep shoulders away from the ears.
+seated-rear-delt-fly
+- Sit on bench edge folded over thighs, weights beside legs.
+- Keep elbows soft, spread arms to shoulder line and return slowly.
+! Relax the neck and keep shoulders away from the ears.
+rear-delt-row
+- Support chest on incline with palms toward feet.
+- Flare elbows out, row toward upper chest and lower.
+! Relax the neck and keep shoulders away from the ears.
+seated-lateral-raise
+- Sit tall with weights by bench and soft elbows.
+- Lead with elbows out to shoulder height, then lower slowly.
+! Relax the neck and keep shoulders away from the ears.
+one-arm-lateral-raise
+- Hold support with one hand, dumbbell by side in other.
+- Lead with elbows out to shoulder height, then lower slowly.
+! Resist rotation through the torso and repeat on the other side.
+lean-away-lateral-raise
+- Hold post, lean away as one unit and grip low cable with far hand.
+- Lead with elbows out to shoulder height, then lower slowly.
+! Resist rotation through the torso and repeat on the other side.
+behind-body-lateral-raise
+- Stand sideways holding low cable behind hips in far hand.
+- Lead with elbows out to shoulder height, then lower slowly.
+! Resist rotation through the torso and repeat on the other side.
+double-cable-lateral-raise
+- Stand between low pulleys holding opposite handles.
+- Lead with elbows out to shoulder height, then lower slowly.
+! Relax the neck and keep shoulders away from the ears.
+barbell-front-raise
+- Hold a light bar overhand by thighs.
+- Raise forward to shoulders with soft elbows and lower slowly.
+! Keep the ribs down without arching the lower back.
+standing-db-shoulder-press
+- Stand with feet hip-width, weights at shoulders, without leg drive.
+- Press overhead from shoulder level, then lower slowly.
+! Keep the ribs down without arching the lower back.
+neutral-shoulder-press
+- Hold dumbbells palms facing by shoulders and elbows slightly forward.
+- Press overhead from shoulder level, then lower slowly.
+! Keep the ribs down without arching the lower back.
+one-arm-kettlebell-press
+- Rack one bell against outer forearm at shoulder without leg drive.
+- Press overhead from shoulder level, then lower slowly.
+! Resist rotation through the torso and repeat on the other side.
+kneeling-face-pulls
+- Kneel facing rope just above eye level and hold both ends.
+- Draw elbows apart bringing rope to temples, then return slowly.
+! Relax the neck and keep shoulders away from the ears.
+band-face-pulls
+- Secure band at eye height and step back until taut.
+- Pull to sides of face, elbows apart, rotate forearms back and release slowly.
+! Check the band and anchor first. Keep tension on the return.
+single-arm-cable-pushdown
+- Face high pulley with one overhand handle, elbow bent at side.
+- Keep elbows tucked, press down to thighs and slowly return.
+! Resist rotation through the torso and repeat on the other side.
+reverse-cable-pushdown
+- Face high cable gripping a straight bar palms up.
+- Keep elbows tucked, press down to thighs and slowly return.
+! Keep wrists in line with forearms as you grip.
+rope-triceps-pushdown
+- Hold ends of high rope palms facing with elbows tucked.
+- Push down, separate rope ends by thighs and close on return.
+! Keep your upper arms still and avoid swinging your torso.
+single-arm-overhead-triceps-extension
+- Raise one weight overhead, then bend elbow behind head.
+- Point upper arms up, extend elbows and lower behind the head.
+! Resist rotation through the torso and repeat on the other side.
+single-cable-overhead-triceps
+- Stagger stance facing away from low pulley with one handle behind head.
+- Point upper arms up, extend elbows and lower behind the head.
+! Resist rotation through the torso and repeat on the other side.
+incline-dumbbell-skull-crusher
+- Lie on incline reaching dumbbells toward ceiling.
+- Fix upper arms, lower beside ears and extend again.
+! Practise with a light load and keep the motion smooth.
+bayesian-curl
+- Face away from low pulley and step forward with one upper arm just behind torso.
+- With upper arms fixed, curl toward shoulders and extend slowly.
+! Resist rotation through the torso and repeat on the other side.
+cable-reverse-curl
+- Face low pulley holding straight bar palms down with straight wrists.
+- With upper arms fixed, curl toward shoulders and extend slowly.
+! Keep wrists in line with forearms as you grip.
+cable-preacher-curl
+- Align preacher bench to low pulley, upper arms on pad and palms up.
+- With upper arms fixed, curl toward shoulders and extend slowly.
+! Keep wrists in line with forearms as you grip.
+incline-hammer-curl
+- Recline on incline, arms hanging with palms facing throughout.
+- With upper arms fixed, curl toward shoulders and extend slowly.
+! Keep your upper arms still and avoid swinging your torso.
+preacher-hammer-curl
+- Brace arms on preacher pad with neutral grip dumbbells.
+- With upper arms fixed, curl toward shoulders and extend slowly.
+! Keep wrists in line with forearms as you grip.
+dumbbell-reverse-curl
+- Stand holding dumbbells with palms back.
+- With upper arms fixed, curl toward shoulders and extend slowly.
+! Keep wrists in line with forearms as you grip.
+wide-barbell-curl
+- Hold bar palms up just outside shoulder width, elbows relaxed.
+- With upper arms fixed, curl toward shoulders and extend slowly.
+! Keep your upper arms still and avoid swinging your torso.
+close-barbell-curl
+- Take a comfortable underhand grip inside shoulder width.
+- With upper arms fixed, curl toward shoulders and extend slowly.
+! Keep wrists in line with forearms as you grip.
+cable-wrist-curl
+- Rest forearms on thighs, palms up on low bar with wrists free.
+- Flex only wrists to roll bar up and lower slowly.
+! Practise with a light load and keep the motion smooth.
+band-overhead-triceps-extension
+- Stand securely on band centre, ends behind head.
+- Point upper arms up, extend elbows and lower behind the head.
+! Check the band and anchor first. Keep tension on the return.
+high-bar-squat
+- Rest bar on upper traps and stand around shoulder width with torso relatively upright.
+- Brace and squat to a controlled depth, then push through feet to stand.
+! Set the rack safeties and keep the heel and both sides of the forefoot planted.
+low-bar-squat
+- Retract shoulder blades and rest bar on rear delts. Incline torso to keep it over midfoot.
+- Brace and squat to a controlled depth, then push through feet to stand.
+! Set the rack safeties and keep the heel and both sides of the forefoot planted.
+heel-elevated-squat
+- Place heels on a fixed wedge with forefeet grounded and bar across upper back.
+- Brace and squat to a controlled depth, then push through feet to stand.
+! Set the rack safeties and keep the heel and both sides of the forefoot planted.
+smith-front-squat
+- Set stops, support bar on front delts, raise elbows and unrack.
+- Brace and squat to a controlled depth, then push through feet to stand.
+! Track your knees over your toes with stable feet.
+smith-bulgarian-split-squat
+- Set stops, bar on back. Place rear foot on bench, brace front foot and unrack.
+- Bend knees to lower vertically and rise through the front foot. Switch legs.
+! Keep the working foot planted without pushing off the trailing foot.
+barbell-bulgarian-split-squat
+- Inside rack rest bar on back and elevate back foot on low bench.
+- Bend knees to lower vertically and rise through the front foot. Switch legs.
+! Set the rack safeties and keep the heel and both sides of the forefoot planted.
+dumbbell-split-squat
+- Hold weights at sides in a fixed split stance.
+- Bend knees to lower vertically and rise through the front foot. Switch legs.
+! Track your knees over your toes with stable feet.
+walking-dumbbell-lunge
+- Hold weights at sides with a clear path ahead.
+- Step into a lunge, stand through front leg and stride past with rear foot.
+! Track your knees over your toes with stable feet.
+walking-bodyweight-lunge
+- Stand tall, hands on hips with space ahead.
+- Step into a lunge, drive up through front foot and alternate forward.
+! Track your knees over your toes with stable feet.
+single-leg-extension
+- Set pad above one ankle, keeping other leg clear.
+- Extend one knee to lift pad, lower slowly and switch.
+! Align your knee with the pivot and keep the stack from hitting the stops.
+single-lying-leg-curl
+- Lie prone with one lower calf under roller, hips supported.
+- Curl one heel toward glutes, extend slowly and switch.
+! Align your knee with the pivot and keep the stack from hitting the stops.
+single-seated-leg-curl
+- Secure thighs seated with one lower calf on roller.
+- Pull heel down and back, extend slowly and change legs.
+! Align your knee with the pivot and keep the stack from hitting the stops.
+high-foot-leg-press
+- Place feet fully on upper platform with back supported.
+- Release the safeties, bend knees to lower and press the platform away evenly.
+! Keep your pelvis against the pad at the bottom and avoid snapping the knees straight.
+wide-leg-press
+- Set feet beyond shoulder width with toes slightly turned out.
+- Release the safeties, bend knees to lower and press the platform away evenly.
+! Keep your pelvis against the pad at the bottom and avoid snapping the knees straight.
+narrow-leg-press
+- Use hip width at platform centre, knees tracking toes.
+- Release the safeties, bend knees to lower and press the platform away evenly.
+! Keep your pelvis against the pad at the bottom and avoid snapping the knees straight.
+stiff-legged-barbell-deadlift
+- Stand holding the bar with a slight fixed knee bend.
+- Hinge back keeping load close until hamstrings stretch, then stand tall.
+! Push your hips back and keep a neutral spine.
+kickstand-deadlift
+- Hold weights, one foot half a step behind on toes with load on front leg.
+- Hinge back keeping load close until hamstrings stretch, then stand tall.
+! Keep the pelvis level and match the reps on both sides.
+band-good-morning
+- Stand on loop, hold other end over upper back clear of neck.
+- Hinge with soft knees, lean forward and extend hips to stand.
+! Check the band and anchor first. Keep tension on the return.
+barbell-calf-raise
+- Set rack safeties, bar on upper back and feet parallel.
+- Push through forefeet, pause on toes and lower slowly.
+! Keep the ankle path straight and avoid bouncing at the bottom.
+single-leg-seated-calf
+- Sit with weight secured above one knee. Switch sides after set.
+- Push through forefeet, pause on toes and lower slowly.
+! Keep the ankle path straight and avoid bouncing at the bottom.
+cable-hip-adduction
+- Stand sideways fastening low cuff to near ankle. Hold support and open leg.
+- Pull inward just past standing leg in front and slowly reopen.
+! Keep the pelvis level and match the reps on both sides.
+single-leg-hip-thrust
+- Set shoulders on bench, plant one foot and lift opposite knee.
+- Push through feet to line hips up with knees and shoulders, pause and lower.
+! Keep the pelvis level and match the reps on both sides.
+kickstand-hip-thrust
+- Brace on bench with padded bar on hips, one heel half a step forward for balance.
+- Push through feet to line hips up with knees and shoulders, pause and lower.
+! Keep the pelvis level and match the reps on both sides.
+band-hip-abduction
+- Loop band around ankles, hold support and shift onto one foot.
+- Raise free leg sideways against band and slowly return.
+! Keep the pelvis level and match the reps on both sides.
+band-clamshell
+- Loop band above knees and lie sideways with knees bent and feet together.
+- Keep heels together, lift top knee and lower slowly.
+! Resist rotation through the torso and repeat on the other side.
+weighted-glute-bridge
+- Lie with knees bent holding a dumbbell across hips.
+- Push through feet to line hips up with knees and shoulders, pause and lower.
+! Squeeze the glutes at the top without extending the lower back.
+quadruped-cable-kickback
+- Start on all fours facing low pulley with one ankle cuffed.
+- Drive heel back by extending hip and return knee slowly.
+! Keep the pelvis level and match the reps on both sides.
+weighted-plank
+- Wear a fitted vest, forearms down with elbows under shoulders and legs straight.
+- Brace the abdomen and hold the hips steady as you breathe.
+! Keep breathing with shoulders, hips and ankles aligned.
+long-lever-plank
+- Start on forearms and move elbows a short distance ahead of shoulders.
+- Brace the abdomen and hold the hips steady as you breathe.
+! Keep the ribs down without arching the lower back.
+weighted-crunch
+- Lie with knees bent holding a light plate to chest.
+- Curl upper back off floor, pause and lower slowly.
+! Curl your shoulder blades up with your abs without pulling on the head.
+kettlebell-front-rack-carry
+- Rack two bells at shoulders with elbows in and wrists straight.
+- Take short steps with a steady torso and lower the load carefully.
+! Keep the ribs down without arching the lower back.
+sled-push
+- Grip sled poles and lean forward from ankles.
+- Drive the ground away in short alternating steps.
+! Start light with head, torso and pushing leg aligned.
+sled-drag
+- Face sled holding straps with a clear path behind.
+- Keep arms straight and straps taut, stepping back with soft knees.
+! Track your knees over your toes with stable feet.
+outdoor-run
+- Choose a flat route and build from walking to an easy jog.
+- Swing arms naturally with relaxed strides and ease into a walk to finish.
+! Start slowly and keep breathing evenly.
+brisk-walk
+- Look ahead with relaxed shoulders and start at a natural pace.
+- Gradually quicken cadence with arm swing, keeping one foot grounded.
+! Start slowly and keep breathing evenly.
+outdoor-cycling
+- Wear a helmet, check brakes and adjust saddle for soft knees at bottom.
+- Start in an easy gear, pedal smoothly and slow to stop.
+! Track your knees over your toes with stable feet.
+lap-swimming
+- Choose a familiar stroke in a supervised pool and push gently off wall.
+- Coordinate arms and legs at an easy pace and rest at the wall.
+! Breathe regularly and rest at the wall if tired.
+freestyle-swim
+- In a supervised lane glide face down with arms reaching forward.
+- Alternate underwater pulls and arm recovery with light kicks, turning to breathe.
+! Breathe regularly and rest at the wall if tired.
+breaststroke-swim
+- Glide prone in a supervised pool with arms together ahead.
+- Breathe as hands sweep in, recover heels, kick out and together and glide.
+! Breathe regularly and rest at the wall if tired.
+hiking
+- Pick a marked route, wear grippy shoes and secure pack straps.
+- Shorten uphill steps, control descent and find footing before shifting weight.
+! Start slowly and keep breathing evenly.

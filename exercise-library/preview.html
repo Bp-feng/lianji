@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fit 动作库</title>
+<title>练迹 · 动作库</title>
 <style>
   :root {
     --bg: #f6f6f4;
@@ -105,14 +105,46 @@
   .frames span.on { background: #fff; }
   footer { max-width: 1180px; margin: 0 auto; padding: 0 16px 32px; color: var(--muted); font-size: 13px; }
   footer a { color: inherit; }
+  :root { --accent: #2849cc; --accent-soft: #e7edff; }
+  .bar select { max-width: 100%; padding: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; border-radius: 10px; }
+  #explore:not([hidden]) { display:grid; grid-template-columns: minmax(265px,36%) 1fr; gap:20px; align-items:center; background:var(--surface); border-radius:18px; padding:16px; margin-bottom:16px; }
+  #controls[hidden] { display:none; }
+  #model { display:block; width:100%; height:315px; border:0; border-radius:12px; background:#eef1f7; }
+  #explore h2 { margin:0 0 6px; font-size:22px; }
+  #explore small { display:block; font-size:11px; color:var(--muted); margin-top:16px; }
+  #explore a { color:inherit; }
+  #results { color:var(--text); margin:10px 0; }
+  #see { background:#294bd6; color:white; }
+  #filterGuide { margin-top:16px; }
+  @media(max-width:680px) { #explore:not([hidden]) { grid-template-columns: 1fr; gap:10px; } #model {height:268px} .bar select {flex:1; min-width:118px} #explore small{margin-top:8px} }
 </style>
 </head>
 <body>
 <header>
-  <h1>Fit 动作库</h1>
+  <h1>练迹 · 动作库</h1>
   <p class="sub" id="sub"></p>
+  <div id="explore" hidden>
+    <iframe id="model" title="可旋转的肌肉模型"></iframe>
+    <div>
+      <h2 id="muscleTitle">按肌肉找动作</h2>
+      <p class="sub" id="help">拖动旋转，点选肌肉查看动作。深层肌肉也可从下方列表选择。</p>
+      <div class="bar" id="controls">
+        <button class="chip" data-angle="0">正面</button><button class="chip" data-angle="3.14159265">背面</button>
+        <button class="chip" data-scale="1.3">放大</button><button class="chip" data-scale="0.77">缩小</button>
+      </div>
+      <div class="bar" id="filterGuide">
+        <select id="part" aria-label="细分肌肉"><option value="">全部肌肉</option></select>
+        <select id="role" aria-label="发力方式" disabled><option value="">全部发力方式</option><option value="PRIMARY">主要发力</option><option value="SECONDARY">辅助发力</option></select>
+      </div>
+      <div id="results" aria-live="polite"></div>
+      <div class="bar"><button id="see" class="chip">查看动作</button><button id="reset" class="chip">重置筛选</button></div>
+      <small>模型改编自 <a href="https://github.com/tiralonghipol/free-muscles">Free Muscle</a> · Z-Anatomy · BodyParts3D © The Database Center for Life Science · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>，已分组并压缩。发力部位为估算。</small>
+    </div>
+  </div>
   <div class="bar">
+    <select id="gear" aria-label="器械"><option value="">全部器械</option></select>
     <input class="search" id="q" type="search" placeholder="搜索动作名、器械或肌群，如：卧推、哑铃、臀" autocomplete="off">
+    <button class="chip" id="variants" aria-pressed="false" hidden>只看独立配图变式</button>
   </div>
   <div class="chips" id="chips"></div>
 </header>
@@ -121,7 +153,7 @@
   <div class="grid" id="grid"></div>
 </main>
 <footer>
-  图片来自 <a href="https://github.com/hitmanrepo/open-exercise-illustrations" target="_blank" rel="noopener">open-exercise-illustrations</a>（CC0 公有领域）。图片由 AI 生成，未经教练审核；中文说明为 Fit 编写，仅供参考，不构成专业训练或医疗建议。
+  练迹绘制了部分示意图，其余图片来自 <a href="https://github.com/hitmanrepo/open-exercise-illustrations" target="_blank" rel="noopener">open-exercise-illustrations</a>（CC0 公有领域）。图库中的 AI 示意图未经教练审核，文字与图示仅供参考。
 </footer>
 
 <dialog id="dlg" aria-label="动作详情"></dialog>
@@ -136,6 +168,70 @@
   const q = document.getElementById("q");
   const dlg = document.getElementById("dlg");
   let category = "all";
+  const byId = id => document.getElementById(id);
+  const part = byId("part"), role = byId("role"), gear = byId("gear");
+  const variants = new Set(data.illustratedVariants || []), variantButton = byId("variants");
+  let variantsOnly = variants.size > 0 && location.hash === "#variants";
+  variantButton.hidden = !variants.size;
+  variantButton.textContent = `只看独立配图变式 · ${variants.size}`;
+  variantButton.onclick = () => {
+    variantsOnly = !variantsOnly;
+    renderChips();
+    render();
+  };
+  const pool = () => variantsOnly ? data.exercises.filter(e => variants.has(e.id)) : data.exercises;
+  const parts = data.parts || {}, roles = ex => data.targets?.[ex.id] || {};
+  const labels = (ex, kind, fallback) => data.targets ? Object.entries(roles(ex)).filter(([,r]) => r === kind).map(([id]) => parts[id]) : fallback;
+  for (const [id,label] of Object.entries(parts)) part.add(new Option(label,id));
+  const gearList = data.exercises.flatMap(e => e.equipment);
+  for (const g of new Set(gearList)) gear.add(new Option(g,g));
+  gear.onchange = role.onchange = () => render();
+  let send = () => {};
+  function select(id,focus) {
+    part.value = parts[id] ? id : "";
+    role.disabled = !part.value;
+    role.value = "";
+    byId("muscleTitle").textContent = parts[id] || "按肌肉找动作";
+    send({colors:{bone:0xe9ded2,context:0xa9b8cb},bg:0xeef1f7,base:0x768ba8,selected:part.value,
+          ...(focus ? {angle:data.posterior?.includes(id) ? Math.PI : 0, focus:id} : {})});
+    render();
+  }
+  part.onchange = () => select(part.value,true);
+  byId("see").onclick = () => byId("count").scrollIntoView({behavior:"smooth"});
+  byId("reset").onclick = () => { q.value = gear.value = ""; category = "all"; variantsOnly = false; renderChips(); select("",true); };
+  if (data.model) {
+    byId("explore").hidden = false;
+    const frame = byId("model"), pair = new MessageChannel();
+    const fallback = () => {
+      byId("help").textContent = "浏览器未启用 3D，可从列表选择全部 39 个部位。";
+      frame.remove(); byId("controls").hidden = true; byId("explore").style.gridTemplateColumns = "1fr";
+    };
+    const timeout = setTimeout(fallback, 12000);
+    pair.port1.onmessage = ({data:msg}) => {
+      if (msg === "ready") {
+        clearTimeout(timeout);
+        send = value => pair.port1.postMessage(JSON.stringify(value));
+        send({colors:{bone:0xe9ded2,context:0xa9b8cb},bg:0xeef1f7,base:0x768ba8,selected:part.value});
+      } else if (msg === "error") { clearTimeout(timeout); fallback(); }
+      else if (msg.startsWith("select:")) select(msg.slice(7),false);
+    };
+    frame.addEventListener("load", () => frame.contentWindow.postMessage("connect","*",[pair.port2]), {once:true});
+    frame.srcdoc = data.model;
+    byId("controls").onclick = e => {
+      const {scale,angle} = e.target.dataset;
+      if (scale) send({scale:Number(scale)});
+      if (angle) send({angle:Number(angle)});
+    };
+  }
+  const sources = new Map();
+  function src(path) {
+    if (!data.images) return (data.imageBase || "") + path;
+    if (!sources.has(path)) {
+      const bytes = Uint8Array.from(atob(data.images[path]), c => c.charCodeAt(0));
+      sources.set(path,URL.createObjectURL(new Blob([bytes],{type:"image/webp"})));
+    }
+    return sources.get(path);
+  }
 
   document.getElementById("sub").textContent =
     `${data.exercises.length} 个常用动作 · ${data.categories.length} 个分类 · 鼠标移到卡片上看动作，点击看步骤`;
@@ -144,8 +240,8 @@
   const catName = Object.fromEntries(data.categories.map(c => [c.key, c.name]));
 
   function stage(ex, cls) {
-    const imgs = ex.images.map((src, i) =>
-      `<img src="${(data.imageBase || "") + src}" alt="${esc(ex.name)} 第 ${i + 1} 帧" loading="lazy" class="${i === 0 ? "on" : ""}">`).join("");
+    const imgs = ex.images.map((path, i) =>
+      `<img src="${src(path)}" alt="${esc(ex.name)} 第 ${i + 1} 帧" loading="lazy" class="${i === 0 ? "on" : ""}">`).join("");
     return `<div class="stage ${cls || ""}">${imgs}</div>`;
   }
 
@@ -167,22 +263,30 @@
   }
 
   function renderChips() {
-    const counts = {};
-    data.exercises.forEach(e => counts[e.category] = (counts[e.category] || 0) + 1);
+    variantButton.setAttribute("aria-pressed", String(variantsOnly));
+    const counts = {}, entries = pool();
+    entries.forEach(e => counts[e.category] = (counts[e.category] || 0) + 1);
     const all = [{ key: "all", name: "全部" }, ...data.categories];
     chips.innerHTML = all.map(c =>
-      `<button class="chip" data-key="${c.key}" aria-pressed="${c.key === category}">${esc(c.name)}<small>${c.key === "all" ? data.exercises.length : counts[c.key] || 0}</small></button>`).join("");
+      `<button class="chip" data-key="${c.key}" aria-pressed="${c.key === category}">${esc(c.name)}<small>${c.key === "all" ? entries.length : counts[c.key] || 0}</small></button>`).join("");
   }
 
   function matches(ex, words) {
-    const hay = [ex.name, ex.nameEn, catName[ex.category], ...ex.equipment, ...ex.primaryMuscles, ...ex.secondaryMuscles]
+    const hay = [ex.name, ex.nameEn, catName[ex.category], ...(ex.aliases || []), ...Object.keys(roles(ex)).map(k => parts[k]), ...ex.equipment, ...ex.primaryMuscles, ...ex.secondaryMuscles]
       .join(" ").toLowerCase();
     return words.every(w => hay.includes(w));
   }
 
   function render() {
     const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const list = data.exercises.filter(ex => (category === "all" || ex.category === category) && matches(ex, words));
+    const list = pool().filter(ex => (category === "all" || ex.category === category) && matches(ex, words)
+      && (!gear.value || ex.equipment.includes(gear.value))
+      && (!part.value || (roles(ex)[part.value] && (!role.value || roles(ex)[part.value] === role.value))));
+    if (part.value) {
+      const rank = e => e.category === "stretch" ? 2 : roles(e)[part.value] === "PRIMARY" ? 0 : 1;
+      list.sort((a,b) => rank(a) - rank(b));
+    }
+    byId("results").textContent = list.length ? `${list.length} 个动作 · ${list.slice(0,3).map(e => e.name).join("、")}` : "没有匹配动作，试试重置筛选";
     document.getElementById("count").textContent = `显示 ${list.length} 个动作`;
     grid.innerHTML = list.length ? list.map(ex => `
       <button class="card" data-id="${ex.id}">
@@ -190,6 +294,7 @@
         <div class="meta">
           <div class="name">${esc(ex.name)}</div>
           <div class="en">${esc(ex.nameEn)}</div>
+          ${part.value ? `<span class="tag">${roles(ex)[part.value] === "PRIMARY" ? "主要" : "辅助"}</span>` : ""}
           <span class="tag">${esc(ex.primaryMuscles.join("、"))}</span><span class="tag">${esc(ex.equipment.join("、"))}</span>
         </div>
       </button>`).join("") : `<p class="empty">没有找到匹配的动作</p>`;
@@ -222,11 +327,12 @@
       <div class="detail">
         <h2>${esc(ex.name)}</h2>
         <div class="en">${esc(ex.nameEn)}</div>
+        ${ex.imageOf ? `<p class="tip">图示沿用「${esc(data.exercises.find(e => e.id === ex.imageOf)?.name)}」，请按下方变式步骤练习。</p>` : ""}
         <dl class="facts">
           <dt>分类</dt><dd>${esc(catName[ex.category])} · ${KIND[ex.kind]}</dd>
           <dt>器械</dt><dd>${esc(ex.equipment.join("、"))}</dd>
-          <dt>主要肌群</dt><dd>${esc(ex.primaryMuscles.join("、"))}</dd>
-          ${ex.secondaryMuscles.length ? `<dt>辅助肌群</dt><dd>${esc(ex.secondaryMuscles.join("、"))}</dd>` : ""}
+          <dt>主要肌群</dt><dd>${esc(labels(ex,"PRIMARY",ex.primaryMuscles).join("、"))}</dd>
+          ${labels(ex,"SECONDARY",ex.secondaryMuscles).length ? `<dt>辅助肌群</dt><dd>${esc(labels(ex,"SECONDARY",ex.secondaryMuscles).join("、"))}</dd>` : ""}
         </dl>
         <h3>动作步骤</h3>
         <ol>${ex.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>

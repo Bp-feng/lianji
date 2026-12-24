@@ -26,7 +26,7 @@ enum class LibraryKind {
     @SerialName("strength") STRENGTH,
     /** Held for time (planks, stretches). */
     @SerialName("timed") TIMED,
-    /** Cardio machines. */
+    /** Cardio sessions, including outdoor activities. */
     @SerialName("cardio") CARDIO,
 }
 
@@ -46,6 +46,8 @@ data class LibraryEntry(
     val images: List<String>,
     /** Other names people use for it (练迹's short names such as 卧推), searched like the name. */
     val aliases: List<String> = emptyList(),
+    val imageOf: String? = null,
+    val diagram: Boolean = false,
 )
 
 @Serializable

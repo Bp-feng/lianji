@@ -76,6 +76,12 @@ fun ExerciseGuideContent(entry: LibraryEntry, library: ExerciseLibrary, modifier
                 .clip(CardShape)
                 .aspectRatio(4f / 3f)
         )
+        library[entry.imageOf]?.let { base ->
+            val name = exerciseTerm(base.name)
+            Text(tr("图示沿用「$name」，变式做法见下方步骤。", "Illustration shows $name. Follow the steps below for this variation.",
+                "L’immagine mostra $name. Segui i passaggi sotto per la variante."),
+                color = c.label2, fontSize = 13.sp, lineHeight = 18.sp)
+        }
         if (showName || inChinese) {
             Column(Modifier.padding(horizontal = 4.dp)) {
                 if (showName) Text(exerciseTerm(entry.name), color = c.label, fontSize = 24.sp, fontWeight = FontWeight.Bold)
@@ -154,7 +160,9 @@ fun ExerciseGuideContent(entry: LibraryEntry, library: ExerciseLibrary, modifier
             }
         }
 
-        Text(stringResource(R.string.guide_credit), color = c.label2, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(horizontal = 4.dp))
+        val credit = if (entry.diagram) tr("练迹动作示意图，动作说明仅供参考。", "Lianji illustration. Instructions are for reference only.",
+            "Illustrazione di Lianji. Indicazioni a solo scopo informativo.") else stringResource(R.string.guide_credit)
+        Text(credit, color = c.label2, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(horizontal = 4.dp))
     }
 }
 

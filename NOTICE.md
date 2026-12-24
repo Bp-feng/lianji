@@ -93,6 +93,6 @@ SOFTWARE.
 
 ## 其他
 
-- 内置动作库的数据和图片来源见 [exercise-library/README.md](exercise-library/README.md)：图片来自 open-exercise-illustrations（CC0 1.0）。
+- 内置动作库的数据和图片来源见 [exercise-library/README.md](exercise-library/README.md)。图库来自 open-exercise-illustrations（CC0 1.0），另有练迹绘制的 111 组动作图示，其中 98 组变式由项目内的 3D 绘制工具生成。
 - 组间休息的提示音由 `tools/make_alert_sounds.py` 生成，属于本项目。
 - 图标的来源和许可见 `app/src/main/assets/licenses/`。

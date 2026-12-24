@@ -3,7 +3,7 @@
 #   "图库id | 中文名" 开始一个动作（id 对应 hitmanrepo/open-exercise-illustrations）
 #   "- " 开头是动作步骤，"! " 开头是要点 / 常见错误
 #   "= " 开头是别名，用顿号分隔（例如练迹里的叫法）
-#   "子id < 父id | 中文名 | English name" 是沿用父动作图片的变式
+#   "子id < 父id | 中文名 | English name" 表示变式。加上 "@ diagram" 使用自己的示范图，否则沿用父动作图片。
 #   以 # 开头的行是注释
 
 ## chest 胸部
@@ -65,7 +65,7 @@ incline-dumbbell-fly | 上斜哑铃飞鸟
 ! 动作要慢，下放时不要低于肩膀太多。
 
 cable-crossover | 龙门架夹胸
-= 绳索夹胸
+= 绳索飞鸟、龙门架飞鸟、绳索夹胸
 - 把两侧滑轮调到与肩同高或略高，双手各握一个把手，向前迈一步站稳。
 - 身体微微前倾，双臂向两侧打开，肘部微屈。
 - 胸部发力，双手向身体前方合拢，在胸前稍作停顿。
@@ -85,6 +85,7 @@ cable-fly-low-to-high | 低位绳索夹胸
 ! 主要刺激上胸部；手肘微屈固定，不要借助身体摆动。
 
 pec-deck | 蝴蝶机夹胸
+= 蝴蝶机飞鸟、器械夹胸
 - 调整座椅，让把手与胸部同高，背部贴紧靠背坐好。
 - 双手握住把手（或前臂贴住挡板），手肘微屈。
 - 胸部发力，把双臂向身体前方合拢，停顿一下。
@@ -115,6 +116,7 @@ plate-loaded-incline-chest-press | 悍马上斜推胸
 ! 双侧独立的器械可以单臂交替练习，注意左右用力均衡。
 
 push-up | 俯卧撑
+= 伏地挺身
 - 双手略宽于肩撑地，双脚并拢，身体从头到脚成一条直线。
 - 收紧核心，屈肘让胸部下降到接近地面，肘部与身体约成 45 度。
 - 呼气，推地回到起始位置。
@@ -208,20 +210,22 @@ kettlebell-press | 壶铃卧推
 ! 壶铃的重心在手腕外侧，手腕要始终保持中立，不要向后折。
 
 paused-bench-press < bench-press | 暂停卧推 | Paused Bench Press
+@ diagram start mid end
 = 停顿卧推
 - 按平时卧推躺好，收紧肩胛骨，双脚踩实。
 - 控制杠铃下放到胸部。
 - 杠铃触胸后完全停住 1–2 秒，保持全身紧张。
 - 停顿后用力推起。
-! 比赛卧推要求触胸停顿；用来练离胸发力，重量通常比不停顿时低 5–10%。示意图为杠铃卧推。
+! 比赛卧推要求触胸停顿；用来练离胸发力，重量通常比不停顿时低 5–10%。
 
 spoto-press < bench-press | 离胸停顿卧推 | Spoto Press
+@ diagram start mid end
 = Spoto 卧推、斯波托卧推
 - 按平时卧推躺好，收紧肩胛骨。
 - 控制杠铃下放，在离胸约 2–3 厘米处停住，不要碰到胸口。
 - 在这个位置停顿 1–2 秒，保持紧张。
 - 停顿后推起。
-! 练下放控制和离胸发力，重量比正常卧推轻 10–20%。示意图为杠铃卧推。
+! 练下放控制和离胸发力，重量比正常卧推轻 10–20%。
 
 # —— 2026-11 新增：器械、绳索、史密斯机和进阶自重 ——
 
@@ -259,6 +263,150 @@ clap-push-up | 击掌俯卧撑
 - 快速用力推地，让双手离开地面，在胸前击一下掌。
 - 双手回到原位落地，手肘微屈缓冲，顺势进入下一次。
 ! 先能稳定完成 20 个普通俯卧撑再练；落地时手肘不要锁死，手腕不适就停。
+
+band-chest-press | 弹力带推胸
+= 弹力绳推胸
+@ equipment 弹力带 固定点
+- 将带子固定在身后胸高处，前后脚站好。
+- 双手从胸侧向前推直，再慢慢收回。
+! 先检查带身和固定点，回程始终控制张力。
+
+suspension-chest-press | 悬挂带推胸
+= TRX推胸、TRX俯卧撑
+- 背向固定点握把，伸臂前倾。
+- 屈肘使胸靠近双手，再推回起点。
+! 先确认悬挂带固定牢靠，调整站位控制难度。
+
+wall-push-up | 靠墙俯卧撑
+= 墙壁俯卧撑
+- 双手与肩同高撑墙，脚向后退。
+- 屈肘让胸部靠近墙面，再推开墙面。
+! 持续呼吸，维持肩、髋和踝在一条直线上。
+
+hindu-push-up | 印度俯卧撑
+= 印度式俯卧撑
+- 双手双脚撑地，提髋成倒 V 形。
+- 曲肘让胸部贴近地面向前穿过，伸臂抬胸，再提髋还原。
+! 颈部放松，保持肩膀远离双耳。
+
+medicine-ball-chest-pass | 药球胸前推掷
+= 药球推胸
+- 面对适合投掷的墙面，双手持药球于胸前。
+- 向前伸臂把球推出，待球落稳后捡回。
+! 先用轻重量练习，保持动作平稳。
+
+neutral-dumbbell-press < dumbbell-chest-press | 对握哑铃卧推 | Neutral Grip Dumbbell Press
+@ diagram
+= 中立握哑铃卧推
+- 仰卧平凳，掌心相对，哑铃举到胸上方，全程对握。
+- 控制哑铃落至胸侧，再向上推回。
+! 让肩胛骨贴住凳面，双脚踩稳。
+
+neutral-incline-dumbbell-press < incline-dumbbell-press | 上斜对握哑铃卧推 | Neutral Grip Incline Dumbbell Press
+@ diagram
+- 仰卧上斜凳，掌心相对，哑铃举在上胸上方。
+- 控制哑铃落至胸侧，再向上推回。
+! 让肩胛骨贴住凳面，双脚踩稳。
+
+single-arm-dumbbell-press < dumbbell-chest-press | 单臂哑铃卧推 | Single Arm Dumbbell Bench Press
+@ diagram
+= 单手哑铃卧推
+@ equipment 哑铃 平凳
+@ primary 胸大肌 肱三头肌
+@ secondary 三角肌 腹斜肌
+- 仰卧平凳，双脚分开支撑，单手将哑铃举至胸上。
+- 控制单侧下放至胸旁，推至胸口上方，换手重复。
+! 控制躯干不向一侧旋转，做完换边。
+
+single-arm-floor-press < dumbbell-floor-press | 单臂哑铃地板卧推 | Single Arm Dumbbell Floor Press
+@ diagram
+- 屈膝仰卧地面，单手举铃，下降时上臂轻触地面。
+- 控制单侧下放至胸旁，推至胸口上方，换手重复。
+! 控制躯干不向一侧旋转，做完换边。
+
+alternating-dumbbell-press < dumbbell-chest-press | 交替哑铃卧推 | Alternating Dumbbell Bench Press
+@ diagram start mid end
+- 仰卧平凳，双手举铃在胸前上方。
+- 一侧保持举高，另一侧完成一次卧推，再交换。
+! 让肩胛骨贴住凳面，双脚踩稳。
+
+smith-decline-bench-press < decline-bench-press | 史密斯下斜卧推 | Decline Smith Machine Press
+@ diagram
+= 下斜史密斯卧推
+@ equipment 史密斯机 下斜凳
+- 在史密斯机下固定下斜凳，锁稳脚部，调好限位，杠对下胸后解锁。
+- 杠沿轨道下放到下胸，推回，结束时挂稳。
+! 先调好保护杆或请人保护，杠铃不要在胸前反弹。
+
+smith-close-grip-press < smith-machine-bench-press | 史密斯窄距卧推 | Close Grip Smith Press
+@ diagram
+= 窄握史密斯卧推
+@ equipment 史密斯机 平凳
+@ primary 肱三头肌 胸大肌
+@ secondary 三角肌
+- 仰卧平凳，调好限位，以肩宽握距解锁，肘贴近身体。
+- 屈肘缓慢下放至胸前，再推回肩部上方。
+! 手腕与前臂保持一线，握把不要折腕。
+
+single-arm-chest-machine < chest-press-machine | 单臂器械推胸 | Single Arm Machine Chest Press
+@ diagram
+= 单边推胸机
+- 选左右独立的推胸机，背靠垫，单手握胸高把手。
+- 向前推至肘部接近伸直，慢慢回到胸旁。
+! 控制躯干不向一侧旋转，做完换边。
+
+single-arm-cable-press < standing-cable-chest-press | 单臂绳索推胸 | Single Arm Cable Chest Press
+@ diagram
+= 单臂龙门架推胸
+@ equipment 龙门架
+@ primary 胸大肌
+@ secondary 肱三头肌 三角肌 腹斜肌
+- 背向胸高滑轮，前后脚站好，单手握把在胸旁。
+- 向前推至肘部接近伸直，慢慢回到胸旁。
+! 控制躯干不向一侧旋转，做完换边。
+
+single-arm-cable-fly < cable-crossover | 单臂绳索夹胸 | Single Arm Cable Fly
+@ diagram
+= 单臂飞鸟
+- 侧对胸高滑轮，近侧手握把，手臂打开，肘微屈。
+- 沿弧线把手拉过胸前中线，控制回到侧面。
+! 控制躯干不向一侧旋转，做完换边。
+
+decline-dumbbell-fly < dumbbell-fly | 下斜哑铃飞鸟 | Decline Dumbbell Fly
+@ diagram
+@ equipment 哑铃 下斜凳
+- 固定双脚仰卧下斜凳，双手持铃向两侧打开。
+- 双臂沿弧线向胸前合拢，稍停后慢慢打开。
+! 保持肘部微屈，手臂打开到肩部舒适的位置即可。
+
+incline-squeeze-press < dumbbell-squeeze-press | 上斜哑铃挤压卧推 | Incline Dumbbell Squeeze Press
+@ diagram
+@ equipment 哑铃 上斜凳
+- 仰卧上斜凳，两只哑铃相贴在胸前。
+- 全程向内挤压，向上推起后沿上胸放回。
+! 让肩胛骨贴住凳面，双脚踩稳。
+
+weighted-dips < dips | 负重双杠臂屈伸 | Weighted Dips
+@ diagram
+= 负重臂屈伸
+@ equipment 双杠 负重背心
+- 戴好负重背心，双手撑起双杠，身体稍前倾。
+- 屈肘缓慢下降至可控深度，压杠撑起。
+! 颈部放松，保持肩膀远离双耳。
+
+weighted-push-up < push-up | 负重俯卧撑 | Weighted Push-Up
+@ diagram
+@ equipment 负重背心
+- 穿紧负重背心，双手略宽于肩撑地。
+- 身体成直线，屈肘让胸部靠近地面，再整体推起。
+! 持续呼吸，维持肩、髋和踝在一条直线上。
+
+staggered-push-up < push-up | 错位俯卧撑 | Staggered Push-Up
+@ diagram
+= 前后手俯卧撑
+- 一手前移半掌，另一手后移半掌，每组互换。
+- 身体成直线，屈肘让胸部靠近地面，再整体推起。
+! 持续呼吸，维持肩、髋和踝在一条直线上。
 
 ## back 背部
 
@@ -299,12 +447,14 @@ negative-pull-up | 离心引体向上
 ! 只做下放阶段，是练出第一个引体向上的好方法。
 
 lat-pulldown | 高位下拉
+= 宽握高位下拉、宽距高位下拉、正握高位下拉
 - 调整膝垫压住大腿，双手宽握横杆坐好。
 - 身体微微后倾，肩胛骨下沉，把横杆拉到上胸部。
 - 停顿一下，控制速度让横杆回到上方，手臂伸直。
 ! 不要把杆拉到颈后，也不要靠大幅后仰借力。
 
 close-grip-lat-pulldown | 窄握高位下拉
+= 窄距高位下拉、V把下拉
 - 挂上 V 形把手，双手对握坐好，膝垫压住大腿。
 - 肩胛骨下沉，把把手拉向上胸部，手肘贴近身体。
 - 控制速度回到起始位置。
@@ -318,19 +468,21 @@ reverse-grip-lat-pulldown | 反握高位下拉
 ! 反握会更多用到二头肌，注意用背部带动手臂。
 
 straight-arm-pulldown | 直臂下压
+= 直臂下拉、绳索直臂下压
 - 站在高位滑轮前，双手握直杆或绳索，手臂伸直，身体微微前倾。
 - 保持手臂伸直（肘部微屈），用背阔肌把杆压到大腿前方。
 - 控制速度回到起始位置。
 ! 手肘角度全程不变，不要变成三头下压。
 
 seated-cable-row | 坐姿绳索划船
-= 坐姿划船
+= 低位划船、坐姿绳索拉背、坐姿划船
 - 坐在划船器上，双脚踩住踏板，膝盖微屈，双手握住把手，背部挺直。
 - 肩胛骨后收，把把手拉向腹部，手肘贴近身体。
 - 停顿一下，控制速度回到起始位置，手臂伸直。
 ! 上身不要前后大幅摆动，用背部而不是腰部发力。
 
 single-arm-cable-row | 单臂绳索划船
+= 单手绳索划船、单边绳索划船
 - 面对滑轮站立或坐下，单手握住把手，另一只手扶住支撑物。
 - 把把手拉向腰侧，手肘贴近身体。
 - 控制速度回到起始位置，背部有拉伸感。
@@ -363,7 +515,7 @@ pendlay-row | 潘德雷划船
 ! 每次都从地面静止开始，上身角度不要抬高。
 
 dumbbell-row | 单臂哑铃划船
-= 哑铃划船
+= 单手哑铃划船、哑铃划船
 - 一侧手和膝盖撑在平凳上，另一只手持哑铃，背部平直。
 - 把哑铃拉向腰侧，手肘贴近身体向后上方。
 - 控制速度下放到手臂伸直。
@@ -412,6 +564,7 @@ rack-pull | 架上硬拉
 ! 起始高度比硬拉高，可以用更大重量练背部和锁定阶段。
 
 back-extensions | 山羊挺身
+= 罗马椅挺身、背伸
 - 调整罗马椅，让髋部刚好在垫子边缘，双脚固定。
 - 双手交叉放在胸前，上身向下弯到感觉腘绳肌拉伸。
 - 用臀部和下背发力，把上身抬到与腿成一条直线。
@@ -424,6 +577,7 @@ superman | 超人式
 ! 颈部保持自然，眼睛看地面，不要用力仰头。
 
 shrugs | 杠铃耸肩
+= 耸肩
 - 站直，双手略宽于肩握杠铃，杠铃垂在大腿前方。
 - 肩膀尽量向耳朵方向耸起。
 - 在顶端停顿一下，慢慢放下。
@@ -475,12 +629,13 @@ kettlebell-row | 壶铃划船
 ! 拉向髋部而不是胸口，背阔肌参与更多；肩部不要耸起。
 
 deficit-deadlift < deadlift | 赤字硬拉 | Deficit Deadlift
+@ diagram
 = 站高硬拉
 - 站在 2–5 厘米高的杠铃片或平台上，杠铃在脚中部正上方。
 - 屈髋屈膝握杠，起始位置比平时更低，背部挺直。
 - 腿和髋同时发力把杠铃拉起，杠铃贴近腿部上升。
 - 站直后控制放回地面。
-! 加长行程，练离地发力；台子不要太高，否则难以保持背部中立。示意图为杠铃硬拉。
+! 加长行程，练离地发力；台子不要太高，否则难以保持背部中立。
 
 # —— 2026-11 新增：器械、绳索、史密斯机和进阶自重 ——
 
@@ -534,6 +689,175 @@ dead-hang | 单杠悬垂
 - 双脚先着地，再松开双手。
 ! 握力不够时可以踩一个台子减轻负担；肩部有伤时先咨询专业人士。
 
+band-row | 弹力带划船
+= 弹力绳划船、坐姿弹力带划船
+- 坐姿伸腿，把弹力带绕稳在双脚中部。
+- 双肘后拉至腰侧，再缓慢向前伸臂。
+! 先检查带身和固定点，回程始终控制张力。
+
+band-lat-pulldown | 弹力带高位下拉
+= 弹力带下拉
+@ equipment 弹力带 固定点
+- 弹力带固定在高处，面向固定点半跪。
+- 双肘拉向肋部，控制双手回到头顶。
+! 先稳住肩胛，再带动肘部，不要后仰甩动。
+
+suspension-row | 悬挂带划船
+= TRX划船、悬挂划船
+- 面向固定点握住双把，身体成直线后倾。
+- 屈肘把胸口拉向把手，缓慢伸臂还原。
+! 先确认悬挂带固定牢靠，调整站位控制难度。
+
+scap-pulls | 肩胛引体向上
+= 肩胛下沉引体
+- 正握单杠悬垂，双肘伸直。
+- 肩胛向下收紧使身体略微升高，缓慢回落。
+! 从稳定悬垂开始，不用摆腿或蹬腿借力。
+
+superman-pulldown | 俯卧超人下拉
+= 徒手高位下拉
+- 俯卧向前伸手，胸部略离地。
+- 双肘沿身体两侧拉向腰部，再向前伸直。
+! 颈部放松，保持肩膀远离双耳。
+
+backpack-row | 背包俯身划船
+= 背包划船
+@ equipment 背包
+- 双手抓牢背包，屈髋俯身。
+- 把包拉向腹部，再缓慢放回膝下。
+! 拉好背包拉链，将重物固定在包内。
+
+towel-row | 毛巾划船
+- 将结实毛巾绕过稳固立柱，两手抓紧两端后倾。
+- 夹紧肩胛屈肘将胸拉近立柱，慢慢后倾。
+! 持续呼吸，维持肩、髋和踝在一条直线上。
+
+shoulder-blade-squeezes | 站姿肩胛后缩
+= 夹肩胛骨
+- 站直屈肘，双臂自然放在身体两侧。
+- 肩胛向脊柱靠拢，稍停后放松。
+! 颈部放松，保持肩膀远离双耳。
+
+single-arm-cable-lat-pulldown | 单臂高位下拉 | Single Arm Cable Lat Pulldown
+= 单臂绳索下拉、单手高位下拉、单臂绳索高位下拉
+@ diagram
+@ equipment 龙门架
+@ primary 背阔肌
+@ secondary 背部 肱二头肌 腹斜肌
+- 面向高位滑轮半跪，单手向上握把。
+- 沉肩将手肘拉向同侧肋部，缓慢伸臂。
+! 控制躯干不向一侧旋转，做完换边。
+
+weighted-pull-up < pull-up | 负重引体向上 | Weighted Pull-Up
+@ diagram
+= 负重引体
+@ equipment 单杠 负重背心
+- 穿稳负重背心，正握单杠，双手略宽于肩。
+- 沉肩屈肘，把身体拉到下巴过杠，再控制下落。
+! 从稳定悬垂开始，不用摆腿或蹬腿借力。
+
+weighted-chin-up < chin-up | 负重反手引体向上 | Weighted Chin-Up
+@ diagram
+@ equipment 单杠 负重背心
+- 穿稳负重背心，掌心朝自己与肩同宽握杠。
+- 沉肩屈肘，把身体拉到下巴过杠，再控制下落。
+! 从稳定悬垂开始，不用摆腿或蹬腿借力。
+
+close-pull-up < pull-up | 窄握引体向上 | Close Grip Pull-Up
+@ diagram
+= 窄距引体
+- 双手正握单杠，握距略窄于肩。
+- 沉肩屈肘，把身体拉到下巴过杠，再控制下落。
+! 从稳定悬垂开始，不用摆腿或蹬腿借力。
+
+band-assisted-pull-up < pull-up | 弹力带辅助引体向上 | Band Assisted Pull-Up
+@ diagram
+= 弹力带引体
+@ equipment 单杠 弹力带
+- 将辅助带牢固套在杠上，稳固踏台上放一膝入环后握杠。
+- 沉肩屈肘，把身体拉到下巴过杠，再控制下落。
+! 先检查带身和固定点，回程始终控制张力。
+
+neutral-lat-pulldown < close-grip-lat-pulldown | 对握高位下拉 | Neutral Grip Lat Pulldown
+@ diagram
+= 中立握下拉
+- 坐稳压腿垫，选肩宽平行把，掌心相对。
+- 把手肘向下拉到肋骨两侧，再慢慢向上伸臂。
+! 先稳住肩胛，再带动肘部，不要后仰甩动。
+
+half-kneeling-pulldown < lat-pulldown | 跪姿双绳索下拉 | Kneeling Dual Cable Pulldown
+@ diagram
+= 跪姿高位下拉
+- 跪在两侧高滑轮中间，双手各握一把向上伸臂。
+- 把手肘向下拉到肋骨两侧，再慢慢向上伸臂。
+! 肋骨保持下沉，避免用腰部反弓代偿。
+
+single-arm-straight-pulldown < straight-arm-pulldown | 单臂直臂下压 | Single Arm Straight Arm Pulldown
+@ diagram
+- 面对高位绳索，单手握把，俯身微屈肘。
+- 保持肘角不变，沿弧线下压到腿旁后缓慢抬回。
+! 控制躯干不向一侧旋转，做完换边。
+
+wide-cable-row < seated-cable-row | 宽握坐姿划船 | Wide Grip Seated Cable Row
+@ diagram
+= 宽距绳索划船
+@ equipment 龙门架
+@ primary 背部 斜方肌
+@ secondary 三角肌 背阔肌 肱二头肌
+- 坐稳踩好踏板，宽握长直杆，肘向外打开。
+- 拉杆至胸下方，收紧肩胛，再慢慢伸臂。
+! 先稳住肩胛，再带动肘部，不要后仰甩动。
+
+underhand-cable-row < seated-cable-row | 反握坐姿划船 | Underhand Seated Cable Row
+@ diagram
+= 反手绳索划船
+- 坐稳，双手反握直杆，掌心朝上，肘靠近身体。
+- 双肘后拉，把手拉向腹部，再控制伸臂。
+! 先稳住肩胛，再带动肘部，不要后仰甩动。
+
+one-arm-machine-row < machine-row | 单臂器械划船 | One Arm Machine Row
+@ diagram
+= 单边划船机
+- 选独立把手器械，胸贴垫，一手握住同侧把手。
+- 肘部贴近体侧拉向髋部，缓慢伸臂，换边重复。
+! 控制躯干不向一侧旋转，做完换边。
+
+one-arm-high-row < machine-high-row | 单臂高位划船机 | Unilateral Machine High Row
+@ diagram
+- 胸贴胸垫，单手握斜上方把手。
+- 肘部贴近体侧拉向髋部，缓慢伸臂，换边重复。
+! 控制躯干不向一侧旋转，做完换边。
+
+dumbbell-bent-row < chest-supported-dumbbell-row | 双哑铃俯身划船 | Bent Over Two Dumbbell Row
+@ diagram
+= 俯身双臂哑铃划船
+@ equipment 哑铃
+- 双手各握一铃，屈髋俯身，手臂自然下垂。
+- 双肘后拉，把手拉向腹部，再控制伸臂。
+! 向后送髋，背部保持自然曲线。
+
+paused-deadlift < deadlift | 暂停硬拉 | Paused Deadlift
+@ diagram start mid end
+= 停顿硬拉
+- 杠在脚中部上方，屈髋屈膝握杠，收紧躯干。
+- 离地数厘米暂停一秒，再贴腿拉至站直，沿原路放回。
+! 向后送髋，背部保持自然曲线。
+
+snatch-grip-deadlift < deadlift | 宽握硬拉 | Snatch Grip Deadlift
+@ diagram
+= 抓举握距硬拉
+- 站在杠前，髋膝弯曲，双手以抓举宽握距正握杠。
+- 杠贴近小腿，蹬地伸髋站直，再控制放回地面。
+! 向后送髋，背部保持自然曲线。
+
+weighted-back-extensions < back-extensions | 负重山羊挺身 | Weighted Back Extension
+@ diagram
+= 负重背伸
+@ equipment 罗马椅 杠铃片
+- 罗马椅垫在髋折痕下方，双手将杠铃片抱在胸前。
+- 屈髋下放，再伸髋至躯干与腿成直线。
+! 顶端收紧臀部，避免继续挺腰。
+
 ## shoulders 肩部
 
 overhead-press | 杠铃站姿推举
@@ -545,7 +869,7 @@ overhead-press | 杠铃站姿推举
 ! 不要大幅后仰腰部，核心全程收紧。
 
 dumbbell-shoulder-press | 哑铃推肩
-= 哑铃推举
+= 坐姿哑铃推肩、坐姿哑铃推举、哑铃推举
 - 坐在直角靠背凳上，双手持哑铃于肩部两侧，掌心朝前。
 - 把哑铃向上推到头顶上方。
 - 控制速度下放到耳朵附近高度。
@@ -583,13 +907,14 @@ landmine-press | 地雷管推举
 ! 斜向推举对肩部更友好，适合肩部容易不适的人。
 
 lateral-raises | 哑铃侧平举
-= 侧平举
+= 站姿哑铃侧平举、侧平举
 - 站直，双手持哑铃垂在身体两侧，肘部微屈。
 - 用肩部发力把双臂向两侧抬起，到与肩同高。
 - 停顿一下，慢慢放下。
 ! 不要耸肩或甩动身体借力；重量宜轻，动作要控制。
 
 cable-lateral-raise | 绳索侧平举
+= 龙门架侧平举、滑轮侧平举
 - 侧身站在低位滑轮旁，用远离滑轮的一只手握住把手。
 - 手臂从身前向侧上方抬起，到与肩同高。
 - 慢慢放回。
@@ -615,21 +940,21 @@ plate-front-raise | 杠铃片前平举
 ! 躯干保持稳定，不要用腰部摆动借力。
 
 rear-delt-fly | 俯身哑铃飞鸟
-= 反向飞鸟
+= 俯身飞鸟、哑铃反向飞鸟、哑铃后束飞鸟、反向飞鸟
 - 双手持哑铃，屈髋让上身前倾接近与地面平行，背部挺直。
 - 手肘微屈，把双臂向两侧抬起，到与身体成一条线。
 - 慢慢放下。
 ! 练的是肩部后侧，重量宜轻，不要耸肩。
 
 reverse-pec-deck | 反向蝴蝶机
-= 器械反向飞鸟
+= 蝴蝶机反向飞鸟、反向夹胸机、反向蝴蝶机飞鸟、器械反向飞鸟
 - 面向蝴蝶机坐下，胸部贴住靠垫，双手握住把手。
 - 手臂向两侧向后打开。
 - 慢慢回到起始位置。
 ! 用肩后侧发力，不要过度夹紧肩胛骨借力。
 
 face-pulls | 绳索面拉
-= 面拉
+= 龙门架面拉、绳索拉脸、面拉
 - 把滑轮调到与脸同高，双手握住绳索两端，后退一步站好。
 - 把绳索拉向面部，双手向两侧分开，手肘高于手腕。
 - 停顿一下，慢慢回到起始位置。
@@ -711,20 +1036,22 @@ dumbbell-upright-row | 哑铃直立划船
 ! 拉到肩部以下即可；肩部有夹挤感时降低高度，或改做侧平举。
 
 seated-barbell-press < overhead-press | 坐姿杠铃推举 | Seated Barbell Press
+@ diagram
 = 坐姿推举
 - 坐在有靠背的直角凳上（可以放在深蹲架里），双手略宽于肩握杠，杠铃停在锁骨前方。
 - 背部贴住靠背，双脚踩实，核心收紧。
 - 呼气，把杠铃垂直推到头顶，手臂伸直。
 - 控制下放到锁骨高度。
-! 坐姿去掉腿部借力和身体后仰，更专注三角肌；腰部不要离开靠背拱起。示意图为站姿推举。
+! 坐姿去掉腿部借力和身体后仰，更专注三角肌；腰部不要离开靠背拱起。
 
 incline-y-raise < dumbbell-scaption | 上斜俯卧 Y 字上举 | Incline Prone Y Raise
+@ diagram
 = Y 字上举
 - 把上斜凳调到 30–45 度，俯卧在凳上，双手各持一只轻哑铃垂向地面，拇指朝上。
 - 手臂伸直，沿 Y 字方向向前上方抬起，直到与身体成一条线。
 - 在顶端停顿，感受肩胛骨下沉、下斜方肌发力。
 - 控制放下。
-! 重量要很轻；练三角肌后中束和下斜方肌，对肩部健康有帮助。示意图为站姿 Y 字前举。
+! 重量要很轻；练三角肌后中束和下斜方肌，对肩部健康有帮助。
 
 # —— 2026-11 新增：器械、绳索、史密斯机和进阶自重 ——
 
@@ -760,3 +1087,169 @@ wall-handstand-hold | 靠墙倒立
 - 手臂伸直，肩膀向上顶，核心收紧，保持到设定时间。
 - 一条腿先落地，再慢慢起身。
 ! 先能稳定做屈体俯卧撑和平板支撑再练；高血压、青光眼或头部不适时不要倒立。
+
+band-internal-rotation | 弹力带肩内旋
+= 弹力带内旋
+@ equipment 弹力带 固定点
+- 侧对固定点，用近侧手握带，屈肘约直角。
+- 肘部贴住身体，向腹部转动前臂，再慢慢回转。
+! 控制躯干不向一侧旋转，做完换边。
+
+band-lateral-raise | 弹力带侧平举
+- 双脚踩住带子中段，双手各握一端。
+- 肘部微屈向两侧抬臂至肩高，再控制放下。
+! 颈部放松，保持肩膀远离双耳。
+
+band-overhead-press | 弹力带推肩
+= 弹力带推举
+- 踩稳弹力带，两手拉至肩旁。
+- 前臂朝上，将双手推过头顶，控制回落。
+! 肋骨保持下沉，避免用腰部反弓代偿。
+
+prone-t-raise | 俯卧T字上举
+= 俯卧T字飞鸟
+- 俯卧，双臂向两侧伸成 T 形。
+- 肩胛向中间靠拢，双臂离地后轻放。
+! 颈部放松，保持肩膀远离双耳。
+
+prone-w-raise | 俯卧W字上举
+- 俯卧曲肘，双臂摆成 W 形。
+- 向后下方收紧肩胛，抬起手和肘，再缓缓落下。
+! 颈部放松，保持肩膀远离双耳。
+
+prone-y-raise | 俯卧Y字上举
+- 俯卧，双臂向斜前方伸成 Y 形，拇指向上。
+- 向远处伸手并轻抬双臂，稍停再放下。
+! 肋骨保持下沉，避免用腰部反弓代偿。
+
+reverse-snow-angels | 俯卧反向雪天使
+= 反向天使
+- 俯卧，双臂置于体侧并稍微离地。
+- 双臂画弧扫至头顶，再沿原路收回。
+! 颈部放松，保持肩膀远离双耳。
+
+scap-push-ups | 肩胛俯卧撑
+= 肩胛前伸俯卧撑
+- 双手撑地成高位平板，双肘伸直。
+- 肩胛靠拢让胸略沉，再推开地面使肩胛分开。
+! 持续呼吸，维持肩、髋和踝在一条直线上。
+
+cable-rear-delt-fly | 绳索反向飞鸟 | Cable Reverse Fly
+= 龙门架反向飞鸟、绳索后束飞鸟、交叉绳索反向飞鸟
+@ diagram
+@ equipment 龙门架
+@ primary 三角肌
+@ secondary 斜方肌 背部
+- 面向双滑轮站立，滑轮齐肩，双手交叉握住对侧把手。
+- 肘部微屈，双臂向两侧展开至肩线，再缓慢合拢。
+! 保持肘部微屈，手臂打开到肩部舒适的位置即可。
+
+single-arm-rear-delt-fly < cable-rear-delt-fly | 单臂绳索反向飞鸟 | Single Arm Cable Reverse Fly
+@ diagram
+= 单边绳索后束飞鸟
+- 侧向肩高滑轮，远侧手从胸前握住把手。
+- 肘微屈，手臂水平向外展开，再沿原路收回。
+! 控制躯干不向一侧旋转，做完换边。
+
+incline-rear-delt-fly < rear-delt-fly | 上斜俯卧反向飞鸟 | Chest Supported Reverse Fly
+@ diagram
+= 胸托哑铃反向飞鸟
+@ equipment 哑铃 上斜凳
+- 俯卧上斜凳，胸贴靠垫，哑铃垂在肩下。
+- 肘部微屈，双臂向两侧展开至肩线，再缓慢合拢。
+! 颈部放松，保持肩膀远离双耳。
+
+seated-rear-delt-fly < rear-delt-fly | 坐姿俯身飞鸟 | Seated Bent Over Reverse Fly
+@ diagram
+= 坐姿反向飞鸟
+@ equipment 哑铃 平凳
+- 坐在平凳前缘，俯身靠近大腿，哑铃放在腿旁。
+- 肘部微屈，双臂向两侧展开至肩线，再缓慢合拢。
+! 颈部放松，保持肩膀远离双耳。
+
+rear-delt-row < chest-supported-dumbbell-row | 哑铃后束划船 | Chest Supported Rear Delt Row
+@ diagram
+= 宽肘胸托划船
+@ equipment 哑铃 上斜凳
+@ primary 三角肌
+@ secondary 背部 斜方肌 肱二头肌
+- 胸贴上斜凳，持铃下垂，掌心朝脚。
+- 肘向两侧打开，拉铃靠近上胸，再下放。
+! 颈部放松，保持肩膀远离双耳。
+
+seated-lateral-raise < lateral-raises | 坐姿哑铃侧平举 | Seated Dumbbell Lateral Raise
+@ diagram
+@ equipment 哑铃 平凳
+- 坐直，哑铃垂于凳侧，肘微屈。
+- 用肘部带动向侧方抬至肩高，再控制放回。
+! 颈部放松，保持肩膀远离双耳。
+
+one-arm-lateral-raise < lateral-raises | 单臂哑铃侧平举 | One Arm Dumbbell Lateral Raise
+@ diagram
+- 一手扶架，另一手持铃垂在体侧。
+- 用肘部带动向侧方抬至肩高，再控制放回。
+! 控制躯干不向一侧旋转，做完换边。
+
+lean-away-lateral-raise < cable-lateral-raise | 外倾绳索侧平举 | Lean Away Cable Lateral Raise
+@ diagram
+= 倾斜绳索侧平举
+- 近侧手扶立柱，身体整体向外倾斜，远侧手握低位把手。
+- 用肘部带动向侧方抬至肩高，再控制放回。
+! 控制躯干不向一侧旋转，做完换边。
+
+behind-body-lateral-raise < cable-lateral-raise | 背后绳索侧平举 | Behind the Back Cable Lateral Raise
+@ diagram
+= 身后侧平举
+- 侧对低滑轮，绳索从身后经过，远侧手握把。
+- 用肘部带动向侧方抬至肩高，再控制放回。
+! 控制躯干不向一侧旋转，做完换边。
+
+double-cable-lateral-raise < cable-lateral-raise | 双臂绳索侧平举 | Dual Cable Lateral Raise
+@ diagram
+= 交叉绳索侧平举
+- 站在两侧低滑轮中间，双手交叉各握对侧把手。
+- 用肘部带动向侧方抬至肩高，再控制放回。
+! 颈部放松，保持肩膀远离双耳。
+
+barbell-front-raise < front-raises | 杠铃前平举 | Barbell Front Raise
+@ diagram
+@ equipment 杠铃
+- 双手正握轻杠铃，杠在大腿前。
+- 手肘微屈，向前抬杠至肩高再慢放。
+! 肋骨保持下沉，避免用腰部反弓代偿。
+
+standing-db-shoulder-press < dumbbell-shoulder-press | 站姿哑铃推肩 | Standing Dumbbell Shoulder Press
+@ diagram
+= 站姿哑铃推举
+@ equipment 哑铃
+- 双脚与髋同宽站立，双手举铃在肩旁，全程不用腿部借力。
+- 从肩旁向头顶推起，缓慢屈肘还原。
+! 肋骨保持下沉，避免用腰部反弓代偿。
+
+neutral-shoulder-press < dumbbell-shoulder-press | 对握哑铃推肩 | Neutral Grip Shoulder Press
+@ diagram
+- 双手持铃在肩前，掌心相对，双肘略朝前。
+- 从肩旁向头顶推起，缓慢屈肘还原。
+! 肋骨保持下沉，避免用腰部反弓代偿。
+
+one-arm-kettlebell-press < single-arm-overhead-press | 单臂壶铃推举 | Single Arm Kettlebell Press
+@ diagram
+= 壶铃严格推
+@ equipment 壶铃
+- 单手将壶铃架在肩前，铃体贴前臂外侧，膝盖不借力。
+- 从肩旁向头顶推起，缓慢屈肘还原。
+! 控制躯干不向一侧旋转，做完换边。
+
+kneeling-face-pulls < face-pulls | 跪姿绳索面拉 | Kneeling Cable Face Pull
+@ diagram
+= 跪姿面拉
+- 面对略高于眼睛的绳索跪稳，握住绳端。
+- 双肘向两侧拉开，绳端靠近太阳穴，慢慢还原。
+! 颈部放松，保持肩膀远离双耳。
+
+band-face-pulls < face-pulls | 弹力带面拉 | Band Face Pull
+@ diagram
+@ equipment 弹力带
+- 将带子牢固固定在眼睛高度，后退至带子微张。
+- 拉向脸部两侧，肘外展，前臂向后转，再控制放回。
+! 先检查带身和固定点，回程始终控制张力。

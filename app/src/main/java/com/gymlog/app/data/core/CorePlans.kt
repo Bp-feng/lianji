@@ -57,6 +57,8 @@ data class PlanSpec(val name: String, val items: List<PlanItem>)
 /** Cardio names -> library id: the first id 练迹 gives each name (LJ2FIT_CARDIO). */
 val LJ2FIT_CARDIO: Map<String, String> = buildMap { FIT_CARDIO.forEach { (id, name) -> if (name !in this) put(name, id) } }
 
+val APP_CARDIO_IDS = APP_CARDIO.entries.associate { it.value to it.key } + LJ2FIT_CARDIO
+
 /** A JSON value as JavaScript sees it: string, number (Double), boolean, or what String() makes of the rest. */
 internal fun jsValue(e: JsonElement?): Any? = when (e) {
     null, is JsonNull -> null
@@ -144,6 +146,6 @@ fun fitPlanFile(days: List<PlanDay>, names: LianjiNames): List<PlanSpec> = days.
     PlanSpec(
         pl.name,
         pl.exercises.map { e -> PlanItem(e.name, names.libId[e.name], e.sets, e.reps, e.weightKg, e.durationSec, e.restSeconds) } +
-            pl.cardio.map { c -> PlanItem(c.name, LJ2FIT_CARDIO[c.name], 1, null, null, null, null, c.min, c.speed, c.incline) },
+            pl.cardio.map { c -> PlanItem(c.name, APP_CARDIO_IDS[c.name], 1, null, null, null, null, c.min, c.speed, c.incline) },
     )
 }

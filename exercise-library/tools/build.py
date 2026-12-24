@@ -78,6 +78,21 @@ def parse_selection(paths):
             if line.startswith("## "):
                 key, name = line[3:].split(maxsplit=1)
                 categories.append({"key": key, "name": name})
+                current = None
+                continue
+            if line.startswith("@ "):
+                key, *values = line[2:].split()
+                if current is None or key not in {"equipment", "primary", "secondary", "kind", "diagram"}:
+                    sys.exit(f"{where}: unknown property {line}")
+                if key == "diagram" and values in ([], ["hold"], ["start", "mid", "end"]):
+                    current["diagram"] = values or ["start", "end"]
+                elif key == "kind" and values in (["strength"], ["timed"], ["cardio"]):
+                    current["overrides"]["kind"] = values[0]
+                elif key in ("equipment", "primary", "secondary") and values:
+                    field = key if key == "equipment" else key + "Muscles"
+                    current["overrides"][field] = [] if values == ["-"] else values
+                else:
+                    sys.exit(f"{where}: invalid property {line}")
                 continue
             if line.startswith("- ") or line.startswith("! ") or line.startswith("= "):
                 if current is None:
@@ -87,7 +102,7 @@ def parse_selection(paths):
                 else:
                     current["steps" if line[0] == "-" else "tips"].append(line[2:].strip())
                 continue
-            # "id | 中文名", or "id < parent-id | 中文名 | English name" for a variant drawn with the parent's frames.
+            # Variants inherit metadata. An explicit @ diagram gives them their own frames.
             m = re.fullmatch(r"([a-z0-9-]+)(?:\s*<\s*([a-z0-9-]+))?\s*\|\s*([^|]+?)(?:\s*\|\s*(.+))?", line)
             if not m:
                 sys.exit(f"{where}: cannot parse line: {line}")
@@ -97,7 +112,7 @@ def parse_selection(paths):
                 sys.exit(f"{where}: a variant needs an English name: {line}")
             current = {"id": m.group(1), "parent": m.group(2), "name": m.group(3).strip(),
                        "nameEn": (m.group(4) or "").strip(), "category": categories[-1]["key"],
-                       "steps": [], "tips": [], "aliases": []}
+                       "steps": [], "tips": [], "aliases": [], "overrides": {}, "diagram": False}
             exercises.append(current)
     return categories, exercises
 
@@ -144,6 +159,15 @@ def write_italian_names(exercises):
         'internal const val ITALIAN_EXERCISES = """\n' + "\n".join(lines) + '\n"""\n', encoding="utf-8")
 
 
+def diagram_frames(ex):
+    paths = [f"images/{ex['id']}/{frame}.webp" for frame in ex["diagram"]]
+    tool = "variants/index.cjs" if ex["parent"] else "diagrams.cjs"
+    for path in paths:
+        if not (OUT / path).is_file():
+            sys.exit(f"Missing {path}. Run node tools/{tool} first.")
+    return paths
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -162,10 +186,13 @@ def main():
         if ex["id"] in seen:
             problems.append(f"duplicate id {ex['id']}")
         seen.add(ex["id"])
-        if ex["parent"]:
+        if ex["diagram"] and not ex["parent"]:
+            if not ex["nameEn"] or not {"primaryMuscles", "equipment"} <= ex["overrides"].keys():
+                problems.append(f"{ex['id']}: incomplete local illustration metadata")
+        elif ex["parent"]:
             if ex["parent"] not in ids:
                 problems.append(f"{ex['id']}: parent {ex['parent']} is not in the selection")
-            if ex["id"] in by_id or ex["id"] in variant_by_id:
+            if ex["id"] in by_id or variant_by_id.get(ex["id"], {}).get("imageOf", ex["parent"]) != ex["parent"]:
                 problems.append(f"{ex['id']}: our variant reuses an id from the illustration set")
         elif ex["id"] not in by_id and ex["id"] not in variant_by_id:
             problems.append(f"unknown id {ex['id']}")
@@ -175,6 +202,8 @@ def main():
             problems.append(f"{ex['id']}: no tip")
     # An alias must find exactly one exercise and never shadow another exercise's name.
     names = {ex["name"] for ex in selected}
+    if len(names) != len(selected):
+        problems.append("duplicate Chinese name")
     alias_owner = {}
     for ex in selected:
         for a in ex["aliases"]:
@@ -189,6 +218,15 @@ def main():
     images_dir = OUT / "images"
     built = {}
     for ex in (e for e in selected if not e["parent"]):
+        if ex["diagram"]:
+            frames = diagram_frames(ex)
+            built[ex["id"]] = dict(
+                id=ex["id"], name=ex["name"], nameEn=ex["nameEn"], category=ex["category"],
+                kind="cardio" if ex["category"] == "cardio" else "strength",
+                steps=ex["steps"], tips=ex["tips"], images=frames, diagram=True,
+                secondaryMuscles=[])
+            built[ex["id"]].update(ex["overrides"])
+            continue
         src = by_id.get(ex["id"])
         if src is None:
             src = variant_by_id[ex["id"]]
@@ -228,14 +266,25 @@ def main():
             "tips": ex["tips"],
             "images": frames,
         }
-    # Our own variants (paused bench, deficit deadlift...): the parent's equipment, muscles and frames.
+        built[ex["id"]].update(ex["overrides"])
+        if "imageOf" in src:
+            built[ex["id"]]["imageOf"] = src["imageOf"]
+    # Keep inherited equipment and muscle groups even for variants with their own drawings.
     for ex in (e for e in selected if e["parent"]):
         parent = built[ex["parent"]]
         built[ex["id"]] = dict(parent, id=ex["id"], name=ex["name"], nameEn=ex["nameEn"], category=ex["category"],
                                steps=ex["steps"], tips=ex["tips"])
+        if ex["diagram"]:
+            built[ex["id"]].update(diagram=True, images=diagram_frames(ex))
+            built[ex["id"]].pop("imageOf", None)
+        else:
+            built[ex["id"]]["imageOf"] = ex["parent"]
+        built[ex["id"]].update(ex["overrides"])
     out = []
     for ex in selected:
         entry = built[ex["id"]]
+        if not entry["primaryMuscles"] or set(entry["primaryMuscles"]) & set(entry["secondaryMuscles"]):
+            sys.exit(f"{ex['id']}: missing or overlapping muscle roles")
         if ex["aliases"]:
             entry["aliases"] = ex["aliases"]
         out.append(entry)
@@ -254,10 +303,17 @@ def main():
         json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     write_english_names(out)
     write_italian_names(out)
+    # Keep Android's native catalogue separate from the web CORE snapshot (lianji-names.json).
+    group = {c["key"]: c["name"] for c in categories}
+    index = ["|".join([e["id"], group[e["category"]], e["kind"], e["name"], *e.get("aliases", [])])
+             for e in out if e["category"] not in ("stretch", "cardio")]
+    (OUT / "names.txt").write_text("\n".join(index) + "\n", encoding="utf-8")
     # preview.html loads this instead of exercises.json, because browsers block
     # fetch() of local files opened with file://.
+    variants = [e["id"] for e in selected if e["parent"] and e["diagram"]]
+    preview = dict(doc, imageBase=PREVIEW_IMAGE_BASE, illustratedVariants=variants)
     (ROOT / "preview-data.js").write_text(
-        "window.FIT_EXERCISES = " + json.dumps(dict(doc, imageBase=PREVIEW_IMAGE_BASE), ensure_ascii=False)
+        "window.FIT_EXERCISES = " + json.dumps(preview, ensure_ascii=False)
         + ";\n", encoding="utf-8")
 
     # Drop images of exercises that are no longer selected.

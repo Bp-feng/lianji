@@ -310,3 +310,214 @@ cross-body-shoulder-stretch | Allungamento della spalla a braccio incrociato
 overhead-triceps-stretch | Allungamento dei tricipiti sopra la testa
 wall-calf-stretch | Allungamento dei polpacci al muro
 lying-spinal-twist | Torsione della colonna da sdraiato
+band-chest-press | Chest press con elastico
+suspension-chest-press | Piegamenti in sospensione
+wall-push-up | Piegamenti al muro
+hindu-push-up | Piegamenti indù
+medicine-ball-chest-pass | Passaggio dal petto con palla medica
+band-row | Rematore da seduto con elastico
+band-lat-pulldown | Lat machine con elastico
+suspension-row | Rematore in sospensione
+scap-pulls | Trazioni scapolari
+superman-pulldown | Trazioni a terra in posizione superman
+backpack-row | Rematore con zaino
+towel-row | Rematore con asciugamano
+shoulder-blade-squeezes | Retrazioni scapolari in piedi
+band-internal-rotation | Intrarotazione con elastico
+band-lateral-raise | Alzate laterali con elastico
+band-overhead-press | Lento avanti con elastico
+prone-t-raise | Alzate a T da prono
+prone-w-raise | Alzate a W da prono
+prone-y-raise | Alzate a Y da prono
+reverse-snow-angels | Angelo inverso da prono
+scap-push-ups | Piegamenti scapolari
+backpack-biceps-curl | Curl con zaino
+band-bicep-curl | Curl con elastico
+band-tricep-pushdown | Pushdown con elastico
+suspension-biceps-curl | Curl in sospensione
+suspension-triceps-extension | Estensioni tricipiti in sospensione
+sphinx-push-up | Piegamenti della sfinge
+towel-wring | Torsione dell’asciugamano
+band-ankle-dorsiflexion | Dorsiflessione con elastico
+band-deadlift | Stacco con elastico
+band-leg-extension | Estensione del ginocchio con elastico
+band-lying-leg-curl | Leg curl prono con elastico
+band-squat | Squat con elastico
+bodyweight-good-mornings | Good morning a corpo libero
+curtsy-lunge | Affondo incrociato indietro
+hamstring-walkout | Camminata sui talloni in ponte
+hindu-squat | Squat indù
+jump-lunge | Affondi alternati con salto
+lateral-step-up | Salita laterale sul gradino
+seated-knee-extension | Estensione del ginocchio da seduto
+single-leg-calf-raise | Calf raise su una gamba
+sliding-hamstring-curl | Leg curl scorrevole
+stability-ball-hamstring-curl | Leg curl su fitball
+stability-ball-wall-squat | Squat al muro con fitball
+standing-hamstring-curl | Leg curl in piedi a corpo libero
+step-down | Discesa dal gradino
+suspension-assisted-squat | Squat assistito in sospensione
+suspension-hamstring-curl | Leg curl in sospensione
+wall-tibialis-raise | Sollevamento punte al muro
+band-glute-kickback | Slanci posteriori con elastico
+banded-glute-bridge | Ponte glutei con miniband
+bodyweight-hip-thrust | Hip thrust a corpo libero
+frog-pumps | Ponte a rana
+glute-bridge-march | Marcia in ponte
+glute-squeeze | Contrazione isometrica dei glutei
+side-lying-leg-raise | Abduzione sul fianco
+standing-hip-abduction | Abduzione in piedi a corpo libero
+band-pallof-press | Pallof press con elastico
+bear-plank | Plank dell’orso
+decline-crunch | Crunch su panca declinata
+heel-taps | Tocchi alternati ai talloni
+hollow-body-rock | Dondolio in hollow
+knee-plank | Plank sulle ginocchia
+knee-side-plank | Plank laterale sulle ginocchia
+oblique-crunch | Crunch obliquo sul fianco
+plank-jack | Plank con saltelli laterali
+plank-up-down | Plank su e giù
+reverse-plank | Plank inverso
+seated-knee-tuck | Raccolta delle ginocchia da seduto
+side-plank-hip-dip | Plank laterale con discesa del bacino
+side-plank-leg-raise | Plank laterale con abduzione
+stability-ball-crunch | Crunch su fitball
+stability-ball-knee-tuck | Raccolta gambe su fitball
+stability-ball-pike | Pike su fitball
+stability-ball-rollout | Rollout su fitball
+standing-knee-drive | Ginocchio al gomito in piedi
+toe-touches | Tocco delle punte da supino
+windshield-wipers | Tergicristallo da supino
+bear-crawl | Camminata dell’orso
+crab-walk | Camminata del granchio
+broad-jump | Salto in lungo da fermo
+inchworm | Camminata del bruco
+skater-jump | Salto del pattinatore
+squat-thrust | Squat con slancio indietro
+tuck-jump | Salto a ginocchia raccolte
+marching-in-place | Marcia sul posto
+step-jack | Step jack senza salto
+shadow-boxing | Pugilato a vuoto
+butt-kicks | Corsa calciata sul posto
+adductor-rock-backs | Oscillazioni per adduttori
+ankle-circles | Circonduzioni della caviglia
+ankle-rocks | Mobilità della caviglia in affondo
+arm-crossovers | Incroci delle braccia
+figure-four-stretch | Allungamento del gluteo a quattro
+foam-rolling-quads | Foam roller sui quadricipiti
+foam-rolling-upper-back | Foam roller sul dorso
+knees-to-chest | Ginocchia al petto
+ninety-ninety-hip-stretch | Allungamento 90/90 delle anche
+overhead-lat-side-bend | Allungamento laterale del dorsale
+seated-hamstring-stretch | Allungamento femorali da seduto
+seated-spinal-twist | Torsione da seduto
+side-lunge-adductor-stretch | Allungamento adduttori in affondo laterale
+squat-to-stand | Mobilità squat in accosciata
+thoracic-extensions | Estensione toracica su rullo
+thoracic-rotations | Rotazioni toraciche in quadrupedia
+wall-slides | Scivolate al muro
+wrist-extensor-stretch | Allungamento estensori del polso
+wrist-flexor-stretch | Allungamento flessori del polso
+neutral-dumbbell-press | Panca manubri presa neutra
+neutral-incline-dumbbell-press | Distensioni inclinate a presa neutra
+single-arm-dumbbell-press | Panca con un manubrio
+single-arm-floor-press | Floor press con un manubrio
+alternating-dumbbell-press | Panca alternata con manubri
+smith-decline-bench-press | Panca declinata al multipower
+smith-close-grip-press | Panca stretta al multipower
+single-arm-chest-machine | Chest press unilaterale
+single-arm-cable-press | Spinta singola al cavo
+single-arm-cable-fly | Croce singola al cavo
+decline-dumbbell-fly | Croci su panca declinata
+incline-squeeze-press | Spinte a contatto su panca inclinata
+weighted-dips | Dip alle parallele con zavorra
+weighted-push-up | Piegamenti con zavorra
+staggered-push-up | Piegamenti a mani sfalsate
+single-arm-cable-lat-pulldown | Lat machine a un braccio al cavo
+weighted-pull-up | Trazioni prone con zavorra
+weighted-chin-up | Trazioni supine con zavorra
+close-pull-up | Trazioni prone strette
+band-assisted-pull-up | Trazioni assistite con elastico
+neutral-lat-pulldown | Lat machine a presa neutra media
+half-kneeling-pulldown | Lat machine in ginocchio ai cavi
+single-arm-straight-pulldown | Pulldown singolo a braccio teso
+wide-cable-row | Rematore al cavo a presa larga
+underhand-cable-row | Rematore al cavo in supinazione
+one-arm-machine-row | Rematore alla macchina unilaterale
+one-arm-high-row | High row unilaterale
+dumbbell-bent-row | Rematore busto flesso con due manubri
+paused-deadlift | Stacco con pausa
+snatch-grip-deadlift | Stacco a presa strappo
+weighted-back-extensions | Iperestensioni con disco
+cable-rear-delt-fly | Croci inverse ai cavi
+single-arm-rear-delt-fly | Croce inversa singola al cavo
+incline-rear-delt-fly | Croci inverse su panca inclinata
+seated-rear-delt-fly | Croci inverse da seduto
+rear-delt-row | Rematore per deltoidi posteriori
+seated-lateral-raise | Alzate laterali da seduto
+one-arm-lateral-raise | Alzata laterale con un manubrio
+lean-away-lateral-raise | Alzata al cavo in inclinazione laterale
+behind-body-lateral-raise | Alzata laterale al cavo dietro il corpo
+double-cable-lateral-raise | Alzate laterali ai due cavi
+barbell-front-raise | Alzate frontali con bilanciere
+standing-db-shoulder-press | Lento con manubri in piedi
+neutral-shoulder-press | Lento con manubri a presa neutra
+one-arm-kettlebell-press | Lento con un kettlebell
+kneeling-face-pulls | Face pull in ginocchio
+band-face-pulls | Face pull con elastico
+single-arm-cable-pushdown | Pushdown singolo al cavo
+reverse-cable-pushdown | Pushdown a presa supina
+rope-triceps-pushdown | Pushdown con corda divaricata
+single-arm-overhead-triceps-extension | Estensione sopra la testa con un manubrio
+single-cable-overhead-triceps | Estensione singola sopra la testa al cavo
+incline-dumbbell-skull-crusher | Estensioni tricipiti su panca inclinata
+bayesian-curl | Curl bayesiano al cavo
+cable-reverse-curl | Curl inverso al cavo
+cable-preacher-curl | Curl Scott al cavo
+incline-hammer-curl | Curl a martello su panca inclinata
+preacher-hammer-curl | Curl a martello su panca Scott
+dumbbell-reverse-curl | Curl inverso con manubri
+wide-barbell-curl | Curl bilanciere a presa larga
+close-barbell-curl | Curl bilanciere a presa stretta
+cable-wrist-curl | Flessione polsi al cavo
+band-overhead-triceps-extension | Estensioni sopra la testa con elastico
+high-bar-squat | Squat con bilanciere alto
+low-bar-squat | Squat con bilanciere basso
+heel-elevated-squat | Squat con talloni rialzati
+smith-front-squat | Squat frontale al multipower
+smith-bulgarian-split-squat | Squat bulgaro al multipower
+barbell-bulgarian-split-squat | Squat bulgaro con bilanciere
+dumbbell-split-squat | Split squat con manubri
+walking-dumbbell-lunge | Affondi in camminata con manubri
+walking-bodyweight-lunge | Affondi alternati in avanzamento
+single-leg-extension | Leg extension unilaterale
+single-lying-leg-curl | Leg curl prono unilaterale
+single-seated-leg-curl | Leg curl seduto unilaterale
+high-foot-leg-press | Leg press piedi alti
+wide-leg-press | Leg press piedi larghi
+narrow-leg-press | Leg press piedi stretti
+stiff-legged-barbell-deadlift | Stacco a gambe tese con bilanciere
+kickstand-deadlift | Stacco rumeno a piedi sfalsati
+band-good-morning | Good morning con elastico
+barbell-calf-raise | Polpacci in piedi con bilanciere
+single-leg-seated-calf | Polpaccio singolo da seduto
+cable-hip-adduction | Adduzione al cavo in piedi
+single-leg-hip-thrust | Hip thrust monopodalico
+kickstand-hip-thrust | Hip thrust con piedi sfalsati
+band-hip-abduction | Abduzione in piedi con elastico
+band-clamshell | Conchiglia con elastico
+weighted-glute-bridge | Ponte glutei con manubrio
+quadruped-cable-kickback | Slancio al cavo in quadrupedia
+weighted-plank | Plank con zavorra
+long-lever-plank | Plank a leva lunga
+weighted-crunch | Crunch con disco
+kettlebell-front-rack-carry | Camminata con kettlebell in rack
+sled-push | Spinta della slitta
+sled-drag | Traino della slitta all’indietro
+outdoor-run | Corsa all’aperto
+brisk-walk | Camminata veloce
+outdoor-cycling | Ciclismo all’aperto
+lap-swimming | Nuoto in piscina
+freestyle-swim | Nuoto a stile libero
+breaststroke-swim | Nuoto a rana
+hiking | Escursionismo

@@ -5,7 +5,7 @@ import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.Workout
 import com.gymlog.app.data.core.CoreFormat.jsRound
-import com.gymlog.app.data.core.LJ2FIT_CARDIO
+import com.gymlog.app.data.core.APP_CARDIO_IDS
 import com.gymlog.app.data.core.LianjiNames
 import com.gymlog.app.data.core.PlanSpec
 
@@ -57,7 +57,7 @@ fun resolvePlans(plans: List<PlanSpec>, exercises: List<Exercise>, workouts: Lis
 
     fun ensureExercise(kind: ExerciseType, given: String, libraryId: String?, fixedSec: Int?): ExerciseRef {
         val name = if (kind != ExerciseType.CARDIO) names.canon(given) else given
-        val lib = libraryId ?: (if (kind == ExerciseType.CARDIO) LJ2FIT_CARDIO else names.libId)[name]
+        val lib = libraryId ?: (if (kind == ExerciseType.CARDIO) APP_CARDIO_IDS else names.libId)[name]
         fun fits(x: Exercise) = x.type == kind &&
             (if (fixedSec != null) x.cardioFixedDimension == CardioFixedDimension.TIME && x.fixedValue == fixedSec else x.cardioFixedDimension == null) &&
             (if (lib != null) x.libraryId == lib else x.libraryId == null && norm(x.name) == norm(name))

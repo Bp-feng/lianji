@@ -163,13 +163,13 @@ paused-bench-press
 - Scendi con il bilanciere in modo controllato fino al petto.
 - Appena tocca, tienilo completamente fermo per 1–2 secondi, restando contratto in tutto il corpo.
 - Dopo la pausa spingi in alto con decisione.
-! Nella panca da gara questa pausa è obbligatoria. Allena la spinta dal petto, di solito con il 5–10% in meno che senza pausa. L'immagine mostra una panca piana normale.
+! Nella panca da gara questa pausa è obbligatoria. Allena la spinta dal petto, di solito con il 5–10% in meno che senza pausa.
 spoto-press
 - Sdraiati come per la solita panca piana, scapole addotte.
 - Scendi con il bilanciere in modo controllato e fermalo 2–3 cm sopra il petto, senza toccare.
 - Tienilo lì per 1–2 secondi, restando contratto.
 - Dopo la pausa spingi in alto.
-! Allena il controllo in discesa e la spinta dal petto, con il 10–20% in meno di una panca normale. L'immagine mostra una panca piana normale.
+! Allena il controllo in discesa e la spinta dal petto, con il 10–20% in meno di una panca normale.
 standing-cable-chest-press
 - Regola entrambe le carrucole all'altezza del petto, prendi una maniglia per mano e fai un passo avanti, un piede davanti all'altro.
 - Inclinati leggermente in avanti con i gomiti ai fianchi e le maniglie accanto al petto.
@@ -371,7 +371,7 @@ deficit-deadlift
 - Piega fianchi e ginocchia e afferra il bilanciere con la schiena dritta; parti più in basso del solito.
 - Spingi insieme con gambe e fianchi, con il bilanciere che resta vicino alle gambe.
 - Alzati dritto, poi riporta il bilanciere a terra in modo controllato.
-! L'escursione più lunga allena la partenza della tirata. Non salire troppo in alto, o non riuscirai a tenere la schiena neutra. L'immagine mostra uno stacco normale.
+! L'escursione più lunga allena la partenza della tirata. Non salire troppo in alto, o non riuscirai a tenere la schiena neutra.
 machine-pullover
 - Regola il sedile in modo che le spalle siano allineate al perno della macchina, allaccia la cintura e appoggia le braccia ai cuscinetti.
 - Metti le mani sulla barra e lascia che le braccia si allunghino in alto e indietro dietro la testa.
@@ -552,13 +552,13 @@ seated-barbell-press
 - Schiena sullo schienale, piedi ben appoggiati a terra, addome contratto.
 - Espira e spingi il bilanciere dritto sopra la testa fino a braccia tese.
 - Riportalo alle clavicole in modo controllato.
-! Da seduto le gambe e l'inclinazione all'indietro non possono aiutare. Non staccare la zona lombare dallo schienale. L'immagine mostra la distensione in piedi.
+! Da seduto le gambe e l'inclinazione all'indietro non possono aiutare. Non staccare la zona lombare dallo schienale.
 incline-y-raise
 - Regola una panca inclinata a 30–45 gradi, sdraiati a pancia in giù e lascia pendere due manubri leggeri, pollici in alto.
 - A braccia tese, alza in avanti e in alto formando una Y finché le braccia sono in linea con il corpo.
 - Fermati in alto e senti le scapole scendere.
 - Scendi in modo controllato.
-! Usa pesi molto leggeri. Allena i deltoidi laterali e posteriori e il trapezio inferiore, e fa bene alle spalle. L'immagine mostra la versione in piedi.
+! Usa pesi molto leggeri. Allena i deltoidi laterali e posteriori e il trapezio inferiore, e fa bene alle spalle.
 cable-upright-row
 - Mettiti davanti a una carrucola bassa e tieni una barra dritta poco più stretta delle spalle, braccia tese davanti a te.
 - Espira, guida con i gomiti e tira la barra lungo il corpo fino all'altezza del petto, gomiti più alti dei polsi.
@@ -763,7 +763,7 @@ jm-press
 - Mentre scendi, porta i gomiti verso i piedi, così il bilanciere scende ad arco tra il mento e la parte alta del petto.
 - Fermati quando gli avambracci sono quasi chiusi contro le braccia.
 - Con i tricipiti spingi il bilanciere fino alla posizione di partenza.
-! A metà tra panca presa stretta e skull crusher, e molto duro per i tricipiti. Inizia con circa la metà del peso della panca presa stretta. L'immagine mostra una panca presa stretta.
+! A metà tra panca presa stretta e skull crusher, e molto duro per i tricipiti. Inizia con circa la metà del peso della panca presa stretta.
 single-arm-cable-curl
 - Mettiti davanti a una carrucola bassa tenendo la maniglia con presa supina in una mano, braccio teso.
 - Tieni il braccio al fianco, espira e fletti la maniglia fino alla spalla.
@@ -1048,7 +1048,7 @@ paused-squat
 - Scendi in modo controllato fino alla tua solita profondità.
 - In basso resta completamente fermo per 2–3 secondi, contratto, senza rilassarti né rimbalzare.
 - Dopo la pausa spingi in alto con decisione.
-! Senza il rimbalzo alleni la partenza della spinta e la posizione, di solito con il 70–85% del tuo squat normale. L'immagine mostra uno squat normale.
+! Senza il rimbalzo alleni la partenza della spinta e la posizione, di solito con il 70–85% del tuo squat normale.
 belt-squat
 - Sali sulla pedana della macchina, allaccia la cintura ai fianchi, aggancia la catena e mettiti con i piedi alla larghezza delle spalle.
 - Tieni leggermente le maniglie, petto alto, e sblocca la sicura.
@@ -1367,7 +1367,7 @@ barbell-rollout
 - Contrai addome e glutei e fai rotolare il bilanciere in avanti, allungandoti.
 - Vai fin dove riesci a controllare senza che la schiena ceda.
 - Con gli addominali riporta il bilanciere verso le ginocchia.
-! Lo stesso movimento della ruota per addominali, ma più stabile, e puoi aggiungere peso. L'immagine mostra una ruota per addominali.
+! Lo stesso movimento della ruota per addominali, ma più stabile, e puoi aggiungere peso.
 horizontal-cable-twist
 - Regola la carrucola all'altezza del petto, mettiti di lato e tieni la maniglia con entrambe le mani, braccia tese davanti a te.
 - Piedi alla larghezza delle spalle, ginocchia leggermente piegate, addome contratto.
@@ -1637,3 +1637,847 @@ lying-spinal-twist
 - Piega un ginocchio e lascialo cadere di traverso sul corpo, spalle a terra.
 - Tieni per 20–30 secondi, poi cambia lato.
 ! Rilassa la zona lombare; ottimo alla fine dell'allenamento.
+band-chest-press
+- Fissa l’elastico dietro al petto e sfalsa i piedi.
+- Spingi in avanti dal petto e rientra lentamente.
+! Controlla elastico e ancoraggio, mantieni tensione al ritorno.
+suspension-chest-press
+- Di spalle al punto fisso, inclinati sulle braccia tese.
+- Scendi col petto tra le mani e spingi per risalire.
+! Verifica l’ancoraggio delle cinghie e regola la posizione dei piedi per dosare lo sforzo.
+wall-push-up
+- Appoggia le mani al muro all’altezza delle spalle e arretra.
+- Avvicina il petto flettendo i gomiti e spingiti indietro.
+! Continua a respirare allineando spalle, bacino e caviglie.
+hindu-push-up
+- Parti con mani e piedi a terra e bacino alto a V rovesciata.
+- Sfiora il suolo col petto avanzando, distendi le braccia e riporta il bacino in alto.
+! Rilassa il collo e allontana le spalle dalle orecchie.
+medicine-ball-chest-pass
+- Tieni la palla al petto di fronte a una parete adatta ai lanci.
+- Estendi le braccia per lanciare in avanti e recupera la palla ferma.
+! Prova con un carico leggero e mantieni un movimento fluido.
+band-row
+- Siediti a gambe distese con l’elastico saldo a metà dei piedi.
+- Tira i gomiti verso la vita e ridistendi le braccia lentamente.
+! Controlla elastico e ancoraggio, mantieni tensione al ritorno.
+band-lat-pulldown
+- Mettiti su un ginocchio di fronte all’elastico fissato in alto.
+- Porta i gomiti ai fianchi e torna con le braccia sopra la testa.
+! Stabilizza le scapole prima di tirare con i gomiti, senza oscillare.
+suspension-row
+- Afferra le maniglie di fronte al punto fisso e inclinati indietro in linea.
+- Tira il petto alle maniglie e ridistendi le braccia lentamente.
+! Verifica l’ancoraggio delle cinghie e regola la posizione dei piedi per dosare lo sforzo.
+scap-pulls
+- Appenditi alla sbarra in presa prona a braccia tese.
+- Abbassa le scapole per salire di poco e ridiscendi piano.
+! Parti da una sospensione stabile senza slanci delle gambe.
+superman-pulldown
+- Da prono allunga le braccia e solleva appena il petto.
+- Tira i gomiti verso i fianchi e riallunga le braccia.
+! Rilassa il collo e allontana le spalle dalle orecchie.
+backpack-row
+- Afferra lo zaino con due mani e inclina il busto dalle anche.
+- Tira lo zaino all’addome e riabbassalo sotto le ginocchia.
+! Chiudi lo zaino e blocca il carico all’interno.
+towel-row
+- Avvolgi un asciugamano robusto a un palo stabile e inclinati indietro tenendo le estremità.
+- Fletti i gomiti e avvicina il petto al palo, poi torna indietro piano.
+! Continua a respirare allineando spalle, bacino e caviglie.
+shoulder-blade-squeezes
+- In piedi piega i gomiti tenendo le braccia ai lati.
+- Avvicina le scapole, fai una pausa e rilassa.
+! Rilassa il collo e allontana le spalle dalle orecchie.
+band-internal-rotation
+- Di fianco al supporto afferra l’elastico col braccio vicino piegato a squadra.
+- Con gomito al fianco ruota l’avambraccio verso l’addome e ritorna piano.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+band-lateral-raise
+- Blocca il centro dell’elastico con i piedi e afferrane le estremità.
+- Con gomiti morbidi alza le braccia ai lati fino alle spalle e riabbassale piano.
+! Rilassa il collo e allontana le spalle dalle orecchie.
+band-overhead-press
+- Sali sull’elastico con le mani alle spalle.
+- Con avambracci verticali spingi in alto e ridiscendi piano.
+! Tieni le costole basse senza inarcare la zona lombare.
+prone-t-raise
+- Da prono apri le braccia a T.
+- Avvicina le scapole, alza le braccia e riappoggiale piano.
+! Rilassa il collo e allontana le spalle dalle orecchie.
+prone-w-raise
+- Da prono piega i gomiti a W.
+- Porta le scapole indietro e in basso, alza mani e gomiti e riabbassali.
+! Rilassa il collo e allontana le spalle dalle orecchie.
+prone-y-raise
+- Da prono allunga le braccia a Y con i pollici in alto.
+- Allungati, solleva appena le braccia e riabbassale dopo una pausa.
+! Tieni le costole basse senza inarcare la zona lombare.
+reverse-snow-angels
+- Da prono stacca appena le braccia dai fianchi.
+- Descrivi un arco sopra la testa con le braccia e torna indietro.
+! Rilassa il collo e allontana le spalle dalle orecchie.
+scap-push-ups
+- Parti in plank a braccia tese.
+- Lascia scendere il petto tra le scapole e poi allontana il suolo.
+! Continua a respirare allineando spalle, bacino e caviglie.
+backpack-biceps-curl
+- Afferra la maniglia con gomito al fianco.
+- Fletti fino alla spalla e riabbassa piano. Cambia lato.
+! Chiudi lo zaino e blocca il carico all’interno.
+band-bicep-curl
+- Sali sull’elastico con i palmi in avanti.
+- Fletti fino alle spalle e ridiscendi piano.
+! Tieni ferme le braccia senza oscillare con il busto.
+band-tricep-pushdown
+- Impugna l’elastico fissato in alto a gomiti flessi.
+- Spingi fino alle cosce e risali alla vita.
+! Tieni ferme le braccia senza oscillare con il busto.
+suspension-biceps-curl
+- Inclinati indietro fronte all’ancoraggio con presa supina.
+- Con i gomiti alti porta le mani alla fronte e ridistendi.
+! Verifica l’ancoraggio delle cinghie e regola la posizione dei piedi per dosare lo sforzo.
+suspension-triceps-extension
+- Di spalle all’ancoraggio inclinati avanti a braccia tese.
+- Piega i gomiti avvicinando la fronte alle mani e ridistendi.
+! Verifica l’ancoraggio delle cinghie e regola la posizione dei piedi per dosare lo sforzo.
+sphinx-push-up
+- Appoggiati sugli avambracci con i palmi a terra in avanti.
+- Spingi sulle mani e raddrizza i gomiti, poi torna sugli avambracci.
+! Continua a respirare allineando spalle, bacino e caviglie.
+towel-wring
+- Da seduto afferra un asciugamano arrotolato a una spanna di distanza.
+- Ruota le mani in senso opposto, rilascia e inverti.
+! Tieni ferme le braccia senza oscillare con il busto.
+band-ankle-dorsiflexion
+- Da seduto passa l’elastico fissato in basso davanti a te sull’avampiede.
+- Tieni fermo il tallone, avvicina le dita alla tibia, rilascia e cambia piede.
+! Controlla elastico e ancoraggio, mantieni tensione al ritorno.
+band-deadlift
+- Sali sull’elastico, piega anche e ginocchia e afferra le estremità.
+- Spingi a terra per alzarti e riabbassa le mani lungo le gambe.
+! Porta il bacino indietro mantenendo la schiena neutra.
+band-leg-extension
+- Siediti con l’elastico fissato in basso dietro alla caviglia.
+- A coscia ferma estendi e rifletti il ginocchio. Cambia lato.
+! Controlla elastico e ancoraggio, mantieni tensione al ritorno.
+band-lying-leg-curl
+- Da prono metti alle caviglie l’elastico fissato in basso dietro i piedi.
+- Piega le ginocchia verso i glutei e ridistendile piano.
+! Tieni le costole basse senza inarcare la zona lombare.
+band-squat
+- Sali sull’elastico con le estremità alle spalle.
+- Piega anche e ginocchia e risali spingendo sui piedi.
+! Segui la direzione dei piedi con le ginocchia e mantieni stabile l’appoggio.
+bodyweight-good-mornings
+- In piedi con ginocchia morbide e mani dietro la testa.
+- Fletti le anche fino a sentire i femorali e rialzati.
+! Porta il bacino indietro mantenendo la schiena neutra.
+curtsy-lunge
+- Fai un passo incrociato dietro l’altra gamba.
+- Piega le ginocchia e risali sul piede anteriore. Cambia lato.
+! Segui la direzione dei piedi con le ginocchia e mantieni stabile l’appoggio.
+hamstring-walkout
+- Solleva il bacino in ponte a ginocchia flesse.
+- Allontana i talloni a piccoli passi e torna.
+! Contrai i glutei in alto senza inarcare la zona lombare.
+hindu-squat
+- In piedi con le braccia avanti.
+- Scendi in squat alzando i talloni e abbassando le braccia, poi rialzati e posa i talloni.
+! Inizia lentamente e mantieni un respiro regolare.
+jump-lunge
+- Parti in affondo con le ginocchia piegate.
+- Salta, scambia le gambe in aria e atterra in affondo.
+! Ammortizza con anche e ginocchia e ritrova l’equilibrio prima di ripetere.
+lateral-step-up
+- Di fianco al gradino appoggia il piede vicino sopra.
+- Sali sulla gamba in appoggio, scendi piano e cambia lato.
+! Appoggia bene tutto il piede senza spingere con quello dietro.
+seated-knee-extension
+- Siediti con cosce appoggiate e gambe penzolanti.
+- Stendi un ginocchio, fermati e abbassa piano.
+! Tieni il bacino in piano e ripeti lo stesso numero di volte per lato.
+single-leg-calf-raise
+- Reggiti con un avampiede sul gradino.
+- Sali sulla punta, abbassa piano il tallone e cambia lato.
+! Muovi le caviglie in linea senza rimbalzare in basso.
+sliding-hamstring-curl
+- Da supino tieni i talloni su asciugamani con gambe tese e bacino alto.
+- Fai scivolare i talloni ai glutei e riallunga piano.
+! Contrai i glutei in alto senza inarcare la zona lombare.
+stability-ball-hamstring-curl
+- Da supino appoggia i talloni sulla palla e alza il bacino a gambe tese.
+- Fletti le ginocchia tirando la palla e riallunga piano.
+! Contrai i glutei in alto senza inarcare la zona lombare.
+stability-ball-wall-squat
+- Blocca la palla tra schiena e muro, piedi avanti.
+- Scendi in squat facendo rotolare la palla e risali sui piedi.
+! Segui la direzione dei piedi con le ginocchia e mantieni stabile l’appoggio.
+standing-hamstring-curl
+- Resta su una gamba con le ginocchia affiancate.
+- Fletti l’altra portando il tallone al gluteo e ridiscendi piano.
+! Tieni il bacino in piano e ripeti lo stesso numero di volte per lato.
+step-down
+- In equilibrio su una gamba al bordo di un gradino basso.
+- Fletti il ginocchio fino a sfiorare terra con l’altro tallone, risali e cambia.
+! Segui la direzione dei piedi con le ginocchia e mantieni stabile l’appoggio.
+suspension-assisted-squat
+- Di fronte all’ancoraggio tieni le cinghie tese.
+- Scendi in squat e risali con le gambe aiutandoti in equilibrio.
+! Verifica l’ancoraggio delle cinghie e regola la posizione dei piedi per dosare lo sforzo.
+suspension-hamstring-curl
+- Da supino infila i talloni nelle staffe stabili e solleva il bacino a gambe tese.
+- Avvicina i talloni piegando le ginocchia e ridistendi piano.
+! Contrai i glutei in alto senza inarcare la zona lombare.
+wall-tibialis-raise
+- Appoggia il dorso al muro e porta i piedi avanti.
+- Con i talloni a terra solleva e abbassa lentamente le punte.
+! Muovi le caviglie in linea senza rimbalzare in basso.
+band-glute-kickback
+- Con elastico alle caviglie reggiti a un sostegno.
+- Estendi un’anca indietro, fermati e rientra.
+! Tieni il bacino in piano e ripeti lo stesso numero di volte per lato.
+banded-glute-bridge
+- Da supino piega le gambe con elastico sopra le ginocchia.
+- Spingi le ginocchia in fuori, alza il bacino e scendi piano.
+! Contrai i glutei in alto senza inarcare la zona lombare.
+bodyweight-hip-thrust
+- Appoggia il dorso sulla panca con piedi a terra.
+- Solleva il bacino in linea con cosce e busto, poi scendi piano.
+! Contrai i glutei in alto senza inarcare la zona lombare.
+frog-pumps
+- Da supino unisci le piante e apri le ginocchia.
+- Premi il bordo esterno dei piedi a terra, alza e abbassa il bacino.
+! Contrai i glutei in alto senza inarcare la zona lombare.
+glute-bridge-march
+- Sali in ponte a piedi appoggiati.
+- Alza le ginocchia a turno riappoggiando il piede prima di cambiare.
+! Tieni il bacino in piano e ripeti lo stesso numero di volte per lato.
+glute-squeeze
+- In piedi con ginocchia morbide e piedi stabili.
+- Stringi i glutei, mantieni e rilassa piano.
+! Tieni le costole basse senza inarcare la zona lombare.
+side-lying-leg-raise
+- Sul fianco allinea le anche e stendi la gamba sopra.
+- Punta avanti il piede, alza la gamba e abbassala piano.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+standing-hip-abduction
+- In piedi con appoggio stacca un piede.
+- Senza inclinarti alza la gamba di lato e riavvicinala.
+! Tieni il bacino in piano e ripeti lo stesso numero di volte per lato.
+band-pallof-press
+- Di lato al supporto tieni l’elastico al petto alla stessa altezza.
+- Resisti alla trazione laterale mentre spingi avanti e ritorni.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+bear-plank
+- A quattro zampe con mani sotto le spalle e ginocchia sotto le anche.
+- Punta i piedi e mantieni le ginocchia appena sollevate.
+! Tieni le costole basse senza inarcare la zona lombare.
+decline-crunch
+- Blocca i piedi sulla panca declinata e incrocia le braccia.
+- Avvicina il torace al bacino e ridiscendi piano.
+! Solleva le scapole con gli addominali senza tirare la testa.
+heel-taps
+- Da supino fletti le ginocchia, alza le spalle e stendi le braccia ai lati.
+- Fletti il busto di lato toccando il tallone dello stesso lato a turno.
+! Tieni la zona lombare sul tappetino e riduci il movimento se si solleva.
+hollow-body-rock
+- Da supino solleva spalle e gambe in curva con braccia in alto.
+- Mantieni la curva e dondola appena avanti e indietro.
+! Tieni la zona lombare sul tappetino e riduci il movimento se si solleva.
+knee-plank
+- Appoggia ginocchia e avambracci con gomiti sotto le spalle.
+- Mantieni il bacino allineato a spalle e ginocchia.
+! Tieni le costole basse senza inarcare la zona lombare.
+knee-side-plank
+- Sul fianco piega le ginocchia e metti il gomito sotto la spalla.
+- Premi su avambraccio e ginocchio e mantieni il bacino in linea.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+oblique-crunch
+- Sul fianco piega le gambe e porta una mano all’orecchio.
+- Avvicina le costole al fianco, scendi e cambia lato.
+! Solleva le scapole con gli addominali senza tirare la testa.
+plank-jack
+- Parti in plank alto a piedi uniti.
+- Apri e chiudi i piedi saltellando con le mani ferme.
+! Continua a respirare allineando spalle, bacino e caviglie.
+plank-up-down
+- Parti sugli avambracci a piedi divaricati.
+- Sali sulle mani una alla volta e scendi. Alterna la prima mano.
+! Tieni il bacino in piano e ripeti lo stesso numero di volte per lato.
+reverse-plank
+- Siediti a gambe tese con mani dietro le spalle.
+- Spingi su talloni e palmi e mantieni il bacino alto in linea.
+! Contrai i glutei in alto senza inarcare la zona lombare.
+seated-knee-tuck
+- Da seduto inclinati sulle mani con piedi sollevati.
+- Avvicina le ginocchia al petto e ridistendi piano.
+! Tieni le costole basse senza inarcare la zona lombare.
+side-plank-hip-dip
+- Appoggiati su un avambraccio e sul lato dei piedi.
+- Abbassa il bacino e riportalo in linea.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+side-plank-leg-raise
+- Parti in plank laterale con gambe tese sovrapposte.
+- Mantieni alto il bacino alzando e abbassando la gamba superiore.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+stability-ball-crunch
+- Appoggia la schiena alla palla con ginocchia piegate e piedi larghi.
+- Avvicina le costole al bacino e torna piano.
+! Solleva le scapole con gli addominali senza tirare la testa.
+stability-ball-knee-tuck
+- In plank alto appoggia le tibie sulla palla.
+- Fletti le ginocchia portando la palla al petto e respingila piano.
+! Tieni le costole basse senza inarcare la zona lombare.
+stability-ball-pike
+- Appoggiati sulle mani con tibie sulla palla e busto dritto.
+- A gambe tese alza il bacino avvicinando la palla e scendi piano.
+! Rilassa il collo e allontana le spalle dalle orecchie.
+stability-ball-rollout
+- In ginocchio appoggia gli avambracci sulla palla.
+- Rotola avanti allungando il busto e torna con gli addominali.
+! Tieni le costole basse senza inarcare la zona lombare.
+standing-knee-drive
+- In piedi con mani alle orecchie.
+- Alza il ginocchio e ruota il petto avvicinando il gomito opposto. Alterna.
+! Rilassa il collo e allontana le spalle dalle orecchie.
+toe-touches
+- Da supino porta gambe verticali e braccia in alto.
+- Solleva le scapole verso le punte e scendi piano.
+! Solleva le scapole con gli addominali senza tirare la testa.
+windshield-wipers
+- Da supino apri le braccia e solleva le gambe unite.
+- Con spalle a terra abbassa le gambe di lato, torna al centro e alterna.
+! Lavora su entrambi i lati senza forzare l’ampiezza.
+bear-crawl
+- A quattro zampe stacca appena le ginocchia.
+- Avanza alternando mano e piede opposti.
+! Tieni il bacino in piano e ripeti lo stesso numero di volte per lato.
+crab-walk
+- Siediti con gambe piegate e mani dietro e alza il bacino.
+- Alterna mano e piede opposti col bacino sollevato.
+! Tieni il bacino in piano e ripeti lo stesso numero di volte per lato.
+broad-jump
+- A piedi divaricati fletti le anche e porta le braccia dietro.
+- Slancia le braccia e salta avanti atterrando su due piedi.
+! Ammortizza con anche e ginocchia e ritrova l’equilibrio prima di ripetere.
+inchworm
+- Piegati avanti flettendo le ginocchia per toccare terra.
+- Cammina con le mani fino al plank, torna e rialzati.
+! Tieni le costole basse senza inarcare la zona lombare.
+skater-jump
+- Piega una gamba portando l’altra dietro.
+- Salta di lato sull’altro piede, stabilizzati e inverti.
+! Ammortizza con anche e ginocchia e ritrova l’equilibrio prima di ripetere.
+squat-thrust
+- Accovacciati con mani a terra davanti ai piedi.
+- Salta indietro in plank, raccogli le gambe e rialzati.
+! Tieni le costole basse senza inarcare la zona lombare.
+tuck-jump
+- A piedi divaricati piega anche e ginocchia.
+- Salta portando le ginocchia al busto e distendi per atterrare.
+! Ammortizza con anche e ginocchia e ritrova l’equilibrio prima di ripetere.
+marching-in-place
+- In piedi con gomiti piegati e piedi alla larghezza delle anche.
+- Alterna le ginocchia accompagnando col braccio opposto.
+! Inizia lentamente e mantieni un respiro regolare.
+step-jack
+- Parti a piedi uniti con braccia basse.
+- Apri un piede di lato alzando le braccia, richiudi e abbassale. Alterna.
+! Inizia lentamente e mantieni un respiro regolare.
+shadow-boxing
+- Sfalsa i piedi con pugni in guardia alle guance.
+- Ruota le anche alternando diretti e torna in guardia.
+! Mantieni i polsi in linea con gli avambracci.
+butt-kicks
+- In piedi con gomiti rilassati.
+- Corri sul posto portando a turno i talloni ai glutei.
+! Inizia lentamente e mantieni un respiro regolare.
+adductor-rock-backs
+- A quattro zampe stendi una gamba di lato.
+- Porta indietro il bacino fino a sentire l’interno coscia e ritorna.
+! Lavora su entrambi i lati senza forzare l’ampiezza.
+ankle-circles
+- In piedi con appoggio solleva un piede.
+- Ruota la caviglia lentamente, inverti e cambia piede.
+! Lavora su entrambi i lati senza forzare l’ampiezza.
+ankle-rocks
+- In ginocchio con il piede anteriore a terra.
+- Porta il ginocchio verso le dita col tallone giù e rientra.
+! Lavora su entrambi i lati senza forzare l’ampiezza.
+arm-crossovers
+- In piedi apri le braccia all’altezza delle spalle.
+- Incrociale davanti al petto e riapri alternando il braccio sopra.
+! Rilassa il collo e allontana le spalle dalle orecchie.
+figure-four-stretch
+- Da supino posa una caviglia sulla coscia opposta.
+- Afferra dietro la coscia di appoggio e avvicinala al petto.
+! Lavora su entrambi i lati senza forzare l’ampiezza.
+foam-rolling-quads
+- Da prono appoggia gli avambracci con rullo sotto le cosce.
+- Spostati lentamente facendo scorrere il rullo tra ginocchia e anche.
+! Scarica parte del peso sugli arti ed evita articolazioni e sporgenze ossee.
+foam-rolling-upper-back
+- Da supino piega le gambe col rullo sotto il dorso e sostieni la testa.
+- Spingi coi piedi per scorrere piano attorno alle scapole.
+! Scarica parte del peso sugli arti ed evita articolazioni e sporgenze ossee.
+knees-to-chest
+- Da supino afferra le tibie a gambe piegate.
+- Avvicina le ginocchia al petto e rilassa le spalle.
+! Fermati a una lieve tensione e respira senza molleggiare.
+ninety-ninety-hip-stretch
+- Siediti con una gamba davanti e una dietro e ginocchia a squadra.
+- Con schiena lunga inclinati dalle anche sulla gamba davanti.
+! Lavora su entrambi i lati senza forzare l’ampiezza.
+overhead-lat-side-bend
+- In piedi solleva un braccio e afferrane piano il polso.
+- Allungati in alto e inclinati dal lato opposto.
+! Lavora su entrambi i lati senza forzare l’ampiezza.
+seated-hamstring-stretch
+- Siediti con una gamba tesa e l’altra piegata in fuori.
+- Fletti le anche e allungati lungo la tibia della gamba tesa.
+! Lavora su entrambi i lati senza forzare l’ampiezza.
+seated-spinal-twist
+- Da seduto incrocia un piede oltre la gamba tesa.
+- Appoggia una mano dietro e ruota verso il ginocchio piegato.
+! Lavora su entrambi i lati senza forzare l’ampiezza.
+side-lunge-adductor-stretch
+- Divarica i piedi tenendoli a terra.
+- Spostati su un ginocchio flesso per allungare l’interno coscia opposto.
+! Lavora su entrambi i lati senza forzare l’ampiezza.
+squat-to-stand
+- Piegati e afferra punte o caviglie a ginocchia morbide.
+- Mantieni la presa, scendi a petto alto e risolleva il bacino piano.
+! Fermati a una lieve tensione e respira senza molleggiare.
+thoracic-extensions
+- Sostieni la testa col rullo sotto il dorso.
+- Col bacino a terra distendi il dorso sul rullo e ritorna.
+! Tieni le costole basse senza inarcare la zona lombare.
+thoracic-rotations
+- A quattro zampe porta una mano all’orecchio.
+- Avvicina il gomito al braccio di appoggio e apri il petto in alto.
+! Tieni il bacino in piano e ripeti lo stesso numero di volte per lato.
+wall-slides
+- Appoggia il dorso al muro con gomiti piegati.
+- Fai scivolare le braccia in alto senza forzare e ritorna piano.
+! Tieni le costole basse senza inarcare la zona lombare.
+wrist-extensor-stretch
+- Stendi il braccio col palmo in basso.
+- Piega il polso con dita in basso e premi piano sul dorso della mano.
+! Lavora su entrambi i lati senza forzare l’ampiezza.
+wrist-flexor-stretch
+- Stendi il braccio col palmo in alto.
+- Porta le dita in basso e indietro per allungare l’interno dell’avambraccio.
+! Lavora su entrambi i lati senza forzare l’ampiezza.
+neutral-dumbbell-press
+- Su panca piana tieni i manubri sopra il petto con palmi sempre rivolti tra loro.
+- Scendi con i manubri ai lati del petto e spingi in alto.
+! Mantieni le scapole sulla panca e i piedi ben appoggiati.
+neutral-incline-dumbbell-press
+- Su panca inclinata tieni i manubri sopra il petto alto con presa neutra.
+- Scendi con i manubri ai lati del petto e spingi in alto.
+! Mantieni le scapole sulla panca e i piedi ben appoggiati.
+single-arm-dumbbell-press
+- Sdraiati sulla panca a piedi divaricati e solleva un manubrio sopra il petto.
+- Scendi da un lato del petto e spingi in alto. Cambia lato.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+single-arm-floor-press
+- A terra con ginocchia flesse tieni un manubrio in alto. Sfiora il suolo col braccio in discesa.
+- Scendi da un lato del petto e spingi in alto. Cambia lato.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+alternating-dumbbell-press
+- Su panca piana solleva entrambi i manubri sopra il petto.
+- Tieni un peso in alto e completa una spinta con l’altro, poi alterna.
+! Mantieni le scapole sulla panca e i piedi ben appoggiati.
+smith-decline-bench-press
+- Fissa panca declinata e piedi sotto il multipower. Regola i fermi e sgancia sopra il petto basso.
+- Scendi al petto basso lungo le guide, risali e riaggancia alla fine.
+! Regola i fermi o fatti assistere. Evita il rimbalzo sul petto.
+smith-close-grip-press
+- Regola i fermi e sgancia su panca piana con presa alle spalle e gomiti vicini.
+- Scendi col bilanciere al petto e spingi sopra le spalle.
+! Mantieni i polsi in linea con gli avambracci.
+single-arm-chest-machine
+- Sulla macchina a bracci indipendenti appoggia la schiena e impugna una maniglia al petto.
+- Spingi avanti quasi a braccia tese e ritorna al petto lentamente.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+single-arm-cable-press
+- Di spalle al cavo all’altezza del petto sfalsa i piedi con una maniglia al fianco del petto.
+- Spingi avanti quasi a braccia tese e ritorna al petto lentamente.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+single-arm-cable-fly
+- Di lato impugna il cavo al petto con braccio vicino aperto e gomito morbido.
+- Porta la mano ad arco appena oltre il centro del petto e riapri piano.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+decline-dumbbell-fly
+- Blocca i piedi sulla declinata e apri i manubri ai lati.
+- Chiudi le braccia ad arco davanti al petto e riaprile lentamente.
+! Mantieni i gomiti leggermente flessi e apri le braccia senza forzare le spalle.
+incline-squeeze-press
+- Sulla panca inclinata premi i manubri tra loro al petto.
+- Mantieni la pressione tra i pesi salendo e tornando al petto alto.
+! Mantieni le scapole sulla panca e i piedi ben appoggiati.
+weighted-dips
+- Con giubbotto zavorrato sostieniti alle parallele inclinato appena avanti.
+- Fletti i gomiti fino a una profondità controllata e risali.
+! Rilassa il collo e allontana le spalle dalle orecchie.
+weighted-push-up
+- Fissa il giubbotto zavorrato e allarga le mani poco oltre le spalle.
+- In linea col corpo avvicina il petto a terra e risali.
+! Continua a respirare allineando spalle, bacino e caviglie.
+staggered-push-up
+- Sfalsa le mani di mezzo palmo avanti e indietro e inverti a ogni serie.
+- In linea col corpo avvicina il petto a terra e risali.
+! Continua a respirare allineando spalle, bacino e caviglie.
+single-arm-cable-lat-pulldown
+- Su un ginocchio di fronte al cavo alto afferra una maniglia.
+- Abbassa la spalla, tira il gomito al fianco e ridistendi piano.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+weighted-pull-up
+- Con giubbotto zavorrato afferra la sbarra in pronazione poco oltre le spalle.
+- Abbassa le spalle, porta il mento sopra la sbarra e scendi piano.
+! Parti da una sospensione stabile senza slanci delle gambe.
+weighted-chin-up
+- Fissa il giubbotto zavorrato e usa una presa supina alla larghezza delle spalle.
+- Abbassa le spalle, porta il mento sopra la sbarra e scendi piano.
+! Parti da una sospensione stabile senza slanci delle gambe.
+close-pull-up
+- Appenditi in pronazione con presa poco più stretta delle spalle.
+- Abbassa le spalle, porta il mento sopra la sbarra e scendi piano.
+! Parti da una sospensione stabile senza slanci delle gambe.
+band-assisted-pull-up
+- Fissa l’elastico alla sbarra e da un rialzo stabile infila un ginocchio e impugna la sbarra.
+- Abbassa le spalle, porta il mento sopra la sbarra e scendi piano.
+! Controlla elastico e ancoraggio, mantieni tensione al ritorno.
+neutral-lat-pulldown
+- Blocca le cosce e usa impugnature parallele alla larghezza delle spalle.
+- Tira i gomiti alle costole e riallunga le braccia in alto.
+! Stabilizza le scapole prima di tirare con i gomiti, senza oscillare.
+half-kneeling-pulldown
+- In ginocchio tra i cavi alti afferra entrambe le maniglie sopra la testa.
+- Tira i gomiti alle costole e riallunga le braccia in alto.
+! Tieni le costole basse senza inarcare la zona lombare.
+single-arm-straight-pulldown
+- Di fronte al cavo alto inclinati con una maniglia e gomito morbido.
+- Senza cambiare angolo al gomito scendi ad arco alla coscia e torna piano.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+wide-cable-row
+- Da seduto appoggia i piedi e impugna la barra larga a gomiti aperti.
+- Tira al petto basso, avvicina le scapole e distendi piano.
+! Stabilizza le scapole prima di tirare con i gomiti, senza oscillare.
+underhand-cable-row
+- Siediti eretto con la barra a palmi in alto e gomiti vicini.
+- Porta i gomiti indietro, tira all’addome e ridistendi piano.
+! Stabilizza le scapole prima di tirare con i gomiti, senza oscillare.
+one-arm-machine-row
+- Sulla macchina a bracci indipendenti appoggia il petto e afferra un lato.
+- Tira il gomito vicino al fianco, stendi piano e cambia lato.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+one-arm-high-row
+- Appoggia il petto al cuscino e impugna una maniglia alta in diagonale.
+- Tira il gomito vicino al fianco, stendi piano e cambia lato.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+dumbbell-bent-row
+- Con due manubri fletti il busto dalle anche lasciando le braccia in basso.
+- Porta i gomiti indietro, tira all’addome e ridistendi piano.
+! Porta il bacino indietro mantenendo la schiena neutra.
+paused-deadlift
+- Afferra il bilanciere sopra metà piede con anche e ginocchia piegate, attiva il busto.
+- Fermati un secondo poco sopra terra, sali col carico vicino e ridiscendi lungo le gambe.
+! Porta il bacino indietro mantenendo la schiena neutra.
+snatch-grip-deadlift
+- Piega anche e ginocchia con presa prona larga da strappo.
+- Sali spingendo coi piedi e riporta il bilanciere a terra vicino alle gambe.
+! Porta il bacino indietro mantenendo la schiena neutra.
+weighted-back-extensions
+- Posiziona il cuscino sotto la piega dell’anca e stringi il disco al petto.
+- Fletti le anche e risali allineando busto e gambe.
+! Contrai i glutei in alto senza inarcare la zona lombare.
+cable-rear-delt-fly
+- Di fronte alle pulegge ad altezza spalle incrocia i cavi impugnando le maniglie opposte.
+- Con gomiti morbidi apri le braccia fino alla linea delle spalle e richiudi piano.
+! Mantieni i gomiti leggermente flessi e apri le braccia senza forzare le spalle.
+single-arm-rear-delt-fly
+- Di fianco al cavo alla spalla afferra la maniglia davanti al petto con la mano lontana.
+- Apri il braccio di lato col gomito morbido e ritorna lungo lo stesso arco.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+incline-rear-delt-fly
+- Da prono sulla panca inclinata tieni i manubri sotto le spalle.
+- Con gomiti morbidi apri le braccia fino alla linea delle spalle e richiudi piano.
+! Rilassa il collo e allontana le spalle dalle orecchie.
+seated-rear-delt-fly
+- Siediti sul bordo della panca col busto sulle cosce e pesi ai lati.
+- Con gomiti morbidi apri le braccia fino alla linea delle spalle e richiudi piano.
+! Rilassa il collo e allontana le spalle dalle orecchie.
+rear-delt-row
+- Con petto sulla panca inclinata lascia pendere i manubri coi palmi verso i piedi.
+- Apri i gomiti, tira verso il petto alto e scendi.
+! Rilassa il collo e allontana le spalle dalle orecchie.
+seated-lateral-raise
+- Siediti eretto coi pesi ai lati della panca e gomiti morbidi.
+- Guida coi gomiti ai lati fino all’altezza delle spalle, poi ridiscendi piano.
+! Rilassa il collo e allontana le spalle dalle orecchie.
+one-arm-lateral-raise
+- Reggiti con una mano e tieni il manubrio al fianco con l’altra.
+- Guida coi gomiti ai lati fino all’altezza delle spalle, poi ridiscendi piano.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+lean-away-lateral-raise
+- Reggiti al montante, inclinati verso l’esterno e afferra il cavo basso con la mano lontana.
+- Guida coi gomiti ai lati fino all’altezza delle spalle, poi ridiscendi piano.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+behind-body-lateral-raise
+- Di fianco alla puleggia bassa afferra il cavo dietro il bacino con la mano lontana.
+- Guida coi gomiti ai lati fino all’altezza delle spalle, poi ridiscendi piano.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+double-cable-lateral-raise
+- Tra le pulegge basse incrocia i cavi afferrando le maniglie opposte.
+- Guida coi gomiti ai lati fino all’altezza delle spalle, poi ridiscendi piano.
+! Rilassa il collo e allontana le spalle dalle orecchie.
+barbell-front-raise
+- Impugna un bilanciere leggero in pronazione davanti alle cosce.
+- Solleva avanti fino alle spalle con gomiti morbidi e scendi piano.
+! Tieni le costole basse senza inarcare la zona lombare.
+standing-db-shoulder-press
+- In piedi con piedi alla larghezza delle anche e manubri alle spalle evita la spinta delle gambe.
+- Spingi dalle spalle sopra la testa e scendi lentamente.
+! Tieni le costole basse senza inarcare la zona lombare.
+neutral-shoulder-press
+- Tieni i manubri alle spalle a presa neutra con gomiti poco avanti.
+- Spingi dalle spalle sopra la testa e scendi lentamente.
+! Tieni le costole basse senza inarcare la zona lombare.
+one-arm-kettlebell-press
+- Porta il kettlebell alla spalla contro l’avambraccio senza spinta di gambe.
+- Spingi dalle spalle sopra la testa e scendi lentamente.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+kneeling-face-pulls
+- In ginocchio afferra la corda fissata poco sopra gli occhi.
+- Apri i gomiti portando la corda alle tempie e rientra piano.
+! Rilassa il collo e allontana le spalle dalle orecchie.
+band-face-pulls
+- Fissa bene l’elastico agli occhi e arretra fino a tenderlo.
+- Tira ai lati del viso a gomiti aperti, ruota indietro gli avambracci e rilascia piano.
+! Controlla elastico e ancoraggio, mantieni tensione al ritorno.
+single-arm-cable-pushdown
+- Di fronte al cavo alto impugna una maniglia in pronazione col gomito flesso al fianco.
+- Coi gomiti ai fianchi spingi verso le cosce e torna lentamente.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+reverse-cable-pushdown
+- Di fronte al cavo alto afferra la barra dritta a palmi in alto.
+- Coi gomiti ai fianchi spingi verso le cosce e torna lentamente.
+! Mantieni i polsi in linea con gli avambracci.
+rope-triceps-pushdown
+- Impugna le estremità della corda alta a presa neutra e gomiti vicini.
+- Spingi in basso, separa i capi alle cosce e riuniscili in risalita.
+! Tieni ferme le braccia senza oscillare con il busto.
+single-arm-overhead-triceps-extension
+- Alza un manubrio sopra la testa e fletti il gomito dietro la nuca.
+- Con le braccia in alto estendi i gomiti e ridiscendi dietro la testa.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+single-cable-overhead-triceps
+- Di spalle al cavo basso sfalsa i piedi con una maniglia dietro la nuca.
+- Con le braccia in alto estendi i gomiti e ridiscendi dietro la testa.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+incline-dumbbell-skull-crusher
+- Sulla panca inclinata distendi i manubri verso il soffitto.
+- A braccia ferme scendi alle orecchie e ridistendi i gomiti.
+! Prova con un carico leggero e mantieni un movimento fluido.
+bayesian-curl
+- Di spalle al cavo basso avanza tenendo un braccio appena dietro il busto.
+- Tenendo ferme le braccia fletti verso le spalle e ridistendi piano.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+cable-reverse-curl
+- Di fronte al cavo basso impugna la barra a palmi in giù e polsi dritti.
+- Tenendo ferme le braccia fletti verso le spalle e ridistendi piano.
+! Mantieni i polsi in linea con gli avambracci.
+cable-preacher-curl
+- Allinea la panca Scott al cavo basso con braccia sul cuscino e palmi in alto.
+- Tenendo ferme le braccia fletti verso le spalle e ridistendi piano.
+! Mantieni i polsi in linea con gli avambracci.
+incline-hammer-curl
+- Appoggiati allo schienale inclinato con braccia in basso e presa neutra.
+- Tenendo ferme le braccia fletti verso le spalle e ridistendi piano.
+! Tieni ferme le braccia senza oscillare con il busto.
+preacher-hammer-curl
+- Appoggia le braccia alla panca Scott con manubri a presa neutra.
+- Tenendo ferme le braccia fletti verso le spalle e ridistendi piano.
+! Mantieni i polsi in linea con gli avambracci.
+dumbbell-reverse-curl
+- In piedi impugna i manubri con i palmi indietro.
+- Tenendo ferme le braccia fletti verso le spalle e ridistendi piano.
+! Mantieni i polsi in linea con gli avambracci.
+wide-barbell-curl
+- Impugna il bilanciere in supinazione poco oltre le spalle e rilassa i gomiti.
+- Tenendo ferme le braccia fletti verso le spalle e ridistendi piano.
+! Tieni ferme le braccia senza oscillare con il busto.
+close-barbell-curl
+- Impugna il bilanciere in supinazione con presa comoda più stretta delle spalle.
+- Tenendo ferme le braccia fletti verso le spalle e ridistendi piano.
+! Mantieni i polsi in linea con gli avambracci.
+cable-wrist-curl
+- Da seduto appoggia gli avambracci alle cosce a polsi liberi e afferra la barra bassa in supinazione.
+- Fletti solo i polsi sollevando la barra e riabbassa piano.
+! Prova con un carico leggero e mantieni un movimento fluido.
+band-overhead-triceps-extension
+- Blocca il centro dell’elastico col piede e tieni i capi dietro la testa.
+- Con le braccia in alto estendi i gomiti e ridiscendi dietro la testa.
+! Controlla elastico e ancoraggio, mantieni tensione al ritorno.
+high-bar-squat
+- Poggia il bilanciere sui trapezi alti, piedi alle spalle e busto relativamente eretto.
+- Stabilizza il busto, scendi in controllo e risali spingendo sui piedi.
+! Regola le sicurezze e appoggia tallone ed entrambi i lati dell’avampiede.
+low-bar-squat
+- Avvicina le scapole e appoggia il bilanciere sui deltoidi posteriori. Inclinati per tenerlo a metà piede.
+- Stabilizza il busto, scendi in controllo e risali spingendo sui piedi.
+! Regola le sicurezze e appoggia tallone ed entrambi i lati dell’avampiede.
+heel-elevated-squat
+- Appoggia i talloni su un cuneo stabile con avampiedi a terra e barra sul dorso.
+- Stabilizza il busto, scendi in controllo e risali spingendo sui piedi.
+! Regola le sicurezze e appoggia tallone ed entrambi i lati dell’avampiede.
+smith-front-squat
+- Regola i fermi, appoggia la barra alle spalle davanti, alza i gomiti e sgancia.
+- Stabilizza il busto, scendi in controllo e risali spingendo sui piedi.
+! Segui la direzione dei piedi con le ginocchia e mantieni stabile l’appoggio.
+smith-bulgarian-split-squat
+- Regola i fermi e porta la barra sul dorso. Appoggia il piede dietro sulla panca e stabilizza quello avanti prima di sganciare.
+- Piega le ginocchia in verticale e risali sul piede anteriore. Cambia lato.
+! Appoggia bene tutto il piede senza spingere con quello dietro.
+barbell-bulgarian-split-squat
+- Nel rack tieni la barra sul dorso e il piede dietro su panca bassa.
+- Piega le ginocchia in verticale e risali sul piede anteriore. Cambia lato.
+! Regola le sicurezze e appoggia tallone ed entrambi i lati dell’avampiede.
+dumbbell-split-squat
+- Impugna i manubri ai lati con piedi sfalsati fermi.
+- Piega le ginocchia in verticale e risali sul piede anteriore. Cambia lato.
+! Segui la direzione dei piedi con le ginocchia e mantieni stabile l’appoggio.
+walking-dumbbell-lunge
+- Con manubri ai fianchi lascia libero il percorso.
+- Avanza in affondo, risali sulla gamba davanti e superala con l’altro piede.
+! Segui la direzione dei piedi con le ginocchia e mantieni stabile l’appoggio.
+walking-bodyweight-lunge
+- In piedi con mani ai fianchi lascia spazio davanti.
+- Avanza in affondo, spingi sul piede anteriore e continua alternando.
+! Segui la direzione dei piedi con le ginocchia e mantieni stabile l’appoggio.
+single-leg-extension
+- Appoggia il rullo sopra una caviglia con l’altra gamba fuori traiettoria.
+- Stendi un ginocchio, riabbassa il rullo piano e cambia gamba.
+! Allinea il ginocchio al perno ed evita di far sbattere i pesi al ritorno.
+single-lying-leg-curl
+- Da prono appoggia le anche e metti un solo polpaccio sotto il rullo.
+- Porta un tallone al gluteo, ridistendi e cambia.
+! Allinea il ginocchio al perno ed evita di far sbattere i pesi al ritorno.
+single-seated-leg-curl
+- Blocca le cosce da seduto con un solo polpaccio sul rullo.
+- Tira il tallone in basso e indietro, ridistendi e cambia gamba.
+! Allinea il ginocchio al perno ed evita di far sbattere i pesi al ritorno.
+high-foot-leg-press
+- Appoggia completamente i piedi in alto sulla pedana e la schiena al supporto.
+- Sblocca i fermi, piega le gambe e spingi la pedana con pressione uniforme.
+! Mantieni il bacino sullo schienale in basso e non bloccare le ginocchia di scatto.
+wide-leg-press
+- Allarga i piedi oltre le spalle sulla pedana con punte appena in fuori.
+- Sblocca i fermi, piega le gambe e spingi la pedana con pressione uniforme.
+! Mantieni il bacino sullo schienale in basso e non bloccare le ginocchia di scatto.
+narrow-leg-press
+- Piedi a larghezza anche a centro pedana e ginocchia in linea.
+- Sblocca i fermi, piega le gambe e spingi la pedana con pressione uniforme.
+! Mantieni il bacino sullo schienale in basso e non bloccare le ginocchia di scatto.
+stiff-legged-barbell-deadlift
+- In piedi col bilanciere mantieni una flessione minima e costante alle ginocchia.
+- Porta il bacino indietro col carico vicino fino a sentire i femorali, poi rialzati.
+! Porta il bacino indietro mantenendo la schiena neutra.
+kickstand-deadlift
+- Con i manubri arretra di mezzo passo un piede in punta, carica la gamba avanti.
+- Porta il bacino indietro col carico vicino fino a sentire i femorali, poi rialzati.
+! Tieni il bacino in piano e ripeti lo stesso numero di volte per lato.
+band-good-morning
+- Blocca l’anello sotto i piedi e tieni l’altro lato sul dorso lontano dal collo.
+- Spingi le anche indietro con ginocchia morbide e rialzati estendendo le anche.
+! Controlla elastico e ancoraggio, mantieni tensione al ritorno.
+barbell-calf-raise
+- Regola le sicurezze con barra sul dorso e piedi paralleli.
+- Spingi sugli avampiedi, fermati sulle punte e scendi piano.
+! Muovi le caviglie in linea senza rimbalzare in basso.
+single-leg-seated-calf
+- Siediti tenendo il peso sulla coscia sopra un ginocchio. Cambia lato a fine serie.
+- Spingi sugli avampiedi, fermati sulle punte e scendi piano.
+! Muovi le caviglie in linea senza rimbalzare in basso.
+cable-hip-adduction
+- Di fianco al cavo fissa la cavigliera al piede vicino, reggiti e apri la gamba.
+- Tira verso il centro oltre la gamba d’appoggio davanti e riapri piano.
+! Tieni il bacino in piano e ripeti lo stesso numero di volte per lato.
+single-leg-hip-thrust
+- Appoggia il dorso alla panca, pianta un piede e alza l’altro ginocchio.
+- Spingi sui piedi allineando anche, spalle e ginocchia, poi scendi piano.
+! Tieni il bacino in piano e ripeti lo stesso numero di volte per lato.
+kickstand-hip-thrust
+- Appoggiati alla panca con barra imbottita sul bacino e un tallone mezzo passo avanti per equilibrio.
+- Spingi sui piedi allineando anche, spalle e ginocchia, poi scendi piano.
+! Tieni il bacino in piano e ripeti lo stesso numero di volte per lato.
+band-hip-abduction
+- Metti l’elastico alle caviglie, reggiti e sposta il peso su un piede.
+- Apri la gamba libera lateralmente contro l’elastico e rientra piano.
+! Tieni il bacino in piano e ripeti lo stesso numero di volte per lato.
+band-clamshell
+- Sul fianco piega le gambe coi piedi uniti e fascia sopra le ginocchia.
+- A talloni uniti apri il ginocchio superiore e richiudi piano.
+! Evita di ruotare il busto e ripeti dall’altro lato.
+weighted-glute-bridge
+- Da supino piega le ginocchia tenendo fermo un manubrio sul bacino.
+- Spingi sui piedi allineando anche, spalle e ginocchia, poi scendi piano.
+! Contrai i glutei in alto senza inarcare la zona lombare.
+quadruped-cable-kickback
+- A quattro zampe di fronte al cavo basso con una cavigliera.
+- Spingi indietro il tallone estendendo l’anca e rientra piano.
+! Tieni il bacino in piano e ripeti lo stesso numero di volte per lato.
+weighted-plank
+- Con giubbotto zavorrato appoggia gli avambracci con gomiti sotto le spalle e gambe tese.
+- Attiva l’addome e respira mantenendo stabile il bacino.
+! Continua a respirare allineando spalle, bacino e caviglie.
+long-lever-plank
+- Parti sugli avambracci e porta i gomiti appena oltre le spalle.
+- Attiva l’addome e respira mantenendo stabile il bacino.
+! Tieni le costole basse senza inarcare la zona lombare.
+weighted-crunch
+- Da supino piega le gambe e tieni un disco leggero al petto.
+- Solleva il dorso contraendo gli addominali, fermati e ridiscendi piano.
+! Solleva le scapole con gli addominali senza tirare la testa.
+kettlebell-front-rack-carry
+- Porta due kettlebell alle spalle con gomiti stretti e polsi dritti.
+- Cammina a passi corti col busto stabile e posa il carico con cura.
+! Tieni le costole basse senza inarcare la zona lombare.
+sled-push
+- Afferra i montanti della slitta e inclinati dalle caviglie.
+- Spingi sul suolo avanzando a passi brevi alternati.
+! Inizia leggero con testa, busto e gamba in spinta allineati.
+sled-drag
+- Di fronte alla slitta impugna le cinghie e libera lo spazio dietro.
+- Con braccia tese e cinghie in tensione arretra a piccoli passi con ginocchia morbide.
+! Segui la direzione dei piedi con le ginocchia e mantieni stabile l’appoggio.
+outdoor-run
+- Su un percorso pianeggiante passa gradualmente dal passo alla corsa leggera.
+- Oscilla le braccia con passi naturali e termina camminando piano.
+! Inizia lentamente e mantieni un respiro regolare.
+brisk-walk
+- Guarda avanti con spalle rilassate e parti al passo naturale.
+- Aumenta la cadenza accompagnando con le braccia e mantenendo un piede a terra.
+! Inizia lentamente e mantieni un respiro regolare.
+outdoor-cycling
+- Indossa il casco, controlla i freni e regola la sella per avere il ginocchio morbido in basso.
+- Parti con rapporto agile, pedala con regolarità e rallenta per fermarti.
+! Segui la direzione dei piedi con le ginocchia e mantieni stabile l’appoggio.
+lap-swimming
+- In piscina sorvegliata scegli uno stile familiare e spingiti dolcemente dal bordo.
+- Coordina braccia e gambe con ritmo comodo e riposa al bordo.
+! Respira regolarmente e riposa al bordo se senti fatica.
+freestyle-swim
+- In corsia sorvegliata scivola prono con braccia distese avanti.
+- Alterna trazioni e recuperi con battuta leggera e ruota per respirare.
+! Respira regolarmente e riposa al bordo se senti fatica.
+breaststroke-swim
+- In piscina sorvegliata scivola prono con braccia unite avanti.
+- Inspira chiudendo la bracciata, raccogli le gambe, spingi verso fuori, unisci e scivola.
+! Respira regolarmente e riposa al bordo se senti fatica.
+hiking
+- Scegli un sentiero segnalato, scarpe aderenti e regola gli spallacci.
+- Accorcia il passo in salita, controlla la discesa e trova appoggio prima di spostare il peso.
+! Inizia lentamente e mantieni un respiro regolare.

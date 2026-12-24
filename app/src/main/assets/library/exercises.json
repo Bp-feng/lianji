@@ -331,6 +331,8 @@
     "images/cable-crossover/end.webp"
    ],
    "aliases": [
+    "绳索飞鸟",
+    "龙门架飞鸟",
     "绳索夹胸"
    ]
   },
@@ -417,6 +419,10 @@
    "images": [
     "images/pec-deck/start.webp",
     "images/pec-deck/end.webp"
+   ],
+   "aliases": [
+    "蝴蝶机飞鸟",
+    "器械夹胸"
    ]
   },
   {
@@ -543,6 +549,9 @@
    "images": [
     "images/push-up/start.webp",
     "images/push-up/end.webp"
+   ],
+   "aliases": [
+    "伏地挺身"
    ]
   },
   {
@@ -959,12 +968,14 @@
     "停顿后用力推起。"
    ],
    "tips": [
-    "比赛卧推要求触胸停顿；用来练离胸发力，重量通常比不停顿时低 5–10%。示意图为杠铃卧推。"
+    "比赛卧推要求触胸停顿；用来练离胸发力，重量通常比不停顿时低 5–10%。"
    ],
    "images": [
-    "images/bench-press/start.webp",
-    "images/bench-press/end.webp"
+    "images/paused-bench-press/start.webp",
+    "images/paused-bench-press/mid.webp",
+    "images/paused-bench-press/end.webp"
    ],
+   "diagram": true,
    "aliases": [
     "停顿卧推"
    ]
@@ -993,12 +1004,14 @@
     "停顿后推起。"
    ],
    "tips": [
-    "练下放控制和离胸发力，重量比正常卧推轻 10–20%。示意图为杠铃卧推。"
+    "练下放控制和离胸发力，重量比正常卧推轻 10–20%。"
    ],
    "images": [
-    "images/bench-press/start.webp",
-    "images/bench-press/end.webp"
+    "images/spoto-press/start.webp",
+    "images/spoto-press/mid.webp",
+    "images/spoto-press/end.webp"
    ],
+   "diagram": true,
    "aliases": [
     "Spoto 卧推",
     "斯波托卧推"
@@ -1157,6 +1170,638 @@
    "images": [
     "images/clap-push-up/start.webp",
     "images/clap-push-up/end.webp"
+   ]
+  },
+  {
+   "id": "band-chest-press",
+   "name": "弹力带推胸",
+   "nameEn": "Band Chest Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "弹力带",
+    "固定点"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "将带子固定在身后胸高处，前后脚站好。",
+    "双手从胸侧向前推直，再慢慢收回。"
+   ],
+   "tips": [
+    "先检查带身和固定点，回程始终控制张力。"
+   ],
+   "images": [
+    "images/band-chest-press/start.webp",
+    "images/band-chest-press/end.webp"
+   ],
+   "aliases": [
+    "弹力绳推胸"
+   ]
+  },
+  {
+   "id": "suspension-chest-press",
+   "name": "悬挂带推胸",
+   "nameEn": "Suspension Chest Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "悬挂训练带"
+   ],
+   "primaryMuscles": [
+    "胸大肌"
+   ],
+   "secondaryMuscles": [
+    "肱三头肌",
+    "三角肌",
+    "腹肌"
+   ],
+   "steps": [
+    "背向固定点握把，伸臂前倾。",
+    "屈肘使胸靠近双手，再推回起点。"
+   ],
+   "tips": [
+    "先确认悬挂带固定牢靠，调整站位控制难度。"
+   ],
+   "images": [
+    "images/suspension-chest-press/start.webp",
+    "images/suspension-chest-press/end.webp"
+   ],
+   "aliases": [
+    "TRX推胸",
+    "TRX俯卧撑"
+   ]
+  },
+  {
+   "id": "wall-push-up",
+   "name": "靠墙俯卧撑",
+   "nameEn": "Wall Push-Up",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "墙"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "双手与肩同高撑墙，脚向后退。",
+    "屈肘让胸部靠近墙面，再推开墙面。"
+   ],
+   "tips": [
+    "持续呼吸，维持肩、髋和踝在一条直线上。"
+   ],
+   "images": [
+    "images/wall-push-up/start.webp",
+    "images/wall-push-up/end.webp"
+   ],
+   "aliases": [
+    "墙壁俯卧撑"
+   ]
+  },
+  {
+   "id": "hindu-push-up",
+   "name": "印度俯卧撑",
+   "nameEn": "Hindu Push-Up",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "双手双脚撑地，提髋成倒 V 形。",
+    "曲肘让胸部贴近地面向前穿过，伸臂抬胸，再提髋还原。"
+   ],
+   "tips": [
+    "颈部放松，保持肩膀远离双耳。"
+   ],
+   "images": [
+    "images/hindu-push-up/start.webp",
+    "images/hindu-push-up/end.webp"
+   ],
+   "aliases": [
+    "印度式俯卧撑"
+   ]
+  },
+  {
+   "id": "medicine-ball-chest-pass",
+   "name": "药球胸前推掷",
+   "nameEn": "Medicine Ball Chest Pass",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "药球"
+   ],
+   "primaryMuscles": [
+    "胸大肌"
+   ],
+   "secondaryMuscles": [
+    "肱三头肌",
+    "三角肌",
+    "腹肌"
+   ],
+   "steps": [
+    "面对适合投掷的墙面，双手持药球于胸前。",
+    "向前伸臂把球推出，待球落稳后捡回。"
+   ],
+   "tips": [
+    "先用轻重量练习，保持动作平稳。"
+   ],
+   "images": [
+    "images/medicine-ball-chest-pass/start.webp",
+    "images/medicine-ball-chest-pass/mid.webp",
+    "images/medicine-ball-chest-pass/end.webp"
+   ],
+   "aliases": [
+    "药球推胸"
+   ]
+  },
+  {
+   "id": "neutral-dumbbell-press",
+   "name": "对握哑铃卧推",
+   "nameEn": "Neutral Grip Dumbbell Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "仰卧平凳，掌心相对，哑铃举到胸上方，全程对握。",
+    "控制哑铃落至胸侧，再向上推回。"
+   ],
+   "tips": [
+    "让肩胛骨贴住凳面，双脚踩稳。"
+   ],
+   "images": [
+    "images/neutral-dumbbell-press/start.webp",
+    "images/neutral-dumbbell-press/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "中立握哑铃卧推"
+   ]
+  },
+  {
+   "id": "neutral-incline-dumbbell-press",
+   "name": "上斜对握哑铃卧推",
+   "nameEn": "Neutral Grip Incline Dumbbell Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "上斜凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "仰卧上斜凳，掌心相对，哑铃举在上胸上方。",
+    "控制哑铃落至胸侧，再向上推回。"
+   ],
+   "tips": [
+    "让肩胛骨贴住凳面，双脚踩稳。"
+   ],
+   "images": [
+    "images/neutral-incline-dumbbell-press/start.webp",
+    "images/neutral-incline-dumbbell-press/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "single-arm-dumbbell-press",
+   "name": "单臂哑铃卧推",
+   "nameEn": "Single Arm Dumbbell Bench Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌",
+    "腹斜肌"
+   ],
+   "steps": [
+    "仰卧平凳，双脚分开支撑，单手将哑铃举至胸上。",
+    "控制单侧下放至胸旁，推至胸口上方，换手重复。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/single-arm-dumbbell-press/start.webp",
+    "images/single-arm-dumbbell-press/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "单手哑铃卧推"
+   ]
+  },
+  {
+   "id": "single-arm-floor-press",
+   "name": "单臂哑铃地板卧推",
+   "nameEn": "Single Arm Dumbbell Floor Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "屈膝仰卧地面，单手举铃，下降时上臂轻触地面。",
+    "控制单侧下放至胸旁，推至胸口上方，换手重复。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/single-arm-floor-press/start.webp",
+    "images/single-arm-floor-press/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "alternating-dumbbell-press",
+   "name": "交替哑铃卧推",
+   "nameEn": "Alternating Dumbbell Bench Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "仰卧平凳，双手举铃在胸前上方。",
+    "一侧保持举高，另一侧完成一次卧推，再交换。"
+   ],
+   "tips": [
+    "让肩胛骨贴住凳面，双脚踩稳。"
+   ],
+   "images": [
+    "images/alternating-dumbbell-press/start.webp",
+    "images/alternating-dumbbell-press/mid.webp",
+    "images/alternating-dumbbell-press/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "smith-decline-bench-press",
+   "name": "史密斯下斜卧推",
+   "nameEn": "Decline Smith Machine Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "史密斯机",
+    "下斜凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "在史密斯机下固定下斜凳，锁稳脚部，调好限位，杠对下胸后解锁。",
+    "杠沿轨道下放到下胸，推回，结束时挂稳。"
+   ],
+   "tips": [
+    "先调好保护杆或请人保护，杠铃不要在胸前反弹。"
+   ],
+   "images": [
+    "images/smith-decline-bench-press/start.webp",
+    "images/smith-decline-bench-press/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "下斜史密斯卧推"
+   ]
+  },
+  {
+   "id": "smith-close-grip-press",
+   "name": "史密斯窄距卧推",
+   "nameEn": "Close Grip Smith Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "史密斯机",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "肱三头肌",
+    "胸大肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "仰卧平凳，调好限位，以肩宽握距解锁，肘贴近身体。",
+    "屈肘缓慢下放至胸前，再推回肩部上方。"
+   ],
+   "tips": [
+    "手腕与前臂保持一线，握把不要折腕。"
+   ],
+   "images": [
+    "images/smith-close-grip-press/start.webp",
+    "images/smith-close-grip-press/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "窄握史密斯卧推"
+   ]
+  },
+  {
+   "id": "single-arm-chest-machine",
+   "name": "单臂器械推胸",
+   "nameEn": "Single Arm Machine Chest Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "选左右独立的推胸机，背靠垫，单手握胸高把手。",
+    "向前推至肘部接近伸直，慢慢回到胸旁。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/single-arm-chest-machine/start.webp",
+    "images/single-arm-chest-machine/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "单边推胸机"
+   ]
+  },
+  {
+   "id": "single-arm-cable-press",
+   "name": "单臂绳索推胸",
+   "nameEn": "Single Arm Cable Chest Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "胸大肌"
+   ],
+   "secondaryMuscles": [
+    "肱三头肌",
+    "三角肌",
+    "腹斜肌"
+   ],
+   "steps": [
+    "背向胸高滑轮，前后脚站好，单手握把在胸旁。",
+    "向前推至肘部接近伸直，慢慢回到胸旁。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/single-arm-cable-press/start.webp",
+    "images/single-arm-cable-press/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "单臂龙门架推胸"
+   ]
+  },
+  {
+   "id": "single-arm-cable-fly",
+   "name": "单臂绳索夹胸",
+   "nameEn": "Single Arm Cable Fly",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "胸大肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "侧对胸高滑轮，近侧手握把，手臂打开，肘微屈。",
+    "沿弧线把手拉过胸前中线，控制回到侧面。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/single-arm-cable-fly/start.webp",
+    "images/single-arm-cable-fly/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "单臂飞鸟"
+   ]
+  },
+  {
+   "id": "decline-dumbbell-fly",
+   "name": "下斜哑铃飞鸟",
+   "nameEn": "Decline Dumbbell Fly",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "下斜凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "固定双脚仰卧下斜凳，双手持铃向两侧打开。",
+    "双臂沿弧线向胸前合拢，稍停后慢慢打开。"
+   ],
+   "tips": [
+    "保持肘部微屈，手臂打开到肩部舒适的位置即可。"
+   ],
+   "images": [
+    "images/decline-dumbbell-fly/start.webp",
+    "images/decline-dumbbell-fly/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "incline-squeeze-press",
+   "name": "上斜哑铃挤压卧推",
+   "nameEn": "Incline Dumbbell Squeeze Press",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "上斜凳"
+   ],
+   "primaryMuscles": [
+    "胸大肌"
+   ],
+   "secondaryMuscles": [
+    "肱三头肌",
+    "三角肌"
+   ],
+   "steps": [
+    "仰卧上斜凳，两只哑铃相贴在胸前。",
+    "全程向内挤压，向上推起后沿上胸放回。"
+   ],
+   "tips": [
+    "让肩胛骨贴住凳面，双脚踩稳。"
+   ],
+   "images": [
+    "images/incline-squeeze-press/start.webp",
+    "images/incline-squeeze-press/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "weighted-dips",
+   "name": "负重双杠臂屈伸",
+   "nameEn": "Weighted Dips",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "双杠",
+    "负重背心"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "戴好负重背心，双手撑起双杠，身体稍前倾。",
+    "屈肘缓慢下降至可控深度，压杠撑起。"
+   ],
+   "tips": [
+    "颈部放松，保持肩膀远离双耳。"
+   ],
+   "images": [
+    "images/weighted-dips/start.webp",
+    "images/weighted-dips/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "负重臂屈伸"
+   ]
+  },
+  {
+   "id": "weighted-push-up",
+   "name": "负重俯卧撑",
+   "nameEn": "Weighted Push-Up",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "负重背心"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "穿紧负重背心，双手略宽于肩撑地。",
+    "身体成直线，屈肘让胸部靠近地面，再整体推起。"
+   ],
+   "tips": [
+    "持续呼吸，维持肩、髋和踝在一条直线上。"
+   ],
+   "images": [
+    "images/weighted-push-up/start.webp",
+    "images/weighted-push-up/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "staggered-push-up",
+   "name": "错位俯卧撑",
+   "nameEn": "Staggered Push-Up",
+   "category": "chest",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "一手前移半掌，另一手后移半掌，每组互换。",
+    "身体成直线，屈肘让胸部靠近地面，再整体推起。"
+   ],
+   "tips": [
+    "持续呼吸，维持肩、髋和踝在一条直线上。"
+   ],
+   "images": [
+    "images/staggered-push-up/start.webp",
+    "images/staggered-push-up/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "前后手俯卧撑"
    ]
   },
   {
@@ -1367,6 +2012,11 @@
    "images": [
     "images/lat-pulldown/start.webp",
     "images/lat-pulldown/end.webp"
+   ],
+   "aliases": [
+    "宽握高位下拉",
+    "宽距高位下拉",
+    "正握高位下拉"
    ]
   },
   {
@@ -1397,6 +2047,10 @@
    "images": [
     "images/close-grip-lat-pulldown/start.webp",
     "images/close-grip-lat-pulldown/end.webp"
+   ],
+   "aliases": [
+    "窄距高位下拉",
+    "V把下拉"
    ]
   },
   {
@@ -1460,6 +2114,10 @@
    "images": [
     "images/straight-arm-pulldown/start.webp",
     "images/straight-arm-pulldown/end.webp"
+   ],
+   "aliases": [
+    "直臂下拉",
+    "绳索直臂下压"
    ]
   },
   {
@@ -1492,6 +2150,8 @@
     "images/seated-cable-row/end.webp"
    ],
    "aliases": [
+    "低位划船",
+    "坐姿绳索拉背",
     "坐姿划船"
    ]
   },
@@ -1523,6 +2183,10 @@
    "images": [
     "images/single-arm-cable-row/start.webp",
     "images/single-arm-cable-row/end.webp"
+   ],
+   "aliases": [
+    "单手绳索划船",
+    "单边绳索划船"
    ]
   },
   {
@@ -1683,6 +2347,7 @@
     "images/dumbbell-row/end.webp"
    ],
    "aliases": [
+    "单手哑铃划船",
     "哑铃划船"
    ]
   },
@@ -1914,6 +2579,10 @@
    "images": [
     "images/back-extensions/start.webp",
     "images/back-extensions/end.webp"
+   ],
+   "aliases": [
+    "罗马椅挺身",
+    "背伸"
    ]
   },
   {
@@ -1969,6 +2638,9 @@
    "images": [
     "images/shrugs/start.webp",
     "images/shrugs/end.webp"
+   ],
+   "aliases": [
+    "耸肩"
    ]
   },
   {
@@ -2184,12 +2856,13 @@
     "站直后控制放回地面。"
    ],
    "tips": [
-    "加长行程，练离地发力；台子不要太高，否则难以保持背部中立。示意图为杠铃硬拉。"
+    "加长行程，练离地发力；台子不要太高，否则难以保持背部中立。"
    ],
    "images": [
-    "images/deadlift/start.webp",
-    "images/deadlift/end.webp"
+    "images/deficit-deadlift/start.webp",
+    "images/deficit-deadlift/end.webp"
    ],
+   "diagram": true,
    "aliases": [
     "站高硬拉"
    ]
@@ -2416,6 +3089,789 @@
    ]
   },
   {
+   "id": "band-row",
+   "name": "弹力带划船",
+   "nameEn": "Resistance Band Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "弹力带"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "坐姿伸腿，把弹力带绕稳在双脚中部。",
+    "双肘后拉至腰侧，再缓慢向前伸臂。"
+   ],
+   "tips": [
+    "先检查带身和固定点，回程始终控制张力。"
+   ],
+   "images": [
+    "images/band-row/start.webp",
+    "images/band-row/end.webp"
+   ],
+   "aliases": [
+    "弹力绳划船",
+    "坐姿弹力带划船"
+   ]
+  },
+  {
+   "id": "band-lat-pulldown",
+   "name": "弹力带高位下拉",
+   "nameEn": "Band Lat Pulldown",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "弹力带",
+    "固定点"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "弹力带固定在高处，面向固定点半跪。",
+    "双肘拉向肋部，控制双手回到头顶。"
+   ],
+   "tips": [
+    "先稳住肩胛，再带动肘部，不要后仰甩动。"
+   ],
+   "images": [
+    "images/band-lat-pulldown/start.webp",
+    "images/band-lat-pulldown/end.webp"
+   ],
+   "aliases": [
+    "弹力带下拉"
+   ]
+  },
+  {
+   "id": "suspension-row",
+   "name": "悬挂带划船",
+   "nameEn": "Suspension Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "悬挂训练带"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "面向固定点握住双把，身体成直线后倾。",
+    "屈肘把胸口拉向把手，缓慢伸臂还原。"
+   ],
+   "tips": [
+    "先确认悬挂带固定牢靠，调整站位控制难度。"
+   ],
+   "images": [
+    "images/suspension-row/start.webp",
+    "images/suspension-row/end.webp"
+   ],
+   "aliases": [
+    "TRX划船",
+    "悬挂划船"
+   ]
+  },
+  {
+   "id": "scap-pulls",
+   "name": "肩胛引体向上",
+   "nameEn": "Scap Pulls",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "单杠"
+   ],
+   "primaryMuscles": [
+    "斜方肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "正握单杠悬垂，双肘伸直。",
+    "肩胛向下收紧使身体略微升高，缓慢回落。"
+   ],
+   "tips": [
+    "从稳定悬垂开始，不用摆腿或蹬腿借力。"
+   ],
+   "images": [
+    "images/scap-pulls/start.webp",
+    "images/scap-pulls/end.webp"
+   ],
+   "aliases": [
+    "肩胛下沉引体"
+   ]
+  },
+  {
+   "id": "superman-pulldown",
+   "name": "俯卧超人下拉",
+   "nameEn": "Superman Pulldown",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "俯卧向前伸手，胸部略离地。",
+    "双肘沿身体两侧拉向腰部，再向前伸直。"
+   ],
+   "tips": [
+    "颈部放松，保持肩膀远离双耳。"
+   ],
+   "images": [
+    "images/superman-pulldown/start.webp",
+    "images/superman-pulldown/end.webp"
+   ],
+   "aliases": [
+    "徒手高位下拉"
+   ]
+  },
+  {
+   "id": "backpack-row",
+   "name": "背包俯身划船",
+   "nameEn": "Backpack Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "背包"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "双手抓牢背包，屈髋俯身。",
+    "把包拉向腹部，再缓慢放回膝下。"
+   ],
+   "tips": [
+    "拉好背包拉链，将重物固定在包内。"
+   ],
+   "images": [
+    "images/backpack-row/start.webp",
+    "images/backpack-row/end.webp"
+   ],
+   "aliases": [
+    "背包划船"
+   ]
+  },
+  {
+   "id": "towel-row",
+   "name": "毛巾划船",
+   "nameEn": "Towel Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "毛巾",
+    "立柱"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "将结实毛巾绕过稳固立柱，两手抓紧两端后倾。",
+    "夹紧肩胛屈肘将胸拉近立柱，慢慢后倾。"
+   ],
+   "tips": [
+    "持续呼吸，维持肩、髋和踝在一条直线上。"
+   ],
+   "images": [
+    "images/towel-row/start.webp",
+    "images/towel-row/end.webp"
+   ]
+  },
+  {
+   "id": "shoulder-blade-squeezes",
+   "name": "站姿肩胛后缩",
+   "nameEn": "Shoulder Blade Squeezes",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "斜方肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "站直屈肘，双臂自然放在身体两侧。",
+    "肩胛向脊柱靠拢，稍停后放松。"
+   ],
+   "tips": [
+    "颈部放松，保持肩膀远离双耳。"
+   ],
+   "images": [
+    "images/shoulder-blade-squeezes/start.webp",
+    "images/shoulder-blade-squeezes/end.webp"
+   ],
+   "aliases": [
+    "夹肩胛骨"
+   ]
+  },
+  {
+   "id": "single-arm-cable-lat-pulldown",
+   "name": "单臂高位下拉",
+   "nameEn": "Single Arm Cable Lat Pulldown",
+   "category": "back",
+   "kind": "strength",
+   "steps": [
+    "面向高位滑轮半跪，单手向上握把。",
+    "沉肩将手肘拉向同侧肋部，缓慢伸臂。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/single-arm-cable-lat-pulldown/start.webp",
+    "images/single-arm-cable-lat-pulldown/end.webp"
+   ],
+   "diagram": true,
+   "secondaryMuscles": [
+    "背部",
+    "肱二头肌",
+    "腹斜肌"
+   ],
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "背阔肌"
+   ],
+   "aliases": [
+    "单臂绳索下拉",
+    "单手高位下拉",
+    "单臂绳索高位下拉"
+   ]
+  },
+  {
+   "id": "weighted-pull-up",
+   "name": "负重引体向上",
+   "nameEn": "Weighted Pull-Up",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "单杠",
+    "负重背心"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "穿稳负重背心，正握单杠，双手略宽于肩。",
+    "沉肩屈肘，把身体拉到下巴过杠，再控制下落。"
+   ],
+   "tips": [
+    "从稳定悬垂开始，不用摆腿或蹬腿借力。"
+   ],
+   "images": [
+    "images/weighted-pull-up/start.webp",
+    "images/weighted-pull-up/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "负重引体"
+   ]
+  },
+  {
+   "id": "weighted-chin-up",
+   "name": "负重反手引体向上",
+   "nameEn": "Weighted Chin-Up",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "单杠",
+    "负重背心"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "穿稳负重背心，掌心朝自己与肩同宽握杠。",
+    "沉肩屈肘，把身体拉到下巴过杠，再控制下落。"
+   ],
+   "tips": [
+    "从稳定悬垂开始，不用摆腿或蹬腿借力。"
+   ],
+   "images": [
+    "images/weighted-chin-up/start.webp",
+    "images/weighted-chin-up/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "close-pull-up",
+   "name": "窄握引体向上",
+   "nameEn": "Close Grip Pull-Up",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "单杠"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双手正握单杠，握距略窄于肩。",
+    "沉肩屈肘，把身体拉到下巴过杠，再控制下落。"
+   ],
+   "tips": [
+    "从稳定悬垂开始，不用摆腿或蹬腿借力。"
+   ],
+   "images": [
+    "images/close-pull-up/start.webp",
+    "images/close-pull-up/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "窄距引体"
+   ]
+  },
+  {
+   "id": "band-assisted-pull-up",
+   "name": "弹力带辅助引体向上",
+   "nameEn": "Band Assisted Pull-Up",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "单杠",
+    "弹力带"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "将辅助带牢固套在杠上，稳固踏台上放一膝入环后握杠。",
+    "沉肩屈肘，把身体拉到下巴过杠，再控制下落。"
+   ],
+   "tips": [
+    "先检查带身和固定点，回程始终控制张力。"
+   ],
+   "images": [
+    "images/band-assisted-pull-up/start.webp",
+    "images/band-assisted-pull-up/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "弹力带引体"
+   ]
+  },
+  {
+   "id": "neutral-lat-pulldown",
+   "name": "对握高位下拉",
+   "nameEn": "Neutral Grip Lat Pulldown",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "坐稳压腿垫，选肩宽平行把，掌心相对。",
+    "把手肘向下拉到肋骨两侧，再慢慢向上伸臂。"
+   ],
+   "tips": [
+    "先稳住肩胛，再带动肘部，不要后仰甩动。"
+   ],
+   "images": [
+    "images/neutral-lat-pulldown/start.webp",
+    "images/neutral-lat-pulldown/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "中立握下拉"
+   ]
+  },
+  {
+   "id": "half-kneeling-pulldown",
+   "name": "跪姿双绳索下拉",
+   "nameEn": "Kneeling Dual Cable Pulldown",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "跪在两侧高滑轮中间，双手各握一把向上伸臂。",
+    "把手肘向下拉到肋骨两侧，再慢慢向上伸臂。"
+   ],
+   "tips": [
+    "肋骨保持下沉，避免用腰部反弓代偿。"
+   ],
+   "images": [
+    "images/half-kneeling-pulldown/start.webp",
+    "images/half-kneeling-pulldown/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "跪姿高位下拉"
+   ]
+  },
+  {
+   "id": "single-arm-straight-pulldown",
+   "name": "单臂直臂下压",
+   "nameEn": "Single Arm Straight Arm Pulldown",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "腹肌"
+   ],
+   "steps": [
+    "面对高位绳索，单手握把，俯身微屈肘。",
+    "保持肘角不变，沿弧线下压到腿旁后缓慢抬回。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/single-arm-straight-pulldown/start.webp",
+    "images/single-arm-straight-pulldown/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "wide-cable-row",
+   "name": "宽握坐姿划船",
+   "nameEn": "Wide Grip Seated Cable Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "斜方肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌",
+    "背阔肌",
+    "肱二头肌"
+   ],
+   "steps": [
+    "坐稳踩好踏板，宽握长直杆，肘向外打开。",
+    "拉杆至胸下方，收紧肩胛，再慢慢伸臂。"
+   ],
+   "tips": [
+    "先稳住肩胛，再带动肘部，不要后仰甩动。"
+   ],
+   "images": [
+    "images/wide-cable-row/start.webp",
+    "images/wide-cable-row/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "宽距绳索划船"
+   ]
+  },
+  {
+   "id": "underhand-cable-row",
+   "name": "反握坐姿划船",
+   "nameEn": "Underhand Seated Cable Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "坐稳，双手反握直杆，掌心朝上，肘靠近身体。",
+    "双肘后拉，把手拉向腹部，再控制伸臂。"
+   ],
+   "tips": [
+    "先稳住肩胛，再带动肘部，不要后仰甩动。"
+   ],
+   "images": [
+    "images/underhand-cable-row/start.webp",
+    "images/underhand-cable-row/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "反手绳索划船"
+   ]
+  },
+  {
+   "id": "one-arm-machine-row",
+   "name": "单臂器械划船",
+   "nameEn": "One Arm Machine Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "选独立把手器械，胸贴垫，一手握住同侧把手。",
+    "肘部贴近体侧拉向髋部，缓慢伸臂，换边重复。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/one-arm-machine-row/start.webp",
+    "images/one-arm-machine-row/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "单边划船机"
+   ]
+  },
+  {
+   "id": "one-arm-high-row",
+   "name": "单臂高位划船机",
+   "nameEn": "Unilateral Machine High Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "三角肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "胸贴胸垫，单手握斜上方把手。",
+    "肘部贴近体侧拉向髋部，缓慢伸臂，换边重复。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/one-arm-high-row/start.webp",
+    "images/one-arm-high-row/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "dumbbell-bent-row",
+   "name": "双哑铃俯身划船",
+   "nameEn": "Bent Over Two Dumbbell Row",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "背部",
+    "背阔肌"
+   ],
+   "secondaryMuscles": [
+    "肱二头肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "双手各握一铃，屈髋俯身，手臂自然下垂。",
+    "双肘后拉，把手拉向腹部，再控制伸臂。"
+   ],
+   "tips": [
+    "向后送髋，背部保持自然曲线。"
+   ],
+   "images": [
+    "images/dumbbell-bent-row/start.webp",
+    "images/dumbbell-bent-row/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "俯身双臂哑铃划船"
+   ]
+  },
+  {
+   "id": "paused-deadlift",
+   "name": "暂停硬拉",
+   "nameEn": "Paused Deadlift",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "杠在脚中部上方，屈髋屈膝握杠，收紧躯干。",
+    "离地数厘米暂停一秒，再贴腿拉至站直，沿原路放回。"
+   ],
+   "tips": [
+    "向后送髋，背部保持自然曲线。"
+   ],
+   "images": [
+    "images/paused-deadlift/start.webp",
+    "images/paused-deadlift/mid.webp",
+    "images/paused-deadlift/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "停顿硬拉"
+   ]
+  },
+  {
+   "id": "snatch-grip-deadlift",
+   "name": "宽握硬拉",
+   "nameEn": "Snatch Grip Deadlift",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "站在杠前，髋膝弯曲，双手以抓举宽握距正握杠。",
+    "杠贴近小腿，蹬地伸髋站直，再控制放回地面。"
+   ],
+   "tips": [
+    "向后送髋，背部保持自然曲线。"
+   ],
+   "images": [
+    "images/snatch-grip-deadlift/start.webp",
+    "images/snatch-grip-deadlift/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "抓举握距硬拉"
+   ]
+  },
+  {
+   "id": "weighted-back-extensions",
+   "name": "负重山羊挺身",
+   "nameEn": "Weighted Back Extension",
+   "category": "back",
+   "kind": "strength",
+   "equipment": [
+    "罗马椅",
+    "杠铃片"
+   ],
+   "primaryMuscles": [
+    "下背",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "罗马椅垫在髋折痕下方，双手将杠铃片抱在胸前。",
+    "屈髋下放，再伸髋至躯干与腿成直线。"
+   ],
+   "tips": [
+    "顶端收紧臀部，避免继续挺腰。"
+   ],
+   "images": [
+    "images/weighted-back-extensions/start.webp",
+    "images/weighted-back-extensions/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "负重背伸"
+   ]
+  },
+  {
    "id": "overhead-press",
    "name": "杠铃站姿推举",
    "nameEn": "Overhead Press",
@@ -2483,6 +3939,8 @@
     "images/dumbbell-shoulder-press/end.webp"
    ],
    "aliases": [
+    "坐姿哑铃推肩",
+    "坐姿哑铃推举",
     "哑铃推举"
    ]
   },
@@ -2667,6 +4125,7 @@
     "images/lateral-raises/end.webp"
    ],
    "aliases": [
+    "站姿哑铃侧平举",
     "侧平举"
    ]
   },
@@ -2694,6 +4153,10 @@
    "images": [
     "images/cable-lateral-raise/start.webp",
     "images/cable-lateral-raise/end.webp"
+   ],
+   "aliases": [
+    "龙门架侧平举",
+    "滑轮侧平举"
    ]
   },
   {
@@ -2808,6 +4271,9 @@
     "images/rear-delt-fly/end.webp"
    ],
    "aliases": [
+    "俯身飞鸟",
+    "哑铃反向飞鸟",
+    "哑铃后束飞鸟",
     "反向飞鸟"
    ]
   },
@@ -2840,6 +4306,9 @@
     "images/reverse-pec-deck/end.webp"
    ],
    "aliases": [
+    "蝴蝶机反向飞鸟",
+    "反向夹胸机",
+    "反向蝴蝶机飞鸟",
     "器械反向飞鸟"
    ]
   },
@@ -2872,6 +4341,8 @@
     "images/face-pulls/end.webp"
    ],
    "aliases": [
+    "龙门架面拉",
+    "绳索拉脸",
     "面拉"
    ]
   },
@@ -3226,12 +4697,13 @@
     "控制下放到锁骨高度。"
    ],
    "tips": [
-    "坐姿去掉腿部借力和身体后仰，更专注三角肌；腰部不要离开靠背拱起。示意图为站姿推举。"
+    "坐姿去掉腿部借力和身体后仰，更专注三角肌；腰部不要离开靠背拱起。"
    ],
    "images": [
-    "images/overhead-press/start.webp",
-    "images/overhead-press/end.webp"
+    "images/seated-barbell-press/start.webp",
+    "images/seated-barbell-press/end.webp"
    ],
+   "diagram": true,
    "aliases": [
     "坐姿推举"
    ]
@@ -3256,12 +4728,13 @@
     "控制放下。"
    ],
    "tips": [
-    "重量要很轻；练三角肌后中束和下斜方肌，对肩部健康有帮助。示意图为站姿 Y 字前举。"
+    "重量要很轻；练三角肌后中束和下斜方肌，对肩部健康有帮助。"
    ],
    "images": [
-    "images/dumbbell-scaption/start.webp",
-    "images/dumbbell-scaption/end.webp"
+    "images/incline-y-raise/start.webp",
+    "images/incline-y-raise/end.webp"
    ],
+   "diagram": true,
    "aliases": [
     "Y 字上举"
    ]
@@ -3412,6 +4885,732 @@
    ]
   },
   {
+   "id": "band-internal-rotation",
+   "name": "弹力带肩内旋",
+   "nameEn": "Band Internal Rotation",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "弹力带",
+    "固定点"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [
+    "胸大肌"
+   ],
+   "steps": [
+    "侧对固定点，用近侧手握带，屈肘约直角。",
+    "肘部贴住身体，向腹部转动前臂，再慢慢回转。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/band-internal-rotation/start.webp",
+    "images/band-internal-rotation/end.webp"
+   ],
+   "aliases": [
+    "弹力带内旋"
+   ]
+  },
+  {
+   "id": "band-lateral-raise",
+   "name": "弹力带侧平举",
+   "nameEn": "Band Lateral Raise",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "弹力带"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "双脚踩住带子中段，双手各握一端。",
+    "肘部微屈向两侧抬臂至肩高，再控制放下。"
+   ],
+   "tips": [
+    "颈部放松，保持肩膀远离双耳。"
+   ],
+   "images": [
+    "images/band-lateral-raise/start.webp",
+    "images/band-lateral-raise/end.webp"
+   ]
+  },
+  {
+   "id": "band-overhead-press",
+   "name": "弹力带推肩",
+   "nameEn": "Band Overhead Press",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "弹力带"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "胸大肌"
+   ],
+   "steps": [
+    "踩稳弹力带，两手拉至肩旁。",
+    "前臂朝上，将双手推过头顶，控制回落。"
+   ],
+   "tips": [
+    "肋骨保持下沉，避免用腰部反弓代偿。"
+   ],
+   "images": [
+    "images/band-overhead-press/start.webp",
+    "images/band-overhead-press/end.webp"
+   ],
+   "aliases": [
+    "弹力带推举"
+   ]
+  },
+  {
+   "id": "prone-t-raise",
+   "name": "俯卧T字上举",
+   "nameEn": "Prone T-Raise",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "斜方肌"
+   ],
+   "secondaryMuscles": [
+    "背部"
+   ],
+   "steps": [
+    "俯卧，双臂向两侧伸成 T 形。",
+    "肩胛向中间靠拢，双臂离地后轻放。"
+   ],
+   "tips": [
+    "颈部放松，保持肩膀远离双耳。"
+   ],
+   "images": [
+    "images/prone-t-raise/start.webp",
+    "images/prone-t-raise/end.webp"
+   ],
+   "aliases": [
+    "俯卧T字飞鸟"
+   ]
+  },
+  {
+   "id": "prone-w-raise",
+   "name": "俯卧W字上举",
+   "nameEn": "Prone W-Raise",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "斜方肌"
+   ],
+   "secondaryMuscles": [
+    "背部"
+   ],
+   "steps": [
+    "俯卧曲肘，双臂摆成 W 形。",
+    "向后下方收紧肩胛，抬起手和肘，再缓缓落下。"
+   ],
+   "tips": [
+    "颈部放松，保持肩膀远离双耳。"
+   ],
+   "images": [
+    "images/prone-w-raise/start.webp",
+    "images/prone-w-raise/end.webp"
+   ]
+  },
+  {
+   "id": "prone-y-raise",
+   "name": "俯卧Y字上举",
+   "nameEn": "Prone Y-Raise",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "斜方肌"
+   ],
+   "secondaryMuscles": [
+    "背部"
+   ],
+   "steps": [
+    "俯卧，双臂向斜前方伸成 Y 形，拇指向上。",
+    "向远处伸手并轻抬双臂，稍停再放下。"
+   ],
+   "tips": [
+    "肋骨保持下沉，避免用腰部反弓代偿。"
+   ],
+   "images": [
+    "images/prone-y-raise/start.webp",
+    "images/prone-y-raise/end.webp"
+   ]
+  },
+  {
+   "id": "reverse-snow-angels",
+   "name": "俯卧反向雪天使",
+   "nameEn": "Reverse Snow Angels",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "斜方肌"
+   ],
+   "secondaryMuscles": [
+    "背部"
+   ],
+   "steps": [
+    "俯卧，双臂置于体侧并稍微离地。",
+    "双臂画弧扫至头顶，再沿原路收回。"
+   ],
+   "tips": [
+    "颈部放松，保持肩膀远离双耳。"
+   ],
+   "images": [
+    "images/reverse-snow-angels/start.webp",
+    "images/reverse-snow-angels/end.webp"
+   ],
+   "aliases": [
+    "反向天使"
+   ]
+  },
+  {
+   "id": "scap-push-ups",
+   "name": "肩胛俯卧撑",
+   "nameEn": "Scap Push-Ups",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [
+    "胸大肌"
+   ],
+   "steps": [
+    "双手撑地成高位平板，双肘伸直。",
+    "肩胛靠拢让胸略沉，再推开地面使肩胛分开。"
+   ],
+   "tips": [
+    "持续呼吸，维持肩、髋和踝在一条直线上。"
+   ],
+   "images": [
+    "images/scap-push-ups/start.webp",
+    "images/scap-push-ups/end.webp"
+   ],
+   "aliases": [
+    "肩胛前伸俯卧撑"
+   ]
+  },
+  {
+   "id": "cable-rear-delt-fly",
+   "name": "绳索反向飞鸟",
+   "nameEn": "Cable Reverse Fly",
+   "category": "shoulders",
+   "kind": "strength",
+   "steps": [
+    "面向双滑轮站立，滑轮齐肩，双手交叉握住对侧把手。",
+    "肘部微屈，双臂向两侧展开至肩线，再缓慢合拢。"
+   ],
+   "tips": [
+    "保持肘部微屈，手臂打开到肩部舒适的位置即可。"
+   ],
+   "images": [
+    "images/cable-rear-delt-fly/start.webp",
+    "images/cable-rear-delt-fly/end.webp"
+   ],
+   "diagram": true,
+   "secondaryMuscles": [
+    "斜方肌",
+    "背部"
+   ],
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "aliases": [
+    "龙门架反向飞鸟",
+    "绳索后束飞鸟",
+    "交叉绳索反向飞鸟"
+   ]
+  },
+  {
+   "id": "single-arm-rear-delt-fly",
+   "name": "单臂绳索反向飞鸟",
+   "nameEn": "Single Arm Cable Reverse Fly",
+   "category": "shoulders",
+   "kind": "strength",
+   "steps": [
+    "侧向肩高滑轮，远侧手从胸前握住把手。",
+    "肘微屈，手臂水平向外展开，再沿原路收回。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/single-arm-rear-delt-fly/start.webp",
+    "images/single-arm-rear-delt-fly/end.webp"
+   ],
+   "diagram": true,
+   "secondaryMuscles": [
+    "斜方肌",
+    "背部"
+   ],
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "aliases": [
+    "单边绳索后束飞鸟"
+   ]
+  },
+  {
+   "id": "incline-rear-delt-fly",
+   "name": "上斜俯卧反向飞鸟",
+   "nameEn": "Chest Supported Reverse Fly",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "上斜凳"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "斜方肌"
+   ],
+   "secondaryMuscles": [
+    "背部"
+   ],
+   "steps": [
+    "俯卧上斜凳，胸贴靠垫，哑铃垂在肩下。",
+    "肘部微屈，双臂向两侧展开至肩线，再缓慢合拢。"
+   ],
+   "tips": [
+    "颈部放松，保持肩膀远离双耳。"
+   ],
+   "images": [
+    "images/incline-rear-delt-fly/start.webp",
+    "images/incline-rear-delt-fly/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "胸托哑铃反向飞鸟"
+   ]
+  },
+  {
+   "id": "seated-rear-delt-fly",
+   "name": "坐姿俯身飞鸟",
+   "nameEn": "Seated Bent Over Reverse Fly",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "斜方肌"
+   ],
+   "secondaryMuscles": [
+    "背部"
+   ],
+   "steps": [
+    "坐在平凳前缘，俯身靠近大腿，哑铃放在腿旁。",
+    "肘部微屈，双臂向两侧展开至肩线，再缓慢合拢。"
+   ],
+   "tips": [
+    "颈部放松，保持肩膀远离双耳。"
+   ],
+   "images": [
+    "images/seated-rear-delt-fly/start.webp",
+    "images/seated-rear-delt-fly/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "坐姿反向飞鸟"
+   ]
+  },
+  {
+   "id": "rear-delt-row",
+   "name": "哑铃后束划船",
+   "nameEn": "Chest Supported Rear Delt Row",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "上斜凳"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [
+    "背部",
+    "斜方肌",
+    "肱二头肌"
+   ],
+   "steps": [
+    "胸贴上斜凳，持铃下垂，掌心朝脚。",
+    "肘向两侧打开，拉铃靠近上胸，再下放。"
+   ],
+   "tips": [
+    "颈部放松，保持肩膀远离双耳。"
+   ],
+   "images": [
+    "images/rear-delt-row/start.webp",
+    "images/rear-delt-row/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "宽肘胸托划船"
+   ]
+  },
+  {
+   "id": "seated-lateral-raise",
+   "name": "坐姿哑铃侧平举",
+   "nameEn": "Seated Dumbbell Lateral Raise",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "坐直，哑铃垂于凳侧，肘微屈。",
+    "用肘部带动向侧方抬至肩高，再控制放回。"
+   ],
+   "tips": [
+    "颈部放松，保持肩膀远离双耳。"
+   ],
+   "images": [
+    "images/seated-lateral-raise/start.webp",
+    "images/seated-lateral-raise/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "one-arm-lateral-raise",
+   "name": "单臂哑铃侧平举",
+   "nameEn": "One Arm Dumbbell Lateral Raise",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "一手扶架，另一手持铃垂在体侧。",
+    "用肘部带动向侧方抬至肩高，再控制放回。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/one-arm-lateral-raise/start.webp",
+    "images/one-arm-lateral-raise/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "lean-away-lateral-raise",
+   "name": "外倾绳索侧平举",
+   "nameEn": "Lean Away Cable Lateral Raise",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "近侧手扶立柱，身体整体向外倾斜，远侧手握低位把手。",
+    "用肘部带动向侧方抬至肩高，再控制放回。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/lean-away-lateral-raise/start.webp",
+    "images/lean-away-lateral-raise/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "倾斜绳索侧平举"
+   ]
+  },
+  {
+   "id": "behind-body-lateral-raise",
+   "name": "背后绳索侧平举",
+   "nameEn": "Behind the Back Cable Lateral Raise",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "侧对低滑轮，绳索从身后经过，远侧手握把。",
+    "用肘部带动向侧方抬至肩高，再控制放回。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/behind-body-lateral-raise/start.webp",
+    "images/behind-body-lateral-raise/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "身后侧平举"
+   ]
+  },
+  {
+   "id": "double-cable-lateral-raise",
+   "name": "双臂绳索侧平举",
+   "nameEn": "Dual Cable Lateral Raise",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "站在两侧低滑轮中间，双手交叉各握对侧把手。",
+    "用肘部带动向侧方抬至肩高，再控制放回。"
+   ],
+   "tips": [
+    "颈部放松，保持肩膀远离双耳。"
+   ],
+   "images": [
+    "images/double-cable-lateral-raise/start.webp",
+    "images/double-cable-lateral-raise/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "交叉绳索侧平举"
+   ]
+  },
+  {
+   "id": "barbell-front-raise",
+   "name": "杠铃前平举",
+   "nameEn": "Barbell Front Raise",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "双手正握轻杠铃，杠在大腿前。",
+    "手肘微屈，向前抬杠至肩高再慢放。"
+   ],
+   "tips": [
+    "肋骨保持下沉，避免用腰部反弓代偿。"
+   ],
+   "images": [
+    "images/barbell-front-raise/start.webp",
+    "images/barbell-front-raise/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "standing-db-shoulder-press",
+   "name": "站姿哑铃推肩",
+   "nameEn": "Standing Dumbbell Shoulder Press",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "胸大肌"
+   ],
+   "steps": [
+    "双脚与髋同宽站立，双手举铃在肩旁，全程不用腿部借力。",
+    "从肩旁向头顶推起，缓慢屈肘还原。"
+   ],
+   "tips": [
+    "肋骨保持下沉，避免用腰部反弓代偿。"
+   ],
+   "images": [
+    "images/standing-db-shoulder-press/start.webp",
+    "images/standing-db-shoulder-press/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "站姿哑铃推举"
+   ]
+  },
+  {
+   "id": "neutral-shoulder-press",
+   "name": "对握哑铃推肩",
+   "nameEn": "Neutral Grip Shoulder Press",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "胸大肌"
+   ],
+   "steps": [
+    "双手持铃在肩前，掌心相对，双肘略朝前。",
+    "从肩旁向头顶推起，缓慢屈肘还原。"
+   ],
+   "tips": [
+    "肋骨保持下沉，避免用腰部反弓代偿。"
+   ],
+   "images": [
+    "images/neutral-shoulder-press/start.webp",
+    "images/neutral-shoulder-press/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "one-arm-kettlebell-press",
+   "name": "单臂壶铃推举",
+   "nameEn": "Single Arm Kettlebell Press",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "壶铃"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "胸大肌"
+   ],
+   "steps": [
+    "单手将壶铃架在肩前，铃体贴前臂外侧，膝盖不借力。",
+    "从肩旁向头顶推起，缓慢屈肘还原。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/one-arm-kettlebell-press/start.webp",
+    "images/one-arm-kettlebell-press/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "壶铃严格推"
+   ]
+  },
+  {
+   "id": "kneeling-face-pulls",
+   "name": "跪姿绳索面拉",
+   "nameEn": "Kneeling Cable Face Pull",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "斜方肌"
+   ],
+   "secondaryMuscles": [
+    "背部"
+   ],
+   "steps": [
+    "面对略高于眼睛的绳索跪稳，握住绳端。",
+    "双肘向两侧拉开，绳端靠近太阳穴，慢慢还原。"
+   ],
+   "tips": [
+    "颈部放松，保持肩膀远离双耳。"
+   ],
+   "images": [
+    "images/kneeling-face-pulls/start.webp",
+    "images/kneeling-face-pulls/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "跪姿面拉"
+   ]
+  },
+  {
+   "id": "band-face-pulls",
+   "name": "弹力带面拉",
+   "nameEn": "Band Face Pull",
+   "category": "shoulders",
+   "kind": "strength",
+   "equipment": [
+    "弹力带"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "斜方肌"
+   ],
+   "secondaryMuscles": [
+    "背部"
+   ],
+   "steps": [
+    "将带子牢固固定在眼睛高度，后退至带子微张。",
+    "拉向脸部两侧，肘外展，前臂向后转，再控制放回。"
+   ],
+   "tips": [
+    "先检查带身和固定点，回程始终控制张力。"
+   ],
+   "images": [
+    "images/band-face-pulls/start.webp",
+    "images/band-face-pulls/end.webp"
+   ],
+   "diagram": true
+  },
+  {
    "id": "barbell-curl",
    "name": "杠铃弯举",
    "nameEn": "Barbell Curl",
@@ -3496,6 +5695,10 @@
    "images": [
     "images/biceps-curl/start.webp",
     "images/biceps-curl/end.webp"
+   ],
+   "aliases": [
+    "站姿哑铃弯举",
+    "哑铃二头弯举"
    ]
   },
   {
@@ -3552,6 +5755,10 @@
    "images": [
     "images/hammer-curls/start.webp",
     "images/hammer-curls/end.webp"
+   ],
+   "aliases": [
+    "哑铃锤式弯举",
+    "锤弯"
    ]
   },
   {
@@ -3695,6 +5902,10 @@
    "images": [
     "images/cable-curl/start.webp",
     "images/cable-curl/end.webp"
+   ],
+   "aliases": [
+    "龙门架弯举",
+    "绳索二头弯举"
    ]
   },
   {
@@ -3779,6 +5990,9 @@
     "images/tricep-pushdowns/end.webp"
    ],
    "aliases": [
+    "三头下压",
+    "直杆下压",
+    "龙门架下压",
     "绳索下压"
    ]
   },
@@ -4378,12 +6592,14 @@
     "用三头肌把杠铃推回起始位置。"
    ],
    "tips": [
-    "介于窄距卧推和仰卧臂屈伸之间，三头负荷很大；重量从窄距卧推的一半左右开始。示意图为窄距杠铃卧推。"
+    "介于窄距卧推和仰卧臂屈伸之间，三头负荷很大；重量从窄距卧推的一半左右开始。"
    ],
    "images": [
-    "images/close-grip-bench-press/start.webp",
-    "images/close-grip-bench-press/end.webp"
+    "images/jm-press/start.webp",
+    "images/jm-press/mid.webp",
+    "images/jm-press/end.webp"
    ],
+   "diagram": true,
    "aliases": [
     "JM推举"
    ]
@@ -4479,6 +6695,672 @@
    ]
   },
   {
+   "id": "backpack-biceps-curl",
+   "name": "背包弯举",
+   "nameEn": "Backpack Biceps Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "背包"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "单手握包提带，肘贴体侧。",
+    "弯举到肩前，慢慢放低后换侧。"
+   ],
+   "tips": [
+    "拉好背包拉链，将重物固定在包内。"
+   ],
+   "images": [
+    "images/backpack-biceps-curl/start.webp",
+    "images/backpack-biceps-curl/end.webp"
+   ]
+  },
+  {
+   "id": "band-bicep-curl",
+   "name": "弹力带弯举",
+   "nameEn": "Band Bicep Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "弹力带"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "踩住带子，掌心向前握住两端。",
+    "双手弯举至肩前，慢慢放回。"
+   ],
+   "tips": [
+    "上臂保持稳定，不要靠甩动躯干借力。"
+   ],
+   "images": [
+    "images/band-bicep-curl/start.webp",
+    "images/band-bicep-curl/end.webp"
+   ]
+  },
+  {
+   "id": "band-tricep-pushdown",
+   "name": "弹力带三头下压",
+   "nameEn": "Band Tricep Pushdown",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "弹力带",
+    "固定点"
+   ],
+   "primaryMuscles": [
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "高位固定弹力带，双手屈肘握带。",
+    "伸肘向下压到腿旁，慢慢回到腰部。"
+   ],
+   "tips": [
+    "上臂保持稳定，不要靠甩动躯干借力。"
+   ],
+   "images": [
+    "images/band-tricep-pushdown/start.webp",
+    "images/band-tricep-pushdown/end.webp"
+   ],
+   "aliases": [
+    "弹力带下压"
+   ]
+  },
+  {
+   "id": "suspension-biceps-curl",
+   "name": "悬挂带弯举",
+   "nameEn": "Suspension Biceps Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "悬挂训练带"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂",
+    "腹肌"
+   ],
+   "steps": [
+    "面对固定点反握把手，伸臂后倾。",
+    "保持肘高，屈肘让双手靠近额头，再伸直。"
+   ],
+   "tips": [
+    "先确认悬挂带固定牢靠，调整站位控制难度。"
+   ],
+   "images": [
+    "images/suspension-biceps-curl/start.webp",
+    "images/suspension-biceps-curl/end.webp"
+   ],
+   "aliases": [
+    "TRX弯举"
+   ]
+  },
+  {
+   "id": "suspension-triceps-extension",
+   "name": "悬挂带臂屈伸",
+   "nameEn": "Suspension Triceps Extension",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "悬挂训练带"
+   ],
+   "primaryMuscles": [
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌"
+   ],
+   "steps": [
+    "背向固定点握把前倾，手臂前伸。",
+    "屈肘让前额靠近双手，伸肘推回。"
+   ],
+   "tips": [
+    "先确认悬挂带固定牢靠，调整站位控制难度。"
+   ],
+   "images": [
+    "images/suspension-triceps-extension/start.webp",
+    "images/suspension-triceps-extension/end.webp"
+   ],
+   "aliases": [
+    "TRX臂屈伸"
+   ]
+  },
+  {
+   "id": "sphinx-push-up",
+   "name": "斯芬克斯俯卧撑",
+   "nameEn": "Sphinx Push-Up",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "三角肌"
+   ],
+   "steps": [
+    "前臂撑地，手掌贴地朝前。",
+    "掌根下压伸肘撑起身体，缓慢落回前臂。"
+   ],
+   "tips": [
+    "持续呼吸，维持肩、髋和踝在一条直线上。"
+   ],
+   "images": [
+    "images/sphinx-push-up/start.webp",
+    "images/sphinx-push-up/end.webp"
+   ],
+   "aliases": [
+    "前臂俯卧撑"
+   ]
+  },
+  {
+   "id": "towel-wring",
+   "name": "拧毛巾",
+   "nameEn": "Towel Wring",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "毛巾"
+   ],
+   "primaryMuscles": [
+    "前臂"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "坐下，两手间隔一掌握住卷起的毛巾。",
+    "双手反向拧紧，再放松并换方向。"
+   ],
+   "tips": [
+    "上臂保持稳定，不要靠甩动躯干借力。"
+   ],
+   "images": [
+    "images/towel-wring/start.webp",
+    "images/towel-wring/end.webp"
+   ],
+   "aliases": [
+    "毛巾握力训练"
+   ]
+  },
+  {
+   "id": "single-arm-cable-pushdown",
+   "name": "单臂绳索三头下压",
+   "nameEn": "Single Arm Cable Pushdown",
+   "category": "arms",
+   "kind": "strength",
+   "steps": [
+    "面对高滑轮，单手正握把手，肘在身侧弯曲。",
+    "保持肘部贴近躯干，伸肘压至大腿旁，再缓慢回升。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/single-arm-cable-pushdown/start.webp",
+    "images/single-arm-cable-pushdown/end.webp"
+   ],
+   "diagram": true,
+   "secondaryMuscles": [],
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "肱三头肌"
+   ],
+   "aliases": [
+    "单臂绳索下压",
+    "单手下压",
+    "单臂三头下压"
+   ]
+  },
+  {
+   "id": "reverse-cable-pushdown",
+   "name": "反握绳索下压",
+   "nameEn": "Reverse Grip Pushdown",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "面向高滑轮，双手掌心朝上反握直杆。",
+    "保持肘部贴近躯干，伸肘压至大腿旁，再缓慢回升。"
+   ],
+   "tips": [
+    "手腕与前臂保持一线，握把不要折腕。"
+   ],
+   "images": [
+    "images/reverse-cable-pushdown/start.webp",
+    "images/reverse-cable-pushdown/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "反手三头下压"
+   ]
+  },
+  {
+   "id": "rope-triceps-pushdown",
+   "name": "绳把三头下压",
+   "nameEn": "Rope Triceps Pressdown",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "双手对握高位绳把两端，肘紧贴体侧。",
+    "向下压至腿旁，末端向两侧分绳，回程合拢。"
+   ],
+   "tips": [
+    "上臂保持稳定，不要靠甩动躯干借力。"
+   ],
+   "images": [
+    "images/rope-triceps-pushdown/start.webp",
+    "images/rope-triceps-pushdown/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "绳索分绳下压"
+   ]
+  },
+  {
+   "id": "single-arm-overhead-triceps-extension",
+   "name": "单臂哑铃颈后臂屈伸",
+   "nameEn": "Single Arm Overhead Dumbbell Extension",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "单手举铃过头，屈肘使铃落到头后。",
+    "上臂保持朝上，伸肘举高，再控制屈肘回到脑后。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/single-arm-overhead-triceps-extension/start.webp",
+    "images/single-arm-overhead-triceps-extension/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "单臂过头臂屈伸"
+   ]
+  },
+  {
+   "id": "single-cable-overhead-triceps",
+   "name": "单臂绳索过头臂屈伸",
+   "nameEn": "One Arm Overhead Cable Extension",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "背向低滑轮，单手握把在脑后，前后脚站好。",
+    "上臂保持朝上，伸肘举高，再控制屈肘回到脑后。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/single-cable-overhead-triceps/start.webp",
+    "images/single-cable-overhead-triceps/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "incline-dumbbell-skull-crusher",
+   "name": "上斜哑铃臂屈伸",
+   "nameEn": "Incline Dumbbell Triceps Extension",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "上斜凳"
+   ],
+   "primaryMuscles": [
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "仰卧上斜凳，两手持铃伸向天花板。",
+    "固定上臂，屈肘下放到耳旁，再伸肘推回。"
+   ],
+   "tips": [
+    "先用轻重量练习，保持动作平稳。"
+   ],
+   "images": [
+    "images/incline-dumbbell-skull-crusher/start.webp",
+    "images/incline-dumbbell-skull-crusher/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "bayesian-curl",
+   "name": "贝叶斯弯举",
+   "nameEn": "Bayesian Cable Curl",
+   "category": "arms",
+   "kind": "strength",
+   "steps": [
+    "背对低滑轮单手握把，向前迈步使上臂略在躯干后方。",
+    "上臂不动，屈肘向肩部弯举，再慢慢伸肘。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/bayesian-curl/start.webp",
+    "images/bayesian-curl/end.webp"
+   ],
+   "diagram": true,
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "aliases": [
+    "身后绳索弯举",
+    "贝叶斯绳索弯举"
+   ]
+  },
+  {
+   "id": "cable-reverse-curl",
+   "name": "绳索反握弯举",
+   "nameEn": "Reverse Cable Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "肱二头肌",
+    "前臂"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "面向低滑轮，掌心向下正握直杆，腕部平直。",
+    "上臂不动，屈肘向肩部弯举，再慢慢伸肘。"
+   ],
+   "tips": [
+    "手腕与前臂保持一线，握把不要折腕。"
+   ],
+   "images": [
+    "images/cable-reverse-curl/start.webp",
+    "images/cable-reverse-curl/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "绳索反向弯举"
+   ]
+  },
+  {
+   "id": "cable-preacher-curl",
+   "name": "绳索牧师凳弯举",
+   "nameEn": "Cable Preacher Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "龙门架",
+    "牧师凳"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "牧师凳对准低滑轮，上臂贴垫，反握短杆。",
+    "上臂不动，屈肘向肩部弯举，再慢慢伸肘。"
+   ],
+   "tips": [
+    "手腕与前臂保持一线，握把不要折腕。"
+   ],
+   "images": [
+    "images/cable-preacher-curl/start.webp",
+    "images/cable-preacher-curl/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "绳索斜托弯举"
+   ]
+  },
+  {
+   "id": "incline-hammer-curl",
+   "name": "上斜锤式弯举",
+   "nameEn": "Incline Hammer Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "上斜凳"
+   ],
+   "primaryMuscles": [
+    "肱二头肌",
+    "前臂"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "靠上斜凳坐好，双臂垂下，全程掌心相对。",
+    "上臂不动，屈肘向肩部弯举，再慢慢伸肘。"
+   ],
+   "tips": [
+    "上臂保持稳定，不要靠甩动躯干借力。"
+   ],
+   "images": [
+    "images/incline-hammer-curl/start.webp",
+    "images/incline-hammer-curl/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "上斜锤弯"
+   ]
+  },
+  {
+   "id": "preacher-hammer-curl",
+   "name": "牧师凳锤式弯举",
+   "nameEn": "Hammer Preacher Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "牧师凳"
+   ],
+   "primaryMuscles": [
+    "肱二头肌",
+    "前臂"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "双臂贴牧师凳垫，掌心相对握哑铃。",
+    "上臂不动，屈肘向肩部弯举，再慢慢伸肘。"
+   ],
+   "tips": [
+    "手腕与前臂保持一线，握把不要折腕。"
+   ],
+   "images": [
+    "images/preacher-hammer-curl/start.webp",
+    "images/preacher-hammer-curl/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "dumbbell-reverse-curl",
+   "name": "哑铃反向弯举",
+   "nameEn": "Reverse Dumbbell Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "肱二头肌",
+    "前臂"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "站直，双手正握哑铃，掌心朝后。",
+    "上臂不动，屈肘向肩部弯举，再慢慢伸肘。"
+   ],
+   "tips": [
+    "手腕与前臂保持一线，握把不要折腕。"
+   ],
+   "images": [
+    "images/dumbbell-reverse-curl/start.webp",
+    "images/dumbbell-reverse-curl/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "哑铃反握弯举"
+   ]
+  },
+  {
+   "id": "wide-barbell-curl",
+   "name": "宽握杠铃弯举",
+   "nameEn": "Wide Grip Barbell Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "双手比肩略宽反握杠铃，肘部自然垂下。",
+    "上臂不动，屈肘向肩部弯举，再慢慢伸肘。"
+   ],
+   "tips": [
+    "上臂保持稳定，不要靠甩动躯干借力。"
+   ],
+   "images": [
+    "images/wide-barbell-curl/start.webp",
+    "images/wide-barbell-curl/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "close-barbell-curl",
+   "name": "窄握杠铃弯举",
+   "nameEn": "Close Grip Barbell Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "肱二头肌"
+   ],
+   "secondaryMuscles": [
+    "前臂"
+   ],
+   "steps": [
+    "双手在肩宽以内舒适位置反握杠铃。",
+    "上臂不动，屈肘向肩部弯举，再慢慢伸肘。"
+   ],
+   "tips": [
+    "手腕与前臂保持一线，握把不要折腕。"
+   ],
+   "images": [
+    "images/close-barbell-curl/start.webp",
+    "images/close-barbell-curl/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "cable-wrist-curl",
+   "name": "绳索腕弯举",
+   "nameEn": "Cable Wrist Curl",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "龙门架",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "前臂"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "坐姿前臂贴大腿，掌心向上握低位短杆，腕悬空。",
+    "仅弯曲手腕卷起短杆，再缓缓落回。"
+   ],
+   "tips": [
+    "先用轻重量练习，保持动作平稳。"
+   ],
+   "images": [
+    "images/cable-wrist-curl/start.webp",
+    "images/cable-wrist-curl/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "band-overhead-triceps-extension",
+   "name": "弹力带过头臂屈伸",
+   "nameEn": "Band Overhead Triceps Extension",
+   "category": "arms",
+   "kind": "strength",
+   "equipment": [
+    "弹力带"
+   ],
+   "primaryMuscles": [
+    "肱三头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "单脚踩稳带子中段，双手握两端放在头后。",
+    "上臂保持朝上，伸肘举高，再控制屈肘回到脑后。"
+   ],
+   "tips": [
+    "先检查带身和固定点，回程始终控制张力。"
+   ],
+   "images": [
+    "images/band-overhead-triceps-extension/start.webp",
+    "images/band-overhead-triceps-extension/end.webp"
+   ],
+   "diagram": true
+  },
+  {
    "id": "squat",
    "name": "杠铃深蹲",
    "nameEn": "Barbell Back Squat",
@@ -4510,9 +7392,7 @@
    ],
    "aliases": [
     "深蹲",
-    "后蹲",
-    "高杠深蹲",
-    "低杠深蹲"
+    "后蹲"
    ]
   },
   {
@@ -4729,6 +7609,9 @@
    "images": [
     "images/smith-machine-squat/start.webp",
     "images/smith-machine-squat/end.webp"
+   ],
+   "aliases": [
+    "史密斯机深蹲"
    ]
   },
   {
@@ -4759,6 +7642,9 @@
    "images": [
     "images/hack-squat/start.webp",
     "images/hack-squat/end.webp"
+   ],
+   "aliases": [
+    "哈克蹲"
    ]
   },
   {
@@ -4789,6 +7675,10 @@
    "images": [
     "images/leg-press/start.webp",
     "images/leg-press/end.webp"
+   ],
+   "aliases": [
+    "倒蹬",
+    "倒蹬机"
    ]
   },
   {
@@ -4820,6 +7710,10 @@
    "images": [
     "images/bulgarian-split-squat/start.webp",
     "images/bulgarian-split-squat/end.webp"
+   ],
+   "aliases": [
+    "保加利亚蹲",
+    "保加利亚箭步蹲"
    ]
   },
   {
@@ -5033,6 +7927,11 @@
    "images": [
     "images/leg-extension/start.webp",
     "images/leg-extension/end.webp"
+   ],
+   "aliases": [
+    "坐姿腿屈伸",
+    "腿伸展",
+    "踢腿机"
    ]
   },
   {
@@ -5063,6 +7962,7 @@
     "images/leg-curl/end.webp"
    ],
    "aliases": [
+    "趴姿腿弯举",
     "腿弯举"
    ]
   },
@@ -5122,6 +8022,11 @@
    "images": [
     "images/romanian-deadlift/start.webp",
     "images/romanian-deadlift/end.webp"
+   ],
+   "aliases": [
+    "罗马尼亚拉",
+    "罗马硬拉",
+    "RDL"
    ]
   },
   {
@@ -5465,7 +8370,7 @@
     "固定器械"
    ],
    "primaryMuscles": [
-    "臀肌"
+    "髋内收肌群"
    ],
    "secondaryMuscles": [],
    "steps": [
@@ -5481,6 +8386,9 @@
     "images/hip-adduction-machine/end.webp"
    ],
    "aliases": [
+    "夹腿",
+    "坐姿夹腿",
+    "内收机",
     "髋内收"
    ]
   },
@@ -6006,12 +8914,14 @@
     "停顿结束后用力站起。"
    ],
    "tips": [
-    "去掉底部的牵张反射，练底部发力和位置控制；重量通常是正常深蹲的 70–85%。示意图为杠铃深蹲。"
+    "去掉底部的牵张反射，练底部发力和位置控制；重量通常是正常深蹲的 70–85%。"
    ],
    "images": [
-    "images/squat/start.webp",
-    "images/squat/end.webp"
+    "images/paused-squat/start.webp",
+    "images/paused-squat/mid.webp",
+    "images/paused-squat/end.webp"
    ],
+   "diagram": true,
    "aliases": [
     "停顿深蹲"
    ]
@@ -6526,6 +9436,1308 @@
    ]
   },
   {
+   "id": "band-ankle-dorsiflexion",
+   "name": "弹力带勾脚",
+   "nameEn": "Band Ankle Dorsiflexion",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "弹力带",
+    "固定点"
+   ],
+   "primaryMuscles": [
+    "胫骨前肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "坐姿伸腿，把前方低位固定的弹力带套住前脚掌。",
+    "脚跟不动，脚尖勾向小腿再还原，换脚。"
+   ],
+   "tips": [
+    "先检查带身和固定点，回程始终控制张力。"
+   ],
+   "images": [
+    "images/band-ankle-dorsiflexion/start.webp",
+    "images/band-ankle-dorsiflexion/end.webp"
+   ],
+   "aliases": [
+    "弹力带踝背屈"
+   ]
+  },
+  {
+   "id": "band-deadlift",
+   "name": "弹力带硬拉",
+   "nameEn": "Band Deadlift",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "弹力带"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "踩住带子，屈髋屈膝抓紧两端。",
+    "双脚蹬地伸髋站直，再沿腿放下双手。"
+   ],
+   "tips": [
+    "向后送髋，背部保持自然曲线。"
+   ],
+   "images": [
+    "images/band-deadlift/start.webp",
+    "images/band-deadlift/end.webp"
+   ]
+  },
+  {
+   "id": "band-leg-extension",
+   "name": "弹力带腿屈伸",
+   "nameEn": "Band Leg Extension",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "弹力带",
+    "固定点"
+   ],
+   "primaryMuscles": [
+    "股四头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "坐稳，将身后低处固定的带子套在脚踝。",
+    "大腿不动，向前伸膝再缓慢屈回，换腿。"
+   ],
+   "tips": [
+    "先检查带身和固定点，回程始终控制张力。"
+   ],
+   "images": [
+    "images/band-leg-extension/start.webp",
+    "images/band-leg-extension/end.webp"
+   ]
+  },
+  {
+   "id": "band-lying-leg-curl",
+   "name": "弹力带俯卧腿弯举",
+   "nameEn": "Band Lying Leg Curl",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "弹力带",
+    "固定点"
+   ],
+   "primaryMuscles": [
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "俯卧，双踝套住脚后低位固定的带子。",
+    "屈膝把脚跟拉向臀部，再缓慢伸膝。"
+   ],
+   "tips": [
+    "肋骨保持下沉，避免用腰部反弓代偿。"
+   ],
+   "images": [
+    "images/band-lying-leg-curl/start.webp",
+    "images/band-lying-leg-curl/end.webp"
+   ],
+   "aliases": [
+    "弹力带腿弯举"
+   ]
+  },
+  {
+   "id": "band-squat",
+   "name": "弹力带深蹲",
+   "nameEn": "Band Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "弹力带"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "踩稳弹力带，双手提至肩前。",
+    "屈髋屈膝下蹲，脚掌发力站起。"
+   ],
+   "tips": [
+    "膝盖沿脚尖方向移动，保持脚底稳定。"
+   ],
+   "images": [
+    "images/band-squat/start.webp",
+    "images/band-squat/end.webp"
+   ]
+  },
+  {
+   "id": "bodyweight-good-mornings",
+   "name": "徒手早安式",
+   "nameEn": "Bodyweight Good Mornings",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腘绳肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "下背"
+   ],
+   "steps": [
+    "站立微屈膝，双手轻放脑后。",
+    "臀部后移至大腿后侧有牵拉感，再伸髋站起。"
+   ],
+   "tips": [
+    "向后送髋，背部保持自然曲线。"
+   ],
+   "images": [
+    "images/bodyweight-good-mornings/start.webp",
+    "images/bodyweight-good-mornings/end.webp"
+   ],
+   "aliases": [
+    "自重早安式"
+   ]
+  },
+  {
+   "id": "curtsy-lunge",
+   "name": "交叉后撤弓步蹲",
+   "nameEn": "Curtsy Lunge",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "站直，一脚斜向另一腿后方迈出。",
+    "屈膝缓降，前脚蹬地回正后换边。"
+   ],
+   "tips": [
+    "膝盖沿脚尖方向移动，保持脚底稳定。"
+   ],
+   "images": [
+    "images/curtsy-lunge/start.webp",
+    "images/curtsy-lunge/end.webp"
+   ],
+   "aliases": [
+    "屈膝礼弓步蹲"
+   ]
+  },
+  {
+   "id": "hamstring-walkout",
+   "name": "臀桥脚跟走",
+   "nameEn": "Hamstring Walkout",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "臀肌",
+    "腹肌"
+   ],
+   "steps": [
+    "仰卧屈膝抬髋成臀桥。",
+    "脚跟小步向远处走，再原路走回。"
+   ],
+   "tips": [
+    "顶端收紧臀部，避免继续挺腰。"
+   ],
+   "images": [
+    "images/hamstring-walkout/start.webp",
+    "images/hamstring-walkout/end.webp"
+   ],
+   "aliases": [
+    "腘绳肌走步"
+   ]
+  },
+  {
+   "id": "hindu-squat",
+   "name": "印度深蹲",
+   "nameEn": "Hindu Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "股四头肌"
+   ],
+   "secondaryMuscles": [
+    "臀肌",
+    "小腿",
+    "腹肌"
+   ],
+   "steps": [
+    "站立，双臂向前伸。",
+    "屈膝下蹲时脚跟轻抬，双臂下摆，起身时脚跟落地。"
+   ],
+   "tips": [
+    "先从慢节奏开始，保持呼吸均匀。"
+   ],
+   "images": [
+    "images/hindu-squat/start.webp",
+    "images/hindu-squat/end.webp"
+   ],
+   "aliases": [
+    "印度式深蹲"
+   ]
+  },
+  {
+   "id": "jump-lunge",
+   "name": "弓步跳",
+   "nameEn": "Jump Lunge",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "小腿"
+   ],
+   "steps": [
+    "前后分腿，屈膝成弓步。",
+    "双腿蹬地跳起，空中交换前后脚，落回弓步。"
+   ],
+   "tips": [
+    "落地时屈髋屈膝缓冲，站稳后再做下一次。"
+   ],
+   "images": [
+    "images/jump-lunge/start.webp",
+    "images/jump-lunge/end.webp"
+   ],
+   "aliases": [
+    "交替箭步跳"
+   ]
+  },
+  {
+   "id": "lateral-step-up",
+   "name": "侧向登阶",
+   "nameEn": "Lateral Step-Up",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "台阶"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "侧对台阶，近侧脚踩实台面。",
+    "用台上腿站起，缓慢降回地面再换边。"
+   ],
+   "tips": [
+    "全脚掌踩稳，避免用后脚蹬地借力。"
+   ],
+   "images": [
+    "images/lateral-step-up/start.webp",
+    "images/lateral-step-up/end.webp"
+   ],
+   "aliases": [
+    "侧向上台阶"
+   ]
+  },
+  {
+   "id": "seated-knee-extension",
+   "name": "坐姿徒手伸膝",
+   "nameEn": "Seated Knee Extension",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "股四头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "坐在凳沿，大腿有支撑，小腿下垂。",
+    "伸直一侧膝盖，稍停后慢慢放下。"
+   ],
+   "tips": [
+    "骨盆保持水平，左右两侧分别完成相同次数。"
+   ],
+   "images": [
+    "images/seated-knee-extension/start.webp",
+    "images/seated-knee-extension/end.webp"
+   ]
+  },
+  {
+   "id": "single-leg-calf-raise",
+   "name": "单腿提踵",
+   "nameEn": "Single-Leg Calf Raise",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "台阶"
+   ],
+   "primaryMuscles": [
+    "小腿"
+   ],
+   "secondaryMuscles": [
+    "胫骨前肌"
+   ],
+   "steps": [
+    "一侧前脚掌踩台阶，扶稳支撑物。",
+    "踮起脚跟到高点，缓慢回落再换腿。"
+   ],
+   "tips": [
+    "脚踝沿直线升降，在最低点不要弹起。"
+   ],
+   "images": [
+    "images/single-leg-calf-raise/start.webp",
+    "images/single-leg-calf-raise/end.webp"
+   ],
+   "aliases": [
+    "单脚提踵"
+   ]
+  },
+  {
+   "id": "sliding-hamstring-curl",
+   "name": "滑动腿弯举",
+   "nameEn": "Sliding Hamstring Curl",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "毛巾"
+   ],
+   "primaryMuscles": [
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "臀肌",
+    "腹肌"
+   ],
+   "steps": [
+    "仰卧，双脚跟垫毛巾，伸腿抬髋。",
+    "将脚跟滑向臀部，再慢慢向外滑直。"
+   ],
+   "tips": [
+    "顶端收紧臀部，避免继续挺腰。"
+   ],
+   "images": [
+    "images/sliding-hamstring-curl/start.webp",
+    "images/sliding-hamstring-curl/end.webp"
+   ],
+   "aliases": [
+    "毛巾腿弯举"
+   ]
+  },
+  {
+   "id": "stability-ball-hamstring-curl",
+   "name": "瑜伽球腿弯举",
+   "nameEn": "Stability Ball Hamstring Curl",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "瑜伽球"
+   ],
+   "primaryMuscles": [
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "臀肌",
+    "腹肌"
+   ],
+   "steps": [
+    "仰卧，脚跟搭球，伸腿抬髋。",
+    "屈膝用脚跟将球拉近，再慢慢滚回。"
+   ],
+   "tips": [
+    "顶端收紧臀部，避免继续挺腰。"
+   ],
+   "images": [
+    "images/stability-ball-hamstring-curl/start.webp",
+    "images/stability-ball-hamstring-curl/end.webp"
+   ],
+   "aliases": [
+    "瑞士球腿弯举"
+   ]
+  },
+  {
+   "id": "stability-ball-wall-squat",
+   "name": "瑜伽球靠墙深蹲",
+   "nameEn": "Stability Ball Wall Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "瑜伽球"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌"
+   ],
+   "steps": [
+    "背与墙之间夹球，双脚稍靠前。",
+    "背贴球沿墙下蹲，再踩实地面起身。"
+   ],
+   "tips": [
+    "膝盖沿脚尖方向移动，保持脚底稳定。"
+   ],
+   "images": [
+    "images/stability-ball-wall-squat/start.webp",
+    "images/stability-ball-wall-squat/end.webp"
+   ],
+   "aliases": [
+    "瑞士球深蹲"
+   ]
+  },
+  {
+   "id": "standing-hamstring-curl",
+   "name": "站姿徒手腿弯举",
+   "nameEn": "Standing Hamstring Curl",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "单腿站稳，两侧膝盖并排。",
+    "另一腿屈膝把脚跟勾向臀部，再慢慢落下。"
+   ],
+   "tips": [
+    "骨盆保持水平，左右两侧分别完成相同次数。"
+   ],
+   "images": [
+    "images/standing-hamstring-curl/start.webp",
+    "images/standing-hamstring-curl/end.webp"
+   ]
+  },
+  {
+   "id": "step-down",
+   "name": "单腿下台阶",
+   "nameEn": "Step-Down",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "台阶"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "小腿"
+   ],
+   "steps": [
+    "单脚站在低台边缘，另一脚悬空。",
+    "支撑腿屈膝使另一侧脚跟轻触地，再站起换边。"
+   ],
+   "tips": [
+    "膝盖沿脚尖方向移动，保持脚底稳定。"
+   ],
+   "images": [
+    "images/step-down/start.webp",
+    "images/step-down/end.webp"
+   ],
+   "aliases": [
+    "台阶下蹲"
+   ]
+  },
+  {
+   "id": "suspension-assisted-squat",
+   "name": "悬挂带辅助深蹲",
+   "nameEn": "Suspension Assisted Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "悬挂训练带"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌"
+   ],
+   "steps": [
+    "面向固定点，双手握把保持带子绷紧。",
+    "臀部后坐下蹲，用腿站起，手臂辅助平衡。"
+   ],
+   "tips": [
+    "先确认悬挂带固定牢靠，调整站位控制难度。"
+   ],
+   "images": [
+    "images/suspension-assisted-squat/start.webp",
+    "images/suspension-assisted-squat/end.webp"
+   ],
+   "aliases": [
+    "TRX深蹲"
+   ]
+  },
+  {
+   "id": "suspension-hamstring-curl",
+   "name": "悬挂带腿弯举",
+   "nameEn": "Suspension Hamstring Curl",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "悬挂训练带"
+   ],
+   "primaryMuscles": [
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "臀肌",
+    "腹肌"
+   ],
+   "steps": [
+    "仰卧，脚跟放进固定牢靠的足环，伸腿抬髋。",
+    "屈膝拉近脚跟，再慢慢伸直双腿。"
+   ],
+   "tips": [
+    "顶端收紧臀部，避免继续挺腰。"
+   ],
+   "images": [
+    "images/suspension-hamstring-curl/start.webp",
+    "images/suspension-hamstring-curl/end.webp"
+   ],
+   "aliases": [
+    "TRX腿弯举"
+   ]
+  },
+  {
+   "id": "wall-tibialis-raise",
+   "name": "靠墙勾脚",
+   "nameEn": "Wall Tibialis Raise",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "胫骨前肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "背靠墙站，双脚向前迈出少许。",
+    "脚跟压地，抬起前脚掌再慢慢落下。"
+   ],
+   "tips": [
+    "脚踝沿直线升降，在最低点不要弹起。"
+   ],
+   "images": [
+    "images/wall-tibialis-raise/start.webp",
+    "images/wall-tibialis-raise/end.webp"
+   ],
+   "aliases": [
+    "靠墙胫骨前肌提踵"
+   ]
+  },
+  {
+   "id": "high-bar-squat",
+   "name": "高杠深蹲",
+   "nameEn": "High Bar Back Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "杠铃",
+    "深蹲架"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "杠放在上斜方肌形成的托面上，双脚约肩宽，躯干相对直立。",
+    "收紧躯干，屈髋屈膝下蹲到可控深度，脚掌发力站起。"
+   ],
+   "tips": [
+    "先设好深蹲架的安全杆，保持足底三点受力。"
+   ],
+   "images": [
+    "images/high-bar-squat/start.webp",
+    "images/high-bar-squat/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "高杠后蹲"
+   ]
+  },
+  {
+   "id": "low-bar-squat",
+   "name": "低杠深蹲",
+   "nameEn": "Low Bar Back Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "杠铃",
+    "深蹲架"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "股四头肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌",
+    "髋内收肌群"
+   ],
+   "steps": [
+    "肩胛后收，杠放在三角肌后束形成的托面上，略向前倾以保持杠在脚中部上方。",
+    "收紧躯干，屈髋屈膝下蹲到可控深度，脚掌发力站起。"
+   ],
+   "tips": [
+    "先设好深蹲架的安全杆，保持足底三点受力。"
+   ],
+   "images": [
+    "images/low-bar-squat/start.webp",
+    "images/low-bar-squat/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "低杠后蹲"
+   ]
+  },
+  {
+   "id": "heel-elevated-squat",
+   "name": "垫脚深蹲",
+   "nameEn": "Heel Elevated Back Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "杠铃",
+    "深蹲架",
+    "斜垫"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "脚跟站上固定斜垫，杠放在上背，前脚掌贴地。",
+    "收紧躯干，屈髋屈膝下蹲到可控深度，脚掌发力站起。"
+   ],
+   "tips": [
+    "先设好深蹲架的安全杆，保持足底三点受力。"
+   ],
+   "images": [
+    "images/heel-elevated-squat/start.webp",
+    "images/heel-elevated-squat/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "脚跟垫高深蹲"
+   ]
+  },
+  {
+   "id": "smith-front-squat",
+   "name": "史密斯前蹲",
+   "nameEn": "Smith Machine Front Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "史密斯机"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "调整保护限位，用肩前托杠，抬肘并转杠解锁。",
+    "收紧躯干，屈髋屈膝下蹲到可控深度，脚掌发力站起。"
+   ],
+   "tips": [
+    "膝盖沿脚尖方向移动，保持脚底稳定。"
+   ],
+   "images": [
+    "images/smith-front-squat/start.webp",
+    "images/smith-front-squat/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "史密斯颈前深蹲"
+   ]
+  },
+  {
+   "id": "smith-bulgarian-split-squat",
+   "name": "史密斯保加利亚分腿蹲",
+   "nameEn": "Smith Bulgarian Split Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "史密斯机",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "设好限位，杠在上背，后脚搭凳，前脚踩稳再解锁。",
+    "双膝弯曲垂直下蹲，前脚发力站回，做完换侧。"
+   ],
+   "tips": [
+    "全脚掌踩稳，避免用后脚蹬地借力。"
+   ],
+   "images": [
+    "images/smith-bulgarian-split-squat/start.webp",
+    "images/smith-bulgarian-split-squat/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "史密斯保加利亚蹲"
+   ]
+  },
+  {
+   "id": "barbell-bulgarian-split-squat",
+   "name": "杠铃保加利亚分腿蹲",
+   "nameEn": "Barbell Bulgarian Split Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "杠铃",
+    "平凳",
+    "深蹲架"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "在深蹲架内把杠放在上背，后脚架在身后低凳上。",
+    "双膝弯曲垂直下蹲，前脚发力站回，做完换侧。"
+   ],
+   "tips": [
+    "先设好深蹲架的安全杆，保持足底三点受力。"
+   ],
+   "images": [
+    "images/barbell-bulgarian-split-squat/start.webp",
+    "images/barbell-bulgarian-split-squat/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "dumbbell-split-squat",
+   "name": "哑铃原地分腿蹲",
+   "nameEn": "Dumbbell Split Squat",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双手持铃垂于身侧，前后脚错开，全程不迈步。",
+    "双膝弯曲垂直下蹲，前脚发力站回，做完换侧。"
+   ],
+   "tips": [
+    "膝盖沿脚尖方向移动，保持脚底稳定。"
+   ],
+   "images": [
+    "images/dumbbell-split-squat/start.webp",
+    "images/dumbbell-split-squat/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "哑铃分腿蹲"
+   ]
+  },
+  {
+   "id": "walking-dumbbell-lunge",
+   "name": "哑铃行走箭步蹲",
+   "nameEn": "Dumbbell Walking Lunge",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双手提铃，前方留足行走空间。",
+    "向前跨步下蹲，前腿蹬地起身，后脚向前跨出下一步。"
+   ],
+   "tips": [
+    "膝盖沿脚尖方向移动，保持脚底稳定。"
+   ],
+   "images": [
+    "images/walking-dumbbell-lunge/start.webp",
+    "images/walking-dumbbell-lunge/mid.webp",
+    "images/walking-dumbbell-lunge/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "负重弓步走"
+   ]
+  },
+  {
+   "id": "walking-bodyweight-lunge",
+   "name": "行走箭步蹲",
+   "nameEn": "Walking Lunge",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "挺胸站直，双手叉腰，前方留出通道。",
+    "向前跨步屈膝下蹲，前脚发力起身，交替前进。"
+   ],
+   "tips": [
+    "膝盖沿脚尖方向移动，保持脚底稳定。"
+   ],
+   "images": [
+    "images/walking-bodyweight-lunge/start.webp",
+    "images/walking-bodyweight-lunge/mid.webp",
+    "images/walking-bodyweight-lunge/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "弓步走",
+    "行走弓步蹲"
+   ]
+  },
+  {
+   "id": "single-leg-extension",
+   "name": "单腿腿屈伸",
+   "nameEn": "Single Leg Extension",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "股四头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "调好座位，单腿脚踝上方抵住滚垫，另一腿避开活动部件。",
+    "单腿伸膝抬起滚垫，缓慢放回后换腿。"
+   ],
+   "tips": [
+    "膝关节对准器械转轴，回程不让配重片碰撞。"
+   ],
+   "images": [
+    "images/single-leg-extension/start.webp",
+    "images/single-leg-extension/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "单腿伸膝机"
+   ]
+  },
+  {
+   "id": "single-lying-leg-curl",
+   "name": "单腿俯卧腿弯举",
+   "nameEn": "Single Leg Lying Curl",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "小腿"
+   ],
+   "steps": [
+    "俯卧，单腿小腿下端勾住滚垫，髋贴垫。",
+    "单侧脚跟勾向臀部，再慢慢伸膝，换侧。"
+   ],
+   "tips": [
+    "膝关节对准器械转轴，回程不让配重片碰撞。"
+   ],
+   "images": [
+    "images/single-lying-leg-curl/start.webp",
+    "images/single-lying-leg-curl/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "single-seated-leg-curl",
+   "name": "单腿坐姿腿弯举",
+   "nameEn": "Single Leg Seated Curl",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "小腿"
+   ],
+   "steps": [
+    "坐稳固定大腿，单腿后侧压在滚垫上。",
+    "屈膝将脚跟向后下方拉，再慢慢伸回，换腿。"
+   ],
+   "tips": [
+    "膝关节对准器械转轴，回程不让配重片碰撞。"
+   ],
+   "images": [
+    "images/single-seated-leg-curl/start.webp",
+    "images/single-seated-leg-curl/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "high-foot-leg-press",
+   "name": "高脚位腿举",
+   "nameEn": "High Foot Leg Press",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "股四头肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌"
+   ],
+   "steps": [
+    "双脚踩踏板较高处，脚掌完全在板内，背部贴垫。",
+    "解锁后屈膝控制下放，脚掌均匀发力将踏板推回。"
+   ],
+   "tips": [
+    "屈膝时保持骨盆贴垫，推起时不要猛锁膝盖。"
+   ],
+   "images": [
+    "images/high-foot-leg-press/start.webp",
+    "images/high-foot-leg-press/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "高位腿举"
+   ]
+  },
+  {
+   "id": "wide-leg-press",
+   "name": "宽距腿举",
+   "nameEn": "Wide Stance Leg Press",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "髋内收肌群",
+    "腘绳肌"
+   ],
+   "steps": [
+    "双脚略宽于肩踩在踏板上，脚尖略向外。",
+    "解锁后屈膝控制下放，脚掌均匀发力将踏板推回。"
+   ],
+   "tips": [
+    "屈膝时保持骨盆贴垫，推起时不要猛锁膝盖。"
+   ],
+   "images": [
+    "images/wide-leg-press/start.webp",
+    "images/wide-leg-press/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "宽站距腿举"
+   ]
+  },
+  {
+   "id": "narrow-leg-press",
+   "name": "窄距腿举",
+   "nameEn": "Narrow Stance Leg Press",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "固定器械"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "双脚在踏板中间与髋同宽，膝盖朝脚尖方向。",
+    "解锁后屈膝控制下放，脚掌均匀发力将踏板推回。"
+   ],
+   "tips": [
+    "屈膝时保持骨盆贴垫，推起时不要猛锁膝盖。"
+   ],
+   "images": [
+    "images/narrow-leg-press/start.webp",
+    "images/narrow-leg-press/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "窄站距腿举"
+   ]
+  },
+  {
+   "id": "stiff-legged-barbell-deadlift",
+   "name": "直腿硬拉",
+   "nameEn": "Stiff Leg Deadlift",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "杠铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "站立持杠，膝保持极轻微弯曲，全程固定膝角。",
+    "髋部后移，重量贴腿下降至大腿后侧有牵拉感，再伸髋站直。"
+   ],
+   "tips": [
+    "向后送髋，背部保持自然曲线。"
+   ],
+   "images": [
+    "images/stiff-legged-barbell-deadlift/start.webp",
+    "images/stiff-legged-barbell-deadlift/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "杠铃直腿硬拉"
+   ]
+  },
+  {
+   "id": "kickstand-deadlift",
+   "name": "B站姿罗马尼亚硬拉",
+   "nameEn": "Kickstand Romanian Deadlift",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "双手提铃，一脚退半步脚尖辅助，重量集中在前腿。",
+    "髋部后移，重量贴腿下降至大腿后侧有牵拉感，再伸髋站直。"
+   ],
+   "tips": [
+    "骨盆保持水平，左右两侧分别完成相同次数。"
+   ],
+   "images": [
+    "images/kickstand-deadlift/start.webp",
+    "images/kickstand-deadlift/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "错步硬拉",
+    "支撑腿硬拉"
+   ]
+  },
+  {
+   "id": "band-good-morning",
+   "name": "弹力带早安式",
+   "nameEn": "Band Good Morning",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "弹力带"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [
+    "下背",
+    "腹肌"
+   ],
+   "steps": [
+    "脚下踩稳环带，另一端横放上背并用手固定，避开颈部。",
+    "微屈膝向后送髋，躯干前倾再伸髋站直。"
+   ],
+   "tips": [
+    "先检查带身和固定点，回程始终控制张力。"
+   ],
+   "images": [
+    "images/band-good-morning/start.webp",
+    "images/band-good-morning/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "barbell-calf-raise",
+   "name": "杠铃站姿提踵",
+   "nameEn": "Standing Barbell Calf Raise",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "杠铃",
+    "深蹲架"
+   ],
+   "primaryMuscles": [
+    "小腿"
+   ],
+   "secondaryMuscles": [
+    "胫骨前肌"
+   ],
+   "steps": [
+    "设好架上保护杆，上背托杠，双脚平行站稳。",
+    "脚掌前部发力踮起脚跟，顶端稍停，缓慢落下。"
+   ],
+   "tips": [
+    "脚踝沿直线升降，在最低点不要弹起。"
+   ],
+   "images": [
+    "images/barbell-calf-raise/start.webp",
+    "images/barbell-calf-raise/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "杠铃提踵"
+   ]
+  },
+  {
+   "id": "single-leg-seated-calf",
+   "name": "单腿坐姿提踵",
+   "nameEn": "Single Leg Seated Calf Raise",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "哑铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "小腿"
+   ],
+   "secondaryMuscles": [
+    "胫骨前肌"
+   ],
+   "steps": [
+    "坐在平凳，单手将哑铃固定在同侧膝上方大腿处，做完换侧。",
+    "脚掌前部发力踮起脚跟，顶端稍停，缓慢落下。"
+   ],
+   "tips": [
+    "脚踝沿直线升降，在最低点不要弹起。"
+   ],
+   "images": [
+    "images/single-leg-seated-calf/start.webp",
+    "images/single-leg-seated-calf/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "cable-hip-adduction",
+   "name": "绳索站姿髋内收",
+   "nameEn": "Standing Cable Hip Adduction",
+   "category": "legs",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "髋内收肌群"
+   ],
+   "secondaryMuscles": [
+    "腹肌"
+   ],
+   "steps": [
+    "侧对低滑轮，近侧脚踝系带，扶稳器械，工作腿向外打开。",
+    "将工作腿拉向身体中线并略过支撑腿前方，控制向外放回。"
+   ],
+   "tips": [
+    "骨盆保持水平，左右两侧分别完成相同次数。"
+   ],
+   "images": [
+    "images/cable-hip-adduction/start.webp",
+    "images/cable-hip-adduction/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "绳索内收腿"
+   ]
+  },
+  {
    "id": "hip-thrusts",
    "name": "杠铃臀推",
    "nameEn": "Hip Thrust",
@@ -6555,6 +10767,7 @@
     "images/hip-thrusts/end.webp"
    ],
    "aliases": [
+    "杠铃髋推",
     "臀推"
    ]
   },
@@ -6731,6 +10944,9 @@
    "images": [
     "images/cable-kickback/start.webp",
     "images/cable-kickback/end.webp"
+   ],
+   "aliases": [
+    "龙门架后踢腿"
    ]
   },
   {
@@ -6844,6 +11060,10 @@
    "images": [
     "images/clamshells/start.webp",
     "images/clamshells/end.webp"
+   ],
+   "aliases": [
+    "蚌式",
+    "贝壳式"
    ]
   },
   {
@@ -6874,6 +11094,9 @@
     "images/hip-abduction-machine/end.webp"
    ],
    "aliases": [
+    "坐姿髋外展",
+    "外展机",
+    "坐姿开腿",
     "髋外展"
    ]
   },
@@ -6903,6 +11126,9 @@
    "images": [
     "images/standing-cable-hip-abduction/start.webp",
     "images/standing-cable-hip-abduction/end.webp"
+   ],
+   "aliases": [
+    "绳索髋外展"
    ]
   },
   {
@@ -7027,6 +11253,430 @@
    ]
   },
   {
+   "id": "band-glute-kickback",
+   "name": "弹力带后踢腿",
+   "nameEn": "Band Glute Kickback",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "弹力带"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "脚踝套带，一脚踩稳，扶稳支撑。",
+    "另一腿向后伸髋，稍停后收回。"
+   ],
+   "tips": [
+    "骨盆保持水平，左右两侧分别完成相同次数。"
+   ],
+   "images": [
+    "images/band-glute-kickback/start.webp",
+    "images/band-glute-kickback/end.webp"
+   ]
+  },
+  {
+   "id": "banded-glute-bridge",
+   "name": "弹力带臀桥",
+   "nameEn": "Banded Glute Bridge",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "迷你弹力带"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "仰卧屈膝，在膝上方套小环带。",
+    "双膝向外撑住带子，抬髋再慢慢落下。"
+   ],
+   "tips": [
+    "顶端收紧臀部，避免继续挺腰。"
+   ],
+   "images": [
+    "images/banded-glute-bridge/start.webp",
+    "images/banded-glute-bridge/end.webp"
+   ],
+   "aliases": [
+    "迷你带臀桥"
+   ]
+  },
+  {
+   "id": "bodyweight-hip-thrust",
+   "name": "自重臀推",
+   "nameEn": "Bodyweight Hip Thrust",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "上背靠稳平凳，屈膝踩地。",
+    "抬髋至躯干与大腿成直线，缓慢下落。"
+   ],
+   "tips": [
+    "顶端收紧臀部，避免继续挺腰。"
+   ],
+   "images": [
+    "images/bodyweight-hip-thrust/start.webp",
+    "images/bodyweight-hip-thrust/end.webp"
+   ],
+   "aliases": [
+    "徒手臀推"
+   ]
+  },
+  {
+   "id": "frog-pumps",
+   "name": "蛙式臀桥",
+   "nameEn": "Frog Pumps",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "仰卧脚掌相对，膝盖向外打开。",
+    "双脚外侧压地，抬起臀部再落下。"
+   ],
+   "tips": [
+    "顶端收紧臀部，避免继续挺腰。"
+   ],
+   "images": [
+    "images/frog-pumps/start.webp",
+    "images/frog-pumps/end.webp"
+   ],
+   "aliases": [
+    "青蛙泵"
+   ]
+  },
+  {
+   "id": "glute-bridge-march",
+   "name": "臀桥交替抬腿",
+   "nameEn": "Glute Bridge March",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "仰卧抬髋成臀桥，双脚踩地。",
+    "交替抬膝，让每只脚轻落后再换腿。"
+   ],
+   "tips": [
+    "骨盆保持水平，左右两侧分别完成相同次数。"
+   ],
+   "images": [
+    "images/glute-bridge-march/start.webp",
+    "images/glute-bridge-march/end.webp"
+   ],
+   "aliases": [
+    "臀桥踏步"
+   ]
+  },
+  {
+   "id": "glute-squeeze",
+   "name": "站姿臀肌等长收缩",
+   "nameEn": "Standing Glute Squeezes",
+   "category": "glutes",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "站直微屈膝，双脚踩稳。",
+    "主动夹紧两侧臀部，保持后慢慢放松。"
+   ],
+   "tips": [
+    "肋骨保持下沉，避免用腰部反弓代偿。"
+   ],
+   "images": [
+    "images/glute-squeeze/hold.webp"
+   ],
+   "aliases": [
+    "站姿夹臀"
+   ]
+  },
+  {
+   "id": "side-lying-leg-raise",
+   "name": "侧卧抬腿",
+   "nameEn": "Side-Lying Leg Raise",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌"
+   ],
+   "steps": [
+    "侧卧，双髋上下叠放，上侧腿伸直。",
+    "脚尖朝前，上抬该腿再慢放。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/side-lying-leg-raise/start.webp",
+    "images/side-lying-leg-raise/end.webp"
+   ],
+   "aliases": [
+    "侧卧髋外展"
+   ]
+  },
+  {
+   "id": "standing-hip-abduction",
+   "name": "站姿徒手髋外展",
+   "nameEn": "Standing Hip Abduction",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌"
+   ],
+   "steps": [
+    "站稳扶好，一脚离地。",
+    "上身不偏移，把腿向侧面抬起再收回。"
+   ],
+   "tips": [
+    "骨盆保持水平，左右两侧分别完成相同次数。"
+   ],
+   "images": [
+    "images/standing-hip-abduction/start.webp",
+    "images/standing-hip-abduction/end.webp"
+   ],
+   "aliases": [
+    "站姿侧抬腿"
+   ]
+  },
+  {
+   "id": "single-leg-hip-thrust",
+   "name": "单腿臀推",
+   "nameEn": "Single Leg Hip Thrust",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "上背靠平凳，一脚踩地，另一腿屈膝悬空。",
+    "脚掌压地抬髋至肩髋膝一线，稍停后缓慢下放。"
+   ],
+   "tips": [
+    "骨盆保持水平，左右两侧分别完成相同次数。"
+   ],
+   "images": [
+    "images/single-leg-hip-thrust/start.webp",
+    "images/single-leg-hip-thrust/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "单脚臀推"
+   ]
+  },
+  {
+   "id": "kickstand-hip-thrust",
+   "name": "错步杠铃臀推",
+   "nameEn": "B Stance Hip Thrust",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "杠铃",
+    "平凳"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "上背靠凳，髋部垫好杠铃，一脚向前半步只用脚跟辅助。",
+    "脚掌压地抬髋至肩髋膝一线，稍停后缓慢下放。"
+   ],
+   "tips": [
+    "骨盆保持水平，左右两侧分别完成相同次数。"
+   ],
+   "images": [
+    "images/kickstand-hip-thrust/start.webp",
+    "images/kickstand-hip-thrust/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "B站姿臀推"
+   ]
+  },
+  {
+   "id": "band-hip-abduction",
+   "name": "弹力带站姿髋外展",
+   "nameEn": "Standing Band Hip Abduction",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "迷你弹力带"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌"
+   ],
+   "steps": [
+    "踝部套环带，扶稳站直，重心放到一条腿。",
+    "另一条腿侧抬拉开带子，再控制合拢。"
+   ],
+   "tips": [
+    "骨盆保持水平，左右两侧分别完成相同次数。"
+   ],
+   "images": [
+    "images/band-hip-abduction/start.webp",
+    "images/band-hip-abduction/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "弹力带侧抬腿"
+   ]
+  },
+  {
+   "id": "band-clamshell",
+   "name": "弹力带蚌式开合",
+   "nameEn": "Banded Clamshell",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "迷你弹力带"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌"
+   ],
+   "steps": [
+    "膝盖上方套环带，侧卧屈膝，两脚并拢。",
+    "脚跟贴紧，打开上侧膝盖，控制回落。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/band-clamshell/start.webp",
+    "images/band-clamshell/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "弹力带蚌式"
+   ]
+  },
+  {
+   "id": "weighted-glute-bridge",
+   "name": "哑铃臀桥",
+   "nameEn": "Dumbbell Glute Bridge",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "哑铃"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "仰卧屈膝，双手稳住横放在髋部的哑铃。",
+    "脚掌压地抬髋至肩髋膝一线，稍停后缓慢下放。"
+   ],
+   "tips": [
+    "顶端收紧臀部，避免继续挺腰。"
+   ],
+   "images": [
+    "images/weighted-glute-bridge/start.webp",
+    "images/weighted-glute-bridge/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "quadruped-cable-kickback",
+   "name": "跪姿绳索后踢腿",
+   "nameEn": "Quadruped Cable Kickback",
+   "category": "glutes",
+   "kind": "strength",
+   "equipment": [
+    "龙门架"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "steps": [
+    "面对低位滑轮四点跪撑，单侧踝部系带。",
+    "向后伸髋推脚跟，缓慢收膝。"
+   ],
+   "tips": [
+    "骨盆保持水平，左右两侧分别完成相同次数。"
+   ],
+   "images": [
+    "images/quadruped-cable-kickback/start.webp",
+    "images/quadruped-cable-kickback/end.webp"
+   ],
+   "diagram": true
+  },
+  {
    "id": "plank",
    "name": "平板支撑",
    "nameEn": "Plank",
@@ -7051,6 +11701,9 @@
    ],
    "images": [
     "images/plank/hold.webp"
+   ],
+   "aliases": [
+    "肘撑平板"
    ]
   },
   {
@@ -7077,6 +11730,9 @@
    ],
    "images": [
     "images/side-plank/hold.webp"
+   ],
+   "aliases": [
+    "侧桥"
    ]
   },
   {
@@ -7823,12 +12479,14 @@
     "用腹部发力把杠铃拉回膝盖下方。"
    ],
    "tips": [
-    "动作和健腹轮相同，杠铃更稳，也可以加片；示意图为健腹轮。"
+    "动作和健腹轮相同，杠铃更稳，也可以加片。"
    ],
    "images": [
     "images/barbell-rollout/start.webp",
+    "images/barbell-rollout/mid.webp",
     "images/barbell-rollout/end.webp"
    ],
+   "diagram": true,
    "aliases": [
     "杠铃滚轮"
    ]
@@ -8011,6 +12669,719 @@
    ],
    "aliases": [
     "哥本哈根平板支撑"
+   ]
+  },
+  {
+   "id": "band-pallof-press",
+   "name": "弹力带帕洛夫推",
+   "nameEn": "Band Pallof Press",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "弹力带",
+    "固定点"
+   ],
+   "primaryMuscles": [
+    "腹斜肌",
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "侧对胸高固定点，双手把带子握在胸前。",
+    "抵抗侧拉，向前推直双臂再收回。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/band-pallof-press/start.webp",
+    "images/band-pallof-press/end.webp"
+   ],
+   "aliases": [
+    "弹力带抗旋转"
+   ]
+  },
+  {
+   "id": "bear-plank",
+   "name": "熊式支撑",
+   "nameEn": "Bear Plank",
+   "category": "core",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌",
+    "股四头肌"
+   ],
+   "steps": [
+    "四点跪撑，手在肩下，膝在髋下。",
+    "脚尖踩地，双膝抬离地面少许并保持。"
+   ],
+   "tips": [
+    "肋骨保持下沉，避免用腰部反弓代偿。"
+   ],
+   "images": [
+    "images/bear-plank/hold.webp"
+   ],
+   "aliases": [
+    "悬膝平板支撑"
+   ]
+  },
+  {
+   "id": "decline-crunch",
+   "name": "下斜卷腹",
+   "nameEn": "Decline Crunch",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "下斜凳"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "固定双脚，仰卧下斜凳，双手交叉胸前。",
+    "卷起上背靠近骨盆，缓慢躺回。"
+   ],
+   "tips": [
+    "用腹部带动肩胛骨离地，双手不要拉头。"
+   ],
+   "images": [
+    "images/decline-crunch/start.webp",
+    "images/decline-crunch/end.webp"
+   ]
+  },
+  {
+   "id": "heel-taps",
+   "name": "仰卧交替摸脚跟",
+   "nameEn": "Heel Taps",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹斜肌",
+    "腹肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "仰卧屈膝，抬头肩，双臂伸向腿侧。",
+    "左右侧屈，手指交替触碰同侧脚跟。"
+   ],
+   "tips": [
+    "腰背贴垫，开始拱腰时缩小动作幅度。"
+   ],
+   "images": [
+    "images/heel-taps/start.webp",
+    "images/heel-taps/end.webp"
+   ],
+   "aliases": [
+    "左右摸踝"
+   ]
+  },
+  {
+   "id": "hollow-body-rock",
+   "name": "空心摇摆",
+   "nameEn": "Hollow Body Rock",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "仰卧，伸臂过头，抬肩和双腿成弧形。",
+    "保持身体弧度，小幅前后摇动。"
+   ],
+   "tips": [
+    "腰背贴垫，开始拱腰时缩小动作幅度。"
+   ],
+   "images": [
+    "images/hollow-body-rock/start.webp",
+    "images/hollow-body-rock/end.webp"
+   ],
+   "aliases": [
+    "船式摇摆"
+   ]
+  },
+  {
+   "id": "knee-plank",
+   "name": "跪姿平板支撑",
+   "nameEn": "Knee Plank",
+   "category": "core",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "前臂和膝盖撑地，肘在肩下。",
+    "抬髋使肩、髋和膝成直线并保持。"
+   ],
+   "tips": [
+    "肋骨保持下沉，避免用腰部反弓代偿。"
+   ],
+   "images": [
+    "images/knee-plank/hold.webp"
+   ]
+  },
+  {
+   "id": "knee-side-plank",
+   "name": "跪姿侧平板支撑",
+   "nameEn": "Knee Side Plank",
+   "category": "core",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹斜肌",
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌",
+    "臀肌"
+   ],
+   "steps": [
+    "侧卧屈膝，肘撑于肩下。",
+    "前臂与下侧膝压地，抬髋保持肩髋膝对齐。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/knee-side-plank/hold.webp"
+   ],
+   "aliases": [
+    "屈膝侧桥"
+   ]
+  },
+  {
+   "id": "oblique-crunch",
+   "name": "侧卧卷腹",
+   "nameEn": "Oblique Crunch",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹斜肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌"
+   ],
+   "steps": [
+    "侧卧屈膝，一手轻扶耳后。",
+    "上侧肋骨卷向髋部，慢慢放回再换边。"
+   ],
+   "tips": [
+    "用腹部带动肩胛骨离地，双手不要拉头。"
+   ],
+   "images": [
+    "images/oblique-crunch/start.webp",
+    "images/oblique-crunch/end.webp"
+   ],
+   "aliases": [
+    "侧卷腹"
+   ]
+  },
+  {
+   "id": "plank-jack",
+   "name": "平板开合跳",
+   "nameEn": "Plank Jack",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌",
+    "臀肌"
+   ],
+   "steps": [
+    "高位平板支撑，双脚并拢。",
+    "双脚轻跳分开再合拢，双手保持不动。"
+   ],
+   "tips": [
+    "持续呼吸，维持肩、髋和踝在一条直线上。"
+   ],
+   "images": [
+    "images/plank-jack/start.webp",
+    "images/plank-jack/end.webp"
+   ]
+  },
+  {
+   "id": "plank-up-down",
+   "name": "平板交替撑起",
+   "nameEn": "Plank Up-Down",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "前臂平板起始，双脚稍分开。",
+    "两手依次撑起，再依次回到前臂，轮换先动的手。"
+   ],
+   "tips": [
+    "骨盆保持水平，左右两侧分别完成相同次数。"
+   ],
+   "images": [
+    "images/plank-up-down/start.webp",
+    "images/plank-up-down/end.webp"
+   ],
+   "aliases": [
+    "平板上下支撑"
+   ]
+  },
+  {
+   "id": "reverse-plank",
+   "name": "反向平板支撑",
+   "nameEn": "Reverse Plank",
+   "category": "core",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌"
+   ],
+   "steps": [
+    "坐下伸腿，双手放在肩后撑地。",
+    "脚跟与双手压地，抬髋成直线并保持。"
+   ],
+   "tips": [
+    "顶端收紧臀部，避免继续挺腰。"
+   ],
+   "images": [
+    "images/reverse-plank/hold.webp"
+   ],
+   "aliases": [
+    "仰卧直臂支撑"
+   ]
+  },
+  {
+   "id": "seated-knee-tuck",
+   "name": "坐姿收膝",
+   "nameEn": "Seated Knee Tuck",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "股四头肌"
+   ],
+   "steps": [
+    "坐地双手后撑，身体后倾，脚离地。",
+    "双膝靠近胸口，再缓慢向前伸腿。"
+   ],
+   "tips": [
+    "肋骨保持下沉，避免用腰部反弓代偿。"
+   ],
+   "images": [
+    "images/seated-knee-tuck/start.webp",
+    "images/seated-knee-tuck/end.webp"
+   ],
+   "aliases": [
+    "坐姿收腹"
+   ]
+  },
+  {
+   "id": "side-plank-hip-dip",
+   "name": "侧桥沉髋",
+   "nameEn": "Side Plank Hip Dip",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹斜肌",
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "侧卧用前臂和脚侧撑起身体。",
+    "髋部缓慢下沉，再向上提回直线。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/side-plank-hip-dip/start.webp",
+    "images/side-plank-hip-dip/end.webp"
+   ],
+   "aliases": [
+    "侧平板抬髋"
+   ]
+  },
+  {
+   "id": "side-plank-leg-raise",
+   "name": "侧桥抬腿",
+   "nameEn": "Side Plank Leg Raise",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹斜肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腹肌",
+    "三角肌"
+   ],
+   "steps": [
+    "前臂侧撑，双腿伸直叠放。",
+    "保持髋部高度，将上侧腿抬起再合拢。"
+   ],
+   "tips": [
+    "控制躯干不向一侧旋转，做完换边。"
+   ],
+   "images": [
+    "images/side-plank-leg-raise/start.webp",
+    "images/side-plank-leg-raise/end.webp"
+   ],
+   "aliases": [
+    "侧平板髋外展"
+   ]
+  },
+  {
+   "id": "stability-ball-crunch",
+   "name": "瑜伽球卷腹",
+   "nameEn": "Stability Ball Crunch",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "瑜伽球"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "腰背贴球，屈膝，两脚分开踩稳。",
+    "卷起上背，肋骨靠近骨盆，再缓慢展开。"
+   ],
+   "tips": [
+    "用腹部带动肩胛骨离地，双手不要拉头。"
+   ],
+   "images": [
+    "images/stability-ball-crunch/start.webp",
+    "images/stability-ball-crunch/end.webp"
+   ],
+   "aliases": [
+    "瑞士球卷腹"
+   ]
+  },
+  {
+   "id": "stability-ball-knee-tuck",
+   "name": "瑜伽球屈膝收腹",
+   "nameEn": "Stability Ball Knee Tuck",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "瑜伽球"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "双手撑地，小腿置于球上成高位平板。",
+    "屈膝将球滚向胸口，再慢慢向后推回。"
+   ],
+   "tips": [
+    "肋骨保持下沉，避免用腰部反弓代偿。"
+   ],
+   "images": [
+    "images/stability-ball-knee-tuck/start.webp",
+    "images/stability-ball-knee-tuck/end.webp"
+   ],
+   "aliases": [
+    "瑞士球收膝"
+   ]
+  },
+  {
+   "id": "stability-ball-pike",
+   "name": "瑜伽球屈体提髋",
+   "nameEn": "Stability Ball Pike",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "瑜伽球"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌"
+   ],
+   "steps": [
+    "双手撑地，胫骨放在球上，躯干伸直。",
+    "双腿保持伸直，提髋将球滚近，再慢放。"
+   ],
+   "tips": [
+    "颈部放松，保持肩膀远离双耳。"
+   ],
+   "images": [
+    "images/stability-ball-pike/start.webp",
+    "images/stability-ball-pike/end.webp"
+   ],
+   "aliases": [
+    "瑞士球屈体"
+   ]
+  },
+  {
+   "id": "stability-ball-rollout",
+   "name": "瑜伽球前滚",
+   "nameEn": "Stability Ball Rollout",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "瑜伽球"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "背阔肌",
+    "三角肌"
+   ],
+   "steps": [
+    "跪地，前臂放在球上。",
+    "向前滚动球，躯干随之伸展，再收腹拉回。"
+   ],
+   "tips": [
+    "肋骨保持下沉，避免用腰部反弓代偿。"
+   ],
+   "images": [
+    "images/stability-ball-rollout/start.webp",
+    "images/stability-ball-rollout/end.webp"
+   ],
+   "aliases": [
+    "瑜伽球健腹"
+   ]
+  },
+  {
+   "id": "standing-knee-drive",
+   "name": "站姿交叉提膝",
+   "nameEn": "Standing Knee Drive",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹斜肌",
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "股四头肌"
+   ],
+   "steps": [
+    "站直，双手轻放耳后。",
+    "抬膝转胸，让对侧手肘靠近膝盖，交替做。"
+   ],
+   "tips": [
+    "颈部放松，保持肩膀远离双耳。"
+   ],
+   "images": [
+    "images/standing-knee-drive/start.webp",
+    "images/standing-knee-drive/end.webp"
+   ],
+   "aliases": [
+    "站姿肘碰膝"
+   ]
+  },
+  {
+   "id": "toe-touches",
+   "name": "仰卧直腿触趾",
+   "nameEn": "Toe Touches",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "仰卧，双腿朝上伸直，双手指向脚尖。",
+    "卷起肩胛骨向上够脚尖，再缓慢落下。"
+   ],
+   "tips": [
+    "用腹部带动肩胛骨离地，双手不要拉头。"
+   ],
+   "images": [
+    "images/toe-touches/start.webp",
+    "images/toe-touches/end.webp"
+   ],
+   "aliases": [
+    "仰卧触脚尖"
+   ]
+  },
+  {
+   "id": "windshield-wipers",
+   "name": "仰卧雨刷式",
+   "nameEn": "Windshield Wipers",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹斜肌",
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "臀肌"
+   ],
+   "steps": [
+    "仰卧两臂侧伸，双腿并拢举起。",
+    "肩膀贴地，双腿向一侧放低再回正，交替做。"
+   ],
+   "tips": [
+    "左右都做，保持在舒适范围内，不要强压。"
+   ],
+   "images": [
+    "images/windshield-wipers/start.webp",
+    "images/windshield-wipers/end.webp"
+   ],
+   "aliases": [
+    "仰卧摆腿"
+   ]
+  },
+  {
+   "id": "weighted-plank",
+   "name": "负重平板支撑",
+   "nameEn": "Weighted Plank",
+   "category": "core",
+   "kind": "timed",
+   "equipment": [
+    "负重背心"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "穿紧负重背心，前臂撑地，肘在肩下，双腿伸直。",
+    "腹部收紧，臀部不下沉，保持姿势并自然呼吸。"
+   ],
+   "tips": [
+    "持续呼吸，维持肩、髋和踝在一条直线上。"
+   ],
+   "images": [
+    "images/weighted-plank/hold.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "long-lever-plank",
+   "name": "长杠杆平板支撑",
+   "nameEn": "Long Lever Plank",
+   "category": "core",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "从前臂平板开始，将双肘移到肩膀前方一小段距离。",
+    "腹部收紧，臀部不下沉，保持姿势并自然呼吸。"
+   ],
+   "tips": [
+    "肋骨保持下沉，避免用腰部反弓代偿。"
+   ],
+   "images": [
+    "images/long-lever-plank/hold.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "长臂平板支撑"
+   ]
+  },
+  {
+   "id": "weighted-crunch",
+   "name": "负重卷腹",
+   "nameEn": "Weighted Crunch",
+   "category": "core",
+   "kind": "strength",
+   "equipment": [
+    "杠铃片"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "仰卧屈膝，双手稳抱轻杠铃片于胸前。",
+    "收腹卷起上背，稍停后慢慢回落。"
+   ],
+   "tips": [
+    "用腹部带动肩胛骨离地，双手不要拉头。"
+   ],
+   "images": [
+    "images/weighted-crunch/start.webp",
+    "images/weighted-crunch/end.webp"
+   ],
+   "diagram": true,
+   "aliases": [
+    "抱片卷腹"
    ]
   },
   {
@@ -8674,6 +14045,322 @@
    ]
   },
   {
+   "id": "bear-crawl",
+   "name": "熊爬",
+   "nameEn": "Bear Crawl",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "四点支撑，双膝略离地。",
+    "对侧手脚一起向前挪动，交替爬行。"
+   ],
+   "tips": [
+    "骨盆保持水平，左右两侧分别完成相同次数。"
+   ],
+   "images": [
+    "images/bear-crawl/start.webp",
+    "images/bear-crawl/end.webp"
+   ],
+   "aliases": [
+    "熊式爬行"
+   ]
+  },
+  {
+   "id": "crab-walk",
+   "name": "螃蟹爬",
+   "nameEn": "Crab Walk",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "坐地屈膝，双手后撑抬髋。",
+    "对侧手脚轮流迈出，保持臀部离地。"
+   ],
+   "tips": [
+    "骨盆保持水平，左右两侧分别完成相同次数。"
+   ],
+   "images": [
+    "images/crab-walk/start.webp",
+    "images/crab-walk/end.webp"
+   ],
+   "aliases": [
+    "蟹行"
+   ]
+  },
+  {
+   "id": "broad-jump",
+   "name": "立定跳远",
+   "nameEn": "Broad Jump",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "小腿"
+   ],
+   "steps": [
+    "双脚分开站立，屈髋摆臂向后。",
+    "摆臂并蹬地向前跳，双脚同时落地。"
+   ],
+   "tips": [
+    "落地时屈髋屈膝缓冲，站稳后再做下一次。"
+   ],
+   "images": [
+    "images/broad-jump/start.webp",
+    "images/broad-jump/end.webp"
+   ],
+   "aliases": [
+    "水平跳远"
+   ]
+  },
+  {
+   "id": "inchworm",
+   "name": "尺蠖爬行",
+   "nameEn": "Inchworm",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "腹斜肌"
+   ],
+   "steps": [
+    "站立前屈，必要时屈膝让手触地。",
+    "双手向前走到高位平板，再向脚走回并起身。"
+   ],
+   "tips": [
+    "肋骨保持下沉，避免用腰部反弓代偿。"
+   ],
+   "images": [
+    "images/inchworm/start.webp",
+    "images/inchworm/end.webp"
+   ],
+   "aliases": [
+    "毛毛虫爬"
+   ]
+  },
+  {
+   "id": "skater-jump",
+   "name": "滑冰跳",
+   "nameEn": "Skater Jump",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "小腿"
+   ],
+   "steps": [
+    "单腿微蹲，另一腿向后摆。",
+    "向侧方跳至另一脚，站稳再反向跳。"
+   ],
+   "tips": [
+    "落地时屈髋屈膝缓冲，站稳后再做下一次。"
+   ],
+   "images": [
+    "images/skater-jump/start.webp",
+    "images/skater-jump/end.webp"
+   ],
+   "aliases": [
+    "滑雪侧跳"
+   ]
+  },
+  {
+   "id": "squat-thrust",
+   "name": "深蹲后踢腿",
+   "nameEn": "Squat Thrust (Step-Back)",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹肌",
+    "股四头肌"
+   ],
+   "secondaryMuscles": [
+    "三角肌",
+    "胸大肌",
+    "臀肌"
+   ],
+   "steps": [
+    "下蹲，双手在脚前撑地。",
+    "双脚同时后跳成平板，再收脚站起。"
+   ],
+   "tips": [
+    "肋骨保持下沉，避免用腰部反弓代偿。"
+   ],
+   "images": [
+    "images/squat-thrust/start.webp",
+    "images/squat-thrust/mid.webp",
+    "images/squat-thrust/end.webp"
+   ],
+   "aliases": [
+    "无跳波比"
+   ]
+  },
+  {
+   "id": "tuck-jump",
+   "name": "收腹跳",
+   "nameEn": "Tuck Jump",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "小腿"
+   ],
+   "steps": [
+    "双脚分开，屈髋屈膝预摆。",
+    "向上跳起收膝靠近躯干，伸腿落地。"
+   ],
+   "tips": [
+    "落地时屈髋屈膝缓冲，站稳后再做下一次。"
+   ],
+   "images": [
+    "images/tuck-jump/start.webp",
+    "images/tuck-jump/end.webp"
+   ],
+   "aliases": [
+    "抱膝跳"
+   ]
+  },
+  {
+   "id": "kettlebell-front-rack-carry",
+   "name": "双壶铃前架行走",
+   "nameEn": "Double Kettlebell Front Rack Carry",
+   "category": "fullbody",
+   "kind": "strength",
+   "equipment": [
+    "壶铃"
+   ],
+   "primaryMuscles": [
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "前臂",
+    "三角肌",
+    "斜方肌"
+   ],
+   "steps": [
+    "双壶铃置于肩前，肘靠肋部，腕部平直。",
+    "小步向前走，保持躯干稳定，结束后稳稳放下。"
+   ],
+   "tips": [
+    "肋骨保持下沉，避免用腰部反弓代偿。"
+   ],
+   "images": [
+    "images/kettlebell-front-rack-carry/start.webp",
+    "images/kettlebell-front-rack-carry/end.webp"
+   ],
+   "diagram": true
+  },
+  {
+   "id": "sled-push",
+   "name": "推雪橇",
+   "nameEn": "Sled Push",
+   "category": "fullbody",
+   "kind": "timed",
+   "steps": [
+    "双手扶稳雪橇立杆，身体从脚踝向前倾。",
+    "交替蹬地，以短步持续向前推行。"
+   ],
+   "tips": [
+    "保持头、躯干和支撑腿大致成直线，先用轻负重。"
+   ],
+   "images": [
+    "images/sled-push/start.webp",
+    "images/sled-push/end.webp"
+   ],
+   "diagram": true,
+   "secondaryMuscles": [
+    "小腿",
+    "腹肌",
+    "三角肌"
+   ],
+   "equipment": [
+    "雪橇"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "aliases": [
+    "雪橇推",
+    "雪橇车推行"
+   ]
+  },
+  {
+   "id": "sled-drag",
+   "name": "拉雪橇",
+   "nameEn": "Backward Sled Drag",
+   "category": "fullbody",
+   "kind": "timed",
+   "steps": [
+    "面向雪橇握牢拉带，确认身后通道畅通。",
+    "手臂伸直保持拉带绷紧，屈膝用小步向后走。"
+   ],
+   "tips": [
+    "膝盖沿脚尖方向移动，保持脚底稳定。"
+   ],
+   "images": [
+    "images/sled-drag/start.webp",
+    "images/sled-drag/end.webp"
+   ],
+   "diagram": true,
+   "secondaryMuscles": [
+    "小腿",
+    "臀肌",
+    "前臂"
+   ],
+   "equipment": [
+    "雪橇"
+   ],
+   "primaryMuscles": [
+    "股四头肌"
+   ],
+   "aliases": [
+    "雪橇拖行",
+    "倒拉雪橇"
+   ]
+  },
+  {
    "id": "treadmill-run",
    "name": "跑步机跑步",
    "nameEn": "Treadmill Run",
@@ -8729,6 +14416,9 @@
    ],
    "images": [
     "images/treadmill-incline-walk/hold.webp"
+   ],
+   "aliases": [
+    "跑步机爬坡"
    ]
   },
   {
@@ -8916,6 +14606,368 @@
    "aliases": [
     "滑雪训练机",
     "SkiErg"
+   ]
+  },
+  {
+   "id": "marching-in-place",
+   "name": "原地踏步",
+   "nameEn": "March in Place",
+   "category": "cardio",
+   "kind": "cardio",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "站直屈肘，双脚与髋同宽。",
+    "左右交替抬膝，配合对侧手臂前摆。"
+   ],
+   "tips": [
+    "先从慢节奏开始，保持呼吸均匀。"
+   ],
+   "images": [
+    "images/marching-in-place/start.webp",
+    "images/marching-in-place/end.webp"
+   ],
+   "aliases": [
+    "室内踏步"
+   ]
+  },
+  {
+   "id": "step-jack",
+   "name": "低冲击开合步",
+   "nameEn": "Step Jack",
+   "category": "cardio",
+   "kind": "cardio",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "三角肌"
+   ],
+   "secondaryMuscles": [
+    "小腿",
+    "腹肌"
+   ],
+   "steps": [
+    "双脚并拢，双手放在体侧。",
+    "向侧面迈一步并举臂，收回脚时放下手臂，左右交替。"
+   ],
+   "tips": [
+    "先从慢节奏开始，保持呼吸均匀。"
+   ],
+   "images": [
+    "images/step-jack/start.webp",
+    "images/step-jack/mid.webp",
+    "images/step-jack/end.webp"
+   ],
+   "aliases": [
+    "无跳开合跳"
+   ]
+  },
+  {
+   "id": "shadow-boxing",
+   "name": "空击拳",
+   "nameEn": "Shadow Boxing",
+   "category": "cardio",
+   "kind": "cardio",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "三角肌",
+    "腹肌"
+   ],
+   "secondaryMuscles": [
+    "肱三头肌",
+    "腹斜肌"
+   ],
+   "steps": [
+    "前后脚站好，双拳守在脸颊附近。",
+    "转髋交替直拳，出拳后及时收回防守。"
+   ],
+   "tips": [
+    "手腕与前臂保持一线，握把不要折腕。"
+   ],
+   "images": [
+    "images/shadow-boxing/start.webp",
+    "images/shadow-boxing/end.webp"
+   ],
+   "aliases": [
+    "空击",
+    "影子拳击"
+   ]
+  },
+  {
+   "id": "butt-kicks",
+   "name": "原地后踢跑",
+   "nameEn": "Butt Kicks",
+   "category": "cardio",
+   "kind": "cardio",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "站直，手臂自然屈曲。",
+    "原地小跑，交替屈膝把脚跟提向臀部。"
+   ],
+   "tips": [
+    "先从慢节奏开始，保持呼吸均匀。"
+   ],
+   "images": [
+    "images/butt-kicks/start.webp",
+    "images/butt-kicks/end.webp"
+   ],
+   "aliases": [
+    "后踢腿跑"
+   ]
+  },
+  {
+   "id": "outdoor-run",
+   "name": "户外跑步",
+   "nameEn": "Outdoor Running",
+   "category": "cardio",
+   "kind": "cardio",
+   "steps": [
+    "选择平坦路线，从轻松步行逐渐过渡到慢跑。",
+    "双臂自然前后摆动，步幅舒适，结束前逐渐走慢。"
+   ],
+   "tips": [
+    "先从慢节奏开始，保持呼吸均匀。"
+   ],
+   "images": [
+    "images/outdoor-run/start.webp",
+    "images/outdoor-run/end.webp"
+   ],
+   "diagram": true,
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌",
+    "小腿"
+   ],
+   "aliases": [
+    "户外跑",
+    "慢跑",
+    "路跑"
+   ]
+  },
+  {
+   "id": "brisk-walk",
+   "name": "户外快走",
+   "nameEn": "Brisk Walking",
+   "category": "cardio",
+   "kind": "cardio",
+   "steps": [
+    "头部平视前方，放松双肩，以平常步速起步。",
+    "逐渐加快步频，摆臂配合步伐，保持一脚着地。"
+   ],
+   "tips": [
+    "先从慢节奏开始，保持呼吸均匀。"
+   ],
+   "images": [
+    "images/brisk-walk/start.webp",
+    "images/brisk-walk/end.webp"
+   ],
+   "diagram": true,
+   "secondaryMuscles": [
+    "小腿",
+    "腘绳肌"
+   ],
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "股四头肌"
+   ],
+   "aliases": [
+    "健走",
+    "快步走"
+   ]
+  },
+  {
+   "id": "outdoor-cycling",
+   "name": "户外骑行",
+   "nameEn": "Outdoor Cycling",
+   "category": "cardio",
+   "kind": "cardio",
+   "steps": [
+    "戴好头盔，检查刹车，调节座高使踏至最低时膝仍略弯。",
+    "从轻挡起步，双腿交替平顺踩踏，减速后停车。"
+   ],
+   "tips": [
+    "膝盖沿脚尖方向移动，保持脚底稳定。"
+   ],
+   "images": [
+    "images/outdoor-cycling/start.webp",
+    "images/outdoor-cycling/end.webp"
+   ],
+   "diagram": true,
+   "secondaryMuscles": [
+    "腘绳肌",
+    "小腿"
+   ],
+   "equipment": [
+    "自行车"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "aliases": [
+    "骑自行车",
+    "公路骑行"
+   ]
+  },
+  {
+   "id": "lap-swimming",
+   "name": "游泳",
+   "nameEn": "Lap Swimming",
+   "category": "cardio",
+   "kind": "cardio",
+   "steps": [
+    "在有救生员的泳池，选择熟悉的泳姿，从池边轻蹬出发。",
+    "按自己的节奏协调划水和蹬腿，到池边停稳休息。"
+   ],
+   "tips": [
+    "保持正常换气，感到疲劳及时靠边休息。"
+   ],
+   "images": [
+    "images/lap-swimming/start.webp",
+    "images/lap-swimming/end.webp"
+   ],
+   "diagram": true,
+   "secondaryMuscles": [
+    "胸大肌",
+    "腹肌",
+    "股四头肌"
+   ],
+   "equipment": [
+    "泳池"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "三角肌"
+   ],
+   "aliases": [
+    "泳池游泳"
+   ]
+  },
+  {
+   "id": "freestyle-swim",
+   "name": "自由泳",
+   "nameEn": "Freestyle Swimming",
+   "category": "cardio",
+   "kind": "cardio",
+   "steps": [
+    "在有人看护的泳道俯卧漂行，双臂向前伸展。",
+    "交替向后划水和空中移臂，轻打腿，随转体侧头换气。"
+   ],
+   "tips": [
+    "保持正常换气，感到疲劳及时靠边休息。"
+   ],
+   "images": [
+    "images/freestyle-swim/start.webp",
+    "images/freestyle-swim/end.webp"
+   ],
+   "diagram": true,
+   "secondaryMuscles": [
+    "肱三头肌",
+    "腹肌",
+    "股四头肌"
+   ],
+   "equipment": [
+    "泳池"
+   ],
+   "primaryMuscles": [
+    "背阔肌",
+    "三角肌"
+   ],
+   "aliases": [
+    "爬泳"
+   ]
+  },
+  {
+   "id": "breaststroke-swim",
+   "name": "蛙泳",
+   "nameEn": "Breaststroke",
+   "category": "cardio",
+   "kind": "cardio",
+   "steps": [
+    "在有救生员的泳池俯卧滑行，双手并拢前伸。",
+    "双手外划内收时吸气，收腿后向外蹬夹，前伸滑行。"
+   ],
+   "tips": [
+    "保持正常换气，感到疲劳及时靠边休息。"
+   ],
+   "images": [
+    "images/breaststroke-swim/start.webp",
+    "images/breaststroke-swim/end.webp"
+   ],
+   "diagram": true,
+   "secondaryMuscles": [
+    "背阔肌",
+    "股四头肌",
+    "臀肌"
+   ],
+   "equipment": [
+    "泳池"
+   ],
+   "primaryMuscles": [
+    "胸大肌",
+    "髋内收肌群"
+   ]
+  },
+  {
+   "id": "hiking",
+   "name": "徒步",
+   "nameEn": "Hiking",
+   "category": "cardio",
+   "kind": "cardio",
+   "steps": [
+    "选好标记清晰的路线，穿合脚防滑鞋，固定背包肩带。",
+    "上坡缩短步幅，下坡控制速度，踩稳再转移重心。"
+   ],
+   "tips": [
+    "先从慢节奏开始，保持呼吸均匀。"
+   ],
+   "images": [
+    "images/hiking/start.webp",
+    "images/hiking/end.webp"
+   ],
+   "diagram": true,
+   "secondaryMuscles": [
+    "腘绳肌",
+    "腹肌"
+   ],
+   "equipment": [
+    "背包"
+   ],
+   "primaryMuscles": [
+    "臀肌",
+    "股四头肌",
+    "小腿"
+   ],
+   "aliases": [
+    "户外徒步",
+    "远足"
    ]
   },
   {
@@ -9140,7 +15192,7 @@
     "徒手"
    ],
    "primaryMuscles": [
-    "臀肌"
+    "髋内收肌群"
    ],
    "secondaryMuscles": [],
    "steps": [
@@ -9358,6 +15410,543 @@
    ],
    "images": [
     "images/lying-spinal-twist/hold.webp"
+   ]
+  },
+  {
+   "id": "adductor-rock-backs",
+   "name": "跪姿内收肌后坐",
+   "nameEn": "Adductor Rock-Backs",
+   "category": "stretch",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "髋内收肌群"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌"
+   ],
+   "steps": [
+    "四点跪撑，一腿向侧面伸直。",
+    "臀部向后坐到大腿内侧有牵拉感，再回到前方。"
+   ],
+   "tips": [
+    "左右都做，保持在舒适范围内，不要强压。"
+   ],
+   "images": [
+    "images/adductor-rock-backs/start.webp",
+    "images/adductor-rock-backs/end.webp"
+   ],
+   "aliases": [
+    "内收肌动态拉伸"
+   ]
+  },
+  {
+   "id": "ankle-circles",
+   "name": "踝关节绕环",
+   "nameEn": "Ankle Circles",
+   "category": "stretch",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "小腿"
+   ],
+   "secondaryMuscles": [
+    "胫骨前肌"
+   ],
+   "steps": [
+    "扶稳站立，抬起一脚。",
+    "缓慢转动脚踝画圈，换方向后换脚。"
+   ],
+   "tips": [
+    "左右都做，保持在舒适范围内，不要强压。"
+   ],
+   "images": [
+    "images/ankle-circles/start.webp",
+    "images/ankle-circles/mid.webp",
+    "images/ankle-circles/end.webp"
+   ],
+   "aliases": [
+    "脚踝绕环"
+   ]
+  },
+  {
+   "id": "ankle-rocks",
+   "name": "半跪踝背屈",
+   "nameEn": "Ankle Rocks",
+   "category": "stretch",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "小腿"
+   ],
+   "secondaryMuscles": [
+    "胫骨前肌"
+   ],
+   "steps": [
+    "半跪，前脚全脚掌贴地。",
+    "膝盖沿脚尖方向缓慢前移，脚跟不抬，再回正。"
+   ],
+   "tips": [
+    "左右都做，保持在舒适范围内，不要强压。"
+   ],
+   "images": [
+    "images/ankle-rocks/start.webp",
+    "images/ankle-rocks/end.webp"
+   ],
+   "aliases": [
+    "踝关节前移"
+   ]
+  },
+  {
+   "id": "arm-crossovers",
+   "name": "交叉摆臂",
+   "nameEn": "Arm Crossovers",
+   "category": "stretch",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [
+    "胸大肌"
+   ],
+   "steps": [
+    "站立双臂侧平举。",
+    "双臂在胸前交叉后展开，轮换上方手臂。"
+   ],
+   "tips": [
+    "颈部放松，保持肩膀远离双耳。"
+   ],
+   "images": [
+    "images/arm-crossovers/start.webp",
+    "images/arm-crossovers/end.webp"
+   ],
+   "aliases": [
+    "动态扩胸"
+   ]
+  },
+  {
+   "id": "figure-four-stretch",
+   "name": "仰卧四字拉伸",
+   "nameEn": "Figure-Four Stretch",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "仰卧屈膝，一侧脚踝搭在对侧大腿上。",
+    "抱住支撑腿大腿后侧，轻拉向胸前并保持。"
+   ],
+   "tips": [
+    "左右都做，保持在舒适范围内，不要强压。"
+   ],
+   "images": [
+    "images/figure-four-stretch/hold.webp"
+   ],
+   "aliases": [
+    "梨状肌拉伸"
+   ]
+  },
+  {
+   "id": "foam-rolling-quads",
+   "name": "泡沫轴放松股四头肌",
+   "nameEn": "Foam Rolling — Quads",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "泡沫轴"
+   ],
+   "primaryMuscles": [
+    "股四头肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "俯卧前臂撑地，泡沫轴置于大腿前侧。",
+    "前臂带动身体，使轴在膝上和髋下之间缓慢滚动。"
+   ],
+   "tips": [
+    "用手脚分担压力，避开骨突和关节。"
+   ],
+   "images": [
+    "images/foam-rolling-quads/hold.webp"
+   ],
+   "aliases": [
+    "滚大腿前侧"
+   ]
+  },
+  {
+   "id": "foam-rolling-upper-back",
+   "name": "泡沫轴放松上背",
+   "nameEn": "Foam Rolling — Upper Back",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "泡沫轴"
+   ],
+   "primaryMuscles": [
+    "背部"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "仰卧屈膝，泡沫轴横放在上背，双手护头。",
+    "双脚蹬地，让滚轴在肩胛骨区域缓缓移动。"
+   ],
+   "tips": [
+    "用手脚分担压力，避开骨突和关节。"
+   ],
+   "images": [
+    "images/foam-rolling-upper-back/hold.webp"
+   ],
+   "aliases": [
+    "滚背"
+   ]
+  },
+  {
+   "id": "knees-to-chest",
+   "name": "仰卧抱膝",
+   "nameEn": "Knees-to-Chest Stretch",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "下背",
+    "臀肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "仰卧屈膝，两手抱住小腿。",
+    "双膝轻轻靠向胸口，肩颈放松保持。"
+   ],
+   "tips": [
+    "只到轻微牵拉感，平稳呼吸，不要弹震。"
+   ],
+   "images": [
+    "images/knees-to-chest/hold.webp"
+   ],
+   "aliases": [
+    "双膝抱胸"
+   ]
+  },
+  {
+   "id": "ninety-ninety-hip-stretch",
+   "name": "90/90坐姿髋拉伸",
+   "nameEn": "90/90 Hip Stretch",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "臀肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "坐地，一腿在前一腿在侧后，两膝约成直角。",
+    "背部伸展，躯干从髋部向前腿靠近并保持。"
+   ],
+   "tips": [
+    "左右都做，保持在舒适范围内，不要强压。"
+   ],
+   "images": [
+    "images/ninety-ninety-hip-stretch/hold.webp"
+   ],
+   "aliases": [
+    "90度髋拉伸"
+   ]
+  },
+  {
+   "id": "overhead-lat-side-bend",
+   "name": "站姿背阔肌侧拉伸",
+   "nameEn": "Overhead Lat Stretch",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "背阔肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "站立一手举过头顶，另一手轻握其手腕。",
+    "手臂向上延伸，躯干向对侧轻倾。"
+   ],
+   "tips": [
+    "左右都做，保持在舒适范围内，不要强压。"
+   ],
+   "images": [
+    "images/overhead-lat-side-bend/hold.webp"
+   ]
+  },
+  {
+   "id": "seated-hamstring-stretch",
+   "name": "坐姿腘绳肌拉伸",
+   "nameEn": "Seated Hamstring Stretch",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腘绳肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "坐地，一腿伸直，另一腿屈膝打开。",
+    "从髋部前倾，手伸向直腿小腿并保持。"
+   ],
+   "tips": [
+    "左右都做，保持在舒适范围内，不要强压。"
+   ],
+   "images": [
+    "images/seated-hamstring-stretch/hold.webp"
+   ],
+   "aliases": [
+    "坐姿单腿前屈"
+   ]
+  },
+  {
+   "id": "seated-spinal-twist",
+   "name": "坐姿脊柱扭转",
+   "nameEn": "Seated Spinal Twist",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "腹斜肌"
+   ],
+   "secondaryMuscles": [
+    "下背"
+   ],
+   "steps": [
+    "坐地，一脚跨过对侧直腿踩稳。",
+    "同侧手撑身后，胸口向屈膝一侧缓转。"
+   ],
+   "tips": [
+    "左右都做，保持在舒适范围内，不要强压。"
+   ],
+   "images": [
+    "images/seated-spinal-twist/hold.webp"
+   ],
+   "aliases": [
+    "坐姿转体拉伸"
+   ]
+  },
+  {
+   "id": "side-lunge-adductor-stretch",
+   "name": "侧弓步内收肌拉伸",
+   "nameEn": "Side Lunge Adductor Stretch",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "髋内收肌群"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "双脚宽站，脚掌贴地。",
+    "重心移向一侧并屈膝，另一腿伸直感受内侧牵拉。"
+   ],
+   "tips": [
+    "左右都做，保持在舒适范围内，不要强压。"
+   ],
+   "images": [
+    "images/side-lunge-adductor-stretch/hold.webp"
+   ],
+   "aliases": [
+    "大腿内侧拉伸"
+   ]
+  },
+  {
+   "id": "squat-to-stand",
+   "name": "深蹲转站姿前屈",
+   "nameEn": "Squat to Stand",
+   "category": "stretch",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "股四头肌",
+    "臀肌"
+   ],
+   "secondaryMuscles": [
+    "腘绳肌"
+   ],
+   "steps": [
+    "前屈，屈膝握住脚尖或脚踝。",
+    "保持握姿下蹲抬胸，再提髋缓缓伸膝。"
+   ],
+   "tips": [
+    "只到轻微牵拉感，平稳呼吸，不要弹震。"
+   ],
+   "images": [
+    "images/squat-to-stand/start.webp",
+    "images/squat-to-stand/end.webp"
+   ],
+   "aliases": [
+    "深蹲起立热身"
+   ]
+  },
+  {
+   "id": "thoracic-extensions",
+   "name": "泡沫轴胸椎伸展",
+   "nameEn": "Thoracic Extensions",
+   "category": "stretch",
+   "kind": "strength",
+   "equipment": [
+    "泡沫轴"
+   ],
+   "primaryMuscles": [
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "腹肌"
+   ],
+   "steps": [
+    "泡沫轴横垫上背，双手托头。",
+    "保持臀部着地，上背绕轴缓慢伸展再收回。"
+   ],
+   "tips": [
+    "肋骨保持下沉，避免用腰部反弓代偿。"
+   ],
+   "images": [
+    "images/thoracic-extensions/start.webp",
+    "images/thoracic-extensions/end.webp"
+   ],
+   "aliases": [
+    "胸椎后伸"
+   ]
+  },
+  {
+   "id": "thoracic-rotations",
+   "name": "四点跪姿胸椎旋转",
+   "nameEn": "Thoracic Rotations",
+   "category": "stretch",
+   "kind": "strength",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "背部"
+   ],
+   "secondaryMuscles": [
+    "腹肌"
+   ],
+   "steps": [
+    "四点跪撑，一手轻触耳后。",
+    "肘部先向支撑臂内收，再随胸口转向上方。"
+   ],
+   "tips": [
+    "骨盆保持水平，左右两侧分别完成相同次数。"
+   ],
+   "images": [
+    "images/thoracic-rotations/start.webp",
+    "images/thoracic-rotations/end.webp"
+   ],
+   "aliases": [
+    "跪姿开胸"
+   ]
+  },
+  {
+   "id": "wall-slides",
+   "name": "靠墙滑臂",
+   "nameEn": "Wall Slides",
+   "category": "stretch",
+   "kind": "strength",
+   "equipment": [
+    "墙"
+   ],
+   "primaryMuscles": [
+    "三角肌"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "背靠墙，双臂屈肘贴近墙面。",
+    "手臂沿墙向上滑至舒适高度，再慢慢滑回。"
+   ],
+   "tips": [
+    "肋骨保持下沉，避免用腰部反弓代偿。"
+   ],
+   "images": [
+    "images/wall-slides/start.webp",
+    "images/wall-slides/end.webp"
+   ],
+   "aliases": [
+    "墙天使"
+   ]
+  },
+  {
+   "id": "wrist-extensor-stretch",
+   "name": "前臂伸肌拉伸",
+   "nameEn": "Wrist Extensor Stretch",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "前臂"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "手臂前伸，掌心朝下。",
+    "屈腕使手指朝地，用另一手轻压手背保持。"
+   ],
+   "tips": [
+    "左右都做，保持在舒适范围内，不要强压。"
+   ],
+   "images": [
+    "images/wrist-extensor-stretch/hold.webp"
+   ],
+   "aliases": [
+    "手腕伸肌拉伸"
+   ]
+  },
+  {
+   "id": "wrist-flexor-stretch",
+   "name": "前臂屈肌拉伸",
+   "nameEn": "Wrist Flexor Stretch",
+   "category": "stretch",
+   "kind": "timed",
+   "equipment": [
+    "徒手"
+   ],
+   "primaryMuscles": [
+    "前臂"
+   ],
+   "secondaryMuscles": [],
+   "steps": [
+    "手臂前伸，掌心朝上。",
+    "另一手轻引手指向下向后，感受前臂内侧牵拉。"
+   ],
+   "tips": [
+    "左右都做，保持在舒适范围内，不要强压。"
+   ],
+   "images": [
+    "images/wrist-flexor-stretch/hold.webp"
+   ],
+   "aliases": [
+    "手腕屈肌拉伸"
    ]
   }
  ]

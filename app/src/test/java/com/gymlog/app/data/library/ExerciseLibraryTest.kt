@@ -14,7 +14,7 @@ class ExerciseLibraryTest {
 
     @Test
     fun `shipped library parses with every category used`() {
-        assertTrue("expected about 300 exercises, got ${library.entries.size}", library.entries.size in 250..415)
+        assertTrue("expected 500 to 600 exercises, got ${library.entries.size}", library.entries.size in 500..600)
         val keys = library.categories.map { it.key }.toSet()
         library.entries.forEach { assertTrue("${it.id} has unknown category ${it.category}", it.category in keys) }
         keys.forEach { key -> assertTrue("category $key is empty", library.entries.any { it.category == key }) }
@@ -57,12 +57,27 @@ class ExerciseLibraryTest {
     }
 
     @Test
-    fun `free-weight additions and variants are there, variants drawn with their parent's frames`() {
+    fun `free-weight additions and variants have their own illustrations`() {
         listOf("seal-row", "zottman-curl", "kettlebell-windmill", "barbell-rollout").forEach {
             assertTrue("missing $it", library[it] != null)
         }
-        assertEquals(library["bench-press"]!!.images, library["paused-bench-press"]!!.images)
-        assertEquals(library["squat"]!!.images, library["paused-squat"]!!.images)
+        val variants = mapOf(
+            "paused-bench-press" to "bench-press", "spoto-press" to "bench-press",
+            "deficit-deadlift" to "deadlift", "seated-barbell-press" to "overhead-press",
+            "incline-y-raise" to "dumbbell-scaption", "jm-press" to "close-grip-bench-press",
+            "paused-squat" to "squat", "barbell-rollout" to "ab-wheel-rollout",
+        )
+        for ((id, base) in variants) {
+            val entry = library[id]!!
+            assertTrue(id, entry.diagram)
+            assertTrue(id, entry.tips.none { "示意图为" in it })
+            // A separate directory can still contain a copy of the base illustration.
+            val originals = library[base]!!.images.map { File(assetDir, it).readBytes() }
+            for (path in entry.images) {
+                val frame = File(assetDir, path).readBytes()
+                assertTrue(path, originals.none { it.contentEquals(frame) })
+            }
+        }
         assertEquals("legs", library["paused-squat"]!!.category)
     }
 

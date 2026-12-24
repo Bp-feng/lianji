@@ -35,6 +35,15 @@ val FIT_CARDIO = mapOf(
     "jump-rope" to "跳绳",
 )
 
+// Native additions. Keep the web snapshot and its first-match ordering unchanged.
+val NATIVE_CARDIO = mapOf(
+    "outdoor-run" to "跑步", "brisk-walk" to "快走", "outdoor-cycling" to "骑行",
+    "lap-swimming" to "游泳", "freestyle-swim" to "自由泳", "breaststroke-swim" to "蛙泳",
+    "hiking" to "徒步", "shadow-boxing" to "拳击", "step-jack" to "有氧操",
+    "marching-in-place" to "原地踏步", "butt-kicks" to "原地后踢跑",
+)
+val APP_CARDIO = FIT_CARDIO + NATIVE_CARDIO
+
 private fun round1(v: Double) = CoreFormat.jsRound(v * 10) / 10
 
 /**
@@ -64,7 +73,7 @@ fun coreWorkout(
                 val sec = s.durationSec ?: e.fixedValue.takeIf { e.cardioFixedDimension == CardioFixedDimension.TIME }
                 val m = s.distanceM ?: e.fixedValue.takeIf { e.cardioFixedDimension == CardioFixedDimension.DISTANCE }
                 cardio += CoreCardio(
-                    type = e.libraryId?.let(FIT_CARDIO::get) ?: e.name,
+                    type = e.libraryId?.let(APP_CARDIO::get) ?: e.name,
                     min = sec?.takeIf { it != 0 }?.let { round1(it / 60.0) },
                     speed = s.speedKmh,
                     km = m?.takeIf { it != 0 }?.let { CoreFormat.jsRound(it / 10.0) / 100 },
