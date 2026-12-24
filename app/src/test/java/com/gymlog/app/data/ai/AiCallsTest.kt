@@ -24,8 +24,8 @@ import java.util.concurrent.TimeUnit
 
 /**
  * The own-key calls (AiCalls.kt, ClaudeCall.kt) against a fake AI company on this computer: what each
- * company is sent, how its stream is read, the notes under a cut-off or declined answer, its errors,
- * stopping, and the free key check. No real key and nothing leaves the computer.
+ * company is sent, how its stream is read, an answer that is cut off or declined, its errors, stopping,
+ * and the free key check. No real key and nothing leaves the computer.
  */
 class AiCallsTest {
     /** One request the fake company saw. */
@@ -168,14 +168,21 @@ class AiCallsTest {
     }
 
     @Test
-    fun `an answer that didn't end normally gets the function's note`() {
-        for ((finish, note) in listOf("length" to "（回答太长，被截断了。）", "content_filter" to "（这个请求没有得到回答，换个说法试试。）",
-            "insufficient_system_resource" to "（DeepSeek 服务繁忙，回答没写完，稍后再试。）")) {
+    fun `an answer that didn't end normally is an error that says why, after its words`() {
+        for ((finish, code, why) in listOf(
+            Triple("length", "truncated", "回答太长，被截断了。可以再试一次。"),
+            Triple("content_filter", "refused", "AI 没有回答这个请求，换个说法或稍后再试。"),
+            Triple("insufficient_system_resource", "unfinished", "DeepSeek 服务繁忙，回答没写完，稍后再试。"),
+            Triple("aborted", "unfinished", "DeepSeek 服务繁忙，回答没写完，稍后再试。"),
+        )) {
             answer = { _, ex -> stream(ex, cut(chatStream(finish))) }
-            assertEquals("卧推110×3，很好。\n\n$note", ask(deepSeek, AiRequest(question)))
+            val texts = mutableListOf<String>()
+            val e = failure { ask(deepSeek, AiRequest(question), texts = texts) }
+            assertEquals(finish, code to why, e.code to CoachApi.message(e))
+            assertEquals("卧推110×3，很好。", texts.last())
         }
         answer = { _, ex -> stream(ex, cut(delta("""{"reasoning_content":"想了很久"}""", "length") + "data: [DONE]\n\n")) }
-        assertEquals("\n\n（回答太长，被截断了。）", ask(deepSeek, AiRequest(question)))
+        assertEquals("truncated", failure { ask(deepSeek, AiRequest(question)) }.code)
         answer = { _, ex -> stream(ex, cut(delta("""{"reasoning_content":"想了想"}""", "stop") + "data: [DONE]\n\n")) }
         assertEquals("empty_completion", failure { ask(deepSeek, AiRequest(question)) }.code)
     }
@@ -322,11 +329,14 @@ class AiCallsTest {
     }
 
     @Test
-    fun `Claude's declined or cut-off answers get the notes, and its errors the codes`() {
-        answer = { _, ex -> stream(ex, cut(claudeStream("refusal"))) }
-        assertEquals("卧推110×3，很好。\n\n（这个请求没有得到回答，换个说法试试。）", ask(claude, AiRequest(question), model = "claude-opus-5-5"))
-        answer = { _, ex -> stream(ex, cut(claudeStream("max_tokens"))) }
-        assertEquals("卧推110×3，很好。\n\n（回答太长，被截断了。）", ask(claude, AiRequest(question), model = "claude-opus-5-5"))
+    fun `Claude's declined or cut-off answers are errors with codes, like its others`() {
+        for ((stop, code) in listOf("refusal" to "refused", "max_tokens" to "truncated")) {
+            answer = { _, ex -> stream(ex, cut(claudeStream(stop))) }
+            val texts = mutableListOf<String>()
+            val e = failure { ask(claude, AiRequest(question), model = "claude-opus-5-5", texts = texts) }
+            assertEquals(code to "Claude (Anthropic)", e.code to e.provider)
+            assertEquals("卧推110×3，很好。", texts.last())
+        }
 
         fun err(type: String, msg: String) = """{"type":"error","error":{"type":"$type","message":"$msg"}}"""
         for ((status, body, code) in listOf(

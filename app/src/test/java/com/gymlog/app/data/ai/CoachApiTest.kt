@@ -81,6 +81,22 @@ class CoachApiTest {
     }
 
     @Test
+    fun `the function's note under an answer that isn't whole is the reason, not part of the answer`() {
+        for ((note, code) in CoachApi.NOTES) {
+            HangsUp(HangsUp.whole("200 OK", "### 做得好的\n深蹲稳步上升。$note")).use { s ->
+                val texts = mutableListOf<String>()
+                assertEquals(code, (ask(s.url, texts).exceptionOrNull() as CoachApi.CoachError).code)
+                assertEquals("### 做得好的\n深蹲稳步上升。", texts.last())
+            }
+        }
+        HangsUp(HangsUp.whole("200 OK", "深蹲稳步上升。（很好。）")).use { s -> assertEquals("深蹲稳步上升。（很好。）", ask(s.url).getOrThrow()) }
+        // The notes are known word for word: all that the function has in it.
+        val function = File("../supabase/functions/coach/index.ts").readText()
+        val written = Regex(""""((?:\\n)+（[^"]+）)"""").findAll(function).map { it.groupValues[1].replace("\\n", "\n") }.toSet()
+        assertEquals(written, CoachApi.NOTES.keys)
+    }
+
+    @Test
     fun `the JSON answer is found inside fences and words`() {
         assertEquals(JsonPrimitive(1), CoachApi.parseJson("```json\n{\"a\":1}\n```")["a"])
         assertEquals(JsonPrimitive(2), CoachApi.parseJson("好的，结果如下：{\"a\":2} 希望有帮助")["a"])

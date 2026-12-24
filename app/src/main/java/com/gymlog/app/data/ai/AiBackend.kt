@@ -24,7 +24,8 @@ import java.time.LocalDate
 /**
  * Where the app's AI requests go. [body] is a task as [CoachTasks] writes it (chat, review, plan, food),
  * [images] base64 JPEG. [onText] sees the answer so far; [cancelled] and [abort] stop it, with
- * CoachError("cancelled"). Every failure is a CoachError.
+ * CoachError("cancelled"). Every failure is a CoachError, and so is an answer that isn't whole (declined,
+ * cut off or unfinished): what is returned can be kept.
  */
 interface AiBackend {
     suspend fun ask(

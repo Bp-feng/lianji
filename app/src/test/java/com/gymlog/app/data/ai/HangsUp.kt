@@ -6,7 +6,7 @@ import java.net.InetAddress
 import java.net.ServerSocket
 import kotlin.concurrent.thread
 
-/** A server on this computer that answers every request with [reply] as it stands and hangs up: for replies that break off halfway. */
+/** A server on this computer that answers every request with [reply] as it stands, whole or not, and hangs up. */
 internal class HangsUp(private val reply: String) : AutoCloseable {
     private val socket = ServerSocket(0, 5, InetAddress.getLoopbackAddress())
     val url get() = "http://127.0.0.1:${socket.localPort}"
@@ -40,6 +40,8 @@ internal class HangsUp(private val reply: String) : AutoCloseable {
     override fun close() = socket.close()
 
     companion object {
+        fun whole(status: String, said: String) = "HTTP/1.1 $status\r\nContent-Length: ${said.toByteArray().size}\r\n\r\n$said"
+
         /** A chunked reply whose body stops after [said], before its end. */
         fun halfway(status: String, said: String): String {
             val size = said.toByteArray().size

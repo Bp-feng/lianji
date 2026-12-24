@@ -21,9 +21,8 @@ import com.gymlog.app.data.ai.CoachApi.CoachError
 
 /**
  * Claude with the user's own key, through Anthropic's official SDK, asked as the coach function asks it
- * (viaClaude in supabase/functions/coach/index.ts): the tier as the effort, the same output limits, the
- * server-side fallback when a safety check declines, and the same notes under a declined or cut-off answer.
- * [baseUrl] is for tests only.
+ * (viaClaude in supabase/functions/coach/index.ts): the tier as the effort, the same output limits, and the
+ * server-side fallback when a safety check declines. [baseUrl] is for tests only.
  */
 class ClaudeCall internal constructor(private val baseUrl: String?) : AiCall {
     constructor() : this(null)
@@ -55,15 +54,12 @@ class ClaudeCall internal constructor(private val baseUrl: String?) : AiCall {
                 throw errorOf(e, stopped)
             }
             if (stopped()) throw CoachError("cancelled")
-            val note = when (stop) {
-                BetaStopReason.REFUSAL -> AiNotes.declined()
-                BetaStopReason.MAX_TOKENS -> AiNotes.truncated()
+            val code = when (stop) {
+                BetaStopReason.REFUSAL -> "refused"
+                BetaStopReason.MAX_TOKENS -> "truncated"
                 else -> null
             }
-            if (note != null) {
-                out.append(note)
-                onText(out.toString())
-            }
+            if (code != null) throw CoachError(code, provider = LABEL)
             if (out.isBlank()) throw CoachError("empty_completion", provider = LABEL)
             return out.toString()
         } finally {

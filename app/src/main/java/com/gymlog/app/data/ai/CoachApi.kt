@@ -65,7 +65,7 @@ class CoachApi(
     }
 
     /**
-     * Sends [body] (see [CoachTasks]) with [images] (base64 JPEG) and returns the whole answer.
+     * Sends [body] (see [CoachTasks]) with [images] (base64 JPEG) and returns the answer when it is whole.
      * [onText] sees the answer so far as it arrives; [cancelled] is checked between chunks, and
      * [abort] can stop it at any moment. Stopped either way, it throws CoachError("cancelled").
      */
@@ -113,8 +113,13 @@ class CoachApi(
                 }
             }
             if (stopped()) throw CoachError("cancelled")
-            if (out.isBlank()) throw CoachError("empty_completion")
-            return out.toString()
+            val answer = out.toString()
+            NOTES.entries.firstOrNull { (note, _) -> answer.endsWith(note) }?.let { (note, code) ->
+                onText(answer.removeSuffix(note))
+                throw CoachError(code)
+            }
+            if (answer.isBlank()) throw CoachError("empty_completion")
+            return answer
         } catch (e: IOException) {
             throw failed(e)
         } finally {
@@ -124,6 +129,16 @@ class CoachApi(
 
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
+
+        /**
+         * What the function writes under an answer that didn't end normally (by then it has already replied
+         * 200), and the code for it here: the note is no part of the answer.
+         */
+        internal val NOTES = mapOf(
+            "\n\n（回答太长，被截断了。）" to "truncated",
+            "\n\n（这个请求没有得到回答，换个说法试试。）" to "refused",
+            "\n\n（DeepSeek 服务繁忙，回答没写完，稍后再试。）" to "unfinished",
+        )
 
         /** The web page's mapping (cloud.js callAI) of an HTTP error to a code. */
         fun errorFor(status: Int, body: String): CoachError {
@@ -225,7 +240,13 @@ class CoachApi(
             "not_declared" -> tr("AI 功能当前不可用。", "The AI isn't available right now.", "L'IA non è disponibile al momento.")
             "rate_limited" -> tr("请求太频繁或已经用到额度上限，稍后再试。", "Too many requests, or the limit is used up. Try again later.", "Troppe richieste, o il limite è esaurito. Riprova più tardi.")
             "session_expired" -> tr("登录已过期，请在设置里重新登录。", "Your sign-in expired. Sign in again in Settings.", "L'accesso è scaduto. Accedi di nuovo nelle Impostazioni.")
-            "refused" -> tr("这个问题 AI 没法回答，换个问法试试。", "The AI can't answer that. Try asking in another way.", "L'IA non può rispondere a questo. Prova a chiedere in un altro modo.")
+            "refused" -> tr("AI 没有回答这个请求，换个说法或稍后再试。", "The AI didn't answer this request. Try other words, or try again later.", "L'IA non ha risposto a questa richiesta. Prova con altre parole o riprova più tardi.")
+            "truncated" -> tr("回答太长，被截断了。可以再试一次。", "The answer was too long and got cut off. You can try again.", "La risposta era troppo lunga ed è stata troncata. Puoi riprovare.")
+            "unfinished" -> tr(
+                "${provider ?: "AI"} 服务繁忙，回答没写完，稍后再试。",
+                "${provider ?: "The AI service"} is busy and the answer is unfinished. Try again later.",
+                "${provider ?: "Il servizio IA"} è sovraccarico e la risposta è incompleta. Riprova più tardi.",
+            )
             "empty_completion" -> tr("AI 没有给出回答，换个问法试试。", "The AI gave no answer. Try asking in another way.", "L'IA non ha risposto. Prova a chiedere in un altro modo.")
             "invalid_json" -> tr("没能解析成结构化的结果，换个说法再试一次。", "Couldn't read the answer. Try again in other words.", "Impossibile leggere la risposta. Riprova con altre parole.")
             "prompt_too_large" -> tr("数据太多，超出 AI 一次能读的长度。", "That's more data than the AI can read at once.", "Sono più dati di quanti l'IA ne possa leggere in una volta.")

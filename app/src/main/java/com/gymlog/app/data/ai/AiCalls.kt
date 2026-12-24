@@ -2,7 +2,6 @@ package com.gymlog.app.data.ai
 
 import com.gymlog.app.data.ai.CoachApi.CoachError
 import com.gymlog.app.data.core.AiTurn
-import com.gymlog.app.data.tr
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -32,7 +31,8 @@ interface AiCall {
     /**
      * Streams the answer and returns all of it: [onText] sees the answer so far, [stopped] is checked
      * between pieces, and [abort] stops it at once. Fails with a CoachError naming the company;
-     * stopped, with CoachError("cancelled").
+     * stopped, with CoachError("cancelled"). An answer that was declined ("refused"), cut off
+     * ("truncated") or left unfinished ("unfinished") fails too, after [onText] saw its words.
      */
     fun ask(req: AiRequest, key: String, model: String, onText: (String) -> Unit, stopped: () -> Boolean, abort: CoachApi.Abort?): String
 
@@ -40,22 +40,10 @@ interface AiCall {
     fun check(key: String, model: String)
 }
 
-/** The notes the coach function adds under an answer that didn't end normally; here in the app's language. */
-internal object AiNotes {
-    fun truncated() = tr("\n\n（回答太长，被截断了。）", "\n\n(The answer was too long and got cut off.)", "\n\n(La risposta era troppo lunga ed è stata troncata.)")
-    fun declined() = tr("\n\n（这个请求没有得到回答，换个说法试试。）", "\n\n(This request got no answer. Try asking in another way.)", "\n\n(Questa richiesta non ha avuto risposta. Prova a chiedere in un altro modo.)")
-    fun busy(provider: String) = tr(
-        "\n\n（$provider 服务繁忙，回答没写完，稍后再试。）",
-        "\n\n($provider is busy and the answer is unfinished. Try again later.)",
-        "\n\n($provider è sovraccarico e la risposta è incompleta. Riprova più tardi.)",
-    )
-}
-
 /**
  * DeepSeek and OpenRouter: both take OpenAI's chat-completions format and stream server-sent events.
- * DeepSeek is asked exactly as the coach function asks it (viaDeepSeek in supabase/functions/coach/index.ts):
- * the same models per tier and the same notes. OpenRouter gets the model the user chose, and the tier as
- * its reasoning effort.
+ * DeepSeek is asked exactly as the coach function asks it (viaDeepSeek in supabase/functions/coach/index.ts),
+ * with the same models per tier. OpenRouter gets the model the user chose, and the tier as its reasoning effort.
  */
 class ChatCompletionsCall internal constructor(
     private val provider: AiProvider,
@@ -206,8 +194,7 @@ class ChatCompletionsCall internal constructor(
         /**
          * Reads the event stream: the words are choices[0].delta.content (reasoning_content and reasoning
          * are the model's thinking, not shown); ": ..." keep-alive lines and "data: [DONE]" are skipped. An
-         * error in the stream fails the request. A cut-off, declined or unfinished answer gets the coach
-         * function's note under it.
+         * error in the stream fails the request, and so does a finish_reason that says the answer isn't whole.
          */
         internal fun readStream(input: InputStream, provider: AiProvider, onText: (String) -> Unit, stopped: () -> Boolean): String {
             val out = StringBuilder()
@@ -234,16 +221,13 @@ class ChatCompletionsCall internal constructor(
                 }
             }
             if (stopped()) return out.toString()
-            val note = when (finish) {
-                "length" -> AiNotes.truncated()
-                "content_filter" -> AiNotes.declined()
-                "insufficient_system_resource" -> AiNotes.busy(provider.label)
+            val code = when (finish) {
+                "length" -> "truncated"
+                "content_filter" -> "refused"
+                "insufficient_system_resource", "aborted" -> "unfinished" // DeepSeek's: no room to go on, or broken off
                 else -> null
             }
-            if (note != null) {
-                out.append(note)
-                onText(out.toString())
-            }
+            if (code != null) throw CoachError(code, provider = provider.label)
             return out.toString()
         }
     }
