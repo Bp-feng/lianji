@@ -3,16 +3,23 @@ package com.gymlog.app.ui.coach
 import com.gymlog.app.data.ai.ChatMessage
 import com.gymlog.app.data.ai.chatToKeep
 import com.gymlog.app.data.ai.chatToSend
+import com.gymlog.app.data.Exercise
+import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.core.CoreBody
+import com.gymlog.app.data.core.CoreExercise
 import com.gymlog.app.data.core.CoreFood
 import com.gymlog.app.data.core.CoreMealDay
 import com.gymlog.app.data.core.CoreProfile
+import com.gymlog.app.data.core.CoreSet
 import com.gymlog.app.data.core.CoreSource
 import com.gymlog.app.data.core.CoreWorkout
+import com.gymlog.app.data.core.LianjiNames
 import com.gymlog.app.data.core.PlanCardio
+import com.gymlog.app.data.core.PlanDay
 import com.gymlog.app.data.core.PlanLift
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.io.File
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -60,6 +67,60 @@ class CoachRulesTest {
         assertEquals("1.5 分钟", fmtRest(90))
         assertEquals("75 秒", fmtRest(75))
         assertEquals("45 秒", fmtRest(45))
+    }
+
+    /** Records: bench 80 × 5, squat 100 × 5 at RPE 7, lateral raise 5 × 15, pull-ups without weight, an assisted machine. */
+    private fun records(): CoreSource {
+        fun lift(name: String, w: Double, r: Double, rpe: Double? = null) = CoreExercise(name, sets = listOf(CoreSet(w, r, rpe), CoreSet(w / 2, r)))
+        val done = listOf(lift("杠铃卧推", 80.0, 5.0), lift("杠铃深蹲", 100.0, 5.0, 7.0), lift("哑铃侧平举", 5.0, 15.0), lift("引体向上", 0.0, 8.0), lift("辅助引体向上", 20.0, 8.0))
+        val names = LianjiNames.parse(File("src/main/assets/lianji-names.json").readText())
+        return CoreSource(listOf(CoreWorkout(today.minusDays(400), exercises = done)), emptyList(), emptyList(), CoreProfile(), today, ZoneId.of("Europe/Rome"), names)
+    }
+
+    private fun lift(name: String, reps: Int?, kg: Double?, sec: Int? = null) = PlanLift(name, 3, reps, kg, sec, 90, "")
+
+    @Test
+    fun `weights far above the records are marked in the AI's plan`() {
+        fun marks(e: PlanLift) = checkPlan(listOf(PlanDay("周一", listOf(e), emptyList(), "")), records(), emptyList(), emptyList()).lifts[e].orEmpty()
+        val none = "没有这个动作的重量记录，请先确认重量"
+        for ((e, note) in listOf(
+            lift("卧推", 8, 87.5) to null, // 80 × 5 is about 74 × 8, whenever it was
+            lift("卧推", 8, 90.0) to "比你的记录重很多：8 次约能做 74 kg",
+            lift("杠铃卧推", 8, 999.0) to "比你的记录重很多：8 次约能做 74 kg",
+            lift("深蹲", 1, 150.0) to null, // RPE 7: three more would have gone
+            lift("深蹲", 1, 155.0) to "比你的记录重很多：1 次约能做 127 kg",
+            lift("哑铃侧平举", 15, 7.5) to null, // one step up
+            lift("哑铃侧平举", 15, 10.0) to "比你的记录重很多：12 次约能做 5 kg",
+            // Never done, or never with a weight: only what is above every lift.
+            lift("传统硬拉", 5, 125.0) to null,
+            lift("传统硬拉", 5, 130.0) to none,
+            lift("引体向上", 5, 10.0) to null,
+            lift("引体向上", 5, 999.0) to none,
+            lift("引体向上", 8, 0.0) to null,
+            lift("引体向上", 8, null) to null,
+            lift("辅助引体向上", 8, 50.0) to null, // more help is easier
+            lift("平板支撑", null, null, 60) to null,
+        )) assertEquals("$e", listOfNotNull(note), marks(e))
+    }
+
+    @Test
+    fun `exercises the AI made up are marked in its plan`() {
+        val mine = listOf(Exercise(id = 1, name = "自创动作", type = ExerciseType.WEIGHT))
+        val made = lift("外星飞踢", 10, 0.0)
+        val both = lift("外星硬拉", 5, 999.0)
+        val held = lift("外星悬停", null, null, 30)
+        val walk = PlanCardio("外星漫步", 20, null, null)
+        val days = listOf(
+            PlanDay("周一 腿", listOf(lift("卧推", 8, 70.0), made, lift("自创动作", 8, 20.0), held), listOf(PlanCardio("爬坡", 30, 4.5, 13.0), walk), ""),
+            PlanDay("周二 休息", emptyList(), emptyList(), ""),
+            PlanDay("周三 背", listOf(both, made), emptyList(), ""),
+        )
+        val checks = checkPlan(days, records(), mine, emptyList())
+        val new = "动作库里没有，放进计划会新建一个"
+        assertEquals(mapOf(made to listOf(new), held to listOf(new), both to listOf(new, "没有这个动作的重量记录，请先确认重量")), checks.lifts)
+        assertEquals(mapOf(walk to listOf(new)), checks.cardio)
+        assertEquals("有 5 处要先看一下，下面标成了橙色。", checkFirst(checks.count(days)))
+        assertEquals(0, checks.count(days.map { it.copy(exercises = it.exercises.take(1).filter { e -> e.name == "卧推" }, cardio = it.cardio.take(1)) }))
     }
 
     @Test

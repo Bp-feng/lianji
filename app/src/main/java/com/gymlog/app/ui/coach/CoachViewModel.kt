@@ -54,7 +54,7 @@ data class Notice(val text: String, val toPlans: Boolean = false)
 /** The AI's 7-day plan: being written, ready to look at, or why there is none. */
 sealed interface PlanDraft {
     data object Writing : PlanDraft
-    data class Ready(val days: List<PlanDay>) : PlanDraft
+    data class Ready(val days: List<PlanDay>, val checks: PlanChecks) : PlanDraft
     data class Failed(val message: String) : PlanDraft
 }
 
@@ -196,7 +196,11 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
             val next = try {
                 val names = withContext(Dispatchers.IO) { LianjiNames.load(getApplication()) }
                 val days = ai.askJson(CoachTasks.plan(LocalDate.now()), abort = stop) { answer -> normFitPlans(answer, names).ifEmpty { null } }
-                if (days.any { !it.restDay }) PlanDraft.Ready(days) else PlanDraft.Failed(tr("AI 没有排出可以导入 App 的训练，再试一次。", "The AI planned nothing the app can use. Try again.", "L'IA non ha pianificato niente che l'app possa usare. Riprova."))
+                if (days.any { !it.restDay }) {
+                    PlanDraft.Ready(days, withContext(Dispatchers.IO) { checkPlan(days, dao.coreSource(names), dao.exercisesById(), dao.plansById()) })
+                } else {
+                    PlanDraft.Failed(tr("AI 没有排出可以导入 App 的训练，再试一次。", "The AI planned nothing the app can use. Try again.", "L'IA non ha pianificato niente che l'app possa usare. Riprova."))
+                }
             } catch (e: CoachApi.CoachError) {
                 when (e.code) {
                     "cancelled" -> null

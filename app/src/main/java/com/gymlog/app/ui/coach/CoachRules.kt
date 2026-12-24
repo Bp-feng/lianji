@@ -1,10 +1,18 @@
 package com.gymlog.app.ui.coach
 
+import com.gymlog.app.data.Exercise
+import com.gymlog.app.data.Workout
 import com.gymlog.app.data.pluralIt
 import com.gymlog.app.data.core.CoreFormat.fmt
 import com.gymlog.app.data.core.CoreSource
 import com.gymlog.app.data.core.PlanCardio
+import com.gymlog.app.data.core.PlanDay
 import com.gymlog.app.data.core.PlanLift
+import com.gymlog.app.data.core.e1rm
+import com.gymlog.app.data.core.fitPlanFile
+import com.gymlog.app.data.core.setRpe
+import com.gymlog.app.data.core.validSets
+import com.gymlog.app.data.plan.resolvePlans
 import com.gymlog.app.data.plural
 import com.gymlog.app.data.tr
 
@@ -79,6 +87,51 @@ fun cardioLine(c: PlanCardio): String = buildString {
     c.speed?.takeIf { it != 0.0 }?.let { append(" · ${fmt(it, 1)} km/h") }
     c.incline?.let { append(tr(" · 坡度 ${fmt(it, 1)}%", " · ${fmt(it, 1)}% incline", " · ${fmt(it, 1)}% di pendenza")) }
 }
+
+/** What to look at before the AI's plan goes in: what is odd about a lift or a cardio item, in words. */
+data class PlanChecks(val lifts: Map<PlanLift, List<String>>, val cardio: Map<PlanCardio, List<String>>) {
+    /** How many lines of [days] are marked. */
+    fun count(days: List<PlanDay>) = days.sumOf { d -> d.exercises.count(lifts::containsKey) + d.cardio.count(cardio::containsKey) }
+}
+
+// An assisted machine's weight is help: more of it is easier.
+private val ASSISTED = Regex("辅助|助力|assist", RegexOption.IGNORE_CASE)
+
+/**
+ * Marks names that neither the library nor the user's own [exercises] have (each would become a new exercise), and
+ * weights far above what the records in [src] say the user can lift, or, for a lift without any, above every other lift.
+ */
+fun checkPlan(days: List<PlanDay>, src: CoreSource, exercises: List<Exercise>, plans: List<Workout>): PlanChecks {
+    val names = src.names
+    val unknown = resolvePlans(fitPlanFile(days, names), exercises, plans, names).newExercises.filter { it.libraryId == null }.map { it.name }
+    // Each lift's best estimated 1RM. A set of more than 12 reps counts as 12, which is on the low side.
+    val best = HashMap<String, Double>()
+    for (e in src.workouts.flatMap { it.exercises }) for (s in validSets(e)) {
+        val e1 = e1rm(s.w, minOf((s.r ?: 0.0) + (setRpe(s)?.let { 10 - it } ?: 0.0), 12.0))
+        if (e1 > 0) best.merge(names.canon(e.name), e1, ::maxOf)
+    }
+    val strongest = maxOf(best.values.maxOrNull() ?: 0.0, 100.0)
+    fun tooHeavy(e: PlanLift): String? {
+        val kg = e.weightKg ?: return null
+        val reps = minOf(e.reps ?: return null, 12)
+        if (ASSISTED.containsMatchIn(e.name)) return null
+        val can = best[names.canon(e.name)]?.let { if (reps == 1) it else it / (1 + reps / 30.0) }
+        return when {
+            can == null -> if (kg > strongest) tr("没有这个动作的重量记录，请先确认重量", "No weights recorded for this lift: check this one first", "Nessun peso registrato per questo esercizio: controlla prima questo") else null
+            // The plan's weights go in steps of 2.5 kg, which is a lot on a light lift.
+            kg > can * 1.2 && kg - can > 2.5 -> fmt(can, 0).let {
+                tr("比你的记录重很多：$reps 次约能做 $it kg", "Far above your records: about $it kg for ${plural(reps, "rep")}", "Molto sopra i tuoi dati: circa $it kg per ${pluralIt(reps, "ripetizione", "ripetizioni")}")
+            }
+            else -> null
+        }
+    }
+    fun new(name: String) = if (name in unknown) tr("动作库里没有，放进计划会新建一个", "Not in the library: adding the plan creates it", "Non è nella libreria: aggiungendo la scheda verrà creato") else null
+    fun <T> marked(all: List<T>, notes: (T) -> List<String?>) = all.associateWith { notes(it).filterNotNull() }.filterValues { it.isNotEmpty() }
+    return PlanChecks(marked(days.flatMap { it.exercises }) { listOf(new(it.name), tooHeavy(it)) }, marked(days.flatMap { it.cardio }) { listOf(new(it.name)) })
+}
+
+/** The line above the plan when [n] of its lines are marked. */
+fun checkFirst(n: Int) = tr("有 $n 处要先看一下，下面标成了橙色。", "${plural(n, "thing")} to check first, in orange below.", "${pluralIt(n, "cosa", "cose")} da controllare prima, in arancione qui sotto.")
 
 /** What the 放进计划 button did. */
 fun plansSaved(count: Int) = tr("已把 $count 个计划放进「计划」页", "${plural(count, "plan")} added to Plans", "${pluralIt(count, "scheda aggiunta", "schede aggiunte")} a Schede")

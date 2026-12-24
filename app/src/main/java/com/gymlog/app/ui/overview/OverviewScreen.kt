@@ -285,7 +285,7 @@ private fun TipsSection(tips: List<Tip>, onOpenProfile: () -> Unit) {
                 val dark = LocalLianjiColors.current.dark
                 val (bg, fg) = when (t.lv) {
                     "good" -> Tints.Green.copy(alpha = 0.16f) to (if (dark) Color(0xFF4CD964) else Color(0xFF1E7B3A))
-                    "warn" -> Tints.Orange.copy(alpha = 0.16f) to (if (dark) Color(0xFFFFB340) else Color(0xFF9A6200))
+                    "warn" -> Tints.Orange.copy(alpha = 0.16f) to Tints.orangeInk(dark)
                     "bad" -> Tints.Red.copy(alpha = 0.16f) to (if (dark) Color(0xFFFF6961) else Color(0xFFC62828))
                     else -> LocalLianjiColors.current.accentSoft to LocalLianjiColors.current.accentInk
                 }

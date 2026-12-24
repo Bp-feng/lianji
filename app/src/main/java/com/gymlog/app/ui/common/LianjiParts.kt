@@ -77,6 +77,9 @@ object Tints {
     val Gray = Color(0xFF8E8E93)
     val Yellow = Color(0xFFFFB800)
 
+    /** [Orange] dark or light enough for small text on a wash of it: something to look at. */
+    fun orangeInk(dark: Boolean) = if (dark) Color(0xFFFFB340) else Color(0xFF9A6200)
+
     private val cycle = listOf(Blue, Green, Orange, Purple, Teal, Pink, Indigo)
 
     /** The same colour for the same thing every time. */
