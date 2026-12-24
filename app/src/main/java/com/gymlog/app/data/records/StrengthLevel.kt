@@ -22,7 +22,7 @@ import kotlin.math.round
 
 /** A lift with a standard: the library ids it covers and the ratios at the start of each level, for men and women. */
 enum class StandardLift(val ids: List<String>, val perBell: Boolean, val men: List<Double>, val women: List<Double>) {
-    SQUAT(listOf("squat"), false, listOf(0.75, 1.25, 1.5, 2.25, 2.75), listOf(0.5, 0.75, 1.25, 1.5, 2.0)),
+    SQUAT(listOf("squat", "high-bar-squat", "low-bar-squat"), false, listOf(0.75, 1.25, 1.5, 2.25, 2.75), listOf(0.5, 0.75, 1.25, 1.5, 2.0)),
     BENCH(listOf("bench-press"), false, listOf(0.5, 0.75, 1.0, 1.5, 2.0), listOf(0.25, 0.5, 0.75, 1.0, 1.5)),
     DEADLIFT(listOf("deadlift", "sumo-deadlift"), false, listOf(1.0, 1.5, 2.0, 2.5, 3.0), listOf(0.5, 1.0, 1.25, 1.75, 2.5)),
     PRESS(listOf("overhead-press"), false, listOf(0.35, 0.55, 0.8, 1.05, 1.35), listOf(0.2, 0.35, 0.5, 0.75, 1.0)),

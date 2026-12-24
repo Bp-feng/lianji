@@ -303,9 +303,12 @@ def main():
         json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     write_english_names(out)
     write_italian_names(out)
-    # Keep Android's native catalogue separate from the web CORE snapshot (lianji-names.json).
+    # Keep Android's native catalogue separate from the web CORE snapshot (lianji-names.json). The flags
+    # are the page's (FITLIB): b for a lift on a barbell, t for a hold logged by time.
     group = {c["key"]: c["name"] for c in categories}
-    index = ["|".join([e["id"], group[e["category"]], e["kind"], e["name"], *e.get("aliases", [])])
+    def flags(e):
+        return ("b" if {"杠铃", "六角杠"} & set(e["equipment"]) else "") + ("t" if e["kind"] == "timed" else "")
+    index = ["|".join([e["id"], group[e["category"]], flags(e), e["name"], *e.get("aliases", [])])
              for e in out if e["category"] not in ("stretch", "cardio")]
     (OUT / "names.txt").write_text("\n".join(index) + "\n", encoding="utf-8")
     # preview.html loads this instead of exercises.json, because browsers block

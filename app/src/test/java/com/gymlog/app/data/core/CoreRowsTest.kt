@@ -22,11 +22,14 @@ class CoreRowsTest {
     private val names = LianjiNames.parse(File("src/main/assets/lianji-names.json").readText())
 
     @Test
-    fun `the cardio names are the CORE block's`() {
+    fun `the cardio names and their MET are the CORE block's`() {
         val core = File("../supabase/functions/coach/lianji-core.js").readText()
-        val obj = Regex("const FIT_CARDIO=\\{([^}]*)\\}").find(core)!!.groupValues[1]
-        val fromCore = Regex("'([^']+)':'([^']+)'").findAll(obj).associate { it.groupValues[1] to it.groupValues[2] }
+        fun table(name: String) = Regex("const $name=\\{([^}]*)\\}").find(core)!!.groupValues[1]
+        val fromCore = Regex("'([^']+)':'([^']+)'").findAll(table("FIT_CARDIO")).associate { it.groupValues[1] to it.groupValues[2] }
         assertEquals(fromCore, FIT_CARDIO)
+        val met = Regex("'([^']+)':([0-9.]+)").findAll(table("MET")).associate { it.groupValues[1] to it.groupValues[2].toDouble() }
+        assertEquals(met, EnergyTables.MET)
+        assertEquals(emptyList<String>(), FIT_CARDIO.values.filter { it !in names.cardio })
     }
 
     @Test

@@ -57,8 +57,6 @@ data class PlanSpec(val name: String, val items: List<PlanItem>)
 /** Cardio names -> library id: the first id 练迹 gives each name (LJ2FIT_CARDIO). */
 val LJ2FIT_CARDIO: Map<String, String> = buildMap { FIT_CARDIO.forEach { (id, name) -> if (name !in this) put(name, id) } }
 
-val APP_CARDIO_IDS = APP_CARDIO.entries.associate { it.value to it.key } + LJ2FIT_CARDIO
-
 /** A JSON value as JavaScript sees it: string, number (Double), boolean, or what String() makes of the rest. */
 internal fun jsValue(e: JsonElement?): Any? = when (e) {
     null, is JsonNull -> null
@@ -77,9 +75,10 @@ private fun clampI(v: Double, a: Int, b: Int): Int = min(b.toDouble(), max(a.toD
 /**
  * The plan task's answer, cleaned up as the page does (normFitPlans): at most 7 days with unique
  * names of up to 16 characters, at most 20 lifts and 4 cardio items a day, every number in range;
- * an exercise named twice in a day becomes one with the sets added.
+ * an exercise named twice in a day becomes one with the sets added; a hold ([names]) given reps
+ * instead of seconds gets seconds.
  */
-fun normFitPlans(answer: JsonElement?): List<PlanDay> {
+fun normFitPlans(answer: JsonElement?, names: LianjiNames): List<PlanDay> {
     val plans = answer.field("plans") as? JsonArray ?: return emptyList()
     val seen = HashSet<String>()
     return plans.take(7).mapNotNull { pl ->
@@ -87,19 +86,22 @@ fun normFitPlans(answer: JsonElement?): List<PlanDay> {
         val items = mutableListOf<PlanLift>()
         (pl.field("exercises") as? JsonArray)?.take(20)?.forEach { e ->
             val nm = text(e.field("name")).trim().take(30)
-            val dur = num(jsValue(e.field("durationSec")))
             val sets = num(jsValue(e.field("sets")))
             val reps = num(jsValue(e.field("reps")))
+            val counted = reps != null && reps > 0
+            // A hold given reps instead of seconds: reps that can be seconds are taken as such, else 30 s.
+            val dur = num(jsValue(e.field("durationSec")))?.takeIf { it > 0 }
+                ?: if (counted && names.canon(nm) in names.timed) reps.takeIf { it >= 10 } ?: 30.0 else null
             val w = num(jsValue(e.field("weightKg")))
             val rest = num(jsValue(e.field("restSeconds")))
-            val timed = dur != null && dur > 0
-            if (nm.isEmpty() || sets == null || sets <= 0 || !(timed || (reps != null && reps > 0))) return@forEach
+            val timed = dur != null
+            if (nm.isEmpty() || sets == null || sets <= 0 || !(timed || counted)) return@forEach
             val item = PlanLift(
                 name = nm,
                 sets = clampI(sets, 1, 20),
                 reps = if (timed) null else clampI(reps!!, 1, 100),
                 weightKg = if (timed) null else w?.takeIf { it in 0.0..1000.0 }?.let { jsRound(it * 4) / 4 },
-                durationSec = if (timed) clampI(dur!!, 5, 3600) else null,
+                durationSec = dur?.let { clampI(it, 5, 3600) },
                 restSeconds = rest?.takeIf { it >= 0 }?.let { clampI(it, 0, 900) },
                 note = text(e.field("note")).trim().take(40),
             )
@@ -146,6 +148,6 @@ fun fitPlanFile(days: List<PlanDay>, names: LianjiNames): List<PlanSpec> = days.
     PlanSpec(
         pl.name,
         pl.exercises.map { e -> PlanItem(e.name, names.libId[e.name], e.sets, e.reps, e.weightKg, e.durationSec, e.restSeconds) } +
-            pl.cardio.map { c -> PlanItem(c.name, APP_CARDIO_IDS[c.name], 1, null, null, null, null, c.min, c.speed, c.incline) },
+            pl.cardio.map { c -> PlanItem(c.name, LJ2FIT_CARDIO[c.name], 1, null, null, null, null, c.min, c.speed, c.incline) },
     )
 }

@@ -1,14 +1,13 @@
 package com.gymlog.app.data.muscles
 
 import com.gymlog.app.data.core.CoreSource
-import com.gymlog.app.data.core.APP_CARDIO
+import com.gymlog.app.data.core.LJ2FIT_CARDIO
 import com.gymlog.app.data.library.ExerciseLibrary
 import com.gymlog.app.data.library.LibraryEntry
 import java.time.LocalTime
 
 /** Read-only projection. A workout without a start time counts from local noon. */
 fun CoreSource.muscleLoads(lib: ExerciseLibrary): List<MuscleLoad> {
-    val cardioIds = APP_CARDIO.entries.groupBy({ it.value }, { it.key }).mapValues { it.value.first() }
     val byName = lib.entries.associateBy { it.name }
     val cache = mutableMapOf<String, PartWeights>()
     fun find(name: String) = lib[names.libId[name.trim()]] ?: byName[name.trim()]
@@ -28,7 +27,7 @@ fun CoreSource.muscleLoads(lib: ExerciseLibrary): List<MuscleLoad> {
             ExerciseLoad(weights(entry, names.guessGroup(hold.name)), 1.0, setEffort(hold.rpe, hold.status))
         }
         val cardio = w.cardio.map { c ->
-            val entry = lib[c.libraryId] ?: c.type?.let { lib[cardioIds[it]] ?: find(it) }
+            val entry = lib[c.libraryId] ?: c.type?.let { lib[LJ2FIT_CARDIO[it]] ?: find(it) }
             val count = (c.min ?: 0.0) / CARDIO_MINUTES_PER_SET
             ExerciseLoad(weights(entry), count, count)
         }

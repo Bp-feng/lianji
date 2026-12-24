@@ -186,7 +186,8 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
         planning = viewModelScope.launch {
             val next = try {
                 val answer = CoachApi.parseJson(ai.ask(CoachTasks.plan(LocalDate.now()), abort = stop))
-                val days = normFitPlans(answer)
+                val names = withContext(Dispatchers.IO) { LianjiNames.load(getApplication()) }
+                val days = normFitPlans(answer, names)
                 if (days.any { !it.restDay }) PlanDraft.Ready(days) else PlanDraft.Failed(tr("AI 没有排出可以导入 App 的训练，再试一次。", "The AI planned nothing the app can use. Try again.", "L'IA non ha pianificato niente che l'app possa usare. Riprova."))
             } catch (e: CoachApi.CoachError) {
                 when (e.code) {

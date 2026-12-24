@@ -141,7 +141,16 @@ function swim(id,t){
   const breast=id==="breaststroke-swim"
   let legs=[[[104,154],[55,147],[36,144]],[[106,166],[58,181],[39,182]]]
   let arms=[[[253,152],[295,149]],[[206,192],[162,197]]]
-  if(id==="lap-swimming"||breast){
+  if(id==="lap-swimming"){
+    // Pushing off the wall, then strokes, seen from above.
+    if(t){
+      legs=[[[104,151],[57,146],[38,143]],[[104,169],[57,174],[38,177]]]
+      arms=[[[256,137],[299,145]],[[190,208],[145,194]]]
+    } else{
+      legs=[[[106,154],[62,154],[33,152]],[[106,166],[62,166],[33,168]]]
+      arms=[[[254,147],[298,156]],[[254,173],[298,164]]]
+    }
+  }else if(breast){
     if(t){
       legs=[[[111,124],[151,92],[158,79]],[[111,196],[151,228],[158,241]]]
       arms=[[[213,105],[243,141]],[[213,215],[243,179]]]
@@ -164,6 +173,10 @@ function swim(id,t){
     arm([207,176],arms[1],false,true)
   }
   for(const y of [65,253]) for(let i=0;i<5;i++) line([[i*66,y],[i*66+44,y]],3,i%2?steel:"#3d888c")
+  if(id==="lap-swimming"&&!t){
+    line([[17,40],[17,280]],14,steel)
+    for(let y=52;y<280;y+=24) line([[13,y],[21,y]],2,ink)
+  }
 }
 async function render(id,fn,t){
   art = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 320 320"><defs><linearGradient id="shirt" x2="1" y2="0.5"><stop stop-color="#98aec4"/><stop offset="1" stop-color="#e0e9f1"/></linearGradient></defs><rect width="320" height="320" fill="#090b10"/>'

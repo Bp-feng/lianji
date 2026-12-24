@@ -4,11 +4,10 @@ import com.gymlog.app.data.CardioEnergy
 import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.Lang
-import com.gymlog.app.data.core.APP_CARDIO
-import com.gymlog.app.data.core.APP_CARDIO_IDS
 import com.gymlog.app.data.core.EnergyTables
+import com.gymlog.app.data.core.FIT_CARDIO
+import com.gymlog.app.data.core.LJ2FIT_CARDIO
 import com.gymlog.app.data.core.LianjiNames
-import com.gymlog.app.data.core.NATIVE_CARDIO
 import com.gymlog.app.data.inLanguage
 import com.gymlog.app.data.muscles.MUSCLE_PARTS
 import com.gymlog.app.data.muscles.partWeights
@@ -96,6 +95,29 @@ class CatalogTest {
         }
     }
 
+    /**
+     * What the web page and the coach function know (lianji-names.json comes from their rules) is this
+     * library: a new exercise here needs 运动/lianji-web/sync_library.py and the steps after it (see
+     * exercise-library/README.md). The phone's own index gives the same without that.
+     */
+    @Test fun theWebRulesKnowEveryExerciseAndHowItIsLogged() {
+        val web = LianjiNames.parse(File(dir, "lianji-names.json").readText())
+        val phone = LianjiNames(groups = web.groups).withCatalog(File(dir, "library/names.txt").readText())
+        val lifts = catalog.entries.filter { it.category !in setOf("stretch", "cardio") }
+        val onBar = lifts.filter { e -> e.equipment.any { it == "杠铃" || it == "六角杠" } }.map { it.name }.toSet()
+        val holds = lifts.filter { it.kind == LibraryKind.TIMED }.map { it.name }.toSet()
+        for (names in listOf(web, phone)) {
+            assertEquals(lifts.associate { it.id to it.name }, names.libName)
+            assertEquals(emptyList<String>(), lifts.map { it.name }.filter { it !in names.lib })
+            assertEquals(holds, names.timed.toSet())
+            assertEquals(emptyList<String>(), onBar.filterNot(names::isBarbell))
+            assertEquals(emptyList<String>(), names.barbell.filter { it in names.libId && it !in onBar })
+        }
+        assertEquals(web.lib, web.withCatalog(File(dir, "library/names.txt").readText()).lib)
+        assertTrue(onBar.containsAll(listOf("高杠深蹲", "低杠深蹲", "六角杠硬拉")))
+        assertTrue(holds.containsAll(listOf("平板支撑", "反向平板支撑", "推雪橇")))
+    }
+
     @Test fun illustratedVariantsKeepTheirOwnOrderedFrames() {
         val drawings = catalog.entries.filter { it.diagram }
         assertTrue(drawings.size >= 111)
@@ -119,19 +141,17 @@ class CatalogTest {
 
     @Test fun cardioLinksRetainModeAndEnergyEvenAfterRename() {
         catalog.entries.filter { it.kind == LibraryKind.CARDIO }.forEach { e ->
-            val activity = APP_CARDIO.getValue(e.id)
-            assertTrue(e.id, activity in EnergyTables.MET)
-            if (e.id in NATIVE_CARDIO) {
-                assertEquals(e.id, APP_CARDIO_IDS[activity])
-                val renamed = Exercise(id = 1, name = "test", type = ExerciseType.CARDIO, libraryId = e.id)
-                val mode = when (activity) {
-                    in EnergyTables.WALK -> CardioEnergy.Mode.WALK
-                    in EnergyTables.RUN -> CardioEnergy.Mode.RUN
-                    else -> CardioEnergy.Mode.OTHER
-                }
-                assertEquals(e.id, mode, CardioEnergy.mode(renamed))
-                assertEquals(e.id, EnergyTables.MET.getValue(activity), CardioEnergy.met(renamed), 0.0)
+            val activity = FIT_CARDIO.getValue(e.id)
+            // Two machines share 动感单车: the name leads to the first one.
+            assertEquals(e.id, if (e.id == "air-bike") "stationary-bike" else e.id, LJ2FIT_CARDIO[activity])
+            val renamed = Exercise(id = 1, name = "test", type = ExerciseType.CARDIO, libraryId = e.id)
+            val mode = when (activity) {
+                in EnergyTables.WALK -> CardioEnergy.Mode.WALK
+                in EnergyTables.RUN -> CardioEnergy.Mode.RUN
+                else -> CardioEnergy.Mode.OTHER
             }
+            assertEquals(e.id, mode, CardioEnergy.mode(renamed))
+            assertEquals(e.id, EnergyTables.MET.getValue(activity), CardioEnergy.met(renamed), 0.0)
         }
     }
 }

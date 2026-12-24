@@ -1,5 +1,7 @@
 package com.gymlog.app.data
 
+import com.gymlog.app.data.core.EnergyTables
+import com.gymlog.app.data.core.FIT_CARDIO
 import kotlin.math.roundToInt
 
 /** Where a cardio set's kcal comes from. */
@@ -18,16 +20,7 @@ object CardioEnergy {
 
     private const val RUN_ID = "treadmill-run"
     private const val INCLINE_WALK_ID = "treadmill-incline-walk"
-    private val MET_BY_LIBRARY_ID = mapOf(
-        "elliptical" to 5.0,
-        "stationary-bike" to 8.5,
-        "rowing-machine" to 7.0,
-        "ski-machine" to 6.8,
-        "stair-climber" to 9.0,
-        "air-bike" to 8.5,
-    ) + com.gymlog.app.data.core.NATIVE_CARDIO.mapValues { (_, activity) ->
-        com.gymlog.app.data.core.EnergyTables.MET.getValue(activity)
-    }
+    private val MET_BY_LIBRARY_ID = FIT_CARDIO.mapValues { (_, activity) -> EnergyTables.MET.getValue(activity) }
 
     /** Walking pace assumed when none is known: a brisk incline walk (4.8 km/h) or a flat one (6 km/h). */
     private const val DEFAULT_INCLINE_WALK_M_PER_MIN = 80.0

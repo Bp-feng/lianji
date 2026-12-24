@@ -197,7 +197,7 @@ fun CoreSource.fitPlanAsk(): String {
 - 动作名只用这些标准叫法：""" + lib + """。
 - 同一天里同一个动作只能出现一次（App 每个动作一天只开一次）。顶组和回退组重量不同时，weightKg 写回退组重量，sets 写总组数，在 note 里写清顶组。
 - weightKg：用户记录里有这个动作，就按记录、RPE 和进步规则给出具体重量（按 2.5 kg 取整，哑铃写单只重量）；自重动作写 0，负重引体之类写附加重量。
-- 计时动作（平板支撑、侧平板支撑、空心支撑、靠墙静蹲、L 字支撑、哥本哈根侧桥、单杠悬垂、靠墙倒立、捏杠铃片）写 durationSec，不写 reps。
+- 计时动作（""" + names.timed.joinToString("、") + """）写 durationSec，不写 reps。
 - restSeconds：主项 180–300，复合辅助动作 90–150，孤立动作 60–90。
 - 有氧不要放进 exercises，写在 cardio 数组里（会一起导入 App）：name 只用这些叫法：""" + names.cardio.joinToString("、") + """；min 是分钟；跑步机或爬坡写 speed（km/h）和 incline（坡度 %），其他写 null。cardioNote 用一句话补充时间安排（比如“傍晚 5 点跑，和力量隔开 4 小时以上”），可以不写。遵守力量和跑步隔开、重腿日前一天不跑长距离的原则。
 - note 不超过 20 个字，可以不写。"""

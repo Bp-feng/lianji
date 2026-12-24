@@ -1286,7 +1286,7 @@
    ],
    "steps": [
     "双手双脚撑地，提髋成倒 V 形。",
-    "曲肘让胸部贴近地面向前穿过，伸臂抬胸，再提髋还原。"
+    "屈肘让胸部贴近地面向前穿过，伸臂抬胸，再提髋还原。"
    ],
    "tips": [
     "颈部放松，保持肩膀远离双耳。"
@@ -1321,7 +1321,7 @@
     "向前伸臂把球推出，待球落稳后捡回。"
    ],
    "tips": [
-    "先用轻重量练习，保持动作平稳。"
+    "先用轻球练习，推球时收紧腹部，不要挺腰。"
    ],
    "images": [
     "images/medicine-ball-chest-pass/start.webp",
@@ -5020,7 +5020,7 @@
     "背部"
    ],
    "steps": [
-    "俯卧曲肘，双臂摆成 W 形。",
+    "俯卧屈肘，双臂摆成 W 形。",
     "向后下方收紧肩胛，抬起手和肘，再缓缓落下。"
    ],
    "tips": [
@@ -10583,7 +10583,7 @@
   },
   {
    "id": "kickstand-deadlift",
-   "name": "B站姿罗马尼亚硬拉",
+   "name": "错步罗马尼亚硬拉",
    "nameEn": "Kickstand Romanian Deadlift",
    "category": "legs",
    "kind": "strength",
@@ -10612,7 +10612,8 @@
    "diagram": true,
    "aliases": [
     "错步硬拉",
-    "支撑腿硬拉"
+    "支撑腿硬拉",
+    "B站姿罗马尼亚硬拉"
    ]
   },
   {
@@ -14198,7 +14199,7 @@
   },
   {
    "id": "squat-thrust",
-   "name": "深蹲后踢腿",
+   "name": "立卧撑",
    "nameEn": "Squat Thrust (Step-Back)",
    "category": "fullbody",
    "kind": "strength",
@@ -14227,7 +14228,8 @@
     "images/squat-thrust/end.webp"
    ],
    "aliases": [
-    "无跳波比"
+    "无跳波比",
+    "深蹲后踢腿"
    ]
   },
   {
@@ -14692,7 +14694,7 @@
     "转髋交替直拳，出拳后及时收回防守。"
    ],
    "tips": [
-    "手腕与前臂保持一线，握把不要折腕。"
+    "出拳时手腕与前臂保持一线，手肘不要完全打直锁死。"
    ],
    "images": [
     "images/shadow-boxing/start.webp",

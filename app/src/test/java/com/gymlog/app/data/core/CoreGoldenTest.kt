@@ -355,10 +355,10 @@ class CoreGoldenTest {
         val errors = mutableListOf<String>()
         val answers = cases.getValue("normFitPlans").jsonArray.map { it.jsonArray[0] }
         cases.getValue("normFitPlans").jsonArray.forEachIndexed { i, c ->
-            same("normFitPlans[$i]", c.jsonArray[1], JsonArray(normFitPlans(c.jsonArray[0]).map { json(it) }), errors)
+            same("normFitPlans[$i]", c.jsonArray[1], JsonArray(normFitPlans(c.jsonArray[0], names).map { json(it) }), errors)
         }
         cases.getValue("fitPlanFile").jsonArray.forEachIndexed { i, want ->
-            val got = fitPlanFile(normFitPlans(answers[i]), names)
+            val got = fitPlanFile(normFitPlans(answers[i], names), names)
             same("fitPlanFile[$i]", want, JsonArray(got.map { p -> buildJsonObject { put("name", p.name); put("exercises", JsonArray(p.items.map { json(it) })) } }), errors)
         }
         check(errors)

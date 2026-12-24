@@ -77,6 +77,18 @@ class PlanSaveTest {
     }
 
     @Test
+    fun `cardio saved by name before the library had it is used again, the library's own first`() {
+        fun run(id: Long, lib: String?, min: Int) = Exercise(id = id, name = "跑步", type = ExerciseType.CARDIO, libraryId = lib,
+            cardioFixedDimension = CardioFixedDimension.TIME, fixedValue = min * 60)
+        fun saved(have: List<Exercise>) =
+            resolvePlans(listOf(PlanSpec("周一", listOf(cardio("跑步", 30, 10.0)))), have, emptyList(), names)
+        assertEquals(ExerciseRef.Existing(1), saved(listOf(run(1, null, 30))).plans.single().rows.single().exercise)
+        assertEquals(ExerciseRef.Existing(2), saved(listOf(run(1, null, 30), run(2, "outdoor-run", 30))).plans.single().rows.single().exercise)
+        // Another duration is another exercise.
+        assertEquals(listOf(run(0, "outdoor-run", 30)), saved(listOf(run(1, null, 20))).newExercises)
+    }
+
+    @Test
     fun `a plan with the same name is replaced, empty plans are skipped`() {
         val plans = listOf(Workout(id = 7, name = "周四 腿 "), Workout(id = 8, name = "周五 背"))
         val r = resolvePlans(

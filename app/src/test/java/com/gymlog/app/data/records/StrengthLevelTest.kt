@@ -1,10 +1,17 @@
 package com.gymlog.app.data.records
 
 import com.gymlog.app.data.core.CoreBody
+import com.gymlog.app.data.core.CoreExercise
+import com.gymlog.app.data.core.CoreProfile
+import com.gymlog.app.data.core.CoreSet
+import com.gymlog.app.data.core.CoreSource
+import com.gymlog.app.data.core.CoreWorkout
+import com.gymlog.app.data.core.LianjiNames
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import java.time.LocalDate
 
 // Cases after openGym's strength-level.test.js and bodyweight.test.js (AGPL-3.0).
@@ -45,6 +52,22 @@ class StrengthLevelTest {
         assertEquals(3, lv.next!!.level)
         assertEquals(105.0, lv.next!!.e1rmKg, 1e-9)
         assertTrue(!lv.approx)
+    }
+
+    @Test
+    fun `high-bar and low-bar squats count as the squat`() {
+        val names = LianjiNames.parse(File("src/main/assets/lianji-names.json").readText())
+        fun day(n: Long, name: String, kg: Double) =
+            CoreWorkout(d.plusDays(n), exercises = listOf(CoreExercise(name, sets = listOf(CoreSet(kg, 5.0)))))
+        val src = CoreSource(
+            workouts = listOf(day(0, "杠铃深蹲", 100.0), day(2, "低杠深蹲", 130.0), day(4, "高杠深蹲", 120.0), day(6, "前蹲", 140.0)),
+            body = listOf(CoreBody(d, 80.0)), meals = emptyList(), profile = CoreProfile(), today = d.plusDays(7), names = names,
+        )
+        assertEquals(listOf(100.0, 130.0, 120.0), src.liftPoints(StandardLift.SQUAT).map { it.w })
+        val squat = src.strengthLevels().single { it.lift == StandardLift.SQUAT }
+        assertEquals(130.0, squat.point.w, 0.0)
+        assertEquals(StandardLift.SQUAT, StandardLift.of("low-bar-squat"))
+        assertEquals(StandardLift.SQUAT, StandardLift.of("high-bar-squat"))
     }
 
     @Test

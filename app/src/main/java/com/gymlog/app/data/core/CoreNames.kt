@@ -20,9 +20,12 @@ data class LianjiNames(
     /** [keyword, group], first match wins (GROUP_KEYS). */
     val groupKeys: List<List<String>> = emptyList(),
     val groups: List<String> = emptyList(),
-    /** The four main lifts, in this order (MAIN). */
+    /** The main lifts, in this order (MAIN). */
     val main: List<String> = emptyList(),
+    /** Lifts on a barbell (BARBELL): their weight is shown as plates. */
     val barbell: List<String> = emptyList(),
+    /** Held for time instead of counted in reps (TIMED), in the order the plan prompt lists them. */
+    val timed: List<String> = emptyList(),
     /** Hinge movements, by part of the name (HINGE). */
     val hinge: List<String> = emptyList(),
     /** The library's names by muscle group, in the order the plan prompt lists them (LIB). */
@@ -51,23 +54,33 @@ data class LianjiNames(
 
     fun isBarbell(name: String) = name in barbellSet
 
-    /** Overlay the native catalogue in memory. Never rewrite saved exercises, sync rows or the web fixture. */
+    /**
+     * Overlay the native catalogue in memory: rows of id|group|flags|name|other names, where b is on a
+     * barbell and t held for time. Never rewrite saved exercises, sync rows or the web fixture.
+     */
     internal fun withCatalog(index: String): LianjiNames {
         val byId = libName.toMutableMap()
         val byName = libId.toMutableMap()
         val group = libMap.toMutableMap()
         val choices = lib.toMutableSet()
+        val onBar = barbell.toMutableSet()
+        val holds = timed.toMutableSet()
         index.lineSequence().filter { it.isNotBlank() }.forEach { line ->
             val fields = line.split('|')
-            val (id, category, kind, name) = fields
+            val (id, category, flags, name) = fields
             byId[id] = name
             fields.drop(3).forEach {
                 byName[it] = id
                 group[it] = category
             }
-            if (kind == "strength") choices.add(name)
+            choices.add(name)
+            if ('b' in flags) onBar.add(name)
+            if ('t' in flags) holds.add(name)
         }
-        return copy(libName = byId, libId = byName, libMap = group, lib = choices.toList())
+        return copy(
+            libName = byId, libId = byName, libMap = group, lib = choices.toList(),
+            barbell = onBar.toList(), timed = holds.toList(),
+        )
     }
 
     companion object {

@@ -1131,9 +1131,9 @@ stiff-legged-barbell-deadlift < romanian-deadlift | 直腿硬拉 | Stiff Leg Dea
 - 髋部后移，重量贴腿下降至大腿后侧有牵拉感，再伸髋站直。
 ! 向后送髋，背部保持自然曲线。
 
-kickstand-deadlift < dumbbell-romanian-deadlift | B站姿罗马尼亚硬拉 | Kickstand Romanian Deadlift
+kickstand-deadlift < dumbbell-romanian-deadlift | 错步罗马尼亚硬拉 | Kickstand Romanian Deadlift
 @ diagram
-= 错步硬拉、支撑腿硬拉
+= 错步硬拉、支撑腿硬拉、B站姿罗马尼亚硬拉
 - 双手提铃，一脚退半步脚尖辅助，重量集中在前腿。
 - 髋部后移，重量贴腿下降至大腿后侧有牵拉感，再伸髋站直。
 ! 骨盆保持水平，左右两侧分别完成相同次数。

@@ -5,7 +5,7 @@ import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.Workout
 import com.gymlog.app.data.core.CoreFormat.jsRound
-import com.gymlog.app.data.core.APP_CARDIO_IDS
+import com.gymlog.app.data.core.LJ2FIT_CARDIO
 import com.gymlog.app.data.core.LianjiNames
 import com.gymlog.app.data.core.PlanSpec
 
@@ -46,8 +46,8 @@ private fun norm(s: String) = s.trim().lowercase()
  * - a plan with the same name (trimmed) gets its entries replaced, others are added; plans
  *   without entries are skipped, the history is never touched;
  * - each entry uses an exercise of the same kind (lift, timed hold, cardio of the same fixed
- *   minutes) from the same library entry, or without one and with the same name ignoring case;
- *   otherwise a new one under the library's name (卧推 -> 杠铃卧推);
+ *   minutes) from the same library entry, or without one and with the same name ignoring case
+ *   (cardio falls back to that too); otherwise a new one under the library's name (卧推 -> 杠铃卧推);
  * - targets out of range are dropped, as on the web.
  * One difference from the web: the App opens each exercise once in a workout, so two entries of a
  * plan that come out as the same exercise become one with their sets added.
@@ -57,11 +57,14 @@ fun resolvePlans(plans: List<PlanSpec>, exercises: List<Exercise>, workouts: Lis
 
     fun ensureExercise(kind: ExerciseType, given: String, libraryId: String?, fixedSec: Int?): ExerciseRef {
         val name = if (kind != ExerciseType.CARDIO) names.canon(given) else given
-        val lib = libraryId ?: (if (kind == ExerciseType.CARDIO) APP_CARDIO_IDS else names.libId)[name]
-        fun fits(x: Exercise) = x.type == kind &&
-            (if (fixedSec != null) x.cardioFixedDimension == CardioFixedDimension.TIME && x.fixedValue == fixedSec else x.cardioFixedDimension == null) &&
-            (if (lib != null) x.libraryId == lib else x.libraryId == null && norm(x.name) == norm(name))
+        val lib = libraryId ?: (if (kind == ExerciseType.CARDIO) LJ2FIT_CARDIO else names.libId)[name]
+        fun same(x: Exercise) = x.type == kind &&
+            (if (fixedSec != null) x.cardioFixedDimension == CardioFixedDimension.TIME && x.fixedValue == fixedSec else x.cardioFixedDimension == null)
+        fun named(x: Exercise) = same(x) && x.libraryId == null && norm(x.name) == norm(name)
+        fun fits(x: Exercise) = if (lib != null) same(x) && x.libraryId == lib else named(x)
         exercises.firstOrNull(::fits)?.let { return ExerciseRef.Existing(it.id) }
+        // Cardio saved before the library had an entry for it (跑步) has only its name.
+        if (kind == ExerciseType.CARDIO) exercises.firstOrNull(::named)?.let { return ExerciseRef.Existing(it.id) }
         added.indexOfFirst(::fits).takeIf { it >= 0 }?.let { return ExerciseRef.New(it) }
         added += Exercise(
             name = name.take(80),

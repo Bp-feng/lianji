@@ -31,7 +31,12 @@ App 切到英文时用的是：动作名对照表 `EnglishExercises.kt`（也由
 
 2026-11-30 又新增了 44 个：28 个固定器械、龙门架和史密斯机动作（腰带深蹲、钟摆深蹲、单腿腿举、臀腿抬升、史密斯上斜卧推、绳索耸肩、滑雪机等），以及 16 个进阶自重和握力动作（龙旗、双力臂、L 字支撑、西西深蹲、哥本哈根侧桥、单杠悬垂等）。图库里剩下的多是热身拉伸和居家器材（弹力带、悬挂带、瑜伽球）动作。
 
-Android 在运行时把生成的 `library/names.txt` 叠加到原版网页名称表，独立有氧条目通过 `NATIVE_CARDIO` 对接能量和计划。无需更新设备数据库。另行维护练迹网页时（网页不在这个仓库里）：运行 `运动/lianji-web/sync_library.py`，然后 `sync_core.py` 和 `node 运动/core-tests/golden.mjs`。有氧动作还要在网页的 `FIT_CARDIO`、`CARDIO_LIST`、`MET` 和 App 的 `CoreRows.FIT_CARDIO`、`EnergyTables.MET`、`CardioEnergy` 里各加一项。
+手机、网页和云端教练各自要认识新动作：
+
+- **手机**：运行时把构建生成的 `library/names.txt` 叠加到 `lianji-names.json` 上，不用更新设备数据库。每行是 `id|肌群|标记|名字|别名…`，标记 `b` 是杠铃动作（重量会换算成配片），`t` 是按时间记录的动作。
+- **网页和云端教练**：规则在网页里（网页不在这个仓库里）。改完动作库后依次运行 `运动/lianji-web/sync_library.py`、`sync_core.py`、`node 运动/core-tests/golden.mjs`、`build_web.py`，再重新部署 coach 函数、上传网页。漏了的话 `CatalogTest` 会失败。
+- **新增有氧动作**：在网页的 `FIT_CARDIO`、`CARDIO_LIST`、`MET` 和 App 的 `CoreRows.FIT_CARDIO`、`EnergyTables.MET` 里各加一项，`CoreRowsTest` 会核对两边。
+- **新增主项的变式**（例如另一种杠铃深蹲）：看是否要算进 App 的 `StandardLift`（力量水平），以及网页的 `MAIN`、`BIG_LOWER`。
 
 2026-11 新增了 49 个带图的杠铃、哑铃、壶铃、地雷管动作，以及 8 个进阶变式（暂停卧推、离胸停顿卧推、暂停深蹲、赤字硬拉、坐姿杠铃推举、JM 推、上斜俯卧 Y 字上举、杠铃健腹轮）。
 
