@@ -32,7 +32,11 @@ class ClaudeCall internal constructor(private val baseUrl: String?) : AiCall {
     constructor() : this(null)
 
     private fun client(key: String): AnthropicClient =
-        AnthropicOkHttpClient.builder().apiKey(key).apply { if (baseUrl != null) baseUrl(baseUrl) }.build()
+        AnthropicOkHttpClient.builder().apiKey(key).apply {
+            if (baseUrl != null) baseUrl(baseUrl)
+            // Left alone, the SDK names the phone's system and processor here, and the user is told that isn't sent.
+            for (h in listOf("OS", "OS-Version", "Arch")) putHeader("X-Stainless-$h", "unknown")
+        }.build()
 
     override fun ask(req: AiRequest, key: String, model: String, onText: (String) -> Unit, stopped: () -> Boolean, abort: CoachApi.Abort?): String {
         if (stopped()) throw CoachError("cancelled")

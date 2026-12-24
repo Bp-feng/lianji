@@ -1,5 +1,6 @@
 package com.gymlog.app.data.ai
 
+import com.gymlog.app.BuildConfig
 import com.gymlog.app.data.ai.CoachApi.CoachError
 import com.gymlog.app.data.core.AiTurn
 import kotlinx.serialization.json.Json
@@ -40,6 +41,9 @@ interface AiCall {
     /** Checks [key] (and [model], where the company can) without asking the AI, so it costs nothing. Throws a CoachError when it doesn't work. */
     fun check(key: String, model: String)
 }
+
+/** Who is asking. Left alone, Android names the phone's model and system here, and the user is told that isn't sent. */
+internal const val USER_AGENT = "Lianji/${BuildConfig.VERSION_NAME}"
 
 /**
  * DeepSeek and OpenRouter: both take OpenAI's chat-completions format and stream server-sent events.
@@ -101,6 +105,7 @@ class ChatCompletionsCall internal constructor(
             abort?.attach(this)
             connectTimeout = 15_000
             readTimeout = 180_000 // deep thinking can take a while before the first words
+            setRequestProperty("User-Agent", USER_AGENT)
             setRequestProperty("Authorization", "Bearer $key")
             setRequestProperty("Accept", if (body != null) "text/event-stream" else "application/json")
             if (body != null) {

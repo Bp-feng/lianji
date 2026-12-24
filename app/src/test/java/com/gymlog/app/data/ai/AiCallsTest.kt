@@ -131,6 +131,25 @@ class AiCallsTest {
     }
 
     @Test
+    fun `no company is told about the phone`() {
+        answer = { _, ex -> reply(ex, 400, "{}") }
+        for (p in AiProvider.entries) {
+            seen.clear()
+            failure { ask(DirectAi.callFor(p, base), AiRequest(question), model = "claude-opus-5-5") }
+            failure { DirectAi.callFor(p, base).check("test-key", "claude-opus-5-5") }
+            assertEquals(2, seen.size)
+            for (s in seen) {
+                val said = "$p: ${s.headers}"
+                // Android's own User-Agent names the phone's model and system.
+                assertTrue(said, s.headers["user-agent"].orEmpty().let { it == USER_AGENT || (p == AiProvider.CLAUDE && it.startsWith("AnthropicClientImpl/Java ")) })
+                // The Anthropic SDK has headers of its own for the system and the processor.
+                assertEquals(said, emptySet<String>(), listOf("os", "os-version", "arch").mapNotNull { s.headers["x-stainless-$it"] }.toSet() - "unknown")
+                assertFalse(said, s.headers.values.any { System.getProperty("os.version")!! in it })
+            }
+        }
+    }
+
+    @Test
     fun `DeepSeek is asked as the coach function asks it, and only the answer is read`() {
         answer = { _, ex -> stream(ex, cut(chatStream(), 7, 60, 61, 150, 151)) }
         val texts = mutableListOf<String>()
