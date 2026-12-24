@@ -26,6 +26,9 @@ data class AiSetup(val prefs: AiPrefs = AiPrefs(), val withKey: Set<AiProvider> 
             else -> null
         }
     }
+
+    /** What is asked now runs on the user's ChatGPT plan. */
+    val onChatGptPlan: Boolean get() = prefs.mode == AiMode.OWN_KEY && prefs.provider == AiProvider.CHATGPT && blocker(signedIn = false) == null
 }
 
 /**

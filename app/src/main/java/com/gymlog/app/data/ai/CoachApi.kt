@@ -46,7 +46,10 @@ class CoachApi(
         message: String? = null,
         val provider: String? = null,
         val unsent: Boolean = code == "unreachable",
-    ) : Exception(message ?: code)
+    ) : Exception(message ?: code) {
+        /** Of the user's ChatGPT plan: the place to go is its usage settings. */
+        val atLimit: Boolean get() = code == "chatgpt_limit"
+    }
 
     /**
      * Stops a request from another thread: closes its connection, so a read still waiting for the

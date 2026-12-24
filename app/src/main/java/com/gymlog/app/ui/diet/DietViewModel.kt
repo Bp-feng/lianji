@@ -55,7 +55,7 @@ import java.time.LocalTime
 sealed interface Estimate {
     data object Idle : Estimate
     data class Running(val withPhoto: Boolean) : Estimate
-    data class Failed(val message: String) : Estimate
+    data class Failed(val message: String, val limit: Boolean = false) : Estimate
     /**
      * Foods to confirm. [unknown]: words the library didn't match, which the AI can be asked about
      * ([asking] while it is); [text]: the line they came from, for asking the AI about all of it.
@@ -67,6 +67,7 @@ sealed interface Estimate {
         val text: String = "",
         val asking: Boolean = false,
         val error: String? = null,
+        val limit: Boolean = false,
     ) : Estimate
 }
 
@@ -268,14 +269,14 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
         val p = _estimate.value as? Estimate.Preview ?: return
         if (p.unknown.isEmpty() || p.asking) return
         estimating?.cancel()
-        _estimate.value = p.copy(asking = true, error = null)
+        _estimate.value = p.copy(asking = true, error = null, limit = false)
         estimating = viewModelScope.launch {
             try {
                 val answer = askCoach(p.unknown.joinToString("，"), null)
                 changePreview { it.withAnswer(answer) { nextDraft++ } }
             } catch (e: CoachApi.CoachError) {
                 ensureActive() // it failed just as it was stopped
-                changePreview { it.copy(asking = false, error = aiMessage(e)) }
+                changePreview { it.copy(asking = false, error = aiMessage(e), limit = e.atLimit) }
             }
         }
     }
@@ -325,7 +326,7 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
                 }
             } catch (e: CoachApi.CoachError) {
                 ensureActive()
-                Estimate.Failed(aiMessage(e))
+                Estimate.Failed(aiMessage(e), e.atLimit)
             }
         }
     }

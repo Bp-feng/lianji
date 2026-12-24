@@ -9,10 +9,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,7 +59,36 @@ internal fun ContinueWithChatGpt(onClick: () -> Unit, modifier: Modifier = Modif
 internal fun ChatGptLogo(color: Color, size: Int) =
     Icon(painterResource(R.drawable.ic_chatgpt), contentDescription = null, tint = color, modifier = Modifier.size(size.dp))
 
+/** By the box for a question: what is asked now runs on the user's ChatGPT plan. */
+@Composable
+internal fun OnChatGptPlan(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val dark = LocalLianjiColors.current.dark
+    val ink = if (dark) Color(0xFFE5F3FF) else Color(0xFF0D0D0D)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (dark) Color(0xFF12293B) else Color(0xFFE5F3FF))
+            .clickable(role = Role.Button) { openChatGptUsage(context) }
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        ChatGptLogo(ink, 20)
+        Text(tr("用的是 ChatGPT 会员额度", "Using ChatGPT plan", "Usa il piano ChatGPT"), color = ink, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.weight(1f))
+        Text(manageUsage(), color = ink, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
 internal fun manageUsage() = tr("管理用量", "Manage usage", "Gestisci l'utilizzo")
+
+/** Under the message that ChatGPT's limit is reached: the place to look at it and change it. */
+@Composable
+internal fun ManageUsage(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    Button(onClick = { openChatGptUsage(context) }, modifier = modifier) { Text(manageUsage()) }
+}
 
 /** In the browser, where they signed in, and not in an app that takes ChatGPT's addresses but may not have this page. */
 internal fun openChatGptUsage(context: Context) {

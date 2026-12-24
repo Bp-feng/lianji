@@ -191,6 +191,8 @@ class ChatGptCallTest {
         val words = codes.map { CoachApi.message(it, "ChatGPT") }
         assertEquals(codes.size, words.toSet().size)
         for (w in words) assertFalse(w, "Key" in w || w == CoachApi.message("?", "ChatGPT"))
+        assertTrue(CoachError("chatgpt_limit").atLimit)
+        assertFalse(CoachError("rate_limited").atLimit)
     }
 
     @Test

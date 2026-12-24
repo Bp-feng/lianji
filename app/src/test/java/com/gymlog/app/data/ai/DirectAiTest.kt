@@ -385,11 +385,13 @@ class DirectAiTest {
         assertEquals("在设置里打开 AI：登录账号用练迹的服务器，用 ChatGPT 登录，或者填你自己的 Key。", CoachApi.message("signed_out"))
         // ChatGPT is signed in to, and has to let the app use the plan.
         val chatGpt = AiSetup(AiPrefs(mode = AiMode.OWN_KEY, provider = AiProvider.CHATGPT, consented = setOf("chatgpt")), chatGpt = ChatGptProfile(planUse = true))
-        assertEquals("no_key", chatGpt.blocker(signedIn = false))
+        assertEquals("no_key" to false, chatGpt.blocker(signedIn = false) to chatGpt.onChatGptPlan)
         val inside = chatGpt.copy(withKey = setOf(AiProvider.CHATGPT))
-        assertNull(inside.blocker(signedIn = false))
+        assertEquals(null to true, inside.blocker(signedIn = false) to inside.onChatGptPlan)
         val noPlan = inside.copy(chatGpt = ChatGptProfile(planUse = false))
-        assertEquals("chatgpt_no_plan_use", noPlan.blocker(signedIn = false))
+        assertEquals("chatgpt_no_plan_use" to false, noPlan.blocker(signedIn = false) to noPlan.onChatGptPlan)
+        assertFalse(inside.copy(prefs = inside.prefs.copy(mode = AiMode.OFF)).onChatGptPlan)
+        assertFalse(agreed.copy(withKey = setOf(AiProvider.CLAUDE)).onChatGptPlan)
     }
 
     @Test
