@@ -43,8 +43,26 @@ class CoachApiTest {
         assertEquals("no_balance", CoachApi.errorFor(402, "{\"error\":\"no_balance\",\"message\":\"x\"}").code)
         assertEquals("data_unavailable", CoachApi.errorFor(502, "{\"error\":\"data_unavailable\"}").code)
         assertEquals("upstream_error", CoachApi.errorFor(500, "<html>").code)
-        assertEquals("连接中断了，请再试一次。", CoachApi.message("upstream_error"))
+        // The function couldn't reach the AI company: not this phone's network.
+        assertEquals("upstream_error", CoachApi.errorFor(502, "{\"error\":\"network\",\"message\":\"x\"}").code)
         assertTrue(CoachApi.message("no_balance").contains("余额"))
+    }
+
+    @Test
+    fun `a busy or broken AI company isn't called a broken connection`() {
+        assertEquals("AI 服务繁忙或出了故障，稍后再试。", CoachApi.message("upstream_error"))
+        for (status in listOf(500, 502, 503, 529)) {
+            val e = ChatCompletionsCall.statusError(AiProvider.DEEPSEEK, status, "")
+            assertEquals("DeepSeek 服务繁忙或出了故障，稍后再试。", CoachApi.message(e))
+        }
+    }
+
+    @Test
+    fun `only those with a model to pick are asked to check it`() {
+        assertEquals("OpenRouter 不接受这个请求，看看设置里的型号对不对。", CoachApi.message("bad_request", AiProvider.OPENROUTER.label))
+        assertTrue("型号" in CoachApi.message("bad_request", AiProvider.CLAUDE.label))
+        assertEquals("DeepSeek 不接受这个请求。再试一次，一直不行的话可能要更新 App。", CoachApi.message("bad_request", AiProvider.DEEPSEEK.label))
+        assertEquals("AI 服务不接受这个请求。再试一次，一直不行的话可能要更新 App。", CoachApi.message("bad_request"))
     }
 
     private fun ask(url: String, texts: MutableList<String> = mutableListOf()) =

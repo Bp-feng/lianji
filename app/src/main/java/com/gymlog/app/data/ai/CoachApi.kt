@@ -134,7 +134,8 @@ class CoachApi(
                 429 -> "rate_limited"
                 413 -> "prompt_too_large"
                 404 -> "not_declared"
-                else -> str("error") ?: "upstream_error"
+                // "network" from the function: it couldn't reach the AI company. The phone's own network works.
+                else -> str("error")?.takeIf { it != "network" } ?: "upstream_error"
             }
             return CoachError(code, str("message"))
         }
@@ -191,10 +192,20 @@ class CoachApi(
                 "L'IA del server è riservata al proprietario. Aggiungi la tua chiave nelle Impostazioni.",
             )
             "ai_off" -> tr("AI 已关闭，可以在设置里打开。", "The AI is turned off. You can turn it on in Settings.", "L'IA è disattivata. Puoi attivarla nelle Impostazioni.")
-            "bad_request" -> tr(
-                "AI 服务不接受这个请求。用自己的 Key 时，看看设置里的型号名对不对。",
-                "The AI service didn't accept this request. With your own key, check the model name in Settings.",
-                "Il servizio IA non ha accettato la richiesta. Con la tua chiave, controlla il nome del modello nelle Impostazioni.",
+            // Only Claude and OpenRouter have a model to pick; DeepSeek's goes by the tier and the server's is its own.
+            "bad_request" -> if (provider != null && provider != AiProvider.DEEPSEEK.label) tr(
+                "$provider 不接受这个请求，看看设置里的型号对不对。",
+                "$provider didn't accept this request. Check the model in Settings.",
+                "$provider non ha accettato la richiesta. Controlla il modello nelle Impostazioni.",
+            ) else tr(
+                "${provider?.let { "$it " } ?: "AI 服务"}不接受这个请求。再试一次，一直不行的话可能要更新 App。",
+                "${provider ?: "The AI service"} didn't accept this request. Try again. If it keeps happening, the app may need an update.",
+                "${provider ?: "Il servizio IA"} non ha accettato la richiesta. Riprova. Se continua a succedere, forse l'app va aggiornata.",
+            )
+            "upstream_error" -> tr(
+                "${provider ?: "AI"} 服务繁忙或出了故障，稍后再试。",
+                "${provider ?: "The AI service"} is busy or has a problem. Try again later.",
+                "${provider ?: "Il servizio IA"} è sovraccarico o ha un problema. Riprova più tardi.",
             )
             "forbidden" -> tr(
                 "AI 服务拒绝了这个请求（内容审核，或者 Key 设了额度上限）。",

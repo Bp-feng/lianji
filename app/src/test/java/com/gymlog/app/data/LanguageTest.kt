@@ -1,5 +1,6 @@
 package com.gymlog.app.data
 
+import com.gymlog.app.data.ai.AiProvider
 import com.gymlog.app.data.ai.CoachApi
 import com.gymlog.app.data.ai.CoachTasks
 import com.gymlog.app.data.core.CoreGoldenTest
@@ -60,8 +61,11 @@ class LanguageTest {
         assertEnglish(quickQuestions(), tiers())
         listOf(
             null, "signed_out", "set_up_ai", "ai_off", "not_declared", "rate_limited", "session_expired", "refused", "empty_completion", "invalid_json",
-            "prompt_too_large", "image_rejected", "no_balance", "network", "data_unavailable",
-        ).forEach { assertEnglish(CoachApi.message(it)) }
+            "prompt_too_large", "image_rejected", "no_balance", "network", "data_unavailable", "upstream_error", "bad_request",
+        ).forEach { code ->
+            assertEnglish(CoachApi.message(code))
+            AiProvider.entries.forEach { assertEnglish(CoachApi.message(code, it.label)) }
+        }
     }
 
     @Test
