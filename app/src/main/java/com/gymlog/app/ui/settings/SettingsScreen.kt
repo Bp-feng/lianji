@@ -6,6 +6,7 @@ import com.gymlog.app.ui.theme.AppLookState
 import com.gymlog.app.ui.theme.AppAccent
 import com.gymlog.app.ui.theme.Accent
 import com.gymlog.app.ui.common.Tints
+import com.gymlog.app.ui.common.Tag
 import com.gymlog.app.ui.common.Section
 import com.gymlog.app.ui.common.RowText
 import com.gymlog.app.ui.common.RoundIconButton
@@ -133,8 +134,9 @@ import java.time.LocalDate
 fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpenVideoTest: () -> Unit = {}) {
     val context = LocalContext.current
     val res = context.resources
-    val service = remember {
-        BackupService(GymLogDatabase.getDatabase(context).backupDao(), onDataReplaced = {
+    val sync by SyncManager.status.collectAsState()
+    val service = remember(sync.dataKey, sync.signedIn) {
+        BackupService(SyncManager.backupStore(), onDataReplaced = {
             DataReplaced.signal()
             // A leftover rest timer would point at a session id that now means something else.
             val timer = RestTimerService.timerState.value
@@ -242,7 +244,6 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
     BackHandler(enabled = page != null && !busy) { page = null }
     val look by AppLookState.flow(context).collectAsState()
     val accent by AppAccent.flow(context).collectAsState()
-    val sync by SyncManager.status.collectAsState()
     val aiSetup by AiState.flow(context).collectAsState()
     val c = LocalLianjiColors.current
     val settingsTitle = stringResource(R.string.settings_title)
@@ -274,7 +275,13 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                                 onBack = { if (!busy) onNavigateBack() },
                             )
                             // The account only in a build with a server (SyncConfig); the published code has none.
-                            if (SyncConfig.enabled) {
+                            if (sync.inRestore) {
+                                ItemCard(chevron = false, onClick = { if (!busy) runBackupTask { SyncManager.showRestore(false); null } }) {
+                                    IconSquare(Icons.Default.Archive, tint = Tints.Blue, size = 40.dp)
+                                    RowText(stringResource(R.string.restore_active), stringResource(R.string.restore_paused).takeIf { SyncConfig.enabled })
+                                    Tag(stringResource(R.string.restore_return), accent = true)
+                                }
+                            } else if (SyncConfig.enabled) {
                                 ItemCard(onClick = { page = SettingsPage.ACCOUNT }) {
                                     IconSquare(Icons.Default.Person, tint = if (sync.signedIn) Tints.Green else Tints.Gray, size = 40.dp)
                                     RowText(
@@ -328,10 +335,10 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                             Section(title = tr("AI", "AI", "IA")) {
                                 ListRow(
                                     tr("AI 教练", "AI coach", "Coach IA"),
-                                    subtitle = if (SyncConfig.enabled) tr("关闭、练迹服务器或自己的 Key", "Off, the Lianji server or your own key", "Disattivata, server di Lianji o la tua chiave")
+                                    subtitle = if (SyncConfig.enabled && !sync.inRestore) tr("关闭、练迹服务器或自己的 Key", "Off, the Lianji server or your own key", "Disattivata, server di Lianji o la tua chiave")
                                     else tr("关闭或自己的 Key", "Off or your own key", "Disattivata o la tua chiave"),
                                     icon = Icons.Default.AutoAwesome, iconTint = Tints.Indigo,
-                                    value = aiSummary(aiSetup, sync.signedIn), chevron = true,
+                                    value = aiSummary(aiSetup, sync.signedIn, SyncConfig.enabled && !sync.inRestore), chevron = true,
                                     onClick = { page = SettingsPage.AI },
                                 )
                             }
@@ -343,7 +350,7 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                                     onClick = { page = SettingsPage.DATA },
                                 )
                                 // The web version signs in to the same account, so it needs the server too.
-                                if (SyncConfig.enabled && SyncConfig.WEB_URL.isNotEmpty()) {
+                                if (SyncConfig.enabled && !sync.inRestore && SyncConfig.WEB_URL.isNotEmpty()) {
                                     ListRow(
                                         tr("练迹网页版", "Lianji on the web", "Lianji sul web"),
                                         subtitle = tr("电脑上用浏览器打开，登录同一个账号", "In a computer's browser, with the same account", "Nel browser di un computer, con lo stesso account"),
@@ -505,6 +512,20 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
 
                         SettingsPage.DATA -> {
                             PageHeader(title = tr("备份与导入", "Backup and import", "Backup e importazione"), backLabel = settingsTitle, onBack = back)
+                            if (sync.hasRestore) {
+                                val paused = stringResource(R.string.restore_paused).takeIf { SyncConfig.enabled }
+                                val inCopy = listOfNotNull(stringResource(R.string.restore_active), paused).joinToString(" · ")
+                                Section(footer = if (sync.inRestore) inCopy else stringResource(R.string.restore_saved)) {
+                                    ListRow(
+                                        stringResource(if (sync.inRestore) R.string.restore_return else R.string.restore_open),
+                                        icon = Icons.Default.Archive, iconTint = Tints.Blue,
+                                        onClick = if (busy) null else { {
+                                            val open = !sync.inRestore
+                                            runBackupTask { SyncManager.showRestore(open); null }
+                                        } },
+                                    )
+                                }
+                            }
                             Section(footer = stringResource(R.string.settings_backup_text)) {
                                 ListRow(
                                     stringResource(R.string.settings_export),
@@ -544,7 +565,7 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
         AlertDialog(
             onDismissRequest = { pendingImport = null; pickedUri = null },
             title = { Text(stringResource(R.string.settings_replace_title)) },
-            text = { Text(importConfirmText(res, preview)) },
+            text = { Text(importConfirmText(res, preview, sync.hasRestore)) },
             confirmButton = {
                 TextButton(onClick = {
                     pendingImport = null
@@ -553,7 +574,9 @@ fun SettingsScreen(onNavigateBack: () -> Unit, onOpenProfile: () -> Unit, onOpen
                         service.import(preview)
                         res.getString(R.string.backup_imported, workoutCount(res, preview.fileWorkouts))
                     }
-                }) { Text(stringResource(R.string.action_replace)) }
+                }) {
+                    Text(stringResource(if (sync.hasRestore) R.string.action_replace else R.string.restore_open))
+                }
             },
             dismissButton = {
                 TextButton(onClick = { pendingImport = null; pickedUri = null }) { Text(stringResource(R.string.action_cancel)) }

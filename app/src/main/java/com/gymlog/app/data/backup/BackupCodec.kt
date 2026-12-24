@@ -1,6 +1,8 @@
 package com.gymlog.app.data.backup
 
 import com.gymlog.app.data.SessionStatus
+import com.gymlog.app.data.video.ExerciseVideo
+import com.gymlog.app.data.video.VideoLinks
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -72,6 +74,16 @@ object BackupCodec {
         d.exercises.forEach {
             // Exercise.displayName() needs the fixed distance/time for fixed-dimension cardio.
             require(it.cardioFixedDimension == null || it.fixedValue != null, "exercise ${it.id} -> fixed cardio without a value")
+        }
+        d.videos?.let { videos ->
+            val customOwners = d.exercises.filter { it.libraryId == null }.mapTo(mutableSetOf()) { ExerciseVideo.ownerOf(it) }
+            videos.forEach { v ->
+                val library = v.owner.startsWith("lib:") && v.owner.removePrefix("lib:").isNotBlank()
+                require(library || v.owner in customOwners, "video -> missing custom exercise")
+                require(VideoLinks.validId(v.platform, v.videoId), "invalid video id or platform")
+                require(v.page >= 1 && v.startSec >= 0, "invalid video position")
+                require(v.validLoop(), "invalid video loop")
+            }
         }
         // The app assumes at most one workout in progress (getInProgressSession).
         require(d.sessions.count { it.status == SessionStatus.IN_PROGRESS } <= 1, "more than one workout in progress")

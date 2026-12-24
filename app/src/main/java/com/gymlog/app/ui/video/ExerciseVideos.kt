@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.video
 
+import android.widget.Toast
 import com.gymlog.app.ui.common.PageDialog
 import com.gymlog.app.ui.common.SoftButton
 import com.gymlog.app.ui.common.LianjiField
@@ -32,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -53,6 +55,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+internal fun videoTargetChanged() = tr(
+    "动作已变更，视频未添加。请重新选择动作。",
+    "The exercise changed. Choose it again to add the video.",
+    "L’esercizio è cambiato. Selezionalo di nuovo per aggiungere il video.",
+)
+
 /**
  * An exercise's follow-along videos over the current screen (mid-workout too, so the workout keeps
  * its state): the list, the player with the app's controls, and adding by link. The first video
@@ -63,7 +71,11 @@ import kotlinx.coroutines.withContext
 fun ExerciseVideosDialog(owner: String, exerciseName: String, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val dao = remember { GymLogDatabase.getDatabase(context).videoDao() }
+    val db = remember { GymLogDatabase.getDatabase(context) }
+    val dao = db.videoDao()
+    val uid by produceState<String?>(null, owner) {
+        value = if (owner.startsWith("ex:")) dao.customUid(owner) else null
+    }
     val videos by dao.forOwner(owner).collectAsState(initial = null)
     val player = rememberVideoPlayerState()
     var selectedId by remember { mutableStateOf<Long?>(null) }
@@ -115,13 +127,13 @@ fun ExerciseVideosDialog(owner: String, exerciseName: String, onDismiss: () -> U
                         SoftButton(onClick = {
                             scope.launch { dao.update(selected.copy(startSec = (pos / 1000).toInt())) }
                         }) { Text(tr("以后从 ${clock(pos)} 开始", "Start at ${clock(pos)} from now on", "D'ora in poi parti da ${clock(pos)}")) }
-                        val a = player.loopA
-                        val b = player.loopB
-                        val unsaved = a != null && b != null && b > a &&
-                            ((a / 1000).toInt() != selected.loopStartSec || (b / 1000).toInt() != selected.loopEndSec)
-                        if (unsaved && a != null && b != null) {
+                        val a = player.loopA?.let { (it / 1000).toInt() }
+                        val b = player.loopB?.let { (it / 1000).toInt() }
+                        if (a != null && b != null && a >= 0 && b > a &&
+                            (a != selected.loopStartSec || b != selected.loopEndSec)
+                        ) {
                             SoftButton(onClick = {
-                                scope.launch { dao.update(selected.copy(loopStartSec = (a / 1000).toInt(), loopEndSec = (b / 1000).toInt())) }
+                                scope.launch { dao.update(selected.copy(loopStartSec = a, loopEndSec = b)) }
                             }) { Text(tr("记住这段循环", "Keep this loop", "Memorizza questo loop")) }
                         }
                         if (selected.loopStartSec != null) {
@@ -163,8 +175,10 @@ fun ExerciseVideosDialog(owner: String, exerciseName: String, onDismiss: () -> U
                 onAdd = { found ->
                     showAdd = false
                     scope.launch {
-                        val id = dao.insert(ExerciseVideo.from(owner, found.ref, found.title))
-                        play(ExerciseVideo.from(owner, found.ref, found.title).copy(id = id))
+                        val video = ExerciseVideo.from(owner, found.ref, found.title)
+                        val id = if (GymLogDatabase.getDatabase(context) === db) dao.add(video, uid) else null
+                        if (id == null) Toast.makeText(context, videoTargetChanged(), Toast.LENGTH_SHORT).show()
+                        else play(video.copy(id = id))
                     }
                 },
             )

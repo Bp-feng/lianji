@@ -73,7 +73,7 @@ private fun ShareVideoScreen(shared: String, onDone: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val db = remember { GymLogDatabase.getDatabase(context) }
-    val exercises by remember { db.exerciseDao().getAll() }.collectAsState(initial = null)
+    val targets by remember { db.videoDao().targets() }.collectAsState(initial = null)
     var found by remember { mutableStateOf<VideoTitles.Found?>(null) }
     var failed by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
@@ -119,12 +119,12 @@ private fun ShareVideoScreen(shared: String, onDone: () -> Unit) {
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    val list = exercises.orEmpty()
-                        .map { it to it.displayName() }
-                        .filter { (e, name) -> query.isBlank() || name.contains(query.trim(), ignoreCase = true) || e.name.contains(query.trim(), ignoreCase = true) }
+                    val list = targets.orEmpty()
+                        .map { it to it.exercise.displayName() }
+                        .filter { (target, name) -> query.isBlank() || name.contains(query.trim(), ignoreCase = true) || target.exercise.name.contains(query.trim(), ignoreCase = true) }
                         .sortedBy { it.second }
                     LazyColumn(Modifier.fillMaxSize()) {
-                        items(list, key = { it.first.id }) { (exercise, name) ->
+                        items(list, key = { it.first.uid }) { (target, name) ->
                             Text(
                                 name,
                                 style = MaterialTheme.typography.bodyLarge,
@@ -132,7 +132,7 @@ private fun ShareVideoScreen(shared: String, onDone: () -> Unit) {
                                     .fillMaxWidth()
                                     .clickable {
                                         scope.launch {
-                                            val owner = ExerciseVideo.ownerOf(exercise)
+                                            val owner = ExerciseVideo.ownerOf(target.exercise)
                                             val dao = db.videoDao()
                                             val existing = dao.forOwner(owner).first()
                                             val (id, page) = when (val r = video.ref) {
@@ -141,10 +141,12 @@ private fun ShareVideoScreen(shared: String, onDone: () -> Unit) {
                                                 else -> "" to 1
                                             }
                                             val already = existing.any { it.videoId == id && it.page == page }
-                                            if (!already) dao.insert(ExerciseVideo.from(owner, video.ref, video.title))
+                                            val changed = GymLogDatabase.getDatabase(context) !== db ||
+                                                (!already && dao.add(ExerciseVideo.from(owner, video.ref, video.title), target.uid) == null)
                                             Toast.makeText(
                                                 context,
-                                                if (already) tr("「$name」已经有这个视频了", "$name already has this video", "$name ha già questo video")
+                                                if (changed) videoTargetChanged()
+                                                else if (already) tr("「$name」已经有这个视频了", "$name already has this video", "$name ha già questo video")
                                                 else tr("已加到「$name」", "Added to $name", "Aggiunto a $name"),
                                                 Toast.LENGTH_SHORT,
                                             ).show()

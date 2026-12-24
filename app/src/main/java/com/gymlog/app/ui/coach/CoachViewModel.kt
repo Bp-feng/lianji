@@ -61,7 +61,7 @@ sealed interface PlanDraft {
  */
 /** [AiSetup.blocker] in words, naming the user's AI company. */
 private fun blockedText(setup: AiSetup?, signedIn: Boolean): String? =
-    (setup ?: AiSetup()).blocker(signedIn, SyncConfig.enabled)?.let { CoachApi.message(it, (setup?.prefs ?: AiPrefs()).provider.label) }
+    (setup ?: AiSetup()).blocker(signedIn, SyncConfig.enabled && !SyncManager.status.value.inRestore)?.let { CoachApi.message(it, (setup?.prefs ?: AiPrefs()).provider.label) }
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CoachViewModel(app: Application) : AndroidViewModel(app) {

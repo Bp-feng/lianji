@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.calendar
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,6 +31,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,6 +52,8 @@ import com.gymlog.app.data.GymLogDatabase
 import com.gymlog.app.data.SessionStatus
 import com.gymlog.app.data.SetStatus
 import com.gymlog.app.data.durationMin
+import com.gymlog.app.data.sync.SyncConfig
+import com.gymlog.app.data.sync.SyncManager
 import com.gymlog.app.data.tr
 import com.gymlog.app.ui.common.CardLabel
 import com.gymlog.app.ui.common.IconSquare
@@ -60,9 +64,13 @@ import com.gymlog.app.ui.common.PagePadding
 import com.gymlog.app.ui.common.RoundIconButton
 import com.gymlog.app.ui.common.RowText
 import com.gymlog.app.ui.common.Tag
+import com.gymlog.app.ui.settings.backupErrorRes
+import com.gymlog.app.ui.settings.runToCompletion
 import com.gymlog.app.ui.theme.LocalLianjiColors
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -181,6 +189,26 @@ fun CalendarScreen(
             RoundIconButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.calendar_prev_month), { currentMonth = currentMonth.minusMonths(1) })
             RoundIconButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.calendar_next_month), { currentMonth = currentMonth.plusMonths(1) })
             RoundIconButton(Icons.Outlined.Settings, stringResource(R.string.calendar_settings), onSettingsClick)
+        }
+
+        val sync by SyncManager.status.collectAsState()
+        if (sync.inRestore) {
+            val scope = rememberCoroutineScope()
+            ItemCard(chevron = false, onClick = {
+                scope.launch {
+                    try {
+                        runToCompletion { SyncManager.showRestore(false) }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Toast.makeText(context, backupErrorRes(e), Toast.LENGTH_LONG).show()
+                    }
+                }
+            }) {
+                RowText(stringResource(R.string.restore_active), stringResource(R.string.restore_paused).takeIf { SyncConfig.enabled })
+                Tag(stringResource(R.string.restore_return), accent = true)
+            }
+            Spacer(Modifier.height(12.dp))
         }
 
         // Today: start a workout, or go back to the one going on.

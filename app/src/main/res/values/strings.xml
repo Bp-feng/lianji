@@ -11,7 +11,7 @@
     <string name="action_ok">OK</string>
     <string name="action_confirm">Confirm</string>
     <string name="action_finish">Finish</string>
-    <string name="action_replace">Replace</string>
+    <string name="action_replace">Replace offline copy</string>
     <string name="weight_kg">%1$s kg</string>
     <string name="distance_m">%1$s m</string>
 
@@ -204,20 +204,27 @@
     <string name="settings_sound_hint">Rest and timed exercises.</string>
     <string name="settings_keep_screen_on">Keep screen on during a workout</string>
     <string name="settings_backup">Backup</string>
-    <string name="settings_backup_text">Save the exercises, plans and workouts on this phone to a file as a backup, or restore from one. Restoring replaces everything on this phone. Signed in, your data is in the cloud too, so this is rarely needed.</string>
+    <string name="settings_backup_text">Exports include video links and playback settings. Video files and sign-in details stay out of the backup. Import opens a separate offline copy. You can return to your original data here.</string>
     <string name="settings_export">Export data</string>
     <string name="settings_import">Import data</string>
     <string name="settings_version">Lianji %1$s</string>
     <string name="settings_no_file_manager">No file manager is available to pick a file.</string>
-    <string name="settings_replace_title">Replace all data?</string>
+    <string name="settings_replace_title">Open an offline copy?</string>
     <plurals name="workout_count">
         <item quantity="one">%d workout</item>
         <item quantity="other">%d workouts</item>
     </plurals>
     <string name="backup_exported">Exported %1$s</string>
     <string name="backup_imported">Imported %1$s</string>
+    <string name="restore_active">Offline copy</string>
+    <string name="restore_paused">Sync paused</string>
+    <string name="restore_saved">Your offline copy is kept separately on this phone.</string>
+    <string name="restore_return">Return to original data</string>
+    <string name="restore_open">Open offline copy</string>
+    <string name="restore_overwrite">This replaces the previous offline copy and its edits. Export it first if you want to keep them.</string>
+    <string name="restore_changed">The active data changed. Choose the backup again.</string>
     <string name="switch_workout">Finish the current workout before changing accounts.</string>
-    <string name="backup_confirm">This device\'s %1$s will be replaced by the file\'s %2$s. This can\'t be undone.</string>
+    <string name="backup_confirm">The file contains %1$s. Changes to this copy stay on this phone. Your original data and cloud records will be kept.</string>
     <string name="backup_error_not_a_backup">That file isn\'t a backup.</string>
     <string name="backup_error_newer">This backup was made by a newer version of Lianji. Update the app, then try again.</string>
     <string name="backup_error_corrupt">This backup is damaged and can\'t be imported.</string>

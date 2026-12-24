@@ -7,11 +7,13 @@ import androidx.room.Query
 import androidx.room.Transaction
 import com.gymlog.app.data.Exercise
 import com.gymlog.app.data.ExerciseSet
+import com.gymlog.app.data.GymLogDatabase
 import com.gymlog.app.data.Workout
 import com.gymlog.app.data.WorkoutExercise
 import com.gymlog.app.data.WorkoutSession
 import com.gymlog.app.data.food.MyFood
 import com.gymlog.app.data.progression.ExerciseProgression
+import com.gymlog.app.data.video.ExerciseVideo
 import com.gymlog.app.data.warmup.WarmupSet
 import com.gymlog.app.data.lianji.BodyLog
 import com.gymlog.app.data.lianji.CoachNote
@@ -19,7 +21,7 @@ import com.gymlog.app.data.lianji.MealItem
 import com.gymlog.app.data.lianji.Profile
 
 @Dao
-abstract class BackupDao : BackupStore {
+abstract class BackupDao(private val database: GymLogDatabase) : BackupStore {
     @Query("SELECT * FROM exercises ORDER BY id") abstract suspend fun allExercises(): List<Exercise>
     @Query("SELECT * FROM workouts ORDER BY id") abstract suspend fun allWorkouts(): List<Workout>
     @Query("SELECT * FROM workout_exercises ORDER BY id") abstract suspend fun allWorkoutExercises(): List<WorkoutExercise>
@@ -43,9 +45,20 @@ abstract class BackupDao : BackupStore {
     @Query("DELETE FROM warmup_sets") abstract suspend fun deleteAllWarmups()
     @Query("DELETE FROM coach_notes") abstract suspend fun deleteAllCoachNotes()
 
-    /** Every day goes (its deletion uploads); the file's days come back on top. */
-    @Query("UPDATE body_logs SET deleted = 1, dirty = 1, modifiedAt = MAX(modifiedAt + 1, :now)")
-    abstract suspend fun markAllBodyLogsDeleted(now: Long)
+    @Query("DELETE FROM body_logs") abstract suspend fun deleteAllBodyLogs()
+    @Query("DELETE FROM profile") abstract suspend fun deleteProfile()
+    // Older app versions could leave orphan links after a remote deletion. Never export them.
+    @Query("SELECT owner, platform, videoId, page, startSec, loopStartSec, loopEndSec, title, createdAt " +
+        "FROM exercise_videos WHERE owner GLOB 'lib:?*' OR owner IN " +
+        "(SELECT 'ex:' || id FROM exercises WHERE libraryId IS NULL) ORDER BY id")
+    abstract suspend fun allVideos(): List<VideoDto>
+    @Query("DELETE FROM exercise_videos") abstract suspend fun deleteCopyVideos()
+    @Insert abstract suspend fun insertVideos(videos: List<ExerciseVideo>)
+
+    @Query("SELECT EXISTS(SELECT 1 FROM sync_ids WHERE remote = 1) OR EXISTS(SELECT 1 FROM sync_tombstones)")
+    abstract suspend fun hasCloudRows(): Boolean
+
+    @Query("UPDATE sync_ids SET dirty = 0") abstract suspend fun finishLocalImport()
 
     @Insert abstract suspend fun insertMeals(items: List<MealItem>)
     @Insert abstract suspend fun insertCoachNotes(items: List<CoachNote>)
@@ -77,6 +90,7 @@ abstract class BackupDao : BackupStore {
         allMyFoods(),
         allProgression(),
         allWarmups(),
+        allVideos().map(VideoDto::forExport),
     )
 
     // Children deleted before parents and parents inserted before children, so foreign keys
@@ -85,13 +99,9 @@ abstract class BackupDao : BackupStore {
     override suspend fun replaceAll(data: BackupData) {
         // Checked inside the transaction so nothing can start a workout between check and wipe.
         if (hasWorkoutInProgress()) throw BackupException.WorkoutInProgress()
-        // Deleting the exercises and workouts takes their rules and warm-ups with them. A file from
-        // before those keeps the phone's, each only where the file has the same exercise (id and name)
-        // and the same workout (id and start): another phone's ids mean other things.
-        val keptRules = if (data.progression == null) allProgression() else emptyList()
-        val keptWarmups = if (data.warmups == null) allWarmups() else emptyList()
-        val namesBefore = allExercises().associate { it.id to it.name }
-        val startsBefore = if (data.warmups == null) allSessions().associate { it.id to it.startedAt } else emptyMap()
+        // Only a detached database is a restore target. Never turn synced rows into deletions.
+        check(database.isRestore && !hasCloudRows())
+        deleteCopyVideos()
         deleteAllWarmups()
         deleteAllSets()
         deleteAllSessions()
@@ -99,34 +109,29 @@ abstract class BackupDao : BackupStore {
         deleteAllWorkouts()
         deleteAllExercises()
         insertExercises(data.exercises)
+        insertVideos(data.videos.orEmpty().map { it.toVideo() })
         insertWorkouts(data.workouts)
         insertWorkoutExercises(data.workoutExercises)
         insertSessions(data.sessions)
         insertSets(data.sets)
-        val fileNames = data.exercises.associate { it.id to it.name }
-        fun sameExercise(id: Long) = fileNames[id]?.let { it == namesBefore[id] } == true
-        val fileStarts = data.sessions.associate { it.id to it.startedAt }
-        insertWarmups(
-            data.warmups
-                ?: keptWarmups.filter { w -> sameExercise(w.exerciseId) && fileStarts[w.sessionId]?.let { it == startsBefore[w.sessionId] } == true }
-        )
-        // 练迹's data only when the file has it (version 2); a version 1 file leaves it alone.
+        insertWarmups(data.warmups.orEmpty())
         data.lianji?.let { l ->
-            val now = System.currentTimeMillis()
             deleteAllMeals()
             insertMeals(l.meals)
             deleteAllCoachNotes()
             insertCoachNotes(l.coachNotes)
-            markAllBodyLogsDeleted(now)
-            putBodyLogs(l.bodyLogs.map { it.copy(modifiedAt = now + 1, dirty = true, deleted = false) })
-            l.profile?.let { putProfile(it.copy(id = 1, modifiedAt = now, dirty = true)) }
+            deleteAllBodyLogs()
+            putBodyLogs(l.bodyLogs.map { it.copy(dirty = false, deleted = false) })
+            deleteProfile()
+            l.profile?.let { putProfile(it.copy(id = 1, dirty = false)) }
         }
-        // The user's foods only when the file has them; an older file leaves them alone.
         data.myFoods?.let {
             deleteAllMyFoods()
             insertMyFoods(it)
         }
         deleteAllProgression()
-        insertProgression(data.progression ?: keptRules.filter { sameExercise(it.exerciseId) })
+        insertProgression(data.progression.orEmpty())
+        // Keep the ordering timestamps created by SQLite, without scheduling any uploads.
+        finishLocalImport()
     }
 }

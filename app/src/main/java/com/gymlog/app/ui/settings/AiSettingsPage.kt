@@ -99,7 +99,7 @@ internal fun AiSettingsPage() {
     val context = LocalContext.current
     val setup by AiState.flow(context).collectAsState()
     val sync by SyncManager.status.collectAsState()
-    val server = SyncConfig.enabled
+    val server = SyncConfig.enabled && !sync.inRestore
     val prefs = setup?.prefs ?: AiPrefs()
     val mode = prefs.modeFor(sync.signedIn, server)
     // The company waiting for the user's consent before it is used.

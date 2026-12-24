@@ -21,6 +21,12 @@ object VideoLinks {
     private val YT_ID = Regex("""^[A-Za-z0-9_-]{11}$""")
     private val BV = Regex("""BV1[0-9A-Za-z]{9}""")
 
+    internal fun validId(platform: String, id: String): Boolean = when (platform) {
+        ExerciseVideo.YOUTUBE -> YT_ID.matches(id)
+        ExerciseVideo.BILI -> BV.matches(id)
+        else -> false
+    }
+
     fun parse(text: String): VideoRef? {
         for (m in URL.findAll(text)) parseUrl(m.value)?.let { return it }
         // A bare BV id, typed or pasted without the link.

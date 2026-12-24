@@ -11,6 +11,7 @@ import com.gymlog.app.data.WorkoutExercise
 import com.gymlog.app.data.WorkoutSession
 import com.gymlog.app.data.food.MyFood
 import com.gymlog.app.data.progression.ExerciseProgression
+import com.gymlog.app.data.video.ExerciseVideo
 import com.gymlog.app.data.warmup.WarmupSet
 import com.gymlog.app.data.lianji.BodyLog
 import com.gymlog.app.data.lianji.CoachNote
@@ -38,13 +39,32 @@ data class BackupData(
     val progression: List<ExerciseProgression>? = null,
     /** Warm-up sets; null for a file from before them (its workouts then have none). */
     val warmups: List<WarmupSet>? = null,
+    /** A missing field is an old backup. An explicit empty list means no video links. */
+    val videos: List<VideoDto>? = null,
 )
 
 /**
- * 练迹's data. Body logs and the profile come out of a file as the user's changes (modifiedAt 0,
- * dirty), and the import stamps them with the current time. A file without a profile leaves the
- * phone's as it is.
+ * Old exports have no food or local training rules. Fill those gaps from the visible
+ * database, never from a previous restore. IDs alone are not identities across phones.
  */
+internal fun BackupData.withLocalDefaults(local: BackupData): BackupData {
+    val oldNames = local.exercises.associate { it.id to it.name }
+    val sameExercises = exercises.filter { oldNames[it.id] == it.name }.mapTo(mutableSetOf()) { it.id }
+    val oldStarts = local.sessions.associate { it.id to it.startedAt }
+    val sameSessions = sessions.filter { oldStarts[it.id] == it.startedAt }.mapTo(mutableSetOf()) { it.id }
+    return copy(
+        lianji = lianji?.copy(profile = lianji.profile ?: local.lianji?.profile) ?: local.lianji,
+        myFoods = myFoods ?: local.myFoods,
+        progression = progression ?: local.progression.orEmpty().filter { it.exerciseId in sameExercises },
+        warmups = warmups ?: local.warmups.orEmpty().filter {
+            it.exerciseId in sameExercises && it.sessionId in sameSessions
+        },
+        // Only library identifiers are stable between databases. Never infer a custom
+        // video's owner by matching local ids, even if the exercises also share a name.
+        videos = videos ?: local.videos.orEmpty().filter { it.owner.startsWith("lib:") },
+    )
+}
+
 data class LianjiBackup(
     val meals: List<MealItem>,
     val bodyLogs: List<BodyLog>,
@@ -76,7 +96,41 @@ data class BackupFile(
     val progression: List<ProgressionDto>? = null,
     // Added with database version 18.
     val warmups: List<WarmupDto>? = null,
+    val videos: List<VideoDto>? = null,
 )
+
+/** No device row id, sync uid, login data, cookies or temporary playback URL. */
+@Serializable
+data class VideoDto(
+    val owner: String,
+    val platform: String,
+    val videoId: String,
+    val page: Int = 1,
+    val startSec: Int = 0,
+    val loopStartSec: Int? = null,
+    val loopEndSec: Int? = null,
+    val title: String = "",
+    val createdAt: Long,
+) {
+    fun validLoop(): Boolean = (loopStartSec == null && loopEndSec == null) ||
+        (loopStartSec != null && loopEndSec != null && loopStartSec >= 0 && loopEndSec > loopStartSec)
+
+    // Older versions could round both ends to the same second. Keep the link and
+    // normalize only the exported playback settings, leaving the database alone.
+    fun forExport(): VideoDto {
+        val valid = validLoop()
+        return copy(
+            startSec = startSec.coerceAtLeast(0),
+            loopStartSec = loopStartSec.takeIf { valid },
+            loopEndSec = loopEndSec.takeIf { valid },
+        )
+    }
+
+    fun toVideo() = ExerciseVideo(
+        owner = owner, platform = platform, videoId = videoId, page = page, startSec = startSec,
+        loopStartSec = loopStartSec, loopEndSec = loopEndSec, title = title, createdAt = createdAt,
+    )
+}
 
 /** A warm-up set before an exercise's work sets in a workout. */
 @Serializable
@@ -273,6 +327,7 @@ fun BackupData.toFile(exportedAt: Instant, appVersion: String) = BackupFile(
     },
     progression = progression?.map { ProgressionDto(it.exerciseId, it.rule, it.repsMin, it.repsMax) },
     warmups = warmups?.map { WarmupDto(it.id, it.sessionId, it.exerciseId, it.position, it.weightKg, it.reps, it.done, it.auto) },
+    videos = videos,
 )
 
 /** Throws [java.time.DateTimeException] if a date or instant string is malformed. */
@@ -321,4 +376,5 @@ fun BackupFile.toData() = BackupData(
     },
     progression = progression?.map { ExerciseProgression(it.exerciseId, it.rule, it.repsMin, it.repsMax) },
     warmups = warmups?.map { WarmupSet(it.id, it.sessionId, it.exerciseId, it.position, it.weightKg, it.reps, it.done, it.auto) },
+    videos = videos,
 )

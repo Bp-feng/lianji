@@ -11,7 +11,7 @@
     <string name="action_ok">好</string>
     <string name="action_confirm">确认</string>
     <string name="action_finish">完成</string>
-    <string name="action_replace">替换</string>
+    <string name="action_replace">替换离线副本</string>
     <string name="weight_kg">%1$s kg</string>
     <string name="distance_m">%1$s 米</string>
 
@@ -199,19 +199,26 @@
     <string name="settings_sound_hint">组间休息和计时动作都算。</string>
     <string name="settings_keep_screen_on">训练时屏幕常亮</string>
     <string name="settings_backup">备份</string>
-    <string name="settings_backup_text">把这台手机上的动作、训练计划和训练记录存成一个文件留作备份，或从备份恢复。恢复会替换这台手机上的全部数据。登录后数据也在云端，平时不需要手动备份。</string>
+    <string name="settings_backup_text">导出文件包含跟练视频链接和播放设置，不含视频文件或登录信息。导入后会打开独立的本机副本，不参与云同步，可随时切回原数据。</string>
     <string name="settings_export">导出数据</string>
     <string name="settings_import">导入数据</string>
     <string name="settings_version">练迹 %1$s</string>
     <string name="settings_no_file_manager">没有可用的文件管理器来选择文件。</string>
-    <string name="settings_replace_title">替换全部数据？</string>
+    <string name="settings_replace_title">打开离线副本？</string>
     <plurals name="workout_count">
         <item quantity="other">%d 次训练</item>
     </plurals>
     <string name="backup_exported">已导出 %1$s</string>
     <string name="backup_imported">已导入 %1$s</string>
+    <string name="restore_active">正在使用离线副本</string>
+    <string name="restore_paused">同步已暂停</string>
+    <string name="restore_saved">离线副本单独保存在本机。</string>
+    <string name="restore_return">切回原数据</string>
+    <string name="restore_open">打开离线副本</string>
+    <string name="restore_overwrite">这将替换上一次的离线副本及其修改。如需保留，请先打开并导出原副本。</string>
+    <string name="restore_changed">当前数据已切换，请重新选择备份。</string>
     <string name="switch_workout">请先完成正在进行的训练，再切换账号。</string>
-    <string name="backup_confirm">这台手机上的 %1$s将被文件里的 %2$s替换，无法撤销。</string>
+    <string name="backup_confirm">文件中有 %1$s。对副本的修改只保存在本机，原数据和云端记录都会保留。</string>
     <string name="backup_error_not_a_backup">这个文件不是备份文件。</string>
     <string name="backup_error_newer">这个备份来自更新版本的练迹，请先升级 App 再试。</string>
     <string name="backup_error_corrupt">这个备份已损坏，无法导入。</string>

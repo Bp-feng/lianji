@@ -7,6 +7,9 @@ import android.util.Log
 import androidx.room.InvalidationTracker
 import com.gymlog.app.data.GymLogDatabase
 import com.gymlog.app.data.ai.AiState
+import com.gymlog.app.data.backup.BackupException
+import com.gymlog.app.data.backup.BackupStore
+import com.gymlog.app.data.backup.OfflineBackupStore
 import com.gymlog.app.data.lianji.BodyWeights
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +39,8 @@ data class SyncStatus(
     /** Local changes not on the server yet (a workout in progress counts once it's finished). */
     val pending: Int = 0,
     val dataKey: String = "",
+    val inRestore: Boolean = false,
+    val hasRestore: Boolean = false,
     val canOpenUnlinked: Boolean = false,
 )
 
@@ -105,7 +110,7 @@ object SyncManager {
         _status.value = SyncStatus(
             signedIn = session != null, email = session?.email ?: next.lastEmail,
             lastSyncAt = if (online) next.lastSyncAt else null,
-            dataKey = next.space.suffix,
+            dataKey = next.space.suffix, inRestore = next.space.restored, hasRestore = next.hasRestore,
             canOpenUnlinked = next.canOpenUnlinked,
         )
         observer = null
@@ -281,6 +286,35 @@ object SyncManager {
             val target = GymLogDatabase.forSpace(app, next)
             target.backupDao().countSessions()
             bind(store.openUnlinked(), target)
+        }
+    }
+
+    /** Export and preview the visible data. A confirmed import only ever writes the offline database. */
+    internal fun backupStore(): BackupStore {
+        val binding = active
+        val copySpace = binding.store.space.copy(restored = true)
+        val copy by lazy { GymLogDatabase.forSpace(app, copySpace) }
+        return OfflineBackupStore(
+            source = binding.db.backupDao(),
+            lock = mutex,
+            current = { binding === active },
+            destination = { copy.backupDao() },
+            activate = {
+                if (!store.space.restored) bind(store.selectRestore(open = true, newlyImported = true), copy)
+            },
+        )
+    }
+
+    /** No database is copied back. Resume the original session only after leaving the copy. */
+    suspend fun showRestore(open: Boolean) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            if (store.space.restored == open) return@withLock
+            if (!store.hasRestore) throw BackupException.DataChanged()
+            if (db.backupDao().hasWorkoutInProgress()) throw BackupException.WorkoutInProgress()
+            val target = GymLogDatabase.forSpace(app, store.space.copy(restored = open))
+            target.backupDao().countSessions()
+            bind(store.selectRestore(open), target)
+            if (!open) requestSync()
         }
     }
 }

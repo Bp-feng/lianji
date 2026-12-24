@@ -3,11 +3,13 @@ package com.gymlog.app.data.video
 import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Delete
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.Insert
 import androidx.room.PrimaryKey
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.gymlog.app.data.Exercise
 import kotlinx.coroutines.flow.Flow
@@ -15,7 +17,7 @@ import kotlinx.coroutines.flow.Flow
 /**
  * A follow-along video for an exercise. [owner] is "lib:<libraryId>" for an exercise from the
  * library, so the video shows wherever that exercise appears, or "ex:<exercise id>" for one the user
- * made. Kept on this phone only: not synced, not in the backup file (yet).
+ * made. Only an explicit JSON export includes links and playback settings. Never cloud-synced.
  */
 @Entity(tableName = "exercise_videos", indices = [Index("owner")])
 data class ExerciseVideo(
@@ -44,6 +46,11 @@ data class ExerciseVideo(
         fun ownerOf(exercise: Exercise): String = exercise.libraryId?.let(::libraryOwner) ?: "ex:${exercise.id}"
         fun libraryOwner(libraryId: String) = "lib:$libraryId"
 
+        // Covers both the UI and a deletion pulled from another device. Library videos belong
+        // to the library entry, never to the local row. Installing the trigger changes no rows.
+        const val DELETE_LINKS = "CREATE TRIGGER IF NOT EXISTS exercise_video_delete " +
+            "AFTER DELETE ON exercises BEGIN DELETE FROM exercise_videos WHERE owner = 'ex:' || OLD.id; END"
+
         /** A record for [ref], which must be a YouTube or a resolved B站 link. */
         fun from(owner: String, ref: VideoRef, title: String): ExerciseVideo = when (ref) {
             is VideoRef.YouTube -> ExerciseVideo(owner = owner, platform = YOUTUBE, videoId = ref.id, startSec = ref.startSec, title = title)
@@ -62,19 +69,33 @@ data class ExerciseVideo(
     }
 }
 
+/** A numeric exercise id may be reused on import. The row uid changes even if the name is identical. */
+data class VideoTarget(@Embedded val exercise: Exercise, val uid: String)
+
 @Dao
-interface ExerciseVideoDao {
+abstract class ExerciseVideoDao {
     @Query("SELECT * FROM exercise_videos WHERE owner = :owner ORDER BY createdAt")
-    fun forOwner(owner: String): Flow<List<ExerciseVideo>>
+    abstract fun forOwner(owner: String): Flow<List<ExerciseVideo>>
 
     /** Owners that have at least one video, for the video icons on the workout cards. */
     @Query("SELECT DISTINCT owner FROM exercise_videos")
-    fun owners(): Flow<List<String>>
+    abstract fun owners(): Flow<List<String>>
 
-    @Insert suspend fun insert(video: ExerciseVideo): Long
-    @Update suspend fun update(video: ExerciseVideo)
-    @Delete suspend fun delete(video: ExerciseVideo)
+    @Query("SELECT e.*, s.uid FROM exercises e JOIN sync_ids s ON s.tbl = 'exercises' AND s.localId = e.id ORDER BY e.name")
+    abstract fun targets(): Flow<List<VideoTarget>>
 
-    @Query("DELETE FROM exercise_videos WHERE owner = :owner")
-    suspend fun deleteOwner(owner: String)
+    @Query("SELECT s.uid FROM exercises e JOIN sync_ids s ON s.tbl = 'exercises' AND s.localId = e.id " +
+        "WHERE e.libraryId IS NULL AND 'ex:' || e.id = :owner")
+    abstract suspend fun customUid(owner: String): String?
+
+    @Insert protected abstract suspend fun insert(video: ExerciseVideo): Long
+    @Update abstract suspend fun update(video: ExerciseVideo)
+    @Delete abstract suspend fun delete(video: ExerciseVideo)
+
+    /** A link can take time to resolve. Recheck its owner in the transaction that writes it. */
+    @Transaction
+    open suspend fun add(video: ExerciseVideo, expectedUid: String?): Long? {
+        if (!video.owner.startsWith("lib:") && (expectedUid == null || customUid(video.owner) != expectedUid)) return null
+        return insert(video)
+    }
 }

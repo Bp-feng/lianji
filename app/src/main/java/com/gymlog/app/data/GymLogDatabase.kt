@@ -70,6 +70,8 @@ abstract class GymLogDatabase : RoomDatabase() {
 
     internal lateinit var storageName: String
         private set
+    internal var isRestore: Boolean = false
+        private set
 
     companion object {
         // Old screens and background work keep their original DAO until disposed.
@@ -217,10 +219,12 @@ abstract class GymLogDatabase : RoomDatabase() {
                     .addCallback(object : Callback() {
                         override fun onOpen(db: SupportSQLiteDatabase) {
                             SyncSchema.onOpen.forEach(db::execSQL)
+                            db.execSQL(ExerciseVideo.DELETE_LINKS)
                         }
                     })
                     .build().also {
                         it.storageName = space.databaseName
+                        it.isRestore = space.restored
                     }
             }
         }

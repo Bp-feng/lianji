@@ -16,9 +16,11 @@ fun backupErrorRes(e: Throwable): Int = when (e) {
     is BackupException.NotABackup -> R.string.backup_error_not_a_backup
     is BackupException.NewerVersion -> R.string.backup_error_newer
     is BackupException.Corrupt -> R.string.backup_error_corrupt
+    is BackupException.DataChanged -> R.string.restore_changed
     is BackupException.WorkoutInProgress -> R.string.backup_error_in_progress
     else -> R.string.backup_error_io
 }
 
-fun importConfirmText(res: Resources, p: ImportPreview): String =
-    res.getString(R.string.backup_confirm, workoutCount(res, p.deviceWorkouts), workoutCount(res, p.fileWorkouts))
+fun importConfirmText(res: Resources, p: ImportPreview, hasRestore: Boolean): String =
+    res.getString(R.string.backup_confirm, workoutCount(res, p.fileWorkouts)) +
+        if (hasRestore) "\n\n" + res.getString(R.string.restore_overwrite) else ""
