@@ -1,6 +1,7 @@
 package com.gymlog.app.ui.coach
 
 import com.gymlog.app.data.Exercise
+import com.gymlog.app.data.ExerciseType
 import com.gymlog.app.data.Workout
 import com.gymlog.app.data.pluralIt
 import com.gymlog.app.data.core.CoreFormat.fmt
@@ -99,18 +100,21 @@ private val ASSISTED = Regex("辅助|助力|assist", RegexOption.IGNORE_CASE)
 
 /**
  * Marks names that neither the library nor the user's own [exercises] have (each would become a new exercise), and
- * weights far above what the records in [src] say the user can lift, or, for a lift without any, above every other lift.
+ * weights far above what the records in [src] say the user can lift, or, for a lift without any, above the main lifts.
  */
 fun checkPlan(days: List<PlanDay>, src: CoreSource, exercises: List<Exercise>, plans: List<Workout>): PlanChecks {
     val names = src.names
-    val unknown = resolvePlans(fitPlanFile(days, names), exercises, plans, names).newExercises.filter { it.libraryId == null }.map { it.name }
+    // The prompt offers some kinds of cardio that the library has no entry for (拉伸放松): those aren't made up.
+    val unknown = resolvePlans(fitPlanFile(days, names), exercises, plans, names).newExercises
+        .filter { it.libraryId == null && !(it.type == ExerciseType.CARDIO && it.name in names.cardio) }.map { it.name }
     // Each lift's best estimated 1RM. A set of more than 12 reps counts as 12, which is on the low side.
     val best = HashMap<String, Double>()
     for (e in src.workouts.flatMap { it.exercises }) for (s in validSets(e)) {
         val e1 = e1rm(s.w, minOf((s.r ?: 0.0) + (setRpe(s)?.let { 10 - it } ?: 0.0), 12.0))
         if (e1 > 0) best.merge(names.canon(e.name), e1, ::maxOf)
     }
-    val strongest = maxOf(best.values.maxOrNull() ?: 0.0, 100.0)
+    // Not every lift: on a leg press, anyone moves far more than on the others.
+    val strongest = maxOf(names.main.maxOfOrNull { best[it] ?: 0.0 } ?: 0.0, 100.0)
     fun tooHeavy(e: PlanLift): String? {
         val kg = e.weightKg ?: return null
         val reps = minOf(e.reps ?: return null, 12)
