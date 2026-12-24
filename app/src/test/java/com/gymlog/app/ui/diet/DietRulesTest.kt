@@ -1,10 +1,13 @@
 package com.gymlog.app.ui.diet
 
+import com.gymlog.app.data.ai.FoodEstimate
 import com.gymlog.app.data.core.CoreBody
 import com.gymlog.app.data.core.CoreFood
 import com.gymlog.app.data.core.CoreMealDay
 import com.gymlog.app.data.core.CoreProfile
 import com.gymlog.app.data.core.CoreSource
+import com.gymlog.app.data.core.DbFood
+import com.gymlog.app.data.core.FoodPick
 import com.gymlog.app.data.core.NormFood
 import com.gymlog.app.data.lianji.MealItem
 import org.junit.Assert.assertEquals
@@ -66,6 +69,26 @@ class DietRulesTest {
         assertEquals(0.6, r.fatG!!, 1e-9)
         assertEquals("ai", r.src)
         assertEquals("晚餐", draftItems(listOf(DraftFood(g, 300.0, 300.0)), today, "午餐").single().meal)
+    }
+
+    @Test
+    fun `the AI's foods join the preview as the user has it by then`() {
+        val egg = FoodPick(DbFood("x1", "鸡蛋", "Egg", group = "蛋", kcal = 135.0, p = 13.0, c = 1.0, f = 9.0), 100.0)
+        val rice = FoodPick(DbFood("x2", "米饭", "Rice", group = "主食", kcal = 130.0, p = 2.5, c = 28.0, f = 0.3), 200.0)
+        val asked = Estimate.Preview(listOf(libDraft(egg, false, 0), libDraft(rice, true, 1)), "", listOf("外星果冻"), "鸡蛋 100g，米饭，外星果冻", asking = true)
+        // While the AI was asked: 300 g of egg, and no rice after all.
+        val now = asked.copy(items = listOf(libDraft(egg.copy(grams = 300.0), false, 0)))
+
+        val then = now.withAnswer(FoodEstimate(listOf(NormFood("外星果冻", "1 份", 120.0, 1.0, 28.0, 0.0, "加餐")), null, null, "按一小份估")) { 2 }
+        assertEquals(listOf(0, 2), then.items.map { it.id })
+        assertEquals(
+            listOf("午餐 鸡蛋 300 g 405.0 lib", "午餐 外星果冻 1 份 120.0 ai"),
+            draftItems(then.items, today, "午餐").map { "${it.meal} ${it.name} ${it.unit} ${it.kcal} ${it.src}" },
+        )
+        assertEquals(Estimate.Preview(then.items, "按一小份估", text = asked.text), then)
+
+        val nothing = now.withAnswer(FoodEstimate(emptyList(), null, null, "")) { 2 }
+        assertEquals(now.items to "AI 没认出这几样。", nothing.items to nothing.error)
     }
 
     @Test

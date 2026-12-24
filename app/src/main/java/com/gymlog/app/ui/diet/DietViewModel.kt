@@ -268,17 +268,19 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
         estimating?.cancel()
         _estimate.value = p.copy(asking = true, error = null)
         estimating = viewModelScope.launch {
-            val now = try {
-                val result = askCoach(p.unknown.joinToString("，"), null)
-                val ai = result.items.map { DraftFood(it.copy(meal = null), it.kcal, it.kcal, id = nextDraft++) }
-                p.copy(items = p.items + ai, unknown = emptyList(), asking = false, note = result.note,
-                    error = if (ai.isEmpty()) tr("AI 没认出这几样。", "The AI couldn't make these out either.", "Nemmeno l'IA è riuscita a riconoscerli.") else null)
+            try {
+                val answer = askCoach(p.unknown.joinToString("，"), null)
+                changePreview { it.withAnswer(answer) { nextDraft++ } }
             } catch (e: CoachApi.CoachError) {
                 ensureActive() // it failed just as it was stopped
-                p.copy(asking = false, error = aiMessage(e))
+                changePreview { it.copy(asking = false, error = aiMessage(e)) }
             }
-            if (_estimate.value is Estimate.Preview) _estimate.value = now
         }
+    }
+
+    /** Changes the preview as it is now: while the AI is asked, grams can be changed and foods taken out. */
+    private fun changePreview(change: (Estimate.Preview) -> Estimate.Preview) {
+        _estimate.value = change(_estimate.value as? Estimate.Preview ?: return)
     }
 
     private suspend fun askCoach(text: String, photo: Uri?): FoodEstimate {
