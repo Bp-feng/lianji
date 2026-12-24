@@ -1,6 +1,7 @@
 package com.gymlog.app.ui.diet
 
 import com.gymlog.app.data.pluralIt
+import com.gymlog.app.data.ai.FoodEstimate
 import com.gymlog.app.data.core.CoreFood
 import com.gymlog.app.data.core.CoreFormat.fmt
 import com.gymlog.app.data.core.CoreFormat.fmtInt
@@ -112,6 +113,15 @@ fun draftItems(draft: List<DraftFood>, date: LocalDate, meal: String): List<Meal
 fun libDraft(pick: FoodPick, guessed: Boolean, id: Int): DraftFood {
     val n = pick.nutrients
     return DraftFood(NormFood(pick.food.name, pick.unit, n.kcal, n.p, n.c, n.f, null), n.kcal, n.kcal, id, pick, guessed)
+}
+
+/** The preview with the AI's [answer] about its unknown words. Its other foods stay as they are, grams changed or not. */
+fun Estimate.Preview.withAnswer(answer: FoodEstimate, nextId: () -> Int): Estimate.Preview {
+    val found = answer.items.map { DraftFood(it.copy(meal = null), it.kcal, it.kcal, id = nextId()) }
+    return copy(
+        items = items + found, unknown = emptyList(), asking = false, note = answer.note,
+        error = if (found.isEmpty()) tr("AI 没认出这几样。", "The AI couldn't make these out either.", "Nemmeno l'IA è riuscita a riconoscerli.") else null,
+    )
 }
 
 /** A library food as a new entry: its grams as the serving ("150 g", "2 个（100 g）"), one of it. */

@@ -31,8 +31,8 @@ android {
         minSdk = 31
         targetSdk = 36
         // versionCode scheme: major*10000 + minor*100 + patch. Bump both on every release.
-        versionCode = 10000
-        versionName = "1.0.0"
+        versionCode = 10001
+        versionName = "1.0.1"
 
         buildConfigField("String", "SUPABASE_URL", "\"${lianjiSetting("lianji.supabase.url", "LIANJI_SUPABASE_URL")}\"")
         buildConfigField("String", "SUPABASE_KEY", "\"${lianjiSetting("lianji.supabase.key", "LIANJI_SUPABASE_KEY")}\"")

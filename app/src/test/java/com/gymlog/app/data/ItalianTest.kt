@@ -1,5 +1,6 @@
 package com.gymlog.app.data
 
+import com.gymlog.app.data.ai.AiProvider
 import com.gymlog.app.data.ai.CoachApi
 import com.gymlog.app.data.ai.CoachTasks
 import com.gymlog.app.data.core.CoreFormat
@@ -11,6 +12,7 @@ import com.gymlog.app.data.core.gramUnit
 import com.gymlog.app.data.core.italianSource
 import com.gymlog.app.data.core.servingText
 import com.gymlog.app.data.library.ExerciseLibrary
+import com.gymlog.app.ui.coach.checkFirst
 import com.gymlog.app.ui.coach.coachSees
 import com.gymlog.app.ui.coach.quickQuestions
 import com.gymlog.app.ui.coach.tiers
@@ -62,11 +64,15 @@ class ItalianTest {
             src.workouts.forEach { assertItalian(autoTitle(src, it)) }
         }
         energyHow().forEach { assertItalian(it) }
-        assertItalian(quickQuestions(), tiers())
+        assertItalian(quickQuestions(), tiers(), checkFirst(1), checkFirst(2))
         listOf(
             null, "signed_out", "set_up_ai", "ai_off", "not_declared", "rate_limited", "session_expired", "refused", "empty_completion", "invalid_json",
-            "prompt_too_large", "image_rejected", "no_balance", "network", "data_unavailable",
-        ).forEach { assertItalian(CoachApi.message(it)) }
+            "prompt_too_large", "image_rejected", "no_balance", "network", "data_unavailable", "upstream_error", "bad_request",
+            "truncated", "unfinished", "unreachable",
+        ).forEach { code ->
+            assertItalian(CoachApi.message(code))
+            AiProvider.entries.forEach { assertItalian(CoachApi.message(code, it.label)) }
+        }
     }
 
     @Test

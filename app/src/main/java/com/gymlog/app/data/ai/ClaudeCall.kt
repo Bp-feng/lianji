@@ -18,12 +18,15 @@ import com.anthropic.models.beta.messages.BetaOutputConfig
 import com.anthropic.models.beta.messages.BetaStopReason
 import com.anthropic.models.beta.messages.MessageCreateParams
 import com.gymlog.app.data.ai.CoachApi.CoachError
+import java.net.ConnectException
+import java.net.NoRouteToHostException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLHandshakeException
 
 /**
  * Claude with the user's own key, through Anthropic's official SDK, asked as the coach function asks it
- * (viaClaude in supabase/functions/coach/index.ts): the tier as the effort, the same output limits, the
- * server-side fallback when a safety check declines, and the same notes under a declined or cut-off answer.
- * [baseUrl] is for tests only.
+ * (viaClaude in supabase/functions/coach/index.ts): the tier as the effort, the same output limits, and the
+ * server-side fallback when a safety check declines. [baseUrl] is for tests only.
  */
 class ClaudeCall internal constructor(private val baseUrl: String?) : AiCall {
     constructor() : this(null)
@@ -55,15 +58,13 @@ class ClaudeCall internal constructor(private val baseUrl: String?) : AiCall {
                 throw errorOf(e, stopped)
             }
             if (stopped()) throw CoachError("cancelled")
-            val note = when (stop) {
-                BetaStopReason.REFUSAL -> AiNotes.declined()
-                BetaStopReason.MAX_TOKENS -> AiNotes.truncated()
+            val code = when (stop) {
+                BetaStopReason.REFUSAL -> "refused"
+                BetaStopReason.MAX_TOKENS, BetaStopReason.MODEL_CONTEXT_WINDOW_EXCEEDED -> "truncated"
+                null -> "unfinished" // the stream just ended
                 else -> null
             }
-            if (note != null) {
-                out.append(note)
-                onText(out.toString())
-            }
+            if (code != null) throw CoachError(code, provider = LABEL)
             if (out.isBlank()) throw CoachError("empty_completion", provider = LABEL)
             return out.toString()
         } finally {
@@ -118,6 +119,10 @@ class ClaudeCall internal constructor(private val baseUrl: String?) : AiCall {
             return b.build()
         }
 
+        /** No connection was made, so nothing was sent. (A timeout can also come later.) */
+        private fun neverConnected(e: Throwable?) =
+            e is UnknownHostException || e is ConnectException || e is NoRouteToHostException || e is SSLHandshakeException
+
         /** An SDK error as a code the app has words for (the coach function maps them the same way). */
         internal fun errorOf(e: Throwable, stopped: () -> Boolean): CoachError {
             if (e is CoachError) return e
@@ -125,13 +130,14 @@ class ClaudeCall internal constructor(private val baseUrl: String?) : AiCall {
             val said = (e as? AnthropicServiceException)?.apiMessage()?.orElse(null) ?: e.message
             val code = when (e) {
                 is UnauthorizedException -> "key_rejected"
+                is IllegalArgumentException -> "key_rejected" // a character in the key can't be sent, such as a line break pasted with it
                 is PaymentRequiredException -> "no_balance"
                 is BadRequestException -> if (said.orEmpty().contains("credit balance", ignoreCase = true)) "no_balance" else "bad_request"
                 is NotFoundException -> "bad_request" // no such model
                 is PermissionDeniedException -> "forbidden"
                 is RateLimitException -> "rate_limited"
                 is ContentTooLargeException -> "prompt_too_large"
-                is AnthropicIoException -> "network"
+                is AnthropicIoException -> if (neverConnected(e.cause)) "unreachable" else "network"
                 else -> "upstream_error"
             }
             return CoachError(code, "$LABEL: $said", LABEL)

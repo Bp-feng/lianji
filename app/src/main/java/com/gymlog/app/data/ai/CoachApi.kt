@@ -25,6 +25,7 @@ import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDate
+import kotlin.concurrent.thread
 
 /**
  * The AI, through the coach Edge Function (supabase/functions/coach): the app sends only the task
@@ -58,26 +59,26 @@ class CoachApi(
             if (aborted) stop()
         }
 
+        /** Safe on the main thread: closing can write to the connection, so it gets a thread of its own. */
         fun abort() {
             aborted = true
-            close?.invoke()
+            close?.let { thread(isDaemon = true, name = "ai-stop") { runCatching(it) } }
         }
     }
 
     /**
-     * Sends [body] (see [CoachTasks]) with [images] (base64 JPEG) and returns the whole answer.
-     * [onText] sees the answer so far as it arrives; [cancelled] is checked between chunks, and
-     * [abort] can stop it at any moment. Stopped either way, it throws CoachError("cancelled").
+     * Sends [body] (see [CoachTasks]) with [images] (base64 JPEG) and returns the answer when it is whole.
+     * [onText] sees the answer so far as it arrives; [abort] can stop it at any moment, and it then
+     * throws CoachError("cancelled").
      */
     fun ask(
         body: JsonObject,
         images: List<String>,
         token: String,
         onText: (String) -> Unit = {},
-        cancelled: () -> Boolean = { false },
         abort: Abort? = null,
     ): String {
-        val stopped = { cancelled() || abort?.aborted == true }
+        val stopped = { abort?.aborted == true }
         fun failed(e: IOException) = if (stopped()) CoachError("cancelled") else CoachError("network", e.message)
         if (stopped()) throw CoachError("cancelled")
         val payload = JsonObject(body + ("images" to buildJsonArray { images.forEach { add(buildJsonObject { put("data", it) }) } }))
@@ -97,32 +98,31 @@ class CoachApi(
             throw failed(e)
         }
         try {
-            val code = try {
-                conn.responseCode
-            } catch (e: IOException) {
-                throw failed(e)
-            }
+            val code = conn.responseCode
             if (code !in 200..299) {
-                val text = conn.errorStream?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
-                throw errorFor(code, text)
+                val said = conn.errorText()
+                throw if (stopped()) CoachError("cancelled") else errorFor(code, said)
             }
             val out = StringBuilder()
-            try {
-                InputStreamReader(conn.inputStream, Charsets.UTF_8).use { r ->
-                    val buf = CharArray(1024)
-                    while (!stopped()) {
-                        val n = r.read(buf)
-                        if (n < 0) break
-                        out.append(buf, 0, n)
-                        onText(out.toString())
-                    }
+            InputStreamReader(conn.inputStream, Charsets.UTF_8).use { r ->
+                val buf = CharArray(1024)
+                while (!stopped()) {
+                    val n = r.read(buf)
+                    if (n < 0) break
+                    out.append(buf, 0, n)
+                    onText(out.toString())
                 }
-            } catch (e: IOException) {
-                throw failed(e)
             }
             if (stopped()) throw CoachError("cancelled")
-            if (out.isBlank()) throw CoachError("empty_completion")
-            return out.toString()
+            val answer = out.toString()
+            NOTES.entries.firstOrNull { (note, _) -> answer.endsWith(note) }?.let { (note, code) ->
+                onText(answer.removeSuffix(note))
+                throw CoachError(code)
+            }
+            if (answer.isBlank()) throw CoachError("empty_completion")
+            return answer
+        } catch (e: IOException) {
+            throw failed(e)
         } finally {
             conn.disconnect()
         }
@@ -130,6 +130,16 @@ class CoachApi(
 
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
+
+        /**
+         * What the function writes under an answer that didn't end normally (by then it has already replied
+         * 200), and the code for it here: the note is no part of the answer.
+         */
+        internal val NOTES = mapOf(
+            "\n\n（回答太长，被截断了。）" to "truncated",
+            "\n\n（这个请求没有得到回答，换个说法试试。）" to "refused",
+            "\n\n（DeepSeek 服务繁忙，回答没写完，稍后再试。）" to "unfinished",
+        )
 
         /** The web page's mapping (cloud.js callAI) of an HTTP error to a code. */
         fun errorFor(status: Int, body: String): CoachError {
@@ -140,7 +150,8 @@ class CoachApi(
                 429 -> "rate_limited"
                 413 -> "prompt_too_large"
                 404 -> "not_declared"
-                else -> str("error") ?: "upstream_error"
+                // "network" from the function: it couldn't reach the AI company. The phone's own network works.
+                else -> str("error")?.takeIf { it != "network" } ?: "upstream_error"
             }
             return CoachError(code, str("message"))
         }
@@ -197,10 +208,20 @@ class CoachApi(
                 "L'IA del server è riservata al proprietario. Aggiungi la tua chiave nelle Impostazioni.",
             )
             "ai_off" -> tr("AI 已关闭，可以在设置里打开。", "The AI is turned off. You can turn it on in Settings.", "L'IA è disattivata. Puoi attivarla nelle Impostazioni.")
-            "bad_request" -> tr(
-                "AI 服务不接受这个请求。用自己的 Key 时，看看设置里的型号名对不对。",
-                "The AI service didn't accept this request. With your own key, check the model name in Settings.",
-                "Il servizio IA non ha accettato la richiesta. Con la tua chiave, controlla il nome del modello nelle Impostazioni.",
+            // Only Claude and OpenRouter have a model to pick; DeepSeek's goes by the tier and the server's is its own.
+            "bad_request" -> if (provider != null && provider != AiProvider.DEEPSEEK.label) tr(
+                "$provider 不接受这个请求，看看设置里的型号对不对。",
+                "$provider didn't accept this request. Check the model in Settings.",
+                "$provider non ha accettato la richiesta. Controlla il modello nelle Impostazioni.",
+            ) else tr(
+                "${provider?.let { "$it " } ?: "AI 服务"}不接受这个请求。再试一次，一直不行的话可能要更新 App。",
+                "${provider ?: "The AI service"} didn't accept this request. Try again. If it keeps happening, the app may need an update.",
+                "${provider ?: "Il servizio IA"} non ha accettato la richiesta. Riprova. Se continua a succedere, forse l'app va aggiornata.",
+            )
+            "upstream_error" -> tr(
+                "${provider ?: "AI"} 服务繁忙或出了故障，稍后再试。",
+                "${provider ?: "The AI service"} is busy or has a problem. Try again later.",
+                "${provider ?: "Il servizio IA"} è sovraccarico o ha un problema. Riprova più tardi.",
             )
             "forbidden" -> tr(
                 "AI 服务拒绝了这个请求（内容审核，或者 Key 设了额度上限）。",
@@ -220,18 +241,32 @@ class CoachApi(
             "not_declared" -> tr("AI 功能当前不可用。", "The AI isn't available right now.", "L'IA non è disponibile al momento.")
             "rate_limited" -> tr("请求太频繁或已经用到额度上限，稍后再试。", "Too many requests, or the limit is used up. Try again later.", "Troppe richieste, o il limite è esaurito. Riprova più tardi.")
             "session_expired" -> tr("登录已过期，请在设置里重新登录。", "Your sign-in expired. Sign in again in Settings.", "L'accesso è scaduto. Accedi di nuovo nelle Impostazioni.")
-            "refused" -> tr("这个问题 AI 没法回答，换个问法试试。", "The AI can't answer that. Try asking in another way.", "L'IA non può rispondere a questo. Prova a chiedere in un altro modo.")
+            "refused" -> tr("AI 没有回答这个请求，换个说法或稍后再试。", "The AI didn't answer this request. Try other words, or try again later.", "L'IA non ha risposto a questa richiesta. Prova con altre parole o riprova più tardi.")
+            "truncated" -> tr("回答太长，被截断了。可以再试一次。", "The answer was too long and got cut off. You can try again.", "La risposta era troppo lunga ed è stata troncata. Puoi riprovare.")
+            "unfinished" -> tr(
+                "${provider ?: "AI"} 服务繁忙，回答没写完，稍后再试。",
+                "${provider ?: "The AI service"} is busy and the answer is unfinished. Try again later.",
+                "${provider ?: "Il servizio IA"} è sovraccarico e la risposta è incompleta. Riprova più tardi.",
+            )
             "empty_completion" -> tr("AI 没有给出回答，换个问法试试。", "The AI gave no answer. Try asking in another way.", "L'IA non ha risposto. Prova a chiedere in un altro modo.")
             "invalid_json" -> tr("没能解析成结构化的结果，换个说法再试一次。", "Couldn't read the answer. Try again in other words.", "Impossibile leggere la risposta. Riprova con altre parole.")
             "prompt_too_large" -> tr("数据太多，超出 AI 一次能读的长度。", "That's more data than the AI can read at once.", "Sono più dati di quanti l'IA ne possa leggere in una volta.")
             "image_rejected" -> tr("这张图片用不了，换一张 JPG 或 PNG 试试。", "That picture doesn't work. Try a JPG or PNG.", "Questa immagine non va bene. Prova con un JPG o un PNG.")
             "no_balance" -> tr("AI 的余额用完了，要在 DeepSeek（或 Anthropic）后台充值。", "The AI account is out of credit. Top it up with DeepSeek (or Anthropic).", "Il credito dell'account IA è esaurito. Ricaricalo su DeepSeek (o Anthropic).")
-            "network" -> tr("网络连不上，检查一下网络再试。", "No connection. Check your network and try again.", "Nessuna connessione. Controlla la rete e riprova.")
+            "network", "unreachable" -> tr("网络连不上，检查一下网络再试。", "No connection. Check your network and try again.", "Nessuna connessione. Controlla la rete e riprova.")
             "data_unavailable" -> tr("读取你的数据时出错了，稍后再试。", "Couldn't read your data. Try again later.", "Impossibile leggere i tuoi dati. Riprova più tardi.")
             else -> tr("连接中断了，请再试一次。", "The connection broke off. Try again.", "La connessione si è interrotta. Riprova.")
         }
     }
 }
+
+/** What an error reply says, or "" when it says nothing or breaks off halfway: its status still tells what went wrong. */
+internal fun HttpURLConnection.errorText(): String =
+    try {
+        errorStream?.use { it.readBytes().toString(Charsets.UTF_8) }.orEmpty()
+    } catch (_: IOException) {
+        ""
+    }
 
 /**
  * The request bodies, one per task (see supabase/functions/coach/index.ts). [today] is the user's own

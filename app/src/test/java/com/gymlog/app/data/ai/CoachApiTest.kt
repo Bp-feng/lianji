@@ -7,11 +7,16 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.io.IOException
 import java.time.LocalDate
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 /** The app's side of the coach function: request bodies, answers and errors, as the web page has them. */
 class CoachApiTest {
@@ -43,8 +48,78 @@ class CoachApiTest {
         assertEquals("no_balance", CoachApi.errorFor(402, "{\"error\":\"no_balance\",\"message\":\"x\"}").code)
         assertEquals("data_unavailable", CoachApi.errorFor(502, "{\"error\":\"data_unavailable\"}").code)
         assertEquals("upstream_error", CoachApi.errorFor(500, "<html>").code)
-        assertEquals("连接中断了，请再试一次。", CoachApi.message("upstream_error"))
+        // The function couldn't reach the AI company: not this phone's network.
+        assertEquals("upstream_error", CoachApi.errorFor(502, "{\"error\":\"network\",\"message\":\"x\"}").code)
         assertTrue(CoachApi.message("no_balance").contains("余额"))
+    }
+
+    @Test
+    fun `a busy or broken AI company isn't called a broken connection`() {
+        assertEquals("AI 服务繁忙或出了故障，稍后再试。", CoachApi.message("upstream_error"))
+        for (status in listOf(500, 502, 503, 529)) {
+            val e = ChatCompletionsCall.statusError(AiProvider.DEEPSEEK, status, "")
+            assertEquals("DeepSeek 服务繁忙或出了故障，稍后再试。", CoachApi.message(e))
+        }
+    }
+
+    @Test
+    fun `only those with a model to pick are asked to check it`() {
+        assertEquals("OpenRouter 不接受这个请求，看看设置里的型号对不对。", CoachApi.message("bad_request", AiProvider.OPENROUTER.label))
+        assertTrue("型号" in CoachApi.message("bad_request", AiProvider.CLAUDE.label))
+        assertEquals("DeepSeek 不接受这个请求。再试一次，一直不行的话可能要更新 App。", CoachApi.message("bad_request", AiProvider.DEEPSEEK.label))
+        assertEquals("AI 服务不接受这个请求。再试一次，一直不行的话可能要更新 App。", CoachApi.message("bad_request"))
+    }
+
+    private fun ask(url: String, texts: MutableList<String> = mutableListOf()) =
+        runCatching { CoachApi(url, "key").ask(CoachTasks.plan(today), emptyList(), "token", { texts += it }) }
+
+    @Test
+    fun `a reply that breaks off halfway is an error the screens know`() {
+        HangsUp(HangsUp.halfway("429 Too Many Requests", """{"error":"rate_""")).use { s ->
+            assertEquals("rate_limited", (ask(s.url).exceptionOrNull() as CoachApi.CoachError).code)
+        }
+        HangsUp(HangsUp.halfway("200 OK", "### 做得好的")).use { s ->
+            val texts = mutableListOf<String>()
+            assertEquals("network", (ask(s.url, texts).exceptionOrNull() as CoachApi.CoachError).code)
+            assertEquals("### 做得好的", texts.last())
+        }
+    }
+
+    @Test
+    fun `the function's note under an answer that isn't whole is the reason, not part of the answer`() {
+        for ((note, code) in CoachApi.NOTES) {
+            HangsUp(HangsUp.whole("200 OK", "### 做得好的\n深蹲稳步上升。$note")).use { s ->
+                val texts = mutableListOf<String>()
+                assertEquals(code, (ask(s.url, texts).exceptionOrNull() as CoachApi.CoachError).code)
+                assertEquals("### 做得好的\n深蹲稳步上升。", texts.last())
+            }
+        }
+        HangsUp(HangsUp.whole("200 OK", "深蹲稳步上升。（很好。）")).use { s -> assertEquals("深蹲稳步上升。（很好。）", ask(s.url).getOrThrow()) }
+        // The notes are known word for word: all that the function has in it.
+        val function = File("../supabase/functions/coach/index.ts").readText()
+        val written = Regex(""""((?:\\n)+（[^"]+）)"""").findAll(function).map { it.groupValues[1].replace("\\n", "\n") }.toSet()
+        assertEquals(written, CoachApi.NOTES.keys)
+    }
+
+    @Test
+    fun `stopping closes the connection on a thread of its own, and a close that fails harms nothing`() {
+        // The screens stop requests on Android's main thread, where nothing may be written to a connection.
+        val closing = LinkedBlockingQueue<Thread>()
+        val uncaught = AtomicReference<Throwable>()
+        val before = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { _, e -> uncaught.set(e) }
+        try {
+            val stop = CoachApi.Abort()
+            stop.attach { closing.put(Thread.currentThread()); throw IOException("already closed") }
+            stop.abort()
+            assertTrue(stop.aborted)
+            val closer = closing.poll(5, TimeUnit.SECONDS)!!
+            closer.join(5_000)
+            assertNotSame(Thread.currentThread(), closer)
+            assertNull(uncaught.get())
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(before)
+        }
     }
 
     @Test

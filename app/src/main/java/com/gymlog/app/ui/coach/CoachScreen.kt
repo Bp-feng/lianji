@@ -2,6 +2,7 @@ package com.gymlog.app.ui.coach
 
 import com.gymlog.app.ui.common.Chip
 import com.gymlog.app.ui.common.PageDialog
+import com.gymlog.app.ui.common.Tints
 import com.gymlog.app.ui.common.SoftButton
 import com.gymlog.app.ui.common.LianjiField
 import com.gymlog.app.ui.common.BarBack
@@ -80,6 +81,7 @@ import com.gymlog.app.data.exerciseTerm
 import com.gymlog.app.data.term
 import com.gymlog.app.data.tr
 import com.gymlog.app.ui.common.MarkdownText
+import com.gymlog.app.ui.theme.LocalLianjiColors
 
 // 教练, native: the web page's coach view (chat, quick questions, answer modes, what the coach
 // sees) and its App-plan dialog, whose plans now go straight into 计划.
@@ -369,9 +371,10 @@ private fun PlanDialog(draft: PlanDraft, onSave: () -> Unit, onAgain: () -> Unit
                     }
                     is PlanDraft.Ready -> {
                         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            draft.checks.count(draft.days).let { if (it > 0) CheckNote(checkFirst(it)) }
                             draft.days.forEachIndexed { i, d ->
                                 if (i > 0) HorizontalDivider()
-                                PlanDayView(d)
+                                PlanDayView(d, draft.checks)
                             }
                             Text(
                                 tr(
@@ -394,8 +397,15 @@ private fun PlanDialog(draft: PlanDraft, onSave: () -> Unit, onAgain: () -> Unit
     }
 }
 
+/** Something to look at before the plan goes in, in orange. */
 @Composable
-private fun PlanDayView(d: PlanDay) {
+private fun CheckNote(text: String) = Text(
+    text, color = Tints.orangeInk(LocalLianjiColors.current.dark), style = MaterialTheme.typography.bodySmall,
+    modifier = Modifier.background(Tints.Orange.copy(alpha = 0.16f), RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
+)
+
+@Composable
+private fun PlanDayView(d: PlanDay, checks: PlanChecks) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(d.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         if (d.exercises.isEmpty()) Text(tr("不练力量", "No strength training", "Nessun allenamento di forza"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -406,6 +416,7 @@ private fun PlanDayView(d: PlanDay) {
                     Text("  " + liftLine(e), style = MaterialTheme.typography.bodyMedium)
                 }
                 if (e.note.isNotEmpty()) Text(e.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                checks.lifts[e]?.forEach { CheckNote(it) }
             }
         }
         d.cardio.forEach { c ->
@@ -413,6 +424,7 @@ private fun PlanDayView(d: PlanDay) {
                 Text(term(c.name), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
                 Text("  " + cardioLine(c), style = MaterialTheme.typography.bodyMedium)
             }
+            checks.cardio[c]?.forEach { CheckNote(it) }
         }
         if (d.cardioNote.isNotEmpty()) {
             Text(d.cardioNote, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,

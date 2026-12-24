@@ -25,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -36,6 +37,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -67,7 +69,8 @@ data class OverviewUi(
 sealed interface Review {
     data object Idle : Review
     data class Writing(val text: String) : Review
-    data class Failed(val message: String) : Review
+    /** [text]: the words it got to, shown but not kept. */
+    data class Failed(val message: String, val text: String = "") : Review
 }
 
 /**
@@ -147,23 +150,29 @@ class OverviewViewModel(app: Application) : AndroidViewModel(app) {
 
     fun zone(): ZoneId = zone
 
-    /** Asks the AI for this week's review; the answer streams in and is kept as the latest review. */
+    /**
+     * Asks the AI for this week's review; the answer streams in and is kept as the latest review. When it
+     * fails, the review before stays, and the words it got to stay in view (not those of a declined answer).
+     */
     fun writeReview() {
         if (_review.value is Review.Writing) return
         _review.value = Review.Writing("")
         writing = viewModelScope.launch {
-            val job = coroutineContext[Job]
+            var soFar = ""
             _review.value = try {
                 val text = ai.ask(
                     CoachTasks.review(LocalDate.now()),
-                    onText = { _review.value = Review.Writing(it) },
-                    cancelled = { job?.isActive != true },
+                    onText = { t ->
+                        soFar = t
+                        // Not after 停止: a last piece can still come then.
+                        _review.update { if (isActive) Review.Writing(t) else it }
+                    },
                 )
-                if (!isActive) return@launch
-                if (text.isNotBlank()) dao.insertCoachNote(CoachNote(text = text, createdAt = Instant.now()))
+                dao.insertCoachNote(CoachNote(text = text, createdAt = Instant.now()))
                 Review.Idle
             } catch (e: CoachApi.CoachError) {
-                Review.Failed(CoachApi.message(e))
+                ensureActive() // it failed just as it was stopped
+                Review.Failed(CoachApi.message(e), if (e.code == "refused") "" else soFar)
             }
         }
     }

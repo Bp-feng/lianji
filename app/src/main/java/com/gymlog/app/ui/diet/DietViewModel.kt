@@ -10,6 +10,7 @@ import com.gymlog.app.data.ai.Ai
 import com.gymlog.app.data.ai.CoachApi
 import com.gymlog.app.data.ai.CoachTasks
 import com.gymlog.app.data.ai.ImagePrep
+import com.gymlog.app.data.ai.askJson
 import com.gymlog.app.data.ai.foodEstimate
 import com.gymlog.app.data.core.CoreSource
 import com.gymlog.app.data.ai.FoodEstimate
@@ -29,6 +30,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -45,6 +47,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -236,6 +239,7 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
      * go to the AI. A photo, another day or several meals go to the AI whole.
      */
     fun estimate(text: String, photo: Uri?) {
+        estimating?.cancel()
         if (text.isBlank() && photo == null) {
             _estimate.value = Estimate.Failed(tr("先说说吃了什么，或者选一张饭菜的照片。", "First say what you ate, or choose a photo of it.", "Prima scrivi cosa hai mangiato, o scegli una foto."))
             return
@@ -243,7 +247,6 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
         if (photo == null) {
             val parsed = FoodParse.parse(text, foods)
             if (!parsed.askAi && parsed.foods.isNotEmpty()) {
-                estimating?.cancel()
                 parsed.meal?.let { pickAiMeal(it) }
                 _estimate.value = Estimate.Preview(
                     parsed.foods.map { libDraft(it.pick, it.guessed, nextDraft++) }, "", parsed.unknown, text.trim(),
@@ -267,16 +270,19 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
         estimating?.cancel()
         _estimate.value = p.copy(asking = true, error = null)
         estimating = viewModelScope.launch {
-            val now = try {
-                val result = askCoach(p.unknown.joinToString("，"), null)
-                val ai = result.items.map { DraftFood(it.copy(meal = null), it.kcal, it.kcal, id = nextDraft++) }
-                p.copy(items = p.items + ai, unknown = emptyList(), asking = false, note = result.note,
-                    error = if (ai.isEmpty()) tr("AI 没认出这几样。", "The AI couldn't make these out either.", "Nemmeno l'IA è riuscita a riconoscerli.") else null)
+            try {
+                val answer = askCoach(p.unknown.joinToString("，"), null)
+                changePreview { it.withAnswer(answer) { nextDraft++ } }
             } catch (e: CoachApi.CoachError) {
-                p.copy(asking = false, error = aiMessage(e))
+                ensureActive() // it failed just as it was stopped
+                changePreview { it.copy(asking = false, error = aiMessage(e)) }
             }
-            if (_estimate.value is Estimate.Preview) _estimate.value = now
         }
+    }
+
+    /** Changes the preview as it is now: while the AI is asked, grams can be changed and foods taken out. */
+    private fun changePreview(change: (Estimate.Preview) -> Estimate.Preview) {
+        _estimate.value = change(_estimate.value as? Estimate.Preview ?: return)
     }
 
     private suspend fun askCoach(text: String, photo: Uri?): FoodEstimate {
@@ -285,7 +291,9 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
                 listOf(runCatching { ImagePrep.jpegBase64(getApplication(), it) }.getOrElse { throw CoachApi.CoachError("image_rejected") })
             }.orEmpty()
         }
-        return foodEstimate(CoachApi.parseJson(ai.ask(CoachTasks.food(text.trim(), LocalDate.now()), images)))
+        return ai.askJson(CoachTasks.food(text.trim(), LocalDate.now()), images) { answer ->
+            foodEstimate(answer).takeIf { answer["items"] is JsonArray }
+        }
     }
 
     private fun aiMessage(e: CoachApi.CoachError) =
@@ -316,6 +324,7 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
                     Estimate.Preview(items.map { DraftFood(it, it.kcal, it.kcal, id = nextDraft++) }, result.note, text = text.trim())
                 }
             } catch (e: CoachApi.CoachError) {
+                ensureActive()
                 Estimate.Failed(aiMessage(e))
             }
         }
@@ -341,6 +350,7 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
         _estimate.value = if (left.isEmpty() && p.unknown.isEmpty()) Estimate.Idle else p.copy(items = left)
     }
 
+    /** 取消: the AI stops as well, if it is being asked. */
     fun cancelEstimate() {
         estimating?.cancel()
         _estimate.value = Estimate.Idle
@@ -352,6 +362,7 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
         val meal = _aiMeal.value
         val rows = draftItems(p.items, _day.value, meal)
         if (rows.isEmpty()) return
+        estimating?.cancel()
         viewModelScope.launch {
             dao.insertMeals(rows)
             _estimate.value = Estimate.Idle

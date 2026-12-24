@@ -495,7 +495,11 @@ fun AiEstimateCard(vm: DietViewModel) {
                 is Estimate.Running -> Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(8.dp))
-                    Text(if (e.withPhoto) tr("正在看照片，估算份量和热量……", "Looking at the photo…", "Guardo la foto…") else tr("正在估算……", "Estimating…", "Stima in corso…"), style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        if (e.withPhoto) tr("正在看照片，估算份量和热量……", "Looking at the photo…", "Guardo la foto…") else tr("正在估算……", "Estimating…", "Stima in corso…"),
+                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = vm::cancelEstimate) { Text(tr("取消", "Cancel", "Annulla")) }
                 }
                 is Estimate.Failed -> Text(e.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 is Estimate.Preview -> EstimatePreview(e, meal, vm) {

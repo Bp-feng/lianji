@@ -3,7 +3,13 @@ package com.gymlog.app.data.ai
 import com.gymlog.app.data.ai.CoachApi.CoachError
 import com.gymlog.app.data.core.AiTurn
 import com.gymlog.app.data.core.CoreGoldenTest
+import com.gymlog.app.data.lianji.CoachNote
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -22,8 +28,12 @@ import org.junit.Test
 import java.io.File
 import java.nio.file.Files
 import java.security.SecureRandom
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.spec.GCMParameterSpec
@@ -219,8 +229,88 @@ class DirectAiTest {
         assertEquals(8, asked.size)
         // A request stopped before it went out isn't counted.
         val used = prefs.prefs.usedCount
-        assertEquals("cancelled", failure { direct(prefs).ask(CoachTasks.plan(today), cancelled = { true }) }.code)
+        assertEquals("cancelled", failure { direct(prefs).ask(CoachTasks.plan(today), abort = CoachApi.Abort().apply { abort() }) }.code)
         assertEquals(used, prefs.prefs.usedCount)
+        // Nor is one that found no connection.
+        fails = CoachError("unreachable")
+        assertEquals("unreachable", failure { direct(prefs).ask(CoachTasks.plan(today)) }.code)
+        assertEquals(used, prefs.prefs.usedCount)
+        assertEquals(0, AiPrefs().giveBack(today).usedToday(today))
+    }
+
+    @Test
+    fun `a cancelled request goes on at once, is stopped, and nothing comes of it`() = runBlocking {
+        // As 停止 under the review and 取消 under a food estimate cancel theirs.
+        val asked = CompletableDeferred<Unit>()
+        val closed = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val heard = mutableListOf<String>()
+        val ai = DirectAi(
+            ready(), vault, source = { sources[0] }, latestReview = { null }, now = { today },
+            call = {
+                object : AiCall {
+                    override fun ask(req: AiRequest, key: String, model: String, onText: (String) -> Unit, stopped: () -> Boolean, abort: CoachApi.Abort?): String {
+                        abort!!.attach { closed.countDown() }
+                        asked.complete(Unit)
+                        release.await(20, TimeUnit.SECONDS)
+                        throw CoachError("network")
+                    }
+                    override fun check(key: String, model: String) {}
+                }
+            },
+        )
+        val request = launch(Dispatchers.Default) {
+            try {
+                heard += ai.ask(CoachTasks.review(today))
+            } catch (e: CoachError) {
+                heard += e.code
+            }
+        }
+        asked.await()
+        withTimeout(5_000) { request.cancelAndJoin() } // though the call is still waiting for its company
+        assertTrue(closed.await(5, TimeUnit.SECONDS))
+        release.countDown()
+        assertEquals(emptyList<String>(), heard)
+    }
+
+    @Test
+    fun `a review over 10 days old doesn't go with a plan`() {
+        val now = Instant.parse("2026-11-27T08:00:00Z")
+        fun after(days: Long, minutes: Long = 0) =
+            DirectAi.recentReview(CoachNote(text = "下周卧推 82.5 kg", createdAt = now.minus(Duration.ofDays(days)).minusSeconds(60 * minutes)), now)
+        assertEquals(listOf("下周卧推 82.5 kg", "下周卧推 82.5 kg", null, null), listOf(after(0), after(10), after(10, minutes = 1), after(60)))
+        assertNull(DirectAi.recentReview(null, now))
+    }
+
+    /** An AI that gives [answers] one after the other; an error is thrown. */
+    private class Says(vararg val answers: Any) : AiBackend {
+        var asked = 0
+        override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, abort: CoachApi.Abort?): String =
+            when (val a = answers[asked++]) {
+                is CoachError -> throw a
+                else -> a.toString()
+            }
+    }
+
+    @Test
+    fun `an answer in the wrong shape is asked for once more, any other error isn't`() = runBlocking {
+        suspend fun plans(ai: AiBackend) = ai.askJson(CoachTasks.plan(today)) { (it["plans"] as? JsonArray)?.size }
+        val good = """{"plans":[1,2]}"""
+        val blank = CoachError("empty_completion")
+        for (first in listOf("我先说明一下：", """{"plans":[{"name":"周一 腿""", """{"days":[1,2]}""", blank)) {
+            val ai = Says(first, good)
+            assertEquals("$first", 2 to 2, plans(ai) to ai.asked)
+        }
+        val fine = Says("""{"plans":[]}""", good) // nothing planned is an answer too
+        assertEquals(0 to 1, plans(fine) to fine.asked)
+        for ((answers, code) in listOf(listOf("不行", """{"days":[]}""", good) to "invalid_json", listOf("不行", blank, good) to "empty_completion")) {
+            val ai = Says(*answers.toTypedArray())
+            assertEquals(code to 2, failure { plans(ai) }.code to ai.asked)
+        }
+        for (code in listOf("refused", "truncated", "unfinished", "network", "unreachable", "rate_limited", "daily_limit", "cancelled")) {
+            val ai = Says(CoachError(code), good)
+            assertEquals(code to 1, failure { plans(ai) }.code to ai.asked)
+        }
     }
 
     @Test
@@ -248,7 +338,7 @@ class DirectAiTest {
         val prefs = MemoryPrefs(AiPrefs(mode = AiMode.OFF))
         val went = mutableListOf<String>()
         fun backend(name: String) = object : AiBackend {
-            override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, cancelled: () -> Boolean, abort: CoachApi.Abort?): String {
+            override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, abort: CoachApi.Abort?): String {
                 went += name
                 return name
             }
@@ -273,7 +363,7 @@ class DirectAiTest {
         val prefs = MemoryPrefs(AiPrefs())
         val went = mutableListOf<String>()
         fun backend(name: String) = object : AiBackend {
-            override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, cancelled: () -> Boolean, abort: CoachApi.Abort?): String {
+            override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, abort: CoachApi.Abort?): String {
                 went += name
                 return name
             }

@@ -285,7 +285,7 @@ private fun TipsSection(tips: List<Tip>, onOpenProfile: () -> Unit) {
                 val dark = LocalLianjiColors.current.dark
                 val (bg, fg) = when (t.lv) {
                     "good" -> Tints.Green.copy(alpha = 0.16f) to (if (dark) Color(0xFF4CD964) else Color(0xFF1E7B3A))
-                    "warn" -> Tints.Orange.copy(alpha = 0.16f) to (if (dark) Color(0xFFFFB340) else Color(0xFF9A6200))
+                    "warn" -> Tints.Orange.copy(alpha = 0.16f) to Tints.orangeInk(dark)
                     "bad" -> Tints.Red.copy(alpha = 0.16f) to (if (dark) Color(0xFFFF6961) else Color(0xFFC62828))
                     else -> LocalLianjiColors.current.accentSoft to LocalLianjiColors.current.accentInk
                 }
@@ -318,6 +318,13 @@ private fun AdviceSection(note: CoachNote?, review: Review, vm: OverviewViewMode
             SoftButton(onClick = vm::stopReview) { Text(tr("停止", "Stop", "Ferma")) }
             return@Section
         }
+        val failed = review as? Review.Failed
+        if (failed != null && failed.text.isNotEmpty()) {
+            // What it got to, and why it ended there; the last whole review stays below.
+            MarkdownText(failed.text)
+            Text(failed.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            HorizontalDivider()
+        }
         if (note != null) {
             var open by remember(note.id) { mutableStateOf(note.text.length < ADVICE_FOLD_CHARS) }
             Text(tr("生成于", "Written", "Scritta") + " ${fmtTime(note.createdAt, vm.zone())}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -340,7 +347,7 @@ private fun AdviceSection(note: CoachNote?, review: Review, vm: OverviewViewMode
             )
             Button(onClick = vm::writeReview) { Text(tr("生成本周点评", "Write this week's review", "Scrivi l'analisi di questa settimana")) }
         }
-        if (review is Review.Failed) Text(review.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        if (failed != null && failed.text.isEmpty()) Text(failed.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
     }
 }
 

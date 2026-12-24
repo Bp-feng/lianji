@@ -13,6 +13,8 @@ import com.gymlog.app.data.ai.AiSetup
 import com.gymlog.app.data.ai.AiState
 import com.gymlog.app.data.ai.CoachApi
 import com.gymlog.app.data.ai.CoachTasks
+import com.gymlog.app.data.ai.askJson
+import com.gymlog.app.data.ai.chatToSend
 import com.gymlog.app.data.ai.chatTurns
 import com.gymlog.app.data.core.LianjiNames
 import com.gymlog.app.data.core.PlanDay
@@ -23,6 +25,7 @@ import com.gymlog.app.data.lianji.PlanSaveBlocked
 import com.gymlog.app.data.sync.SyncConfig
 import com.gymlog.app.data.sync.SyncManager
 import com.gymlog.app.data.tr
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -51,7 +54,7 @@ data class Notice(val text: String, val toPlans: Boolean = false)
 /** The AI's 7-day plan: being written, ready to look at, or why there is none. */
 sealed interface PlanDraft {
     data object Writing : PlanDraft
-    data class Ready(val days: List<PlanDay>) : PlanDraft
+    data class Ready(val days: List<PlanDay>, val checks: PlanChecks) : PlanDraft
     data class Failed(val message: String) : PlanDraft
 }
 
@@ -118,6 +121,9 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
         if (tiers().any { it.first == t }) _tier.value = t
     }
 
+    /** The note under an answer that was stopped, or whose page was closed while it was being written. */
+    private fun stopped() = tr("已停止", "Stopped", "Interrotto")
+
     /** The last message (the answer being written) changed. */
     private fun updateAnswer(f: (ChatMessage) -> ChatMessage) = _chat.update { list ->
         if (list.isEmpty() || list.last().fromUser) list else list.dropLast(1) + f(list.last())
@@ -127,7 +133,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
     fun send(text: String): Boolean {
         val q = text.trim()
         if (q.isEmpty() || _busy.value) return false
-        val asked = _chat.value.filter { it.content.isNotEmpty() && !it.err } + ChatMessage(ChatMessage.USER, q)
+        val asked = chatToSend(_chat.value, q)
         _chat.value = _chat.value + ChatMessage(ChatMessage.USER, q) + ChatMessage(ChatMessage.ASSISTANT, "")
         _busy.value = true
         val stop = CoachApi.Abort().also { abort = it }
@@ -141,11 +147,14 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                     abort = stop,
                 )
                 updateAnswer { it.copy(content = answer) }
+            } catch (e: CancellationException) { // the page was closed
+                updateAnswer { it.copy(note = stopped()) }
+                throw e
             } catch (e: CoachApi.CoachError) {
                 val content = if (e.code == "refused") "" else soFar
                 updateAnswer {
                     when (e.code) {
-                        "cancelled" -> it.copy(content = content, note = tr("已停止", "Stopped", "Interrotto"))
+                        "cancelled" -> it.copy(content = content, note = stopped())
                         else -> it.copy(content = content, note = CoachApi.message(e), err = content.isEmpty())
                     }
                 }
@@ -185,14 +194,17 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
         _plan.value = PlanDraft.Writing
         planning = viewModelScope.launch {
             val next = try {
-                val answer = CoachApi.parseJson(ai.ask(CoachTasks.plan(LocalDate.now()), abort = stop))
                 val names = withContext(Dispatchers.IO) { LianjiNames.load(getApplication()) }
-                val days = normFitPlans(answer, names)
-                if (days.any { !it.restDay }) PlanDraft.Ready(days) else PlanDraft.Failed(tr("AI 没有排出可以导入 App 的训练，再试一次。", "The AI planned nothing the app can use. Try again.", "L'IA non ha pianificato niente che l'app possa usare. Riprova."))
+                val days = ai.askJson(CoachTasks.plan(LocalDate.now()), abort = stop) { answer -> normFitPlans(answer, names).ifEmpty { null } }
+                if (days.any { !it.restDay }) {
+                    PlanDraft.Ready(days, withContext(Dispatchers.IO) { checkPlan(days, dao.coreSource(names), dao.exercisesById(), dao.plansById()) })
+                } else {
+                    PlanDraft.Failed(tr("AI 没有排出可以导入 App 的训练，再试一次。", "The AI planned nothing the app can use. Try again.", "L'IA non ha pianificato niente che l'app possa usare. Riprova."))
+                }
             } catch (e: CoachApi.CoachError) {
                 when (e.code) {
                     "cancelled" -> null
-                    "invalid_json" -> PlanDraft.Failed(tr("AI 返回的格式不对，再试一次。", "The AI's answer was in the wrong format. Try again.", "La risposta dell'IA era nel formato sbagliato. Riprova."))
+                    "invalid_json", "empty_completion" -> PlanDraft.Failed(tr("AI 返回的格式不对，再试一次。", "The AI's answer was in the wrong format. Try again.", "La risposta dell'IA era nel formato sbagliato. Riprova."))
                     else -> PlanDraft.Failed(CoachApi.message(e))
                 }
             }
