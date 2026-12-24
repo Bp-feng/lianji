@@ -43,8 +43,9 @@ interface AiCall {
 
 /**
  * DeepSeek and OpenRouter: both take OpenAI's chat-completions format and stream server-sent events.
- * DeepSeek is asked exactly as the coach function asks it (viaDeepSeek in supabase/functions/coach/index.ts),
- * with the same models per tier. OpenRouter gets the model the user chose, and the tier as its reasoning effort.
+ * DeepSeek is asked as the coach function asks it (viaDeepSeek in supabase/functions/coach/index.ts), with the same
+ * models per tier; only its JSON format, for a plan or a food estimate, is the app's own. OpenRouter gets the model
+ * the user chose, and the tier as its reasoning effort.
  */
 class ChatCompletionsCall internal constructor(
     private val provider: AiProvider,
@@ -163,6 +164,8 @@ class ChatCompletionsCall internal constructor(
                 put("max_tokens", if (effort != null) 64000 else 16000)
                 putJsonObject("thinking") { put("type", if (effort != null) "enabled" else "disabled") }
                 if (effort != null) put("reasoning_effort", effort)
+                // The prompt has to ask for JSON too, and does. An answer can come back blank: askJson asks again.
+                if (req.json) putJsonObject("response_format") { put("type", "json_object") }
             }
         }
 

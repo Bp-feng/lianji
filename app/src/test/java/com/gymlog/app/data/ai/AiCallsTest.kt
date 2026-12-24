@@ -13,6 +13,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -165,6 +166,18 @@ class AiCallsTest {
         assertEquals("deepseek-v4-pro" to "high", b["model"]!!.jsonPrimitive.content to b["reasoning_effort"]!!.jsonPrimitive.content)
         ask(deepSeek, AiRequest(question, images = listOf("QUJD"), tier = "complex"))
         assertEquals("deepseek-flash", seen.last().json["model"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun `DeepSeek's JSON format is on for a plan or food estimate only`() {
+        answer = { _, ex -> stream(ex, cut(chatStream())) }
+        fun format() = seen.last().json["response_format"]?.jsonObject?.get("type")?.jsonPrimitive?.content
+        ask(deepSeek, AiRequest(question, json = true))
+        assertEquals("json_object", format())
+        ask(deepSeek, AiRequest(question))
+        assertNull(format())
+        ask(openRouter, AiRequest(question, json = true), model = "openrouter/auto")
+        assertNull(format()) // not every model there takes it
     }
 
     @Test
