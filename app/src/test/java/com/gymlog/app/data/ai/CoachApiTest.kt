@@ -47,6 +47,21 @@ class CoachApiTest {
         assertTrue(CoachApi.message("no_balance").contains("余额"))
     }
 
+    private fun ask(url: String, texts: MutableList<String> = mutableListOf()) =
+        runCatching { CoachApi(url, "key").ask(CoachTasks.plan(today), emptyList(), "token", { texts += it }) }
+
+    @Test
+    fun `a reply that breaks off halfway is an error the screens know`() {
+        HangsUp(HangsUp.halfway("429 Too Many Requests", """{"error":"rate_""")).use { s ->
+            assertEquals("rate_limited", (ask(s.url).exceptionOrNull() as CoachApi.CoachError).code)
+        }
+        HangsUp(HangsUp.halfway("200 OK", "### 做得好的")).use { s ->
+            val texts = mutableListOf<String>()
+            assertEquals("network", (ask(s.url, texts).exceptionOrNull() as CoachApi.CoachError).code)
+            assertEquals("### 做得好的", texts.last())
+        }
+    }
+
     @Test
     fun `the JSON answer is found inside fences and words`() {
         assertEquals(JsonPrimitive(1), CoachApi.parseJson("```json\n{\"a\":1}\n```")["a"])

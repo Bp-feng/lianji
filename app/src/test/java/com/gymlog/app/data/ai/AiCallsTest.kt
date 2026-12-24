@@ -202,6 +202,24 @@ class AiCallsTest {
     }
 
     @Test
+    fun `a reply that breaks off halfway is an error the screens know`() {
+        // The view models catch only CoachError: anything else would end the app.
+        HangsUp(HangsUp.halfway("401 Unauthorized", """{"error":{"mess""")).use { s ->
+            val call = DirectAi.callFor(AiProvider.DEEPSEEK, s.url)
+            assertEquals("key_rejected", failure { ask(call, AiRequest(question)) }.code) // its status still says why
+            assertEquals("key_rejected", failure { call.check("test-key", "") }.code)
+        }
+        HangsUp(HangsUp.halfway("200 OK", """{"is_available":""")).use { s ->
+            assertEquals("network", failure { DirectAi.callFor(AiProvider.DEEPSEEK, s.url).check("test-key", "") }.code)
+        }
+        HangsUp(HangsUp.halfway("200 OK", delta("""{"content":"卧推"}"""))).use { s ->
+            val texts = mutableListOf<String>()
+            val e = failure { ask(DirectAi.callFor(AiProvider.OPENROUTER, s.url), AiRequest(question), model = "openrouter/auto", texts = texts) }
+            assertEquals("network" to listOf("卧推"), e.code to texts) // the words that came were shown
+        }
+    }
+
+    @Test
     fun `OpenRouter gets the chosen model and the tier as its reasoning effort`() {
         answer = { _, ex -> stream(ex, cut(chatStream())) }
         assertEquals("卧推110×3，很好。", ask(openRouter, AiRequest(question, tier = "complex"), model = "anthropic/claude-sonnet-5.5"))

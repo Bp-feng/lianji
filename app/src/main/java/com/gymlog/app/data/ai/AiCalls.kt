@@ -71,20 +71,17 @@ class ChatCompletionsCall internal constructor(
         val body = if (provider == AiProvider.DEEPSEEK) deepSeekBody(req) else openRouterBody(req, model)
         val conn = connect(url, key, abort, stopped, body)
         try {
-            val code = try {
-                conn.responseCode
-            } catch (e: IOException) {
-                throw failed(e, stopped)
+            val code = conn.responseCode
+            if (code !in 200..299) {
+                val said = conn.errorText()
+                throw if (stopped()) CoachError("cancelled") else statusError(provider, code, said)
             }
-            if (code !in 200..299) throw statusError(provider, code, conn.errorStream?.use { it.readBytes().toString(Charsets.UTF_8) } ?: "")
-            val out = try {
-                readStream(conn.inputStream, provider, onText, stopped)
-            } catch (e: IOException) {
-                throw failed(e, stopped)
-            }
+            val out = readStream(conn.inputStream, provider, onText, stopped)
             if (stopped()) throw CoachError("cancelled")
             if (out.isBlank()) throw CoachError("empty_completion", provider = provider.label)
             return out
+        } catch (e: IOException) {
+            throw failed(e, stopped)
         } finally {
             conn.disconnect()
         }
@@ -94,18 +91,16 @@ class ChatCompletionsCall internal constructor(
         val stopped = { false }
         val conn = connect(checkUrl, key, null, stopped, null)
         try {
-            val code = try {
-                conn.responseCode
-            } catch (e: IOException) {
-                throw failed(e, stopped)
-            }
-            if (code !in 200..299) throw statusError(provider, code, conn.errorStream?.use { it.readBytes().toString(Charsets.UTF_8) } ?: "")
+            val code = conn.responseCode
+            if (code !in 200..299) throw statusError(provider, code, conn.errorText())
             if (provider == AiProvider.DEEPSEEK) {
                 // /user/balance: is_available is false when there is no balance left to use.
                 val text = conn.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }
                 val available = runCatching { (json.parseToJsonElement(text).jsonObject["is_available"] as? JsonPrimitive)?.booleanOrNull }.getOrNull()
                 if (available == false) throw CoachError("no_balance", provider = provider.label)
             }
+        } catch (e: IOException) {
+            throw failed(e, stopped)
         } finally {
             conn.disconnect()
         }

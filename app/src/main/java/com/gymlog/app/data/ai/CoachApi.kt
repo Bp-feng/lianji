@@ -97,32 +97,26 @@ class CoachApi(
             throw failed(e)
         }
         try {
-            val code = try {
-                conn.responseCode
-            } catch (e: IOException) {
-                throw failed(e)
-            }
+            val code = conn.responseCode
             if (code !in 200..299) {
-                val text = conn.errorStream?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
-                throw errorFor(code, text)
+                val said = conn.errorText()
+                throw if (stopped()) CoachError("cancelled") else errorFor(code, said)
             }
             val out = StringBuilder()
-            try {
-                InputStreamReader(conn.inputStream, Charsets.UTF_8).use { r ->
-                    val buf = CharArray(1024)
-                    while (!stopped()) {
-                        val n = r.read(buf)
-                        if (n < 0) break
-                        out.append(buf, 0, n)
-                        onText(out.toString())
-                    }
+            InputStreamReader(conn.inputStream, Charsets.UTF_8).use { r ->
+                val buf = CharArray(1024)
+                while (!stopped()) {
+                    val n = r.read(buf)
+                    if (n < 0) break
+                    out.append(buf, 0, n)
+                    onText(out.toString())
                 }
-            } catch (e: IOException) {
-                throw failed(e)
             }
             if (stopped()) throw CoachError("cancelled")
             if (out.isBlank()) throw CoachError("empty_completion")
             return out.toString()
+        } catch (e: IOException) {
+            throw failed(e)
         } finally {
             conn.disconnect()
         }
@@ -232,6 +226,14 @@ class CoachApi(
         }
     }
 }
+
+/** What an error reply says, or "" when it says nothing or breaks off halfway: its status still tells what went wrong. */
+internal fun HttpURLConnection.errorText(): String =
+    try {
+        errorStream?.use { it.readBytes().toString(Charsets.UTF_8) }.orEmpty()
+    } catch (_: IOException) {
+        ""
+    }
 
 /**
  * The request bodies, one per task (see supabase/functions/coach/index.ts). [today] is the user's own
