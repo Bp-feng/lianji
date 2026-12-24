@@ -41,6 +41,26 @@ interface AiBackend {
 }
 
 /**
+ * Asks for a JSON answer and returns what [read] makes of it (null: not the JSON that was asked for). When there is
+ * no such JSON in the answer, or nothing at all, it asks once more, which is one more request; if that is no
+ * better, it fails with "invalid_json" or "empty_completion".
+ */
+suspend fun <T : Any> AiBackend.askJson(
+    body: JsonObject,
+    images: List<String> = emptyList(),
+    abort: CoachApi.Abort? = null,
+    read: (JsonObject) -> T?,
+): T {
+    suspend fun once() = read(CoachApi.parseJson(ask(body, images, abort = abort))) ?: throw CoachError("invalid_json")
+    return try {
+        once()
+    } catch (e: CoachError) {
+        if (e.code != "invalid_json" && e.code != "empty_completion") throw e
+        once()
+    }
+}
+
+/**
  * Runs the blocking [call] on an IO thread, in such a way that cancelling the coroutine ends it too: the
  * coroutine goes on at once, the call's connection is closed, and what it still returns or throws is dropped.
  */

@@ -270,6 +270,37 @@ class DirectAiTest {
         assertEquals(emptyList<String>(), heard)
     }
 
+    /** An AI that gives [answers] one after the other; an error is thrown. */
+    private class Says(vararg val answers: Any) : AiBackend {
+        var asked = 0
+        override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, abort: CoachApi.Abort?): String =
+            when (val a = answers[asked++]) {
+                is CoachError -> throw a
+                else -> a.toString()
+            }
+    }
+
+    @Test
+    fun `an answer in the wrong shape is asked for once more, any other error isn't`() = runBlocking {
+        suspend fun plans(ai: AiBackend) = ai.askJson(CoachTasks.plan(today)) { (it["plans"] as? JsonArray)?.size }
+        val good = """{"plans":[1,2]}"""
+        val blank = CoachError("empty_completion")
+        for (first in listOf("我先说明一下：", """{"plans":[{"name":"周一 腿""", """{"days":[1,2]}""", blank)) {
+            val ai = Says(first, good)
+            assertEquals("$first", 2 to 2, plans(ai) to ai.asked)
+        }
+        val fine = Says("""{"plans":[]}""", good) // nothing planned is an answer too
+        assertEquals(0 to 1, plans(fine) to fine.asked)
+        for ((answers, code) in listOf(listOf("不行", """{"days":[]}""", good) to "invalid_json", listOf("不行", blank, good) to "empty_completion")) {
+            val ai = Says(*answers.toTypedArray())
+            assertEquals(code to 2, failure { plans(ai) }.code to ai.asked)
+        }
+        for (code in listOf("refused", "truncated", "unfinished", "network", "unreachable", "rate_limited", "daily_limit", "cancelled")) {
+            val ai = Says(CoachError(code), good)
+            assertEquals(code to 1, failure { plans(ai) }.code to ai.asked)
+        }
+    }
+
     @Test
     fun `daily limit values`() {
         val p = AiPrefs(dailyLimit = 1)

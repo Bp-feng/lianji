@@ -10,6 +10,7 @@ import com.gymlog.app.data.ai.Ai
 import com.gymlog.app.data.ai.CoachApi
 import com.gymlog.app.data.ai.CoachTasks
 import com.gymlog.app.data.ai.ImagePrep
+import com.gymlog.app.data.ai.askJson
 import com.gymlog.app.data.ai.foodEstimate
 import com.gymlog.app.data.core.CoreSource
 import com.gymlog.app.data.ai.FoodEstimate
@@ -46,6 +47,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -289,7 +291,9 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
                 listOf(runCatching { ImagePrep.jpegBase64(getApplication(), it) }.getOrElse { throw CoachApi.CoachError("image_rejected") })
             }.orEmpty()
         }
-        return foodEstimate(CoachApi.parseJson(ai.ask(CoachTasks.food(text.trim(), LocalDate.now()), images)))
+        return ai.askJson(CoachTasks.food(text.trim(), LocalDate.now()), images) { answer ->
+            foodEstimate(answer).takeIf { answer["items"] is JsonArray }
+        }
     }
 
     private fun aiMessage(e: CoachApi.CoachError) =
