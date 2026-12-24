@@ -67,7 +67,8 @@ internal fun aiSummary(setup: AiSetup?, signedIn: Boolean, server: Boolean = Syn
     return when (prefs.modeFor(signedIn, server)) {
         AiMode.OFF -> tr("关闭", "Off", "Disattivata")
         AiMode.SERVER -> tr("练迹服务器", "Lianji server", "Server di Lianji")
-        AiMode.OWN_KEY -> prefs.provider.short + tr(" · 自己的 Key", " · own key", " · tua chiave")
+        AiMode.OWN_KEY -> if (prefs.notAgreed() != null) tr("还没选公司", "No company picked", "Nessuna azienda scelta")
+        else prefs.provider.short + tr(" · 自己的 Key", " · own key", " · tua chiave")
     }
 }
 
@@ -132,48 +133,57 @@ internal fun AiSettingsPage() {
         rows.forEachIndexed { i, (m, text) ->
             ListRow(
                 text.first, subtitle = text.second, divider = i > 0,
-                onClick = {
-                    if (m == AiMode.OWN_KEY && prefs.provider.id !in prefs.consented) asking = prefs.provider
-                    else AiState.update(context) { it.copy(mode = m) }
-                },
+                onClick = { AiState.update(context) { it.copy(mode = m) } },
                 trailing = { if (mode == m) PickedMark() },
             )
         }
     }
 
     if (mode == AiMode.OWN_KEY) {
-        Section(title = tr("AI 公司", "AI company", "Azienda IA")) {
+        // Nothing is sent to a company before the user has picked it here and agreed.
+        val agreed = prefs.provider.id in prefs.consented
+        Section(
+            title = tr("AI 公司", "AI company", "Azienda IA"),
+            footer = if (agreed) null else tr(
+                "选一家。用之前会先告诉你发哪些数据，你同意了才发。",
+                "Pick one. First you'll see what would be sent, and nothing is sent until you agree.",
+                "Scegline una. Prima vedrai quali dati verrebbero inviati, e nulla parte finché non accetti.",
+            ),
+        ) {
             AiProvider.entries.forEachIndexed { i, p ->
                 ListRow(
                     p.label, subtitle = p.where(), divider = i > 0,
                     onClick = { pick(p) },
-                    trailing = { if (prefs.provider == p) PickedMark() },
+                    trailing = { if (agreed && prefs.provider == p) PickedMark() },
                 )
             }
         }
-        KeySection(prefs.provider, prefs.model, stored = setup?.withKey?.contains(prefs.provider) == true)
-        when (prefs.provider) {
-            AiProvider.CLAUDE -> Section(
-                title = tr("型号", "Model", "Modello"),
-                footer = tr(
-                    "Opus 最强也最贵；Sonnet、Haiku 更便宜、更快。",
-                    "Opus is the strongest and the dearest; Sonnet and Haiku cost less and answer faster.",
-                    "Opus è il più forte e il più caro; Sonnet e Haiku costano meno e rispondono più in fretta.",
-                ),
-            ) {
-                CLAUDE_MODELS.forEachIndexed { i, (id, name) ->
-                    ListRow(
-                        name, divider = i > 0,
-                        onClick = { AiState.update(context) { it.copy(claudeModel = id) } },
-                        trailing = { if (prefs.claudeModel == id) PickedMark() },
-                    )
+        val stored = setup?.withKey?.contains(prefs.provider) == true
+        if (agreed || stored) KeySection(prefs.provider, prefs.model, stored)
+        if (agreed) {
+            when (prefs.provider) {
+                AiProvider.CLAUDE -> Section(
+                    title = tr("型号", "Model", "Modello"),
+                    footer = tr(
+                        "Opus 最强也最贵；Sonnet、Haiku 更便宜、更快。",
+                        "Opus is the strongest and the dearest; Sonnet and Haiku cost less and answer faster.",
+                        "Opus è il più forte e il più caro; Sonnet e Haiku costano meno e rispondono più in fretta.",
+                    ),
+                ) {
+                    CLAUDE_MODELS.forEachIndexed { i, (id, name) ->
+                        ListRow(
+                            name, divider = i > 0,
+                            onClick = { AiState.update(context) { it.copy(claudeModel = id) } },
+                            trailing = { if (prefs.claudeModel == id) PickedMark() },
+                        )
+                    }
+                    if (CLAUDE_MODELS.none { it.first == prefs.claudeModel }) ListRow(prefs.claudeModel, divider = true, trailing = { PickedMark() })
                 }
-                if (CLAUDE_MODELS.none { it.first == prefs.claudeModel }) ListRow(prefs.claudeModel, divider = true, trailing = { PickedMark() })
+                AiProvider.OPENROUTER -> OpenRouterModel(prefs.openRouterModel)
+                AiProvider.DEEPSEEK -> {}
             }
-            AiProvider.OPENROUTER -> OpenRouterModel(prefs.openRouterModel)
-            AiProvider.DEEPSEEK -> {}
+            DailyLimit(prefs)
         }
-        DailyLimit(prefs)
     }
 
     val agreed = AiProvider.entries.filter { it.id in prefs.consented }

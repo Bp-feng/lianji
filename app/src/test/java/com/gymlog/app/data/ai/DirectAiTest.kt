@@ -399,7 +399,8 @@ class DirectAiTest {
         assertEquals("signed_out", server.blocker(signedIn = false))
         assertNull(server.blocker(signedIn = true))
         val own = AiSetup(AiPrefs(mode = AiMode.OWN_KEY, provider = AiProvider.CLAUDE))
-        assertEquals("no_consent", own.blocker(signedIn = true))
+        assertEquals("set_up_ai", own.blocker(signedIn = true)) // no company picked yet
+        assertEquals("no_consent", own.copy(prefs = own.prefs.copy(consented = setOf("deepseek"))).blocker(signedIn = true))
         val agreed = own.copy(prefs = own.prefs.copy(consented = setOf("claude")))
         assertEquals("no_key", agreed.blocker(signedIn = false))
         assertEquals("no_key", agreed.copy(withKey = setOf(AiProvider.DEEPSEEK)).blocker(signedIn = false))

@@ -107,7 +107,7 @@ class DirectAi(
             val settings = prefs.load()
             val provider = settings.provider
             val label = provider.label
-            if (provider.id !in settings.consented) throw CoachError("no_consent", provider = label)
+            settings.notAgreed()?.let { throw CoachError(it, provider = label) }
             val key = keys.load(provider) ?: throw CoachError("no_key", provider = label)
             // The coach function's checks on what it is sent.
             if (images.size > MAX_IMAGES || images.any { it.length > 7_000_000 }) throw CoachError("image_rejected")

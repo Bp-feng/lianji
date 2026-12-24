@@ -60,6 +60,13 @@ data class AiPrefs(
         else -> "set_up_ai"
     }
 
+    /** Why nothing may be sent to [provider], as an error code: the user hasn't agreed to it yet, or hasn't picked any company so far. */
+    fun notAgreed(): String? = when {
+        provider.id in consented -> null
+        consented.isEmpty() -> "set_up_ai"
+        else -> "no_consent"
+    }
+
     /** The model asked in the own-key mode ("" for DeepSeek, whose model goes by the tier). */
     val model: String
         get() = when (provider) {

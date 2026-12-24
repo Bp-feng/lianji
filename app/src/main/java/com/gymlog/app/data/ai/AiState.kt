@@ -20,11 +20,7 @@ data class AiSetup(val prefs: AiPrefs = AiPrefs(), val withKey: Set<AiProvider> 
     fun blocker(signedIn: Boolean, server: Boolean = true): String? = when (prefs.modeFor(signedIn, server)) {
         AiMode.OFF -> prefs.offReason(server)
         AiMode.SERVER -> if (signedIn) null else "signed_out"
-        AiMode.OWN_KEY -> when {
-            prefs.provider.id !in prefs.consented -> "no_consent"
-            prefs.provider !in withKey -> "no_key"
-            else -> null
-        }
+        AiMode.OWN_KEY -> prefs.notAgreed() ?: if (prefs.provider !in withKey) "no_key" else null
     }
 }
 
