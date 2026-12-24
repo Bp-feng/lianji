@@ -4,7 +4,13 @@
 
 练迹基于开源项目 [GymLog](https://github.com/dcmcand/gymlog)（作者 David McAndrew，MIT 许可证）修改而来，部分训练逻辑移植自 [openGym](https://github.com/DuarteSantos8/openGym)（AGPL v3.0），所以整个 App 按 AGPL v3.0 发布。
 
-> **English.** Lianji is an Android app for logging strength training and meals, in Chinese, English and Italian. No ads, no account: the data stays on the phone. The AI coach uses your own DeepSeek, Claude or OpenRouter key, straight from the phone. It is a fork of [GymLog](https://github.com/dcmcand/gymlog) (MIT) with training logic ported from [openGym](https://github.com/DuarteSantos8/openGym), and is licensed under the AGPL v3.0. Sync needs a Supabase project of your own: see [自己搭同步服务器](#自己搭同步服务器可选) below.
+> **English.** Lianji is an Android app for logging strength training and meals, in Chinese, English and Italian. No ads, no account: the data stays on the phone. The AI coach uses your own DeepSeek, Claude or OpenRouter key, straight from the phone. Download the APK from the [latest release](https://github.com/fengbaipin-spec/lianji/releases/latest) (Android 12 or later). It is a fork of [GymLog](https://github.com/dcmcand/gymlog) (MIT) with training logic ported from [openGym](https://github.com/DuarteSantos8/openGym), and is licensed under the AGPL v3.0. Sync needs a Supabase project of your own: see [自己搭同步服务器](#自己搭同步服务器可选) below.
+
+## 安装
+
+手机需要 Android 12 或更高版本。到 [最新版本的下载页](https://github.com/fengbaipin-spec/lianji/releases/latest) 下载 `lianji-版本号.apk`，在手机上点开安装。第一次从浏览器安装应用时，系统会先请你允许。
+
+这个安装包是完整的离线版：没有账号和同步，AI 用自己的 Key。需要同步的话，见下面的「[自己搭同步服务器](#自己搭同步服务器可选)」。卸载会删掉手机上的所有数据，卸载前请先在「设置 → 备份与导入」里导出一份。
 
 ## 功能
 
