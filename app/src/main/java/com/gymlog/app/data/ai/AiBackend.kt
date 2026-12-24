@@ -13,6 +13,9 @@ import com.gymlog.app.data.sync.dataSpace
 import com.gymlog.app.data.sync.SyncConfig
 import com.gymlog.app.data.sync.SyncManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -23,18 +26,30 @@ import java.time.LocalDate
 
 /**
  * Where the app's AI requests go. [body] is a task as [CoachTasks] writes it (chat, review, plan, food),
- * [images] base64 JPEG. [onText] sees the answer so far; [cancelled] and [abort] stop it, with
- * CoachError("cancelled"). Every failure is a CoachError, and so is an answer that isn't whole (declined,
- * cut off or unfinished): what is returned can be kept.
+ * [images] base64 JPEG. [onText] sees the answer so far, on the request's own thread. Every failure is a
+ * CoachError, and so is an answer that isn't whole (declined, cut off or unfinished): what is returned can
+ * be kept. [abort] stops it with CoachError("cancelled"); cancelling the coroutine stops it as well, and
+ * then nothing comes of it any more.
  */
 interface AiBackend {
     suspend fun ask(
         body: JsonObject,
         images: List<String> = emptyList(),
         onText: (String) -> Unit = {},
-        cancelled: () -> Boolean = { false },
         abort: CoachApi.Abort? = null,
     ): String
+}
+
+/**
+ * Runs the blocking [call] on an IO thread, in such a way that cancelling the coroutine ends it too: the
+ * coroutine goes on at once, the call's connection is closed, and what it still returns or throws is dropped.
+ */
+private suspend fun stoppable(abort: CoachApi.Abort?, call: (CoachApi.Abort) -> String): String {
+    val stop = abort ?: CoachApi.Abort()
+    return suspendCancellableCoroutine { waiting ->
+        waiting.invokeOnCancellation { stop.abort() }
+        Dispatchers.IO.asExecutor().execute { waiting.resumeWith(runCatching { call(stop) }) }
+    }
 }
 
 /**
@@ -42,11 +57,11 @@ interface AiBackend {
  * the phone's changes are sent first (except for a food estimate, which reads no data).
  */
 class ServerAi(private val dataKey: String, private val api: CoachApi = CoachApi()) : AiBackend {
-    override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, cancelled: () -> Boolean, abort: CoachApi.Abort?): String =
+    override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, abort: CoachApi.Abort?): String =
         withContext(Dispatchers.IO) {
             if (body.str("task") != "food") SyncManager.pushPending(dataKey)
             val token = SyncManager.freshSession(dataKey)?.accessToken ?: throw CoachError("signed_out")
-            api.ask(body, images, token, onText, cancelled, abort)
+            stoppable(abort) { stop -> api.ask(body, images, token, onText, stop) }
         }
 }
 
@@ -64,9 +79,8 @@ class DirectAi(
     private val call: (AiProvider) -> AiCall = ::defaultCall,
     private val now: () -> LocalDate = LocalDate::now,
 ) : AiBackend {
-    override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, cancelled: () -> Boolean, abort: CoachApi.Abort?): String =
+    override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, abort: CoachApi.Abort?): String =
         withContext(Dispatchers.IO) {
-            val stopped = { cancelled() || abort?.aborted == true }
             val settings = prefs.load()
             val provider = settings.provider
             val label = provider.label
@@ -85,11 +99,12 @@ class DirectAi(
             ) ?: throw CoachError("bad_request", "unknown task")
             if (input.turns.sumOf { it.content.length + 30 } > MAX_INPUT_CHARS) throw CoachError("prompt_too_large")
             if (input.turns.lastOrNull()?.role != "user") throw CoachError("bad_request", "input must end with a user turn")
-            if (stopped()) throw CoachError("cancelled")
+            ensureActive()
+            if (abort?.aborted == true) throw CoachError("cancelled")
             // Counted when sent: a stopped or failed request has still been paid for.
             synchronized(COUNT_LOCK) { prefs.save(prefs.load().take(now())) }
             val req = AiRequest(input.turns, images, input.tier ?: "default", input.json)
-            call(provider).ask(req, key, settings.model, onText, stopped, abort)
+            stoppable(abort) { stop -> call(provider).ask(req, key, settings.model, onText, { stop.aborted }, stop) }
         }
 
     companion object {
@@ -136,12 +151,12 @@ class Ai(
     /** This build has a server (SyncConfig.enabled). */
     private val hasServer: Boolean = true,
 ) : AiBackend {
-    override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, cancelled: () -> Boolean, abort: CoachApi.Abort?): String {
+    override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, abort: CoachApi.Abort?): String {
         val p = withContext(Dispatchers.IO) { prefs.load() }
         return when (p.modeFor(signedIn(), hasServer)) {
             AiMode.OFF -> throw CoachError(p.offReason(hasServer))
-            AiMode.SERVER -> server.ask(body, images, onText, cancelled, abort)
-            AiMode.OWN_KEY -> direct.ask(body, images, onText, cancelled, abort)
+            AiMode.SERVER -> server.ask(body, images, onText, abort)
+            AiMode.OWN_KEY -> direct.ask(body, images, onText, abort)
         }
     }
 

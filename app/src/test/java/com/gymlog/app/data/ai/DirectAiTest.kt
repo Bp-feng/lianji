@@ -3,7 +3,12 @@ package com.gymlog.app.data.ai
 import com.gymlog.app.data.ai.CoachApi.CoachError
 import com.gymlog.app.data.core.AiTurn
 import com.gymlog.app.data.core.CoreGoldenTest
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -24,6 +29,8 @@ import java.nio.file.Files
 import java.security.SecureRandom
 import java.time.LocalDate
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.spec.GCMParameterSpec
@@ -219,8 +226,43 @@ class DirectAiTest {
         assertEquals(8, asked.size)
         // A request stopped before it went out isn't counted.
         val used = prefs.prefs.usedCount
-        assertEquals("cancelled", failure { direct(prefs).ask(CoachTasks.plan(today), cancelled = { true }) }.code)
+        assertEquals("cancelled", failure { direct(prefs).ask(CoachTasks.plan(today), abort = CoachApi.Abort().apply { abort() }) }.code)
         assertEquals(used, prefs.prefs.usedCount)
+    }
+
+    @Test
+    fun `a cancelled request goes on at once, is stopped, and nothing comes of it`() = runBlocking {
+        // As 停止 under the review and 取消 under a food estimate cancel theirs.
+        val asked = CompletableDeferred<Unit>()
+        val closed = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val heard = mutableListOf<String>()
+        val ai = DirectAi(
+            ready(), vault, source = { sources[0] }, latestReview = { null }, now = { today },
+            call = {
+                object : AiCall {
+                    override fun ask(req: AiRequest, key: String, model: String, onText: (String) -> Unit, stopped: () -> Boolean, abort: CoachApi.Abort?): String {
+                        abort!!.attach { closed.countDown() }
+                        asked.complete(Unit)
+                        release.await(20, TimeUnit.SECONDS)
+                        throw CoachError("network")
+                    }
+                    override fun check(key: String, model: String) {}
+                }
+            },
+        )
+        val request = launch(Dispatchers.Default) {
+            try {
+                heard += ai.ask(CoachTasks.review(today))
+            } catch (e: CoachError) {
+                heard += e.code
+            }
+        }
+        asked.await()
+        withTimeout(5_000) { request.cancelAndJoin() } // though the call is still waiting for its company
+        assertTrue(closed.await(5, TimeUnit.SECONDS))
+        release.countDown()
+        assertEquals(emptyList<String>(), heard)
     }
 
     @Test
@@ -248,7 +290,7 @@ class DirectAiTest {
         val prefs = MemoryPrefs(AiPrefs(mode = AiMode.OFF))
         val went = mutableListOf<String>()
         fun backend(name: String) = object : AiBackend {
-            override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, cancelled: () -> Boolean, abort: CoachApi.Abort?): String {
+            override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, abort: CoachApi.Abort?): String {
                 went += name
                 return name
             }
@@ -273,7 +315,7 @@ class DirectAiTest {
         val prefs = MemoryPrefs(AiPrefs())
         val went = mutableListOf<String>()
         fun backend(name: String) = object : AiBackend {
-            override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, cancelled: () -> Boolean, abort: CoachApi.Abort?): String {
+            override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, abort: CoachApi.Abort?): String {
                 went += name
                 return name
             }

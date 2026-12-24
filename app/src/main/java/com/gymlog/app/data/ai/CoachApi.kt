@@ -25,6 +25,7 @@ import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDate
+import kotlin.concurrent.thread
 
 /**
  * The AI, through the coach Edge Function (supabase/functions/coach): the app sends only the task
@@ -58,26 +59,26 @@ class CoachApi(
             if (aborted) stop()
         }
 
+        /** Safe on the main thread: closing can write to the connection, so it gets a thread of its own. */
         fun abort() {
             aborted = true
-            close?.invoke()
+            close?.let { thread(isDaemon = true, name = "ai-stop") { runCatching(it) } }
         }
     }
 
     /**
      * Sends [body] (see [CoachTasks]) with [images] (base64 JPEG) and returns the answer when it is whole.
-     * [onText] sees the answer so far as it arrives; [cancelled] is checked between chunks, and
-     * [abort] can stop it at any moment. Stopped either way, it throws CoachError("cancelled").
+     * [onText] sees the answer so far as it arrives; [abort] can stop it at any moment, and it then
+     * throws CoachError("cancelled").
      */
     fun ask(
         body: JsonObject,
         images: List<String>,
         token: String,
         onText: (String) -> Unit = {},
-        cancelled: () -> Boolean = { false },
         abort: Abort? = null,
     ): String {
-        val stopped = { cancelled() || abort?.aborted == true }
+        val stopped = { abort?.aborted == true }
         fun failed(e: IOException) = if (stopped()) CoachError("cancelled") else CoachError("network", e.message)
         if (stopped()) throw CoachError("cancelled")
         val payload = JsonObject(body + ("images" to buildJsonArray { images.forEach { add(buildJsonObject { put("data", it) }) } }))

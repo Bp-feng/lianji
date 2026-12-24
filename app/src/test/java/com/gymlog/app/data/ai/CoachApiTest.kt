@@ -7,11 +7,16 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.io.IOException
 import java.time.LocalDate
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 /** The app's side of the coach function: request bodies, answers and errors, as the web page has them. */
 class CoachApiTest {
@@ -94,6 +99,27 @@ class CoachApiTest {
         val function = File("../supabase/functions/coach/index.ts").readText()
         val written = Regex(""""((?:\\n)+（[^"]+）)"""").findAll(function).map { it.groupValues[1].replace("\\n", "\n") }.toSet()
         assertEquals(written, CoachApi.NOTES.keys)
+    }
+
+    @Test
+    fun `stopping closes the connection on a thread of its own, and a close that fails harms nothing`() {
+        // The screens stop requests on Android's main thread, where nothing may be written to a connection.
+        val closing = LinkedBlockingQueue<Thread>()
+        val uncaught = AtomicReference<Throwable>()
+        val before = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { _, e -> uncaught.set(e) }
+        try {
+            val stop = CoachApi.Abort()
+            stop.attach { closing.put(Thread.currentThread()); throw IOException("already closed") }
+            stop.abort()
+            assertTrue(stop.aborted)
+            val closer = closing.poll(5, TimeUnit.SECONDS)!!
+            closer.join(5_000)
+            assertNotSame(Thread.currentThread(), closer)
+            assertNull(uncaught.get())
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(before)
+        }
     }
 
     @Test

@@ -23,6 +23,7 @@ import com.gymlog.app.data.lianji.PlanSaveBlocked
 import com.gymlog.app.data.sync.SyncConfig
 import com.gymlog.app.data.sync.SyncManager
 import com.gymlog.app.data.tr
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -118,6 +119,9 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
         if (tiers().any { it.first == t }) _tier.value = t
     }
 
+    /** The note under an answer that was stopped, or whose page was closed while it was being written. */
+    private fun stopped() = tr("已停止", "Stopped", "Interrotto")
+
     /** The last message (the answer being written) changed. */
     private fun updateAnswer(f: (ChatMessage) -> ChatMessage) = _chat.update { list ->
         if (list.isEmpty() || list.last().fromUser) list else list.dropLast(1) + f(list.last())
@@ -141,11 +145,14 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                     abort = stop,
                 )
                 updateAnswer { it.copy(content = answer) }
+            } catch (e: CancellationException) { // the page was closed
+                updateAnswer { it.copy(note = stopped()) }
+                throw e
             } catch (e: CoachApi.CoachError) {
                 val content = if (e.code == "refused") "" else soFar
                 updateAnswer {
                     when (e.code) {
-                        "cancelled" -> it.copy(content = content, note = tr("已停止", "Stopped", "Interrotto"))
+                        "cancelled" -> it.copy(content = content, note = stopped())
                         else -> it.copy(content = content, note = CoachApi.message(e), err = content.isEmpty())
                     }
                 }

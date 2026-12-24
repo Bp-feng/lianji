@@ -25,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -36,6 +37,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -152,17 +154,16 @@ class OverviewViewModel(app: Application) : AndroidViewModel(app) {
         if (_review.value is Review.Writing) return
         _review.value = Review.Writing("")
         writing = viewModelScope.launch {
-            val job = coroutineContext[Job]
             _review.value = try {
                 val text = ai.ask(
                     CoachTasks.review(LocalDate.now()),
-                    onText = { _review.value = Review.Writing(it) },
-                    cancelled = { job?.isActive != true },
+                    // Not after 停止: a last piece can still come then.
+                    onText = { t -> _review.update { if (isActive) Review.Writing(t) else it } },
                 )
-                if (!isActive) return@launch
-                if (text.isNotBlank()) dao.insertCoachNote(CoachNote(text = text, createdAt = Instant.now()))
+                dao.insertCoachNote(CoachNote(text = text, createdAt = Instant.now()))
                 Review.Idle
             } catch (e: CoachApi.CoachError) {
+                ensureActive() // it failed just as it was stopped
                 Review.Failed(CoachApi.message(e))
             }
         }
