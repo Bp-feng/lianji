@@ -83,9 +83,9 @@ fun TrainingSection() {
             onDismissRequest = { showForgottenSheet = false },
             title = tr("忘了结束训练", "Forgotten workouts", "Allenamenti dimenticati"),
             subtitle = tr(
-                "训练这么久没动静（没记组、没在休息或计时）就发通知问「还在练吗？」。$FORGOTTEN_GRACE_MINUTES 分钟内不回答，就按最后一组的时间加一次休息结束，时长不会被拉长；一组都没做的训练只问不结束。",
-                "When a workout goes this long with nothing logged and no rest or hold running, a notification asks if you're still training. With no answer in $FORGOTTEN_GRACE_MINUTES min it ends at its last set plus a rest, so its length stays true; one with no set done is only asked about.",
-                "Quando un allenamento resta così a lungo senza niente registrato e senza recupero o tenuta in corso, una notifica chiede se ti stai ancora allenando. Senza risposta entro $FORGOTTEN_GRACE_MINUTES min termina all'ultima serie più un recupero, così la durata resta realistica; se non c'è nessuna serie fatta, chiede soltanto.",
+                "训练这么久没动静且没有计时，就发通知问「还在练吗？」。如果 $FORGOTTEN_GRACE_MINUTES 分钟后通知仍在、训练也没新记录，就按最后一组的时间加一次休息结束。没做过组、通知被关闭或划掉时，训练会继续。",
+                "After this much inactivity with no timer running, a notification asks if you're still training. If it is still there after $FORGOTTEN_GRACE_MINUTES min and nothing has changed, the workout ends at the last set plus a rest. It stays open if no set was logged or the notification was blocked or dismissed.",
+                "Dopo questo periodo di inattività senza un timer attivo, una notifica chiede se ti stai ancora allenando. Se dopo $FORGOTTEN_GRACE_MINUTES min è ancora visibile e non ci sono novità, l’allenamento termina all’ultima serie più un recupero. Rimane aperto se non hai registrato serie o la notifica è stata bloccata o rimossa.",
             ),
         ) {
             Section {

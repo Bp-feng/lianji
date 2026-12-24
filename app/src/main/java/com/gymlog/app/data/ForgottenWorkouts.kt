@@ -18,6 +18,31 @@ const val FORGOTTEN_GRACE_MINUTES = 10
 fun forgottenAskAt(lastActivityMs: Long, askMinutes: Int): Long? =
     if (askMinutes <= 0) null else lastActivityMs + askMinutes * 60_000L
 
+/** Asking can fail even after the permission check, for example if notifications are disabled in between. */
+internal inline fun postIfAllowed(allowed: () -> Boolean, post: () -> Unit): Boolean = try {
+    if (allowed()) {
+        post()
+        true
+    } else false
+} catch (_: RuntimeException) {
+    false
+}
+
+/** Only this still-visible question, after its full grace period, can end the same idle workout. */
+internal fun canAutoFinish(
+    askedAt: Long,
+    visibleAskedAt: Long?,
+    now: Long,
+    lastActivity: Long,
+    askMinutes: Int,
+    timerRunning: Boolean,
+    anyDone: Boolean,
+): Boolean {
+    val due = forgottenAskAt(lastActivity, askMinutes) ?: return false
+    return anyDone && !timerRunning && askedAt > 0 && visibleAskedAt == askedAt &&
+        askedAt >= due && now - askedAt >= FORGOTTEN_GRACE_MINUTES * 60_000L
+}
+
 /**
  * The end saved for a workout that ended by itself: its last set ([lastSetMs], else the start)
  * and [restSeconds] after it, not before it started and not after [nowMs].

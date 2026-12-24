@@ -61,6 +61,8 @@ class SessionExtras(context: Context) {
 
     fun setAskedAt(sessionId: Long, nowMs: Long) = prefs.edit { putLong(askedKey(sessionId), nowMs) }
 
+    fun clearAskedAt(sessionId: Long) = prefs.edit { remove(askedKey(sessionId)) }
+
     /** Workouts started in a deload week: lighter on purpose, so the progression rules skip them (Deload.kt). */
     fun deloadSessions(): Set<Long> = prefs.getString(KEY_DELOAD, null)?.let(::parseIds)?.toSet() ?: emptySet()
 
