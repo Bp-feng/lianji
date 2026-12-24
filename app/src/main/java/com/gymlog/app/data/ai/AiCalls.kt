@@ -195,18 +195,23 @@ class ChatCompletionsCall internal constructor(
 
         /**
          * Reads the event stream: the words are choices[0].delta.content (reasoning_content and reasoning
-         * are the model's thinking, not shown); ": ..." keep-alive lines and "data: [DONE]" are skipped. An
-         * error in the stream fails the request, and so does a finish_reason that says the answer isn't whole.
+         * are the model's thinking, not shown); ": ..." keep-alive lines are skipped. An error in the stream
+         * fails the request, and so does an answer that isn't whole: its finish_reason says so, or the stream
+         * just ends, with neither a finish_reason nor "data: [DONE]".
          */
         internal fun readStream(input: InputStream, provider: AiProvider, onText: (String) -> Unit, stopped: () -> Boolean): String {
             val out = StringBuilder()
             var finish: String? = null
+            var done = false
             BufferedReader(InputStreamReader(input, Charsets.UTF_8)).use { r ->
                 while (!stopped()) {
                     val line = r.readLine()?.trim() ?: break
                     if (!line.startsWith("data:")) continue
                     val data = line.substring(5).trim()
-                    if (data == "[DONE]") continue
+                    if (data == "[DONE]") {
+                        done = true
+                        continue
+                    }
                     val chunk = runCatching { json.parseToJsonElement(data) as? JsonObject }.getOrNull() ?: continue
                     when (val error = chunk["error"]) {
                         is JsonObject -> throw CoachError("upstream_error", (error["message"] as? JsonPrimitive)?.contentOrNull, provider.label)
@@ -227,6 +232,8 @@ class ChatCompletionsCall internal constructor(
                 "length" -> "truncated"
                 "content_filter" -> "refused"
                 "insufficient_system_resource", "aborted" -> "unfinished" // DeepSeek's: no room to go on, or broken off
+                "error" -> "unfinished" // OpenRouter's
+                null -> if (done) null else "unfinished"
                 else -> null
             }
             if (code != null) throw CoachError(code, provider = provider.label)

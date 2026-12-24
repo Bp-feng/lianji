@@ -60,7 +60,8 @@ class ClaudeCall internal constructor(private val baseUrl: String?) : AiCall {
             if (stopped()) throw CoachError("cancelled")
             val code = when (stop) {
                 BetaStopReason.REFUSAL -> "refused"
-                BetaStopReason.MAX_TOKENS -> "truncated"
+                BetaStopReason.MAX_TOKENS, BetaStopReason.MODEL_CONTEXT_WINDOW_EXCEEDED -> "truncated"
+                null -> "unfinished" // the stream just ended
                 else -> null
             }
             if (code != null) throw CoachError(code, provider = LABEL)

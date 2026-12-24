@@ -188,6 +188,23 @@ class AiCallsTest {
     }
 
     @Test
+    fun `a stream that just ends is an unfinished answer`() {
+        val words = delta("""{"content":"卧推"}""") + delta("""{"content":"110×3"}""")
+        for (end in listOf("", delta("{}", "error"))) {
+            answer = { _, ex -> stream(ex, cut(words + end)) }
+            val texts = mutableListOf<String>()
+            val e = failure { ask(openRouter, AiRequest(question), model = "openrouter/auto", texts = texts) }
+            assertEquals("unfinished" to "卧推110×3", e.code to texts.last())
+        }
+        // Some models behind OpenRouter say [DONE] without a reason.
+        answer = { _, ex -> stream(ex, cut(words + "data: [DONE]\n\n")) }
+        assertEquals("卧推110×3", ask(openRouter, AiRequest(question), model = "openrouter/auto"))
+
+        answer = { _, ex -> stream(ex, cut(claudeStream().substringBefore("event: message_delta"))) }
+        assertEquals("unfinished", failure { ask(claude, AiRequest(question), model = "claude-opus-5-5") }.code)
+    }
+
+    @Test
     fun `company errors become the app's codes, naming the company`() {
         for ((status, code) in listOf(401 to "key_rejected", 402 to "no_balance", 403 to "forbidden", 404 to "bad_request",
             422 to "bad_request", 429 to "rate_limited", 503 to "upstream_error")) {
@@ -332,7 +349,7 @@ class AiCallsTest {
 
     @Test
     fun `Claude's declined or cut-off answers are errors with codes, like its others`() {
-        for ((stop, code) in listOf("refusal" to "refused", "max_tokens" to "truncated")) {
+        for ((stop, code) in listOf("refusal" to "refused", "max_tokens" to "truncated", "model_context_window_exceeded" to "truncated")) {
             answer = { _, ex -> stream(ex, cut(claudeStream(stop))) }
             val texts = mutableListOf<String>()
             val e = failure { ask(claude, AiRequest(question), model = "claude-opus-5-5", texts = texts) }
