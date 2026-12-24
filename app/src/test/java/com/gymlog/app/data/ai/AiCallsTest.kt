@@ -203,9 +203,11 @@ class AiCallsTest {
         // OpenRouter's error inside a stream that has started.
         answer = { _, ex -> stream(ex, cut(delta("""{"content":"卧"}""") + """data: {"error":{"code":502,"message":"provider down"},"choices":[{"index":0,"delta":{"content":""},"finish_reason":"error"}]}""" + "\n\n")) }
         assertEquals("upstream_error", failure { ask(openRouter, AiRequest(question), model = "openrouter/auto") }.code)
-        // Nothing listening.
-        val dead = ChatCompletionsCall(AiProvider.DEEPSEEK, "http://127.0.0.1:1/chat/completions", "http://127.0.0.1:1/user/balance")
-        assertEquals("network", failure { ask(dead, AiRequest(question)) }.code)
+        // Nothing listening: nothing was sent.
+        for (p in AiProvider.entries) {
+            val e = failure { ask(DirectAi.callFor(p, "http://127.0.0.1:1"), AiRequest(question), model = "claude-opus-5-5") }
+            assertEquals("$p", "unreachable" to "网络连不上，检查一下网络再试。", e.code to CoachApi.message(e))
+        }
     }
 
     @Test

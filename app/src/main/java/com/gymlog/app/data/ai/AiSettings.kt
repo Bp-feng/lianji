@@ -81,6 +81,9 @@ data class AiPrefs(
         return copy(usedOn = today, usedCount = used + 1)
     }
 
+    /** Takes back one of today's requests: it never reached the company. */
+    fun giveBack(today: LocalDate): AiPrefs = if (usedToday(today) > 0) copy(usedCount = usedCount - 1) else this
+
     companion object {
         const val DEFAULT_CLAUDE_MODEL = "claude-opus-5-5"
         /** OpenRouter picks a model for each question. */

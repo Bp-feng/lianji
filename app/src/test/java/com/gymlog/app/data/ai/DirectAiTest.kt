@@ -228,6 +228,11 @@ class DirectAiTest {
         val used = prefs.prefs.usedCount
         assertEquals("cancelled", failure { direct(prefs).ask(CoachTasks.plan(today), abort = CoachApi.Abort().apply { abort() }) }.code)
         assertEquals(used, prefs.prefs.usedCount)
+        // Nor is one that found no connection.
+        fails = CoachError("unreachable")
+        assertEquals("unreachable", failure { direct(prefs).ask(CoachTasks.plan(today)) }.code)
+        assertEquals(used, prefs.prefs.usedCount)
+        assertEquals(0, AiPrefs().giveBack(today).usedToday(today))
     }
 
     @Test

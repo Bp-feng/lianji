@@ -18,6 +18,10 @@ import com.anthropic.models.beta.messages.BetaOutputConfig
 import com.anthropic.models.beta.messages.BetaStopReason
 import com.anthropic.models.beta.messages.MessageCreateParams
 import com.gymlog.app.data.ai.CoachApi.CoachError
+import java.net.ConnectException
+import java.net.NoRouteToHostException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLHandshakeException
 
 /**
  * Claude with the user's own key, through Anthropic's official SDK, asked as the coach function asks it
@@ -114,6 +118,10 @@ class ClaudeCall internal constructor(private val baseUrl: String?) : AiCall {
             return b.build()
         }
 
+        /** No connection was made, so nothing was sent. (A timeout can also come later.) */
+        private fun neverConnected(e: Throwable?) =
+            e is UnknownHostException || e is ConnectException || e is NoRouteToHostException || e is SSLHandshakeException
+
         /** An SDK error as a code the app has words for (the coach function maps them the same way). */
         internal fun errorOf(e: Throwable, stopped: () -> Boolean): CoachError {
             if (e is CoachError) return e
@@ -128,7 +136,7 @@ class ClaudeCall internal constructor(private val baseUrl: String?) : AiCall {
                 is PermissionDeniedException -> "forbidden"
                 is RateLimitException -> "rate_limited"
                 is ContentTooLargeException -> "prompt_too_large"
-                is AnthropicIoException -> "network"
+                is AnthropicIoException -> if (neverConnected(e.cause)) "unreachable" else "network"
                 else -> "upstream_error"
             }
             return CoachError(code, "$LABEL: $said", LABEL)

@@ -31,8 +31,9 @@ interface AiCall {
     /**
      * Streams the answer and returns all of it: [onText] sees the answer so far, [stopped] is checked
      * between pieces, and [abort] stops it at once. Fails with a CoachError naming the company;
-     * stopped, with CoachError("cancelled"). An answer that was declined ("refused"), cut off
-     * ("truncated") or left unfinished ("unfinished") fails too, after [onText] saw its words.
+     * stopped, with CoachError("cancelled"); when nothing was sent because there was no connection to the
+     * company, with "unreachable". An answer that was declined ("refused"), cut off ("truncated") or left
+     * unfinished ("unfinished") fails too, after [onText] saw its words.
      */
     fun ask(req: AiRequest, key: String, model: String, onText: (String) -> Unit, stopped: () -> Boolean, abort: CoachApi.Abort?): String
 
@@ -109,7 +110,8 @@ class ChatCompletionsCall internal constructor(
             }
         }
     } catch (e: IOException) {
-        throw failed(e, stopped)
+        // What is written above is only sent once the answer is asked for: nothing has gone out yet.
+        throw if (stopped()) CoachError("cancelled") else CoachError("unreachable", e.message)
     } catch (_: IllegalArgumentException) {
         // A character in the key can't be sent, such as a line break pasted with it.
         throw CoachError("key_rejected", provider = provider.label)

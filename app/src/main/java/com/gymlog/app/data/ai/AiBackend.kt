@@ -101,10 +101,16 @@ class DirectAi(
             if (input.turns.lastOrNull()?.role != "user") throw CoachError("bad_request", "input must end with a user turn")
             ensureActive()
             if (abort?.aborted == true) throw CoachError("cancelled")
-            // Counted when sent: a stopped or failed request has still been paid for.
-            synchronized(COUNT_LOCK) { prefs.save(prefs.load().take(now())) }
+            // Counted when sent: a stopped or failed request has still been paid for, unless it never got out.
+            val day = now()
+            synchronized(COUNT_LOCK) { prefs.save(prefs.load().take(day)) }
             val req = AiRequest(input.turns, images, input.tier ?: "default", input.json)
-            stoppable(abort) { stop -> call(provider).ask(req, key, settings.model, onText, { stop.aborted }, stop) }
+            try {
+                stoppable(abort) { stop -> call(provider).ask(req, key, settings.model, onText, { stop.aborted }, stop) }
+            } catch (e: CoachError) {
+                if (e.code == "unreachable") synchronized(COUNT_LOCK) { prefs.save(prefs.load().giveBack(day)) }
+                throw e
+            }
         }
 
     companion object {

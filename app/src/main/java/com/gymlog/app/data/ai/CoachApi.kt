@@ -253,7 +253,7 @@ class CoachApi(
             "prompt_too_large" -> tr("数据太多，超出 AI 一次能读的长度。", "That's more data than the AI can read at once.", "Sono più dati di quanti l'IA ne possa leggere in una volta.")
             "image_rejected" -> tr("这张图片用不了，换一张 JPG 或 PNG 试试。", "That picture doesn't work. Try a JPG or PNG.", "Questa immagine non va bene. Prova con un JPG o un PNG.")
             "no_balance" -> tr("AI 的余额用完了，要在 DeepSeek（或 Anthropic）后台充值。", "The AI account is out of credit. Top it up with DeepSeek (or Anthropic).", "Il credito dell'account IA è esaurito. Ricaricalo su DeepSeek (o Anthropic).")
-            "network" -> tr("网络连不上，检查一下网络再试。", "No connection. Check your network and try again.", "Nessuna connessione. Controlla la rete e riprova.")
+            "network", "unreachable" -> tr("网络连不上，检查一下网络再试。", "No connection. Check your network and try again.", "Nessuna connessione. Controlla la rete e riprova.")
             "data_unavailable" -> tr("读取你的数据时出错了，稍后再试。", "Couldn't read your data. Try again later.", "Impossibile leggere i tuoi dati. Riprova più tardi.")
             else -> tr("连接中断了，请再试一次。", "The connection broke off. Try again.", "La connessione si è interrotta. Riprova.")
         }
