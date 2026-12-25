@@ -55,7 +55,7 @@ data class Notice(val text: String, val toPlans: Boolean = false)
 sealed interface PlanDraft {
     data object Writing : PlanDraft
     data class Ready(val days: List<PlanDay>, val checks: PlanChecks) : PlanDraft
-    data class Failed(val message: String) : PlanDraft
+    data class Failed(val message: String, val limit: Boolean = false) : PlanDraft
 }
 
 /**
@@ -92,6 +92,10 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
     /** Why the AI can't be asked now (off, signed out, no key…), in words; null when it can. */
     val aiBlocked: StateFlow<String?> = combine(SyncManager.status, AiState.flow(app)) { sync, setup -> blockedText(setup, sync.signedIn) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, blockedText(AiState.flow(app).value, SyncManager.status.value.signedIn))
+
+    /** What is asked now runs on the user's ChatGPT plan. */
+    val onChatGptPlan: StateFlow<Boolean> = AiState.flow(app).map { it?.onChatGptPlan == true }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, AiState.flow(app).value?.onChatGptPlan == true)
 
     /** 教练能看到什么, counted again whenever those records change. */
     val sees: StateFlow<List<SeesLine>> = tablesChanged()
@@ -155,7 +159,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                 updateAnswer {
                     when (e.code) {
                         "cancelled" -> it.copy(content = content, note = stopped())
-                        else -> it.copy(content = content, note = CoachApi.message(e), err = content.isEmpty())
+                        else -> it.copy(content = content, note = CoachApi.message(e), err = content.isEmpty(), limit = e.atLimit)
                     }
                 }
             } finally {
@@ -205,7 +209,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                 when (e.code) {
                     "cancelled" -> null
                     "invalid_json", "empty_completion" -> PlanDraft.Failed(tr("AI 返回的格式不对，再试一次。", "The AI's answer was in the wrong format. Try again.", "La risposta dell'IA era nel formato sbagliato. Riprova."))
-                    else -> PlanDraft.Failed(CoachApi.message(e))
+                    else -> PlanDraft.Failed(CoachApi.message(e), e.atLimit)
                 }
             }
             if (planAbort === stop) {

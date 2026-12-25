@@ -10,10 +10,11 @@ import java.io.File
 
 /**
  * One message of the coach chat. [note] is said under an answer (stopped, cut short, why it failed);
- * [err] marks an answer that failed with no words, which is shown but never kept or sent again.
+ * [err] marks an answer that failed with no words, which is shown but never kept or sent again;
+ * [limit]: it failed at ChatGPT's usage limit ([CoachApi.CoachError.atLimit]).
  */
 @Serializable
-data class ChatMessage(val role: String, val content: String, val note: String? = null, val err: Boolean = false) {
+data class ChatMessage(val role: String, val content: String, val note: String? = null, val err: Boolean = false, val limit: Boolean = false) {
     val fromUser: Boolean get() = role == USER
 
     companion object {

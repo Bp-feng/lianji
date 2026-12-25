@@ -49,6 +49,7 @@ import com.gymlog.app.data.ai.CoachApi
 import com.gymlog.app.data.sync.SyncConfig
 import com.gymlog.app.data.sync.SyncManager
 import com.gymlog.app.data.tr
+import com.gymlog.app.ui.chatgpt.ChatGptSection
 import com.gymlog.app.ui.common.AccentPill
 import com.gymlog.app.ui.common.LianjiField
 import com.gymlog.app.ui.common.ListRow
@@ -67,7 +68,11 @@ internal fun aiSummary(setup: AiSetup?, signedIn: Boolean, server: Boolean = Syn
     return when (prefs.modeFor(signedIn, server)) {
         AiMode.OFF -> tr("关闭", "Off", "Disattivata")
         AiMode.SERVER -> tr("练迹服务器", "Lianji server", "Server di Lianji")
-        AiMode.OWN_KEY -> prefs.provider.short + tr(" · 自己的 Key", " · own key", " · tua chiave")
+        AiMode.OWN_KEY -> when {
+            prefs.notAgreed() != null -> tr("还没选公司", "No company picked", "Nessuna azienda scelta")
+            prefs.provider == AiProvider.CHATGPT -> tr("ChatGPT · 会员额度", "ChatGPT · your plan", "ChatGPT · tuo piano")
+            else -> prefs.provider.short + tr(" · 自己的 Key", " · own key", " · tua chiave")
+        }
     }
 }
 
@@ -75,13 +80,15 @@ private fun AiProvider.where(): String = when (this) {
     AiProvider.DEEPSEEK -> tr("中国公司，数据在中国处理", "A Chinese company; data handled in China", "Azienda cinese; dati trattati in Cina")
     AiProvider.CLAUDE -> tr("美国公司 Anthropic", "Anthropic, a US company", "Anthropic, azienda statunitense")
     AiProvider.OPENROUTER -> tr("美国公司，再转给型号所属的公司", "A US company that passes it on to the model's company", "Azienda statunitense che inoltra all'azienda del modello")
+    AiProvider.CHATGPT -> tr("美国公司 OpenAI。登录会员账号，不用 Key", "OpenAI, a US company. Sign in, no key needed", "OpenAI, azienda statunitense. Accedi con il tuo piano, senza chiave")
 }
 
-/** Where to make a key (the keys page where the site has one we could check; DeepSeek's platform's front page). */
-private fun AiProvider.keyPage(): String = when (this) {
+/** Where to make a key (the keys page where the site has one we could check; DeepSeek's platform's front page). ChatGPT has none: it is signed in to. */
+private fun AiProvider.keyPage(): String? = when (this) {
     AiProvider.DEEPSEEK -> "https://platform.deepseek.com/"
     AiProvider.CLAUDE -> "https://platform.claude.com/settings/keys"
     AiProvider.OPENROUTER -> "https://openrouter.ai/settings/keys"
+    AiProvider.CHATGPT -> null
 }
 
 private val CLAUDE_MODELS = listOf(
@@ -91,8 +98,9 @@ private val CLAUDE_MODELS = listOf(
 )
 
 /**
- * Settings → AI: off, the 练迹 server, or the user's own key (company, key, model, daily limit, consent).
- * A build without a server (SyncConfig.enabled false, as from the published code) has only off and own key.
+ * Settings → AI: off, the 练迹 server, or the user's own account with an AI company (which one, a key or for ChatGPT a
+ * sign-in, model, daily limit, consent). A build without a server (SyncConfig.enabled false, as from the published code)
+ * has only off and the user's own.
  */
 @Composable
 internal fun AiSettingsPage() {
@@ -112,13 +120,13 @@ internal fun AiSettingsPage() {
     Section(
         title = tr("AI 用哪里", "Where the AI runs", "Dove funziona l'IA"),
         footer = if (server) tr(
-            "用自己的 Key 时，手机直接连到你选的 AI 公司，费用记在你自己的账户上，不经过练迹的服务器，也不用登录。",
-            "With your own key, the phone talks straight to the AI company you pick and the cost goes on your own account: nothing passes through the Lianji server, and no sign-in is needed.",
-            "Con la tua chiave, il telefono si collega direttamente all'azienda IA che scegli e il costo va sul tuo account: niente passa dal server di Lianji e non serve accedere.",
+            "用自己的 ChatGPT 或 Key 时，手机直接连到你选的 AI 公司，算在你的 ChatGPT 会员额度里，或记在你自己的账户上。不经过练迹的服务器，也不用练迹账号。",
+            "With your own ChatGPT or key, the phone talks straight to the AI company you pick, on your ChatGPT plan or at the cost of your own account. Nothing passes through the Lianji server, and no Lianji account is needed.",
+            "Con il tuo ChatGPT o la tua chiave, il telefono si collega direttamente all'azienda IA che scegli, usando il tuo piano ChatGPT o a spese del tuo account. Niente passa dal server di Lianji e non serve un account Lianji.",
         ) else tr(
-            "用自己的 Key 时，手机直接连到你选的 AI 公司，费用记在你自己的账户上。",
-            "With your own key, the phone talks straight to the AI company you pick and the cost goes on your own account.",
-            "Con la tua chiave, il telefono si collega direttamente all'azienda IA che scegli e il costo va sul tuo account.",
+            "手机直接连到你选的 AI 公司，算在你的 ChatGPT 会员额度里，或记在你自己的账户上。",
+            "The phone talks straight to the AI company you pick, on your ChatGPT plan or at the cost of your own account.",
+            "Il telefono si collega direttamente all'azienda IA che scegli, usando il tuo piano ChatGPT o a spese del tuo account.",
         ),
     ) {
         val rows = listOfNotNull(
@@ -126,54 +134,64 @@ internal fun AiSettingsPage() {
             if (!server) null else AiMode.SERVER to (tr("练迹服务器", "Lianji server", "Server di Lianji") to
                 tr("登录后由练迹的服务器替你问 AI", "Signed in, the Lianji server asks the AI for you", "Con l'accesso, il server di Lianji chiede all'IA per te") +
                 if (sync.signedIn) "" else tr(" · 现在没登录", " · signed out now", " · ora non hai effettuato l'accesso")),
-            AiMode.OWN_KEY to (tr("自己的 Key", "Your own key", "La tua chiave") to
-                tr("DeepSeek、Claude 或 OpenRouter 的 Key", "A DeepSeek, Claude or OpenRouter key", "Una chiave DeepSeek, Claude o OpenRouter")),
+            AiMode.OWN_KEY to (tr("自己的 ChatGPT 或 Key", "Your own ChatGPT or key", "Il tuo ChatGPT o la tua chiave") to
+                tr("用 ChatGPT 会员登录，或填 DeepSeek、Claude、OpenRouter 的 Key", "Sign in with your ChatGPT plan, or add a DeepSeek, Claude or OpenRouter key", "Accedi con il tuo piano ChatGPT, o aggiungi una chiave DeepSeek, Claude o OpenRouter")),
         )
         rows.forEachIndexed { i, (m, text) ->
             ListRow(
                 text.first, subtitle = text.second, divider = i > 0,
-                onClick = {
-                    if (m == AiMode.OWN_KEY && prefs.provider.id !in prefs.consented) asking = prefs.provider
-                    else AiState.update(context) { it.copy(mode = m) }
-                },
+                onClick = { AiState.update(context) { it.copy(mode = m) } },
                 trailing = { if (mode == m) PickedMark() },
             )
         }
     }
 
     if (mode == AiMode.OWN_KEY) {
-        Section(title = tr("AI 公司", "AI company", "Azienda IA")) {
+        // Nothing is sent to a company before the user has picked it here and agreed.
+        val agreed = prefs.provider.id in prefs.consented
+        Section(
+            title = tr("AI 公司", "AI company", "Azienda IA"),
+            footer = if (agreed) null else tr(
+                "选一家。用之前会先告诉你发哪些数据，你同意了才发。",
+                "Pick one. First you'll see what would be sent, and nothing is sent until you agree.",
+                "Scegline una. Prima vedrai quali dati verrebbero inviati, e nulla parte finché non accetti.",
+            ),
+        ) {
             AiProvider.entries.forEachIndexed { i, p ->
                 ListRow(
                     p.label, subtitle = p.where(), divider = i > 0,
                     onClick = { pick(p) },
-                    trailing = { if (prefs.provider == p) PickedMark() },
+                    trailing = { if (agreed && prefs.provider == p) PickedMark() },
                 )
             }
         }
-        KeySection(prefs.provider, prefs.model, stored = setup?.withKey?.contains(prefs.provider) == true)
-        when (prefs.provider) {
-            AiProvider.CLAUDE -> Section(
-                title = tr("型号", "Model", "Modello"),
-                footer = tr(
-                    "Opus 最强也最贵；Sonnet、Haiku 更便宜、更快。",
-                    "Opus is the strongest and the dearest; Sonnet and Haiku cost less and answer faster.",
-                    "Opus è il più forte e il più caro; Sonnet e Haiku costano meno e rispondono più in fretta.",
-                ),
-            ) {
-                CLAUDE_MODELS.forEachIndexed { i, (id, name) ->
-                    ListRow(
-                        name, divider = i > 0,
-                        onClick = { AiState.update(context) { it.copy(claudeModel = id) } },
-                        trailing = { if (prefs.claudeModel == id) PickedMark() },
-                    )
+        val stored = setup?.withKey?.contains(prefs.provider) == true
+        if (prefs.provider == AiProvider.CHATGPT) ChatGptSection(setup ?: AiSetup(), picked = { PickedMark() })
+        else if (agreed || stored) KeySection(prefs.provider, prefs.model, stored)
+        if (agreed) {
+            when (prefs.provider) {
+                AiProvider.CLAUDE -> Section(
+                    title = tr("型号", "Model", "Modello"),
+                    footer = tr(
+                        "Opus 最强也最贵；Sonnet、Haiku 更便宜、更快。",
+                        "Opus is the strongest and the dearest; Sonnet and Haiku cost less and answer faster.",
+                        "Opus è il più forte e il più caro; Sonnet e Haiku costano meno e rispondono più in fretta.",
+                    ),
+                ) {
+                    CLAUDE_MODELS.forEachIndexed { i, (id, name) ->
+                        ListRow(
+                            name, divider = i > 0,
+                            onClick = { AiState.update(context) { it.copy(claudeModel = id) } },
+                            trailing = { if (prefs.claudeModel == id) PickedMark() },
+                        )
+                    }
+                    if (CLAUDE_MODELS.none { it.first == prefs.claudeModel }) ListRow(prefs.claudeModel, divider = true, trailing = { PickedMark() })
                 }
-                if (CLAUDE_MODELS.none { it.first == prefs.claudeModel }) ListRow(prefs.claudeModel, divider = true, trailing = { PickedMark() })
+                AiProvider.OPENROUTER -> OpenRouterModel(prefs.openRouterModel)
+                AiProvider.DEEPSEEK, AiProvider.CHATGPT -> {}
             }
-            AiProvider.OPENROUTER -> OpenRouterModel(prefs.openRouterModel)
-            AiProvider.DEEPSEEK -> {}
+            DailyLimit(prefs)
         }
-        DailyLimit(prefs)
     }
 
     val agreed = AiProvider.entries.filter { it.id in prefs.consented }
@@ -271,18 +289,20 @@ private fun KeySection(p: AiProvider, model: String, stored: Boolean) {
                 )
             }
         }
-        ListRow(
-            tr("去申请 Key", "Get a key", "Ottieni una chiave"),
-            subtitle = p.keyPage().removePrefix("https://").removeSuffix("/"),
-            divider = true,
-            onClick = {
-                try {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, p.keyPage().toUri()))
-                } catch (_: ActivityNotFoundException) {
-                }
-            },
-            trailing = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = c.label3, modifier = Modifier.size(18.dp)) },
-        )
+        p.keyPage()?.let { page ->
+            ListRow(
+                tr("去申请 Key", "Get a key", "Ottieni una chiave"),
+                subtitle = page.removePrefix("https://").removeSuffix("/"),
+                divider = true,
+                onClick = {
+                    try {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, page.toUri()))
+                    } catch (_: ActivityNotFoundException) {
+                    }
+                },
+                trailing = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = c.label3, modifier = Modifier.size(18.dp)) },
+            )
+        }
     }
 
     if (confirmDelete) {
@@ -328,7 +348,7 @@ private fun OpenRouterModel(model: String) {
     }
 }
 
-/** Requests a day with the own key: − n +, in steps of 5; 0 = no limit. */
+/** Requests a day with the own key or ChatGPT plan: − n +, in steps of 5; 0 = no limit. */
 @Composable
 private fun DailyLimit(prefs: AiPrefs) {
     val context = LocalContext.current
@@ -338,9 +358,9 @@ private fun DailyLimit(prefs: AiPrefs) {
     Section(
         title = tr("每天上限", "Daily limit", "Limite giornaliero"),
         footer = tr(
-            "只算用自己的 Key 发出的请求：每次提问、周点评、排计划、估算食物各算一次，发出就算；没连上网不算，格式不对自动重问的那次也算。第二天重新计。0 = 不限，最多 200。今天已用 $used 次。",
-            "Only requests with your own key count: each question, weekly review, plan and food estimate is one, counted when sent. One that found no connection doesn't count; asking again by itself after an answer in the wrong format does. The count starts again each day. 0 = no limit, at most 200. Used today: $used.",
-            "Contano solo le richieste con la tua chiave: ogni domanda, analisi settimanale, piano e stima del cibo vale una, contata all'invio. Una senza connessione non conta; quella rifatta da sola dopo una risposta nel formato sbagliato sì. Il conto riparte ogni giorno. 0 = nessun limite, massimo 200. Usate oggi: $used.",
+            "只算用自己的 ChatGPT 或 Key 发出的请求：每次提问、周点评、排计划、估算食物各算一次，发出就算；没连上网不算，格式不对自动重问的那次也算。第二天重新计。0 = 不限，最多 200。今天已用 $used 次。",
+            "Only requests with your own ChatGPT or key count: each question, weekly review, plan and food estimate is one, counted when sent. One that found no connection doesn't count; asking again by itself after an answer in the wrong format does. The count starts again each day. 0 = no limit, at most 200. Used today: $used.",
+            "Contano solo le richieste con il tuo ChatGPT o la tua chiave: ogni domanda, analisi settimanale, piano e stima del cibo vale una, contata all'invio. Una senza connessione non conta; quella rifatta da sola dopo una risposta nel formato sbagliato sì. Il conto riparte ogni giorno. 0 = nessun limite, massimo 200. Usate oggi: $used.",
         ),
     ) {
         Row(
@@ -382,13 +402,22 @@ private fun ConsentDialog(p: AiProvider, onAgree: () -> Unit, onCancel: () -> Un
             "OpenRouter is a US company with its servers in the US. It passes what you send to the company of the model you pick (possibly in another country). OpenRouter doesn't train on it, but some model companies may.",
             "OpenRouter è un'azienda statunitense con server negli USA. Inoltra ciò che invii all'azienda del modello scelto (forse in un altro paese). OpenRouter non lo usa per addestrare, ma alcune aziende dei modelli potrebbero.",
         )
+        AiProvider.CHATGPT -> tr(
+            "ChatGPT 属于美国公司 OpenAI。你用自己的 ChatGPT 账号登录，OpenAI 知道这些内容是你发的；登录时还会带上一个随机编号，代表这台手机上的练迹。练迹只知道你的账号邮箱，看不到你在 ChatGPT 里的聊天。\n\nOpenAI 没有写明，这样发过去的内容会不会用来训练模型，也没写明 ChatGPT「设置 → 数据管理」里「为所有人改进模型」的开关管不管它。介意的话，先把那个开关关掉。",
+            "ChatGPT belongs to OpenAI, a US company. You sign in with your own ChatGPT account, so OpenAI knows this comes from you; the sign-in also carries a random number that stands for Lianji on this phone. Lianji only learns your account's e-mail address and can't see your chats in ChatGPT.\n\nOpenAI doesn't say whether what is sent this way is used to train models, nor whether “Improve the model for everyone” in ChatGPT's Settings → Data controls applies to it. If you mind, turn that switch off first.",
+            "ChatGPT appartiene a OpenAI, azienda statunitense. Accedi con il tuo account ChatGPT, quindi OpenAI sa che i dati vengono da te; l'accesso porta anche un numero casuale che indica Lianji su questo telefono. Lianji conosce solo l'e-mail del tuo account e non vede le tue chat in ChatGPT.\n\nOpenAI non dice se ciò che viene inviato così serve ad addestrare i modelli, né se vale anche qui l'opzione “Improve the model for everyone” in ChatGPT, Settings → Data controls. Se ti dà fastidio, disattivala prima.",
+        )
     }
     val sent = tr(
         "每次用 AI，会把这些发过去：你的资料（身高、年龄、目标、伤病、器材等）、最近 5 周的训练明细和 12 周的每周汇总、主要动作的估算 1RM、最近 15 条身体数据、最近 7 天的饮食和估算的消耗；还有你的提问和最近几轮对话。排计划时加上最近一次 AI 周点评（10 天内的），拍照估算时还有那张照片。",
         "Each time you use the AI, this is sent: your profile (height, age, goals, injuries, equipment and so on), the last 5 weeks of training in detail and 12 weeks of weekly totals, estimated 1RMs of the main lifts, your last 15 body entries, the last 7 days of food and the energy estimates; and your question with the last few turns of the chat. A plan also sends the latest AI weekly review, if it is from the last 10 days; a food photo sends that photo.",
         "Ogni volta che usi l'IA viene inviato: il tuo profilo (altezza, età, obiettivi, infortuni, attrezzatura ecc.), le ultime 5 settimane di allenamento in dettaglio e 12 settimane di totali settimanali, gli 1RM stimati degli esercizi principali, le ultime 15 misure del corpo, gli ultimi 7 giorni di alimentazione con le stime di consumo; e la tua domanda con gli ultimi scambi della chat. Un piano invia anche l'ultima analisi settimanale dell'IA, se è degli ultimi 10 giorni; una foto del cibo invia quella foto.",
     )
-    val notSent = tr(
+    val notSent = if (p == AiProvider.CHATGPT) tr(
+        "不会发：你的练迹账号和手机的信息。",
+        "Not sent: your Lianji account or anything about your phone.",
+        "Non vengono inviati: il tuo account Lianji o dati del telefono.",
+    ) else tr(
         "不会发：你的练迹账号、邮箱和手机的信息。",
         "Not sent: your Lianji account, e-mail address or anything about your phone.",
         "Non vengono inviati: il tuo account Lianji, l'indirizzo e-mail o dati del telefono.",
@@ -403,7 +432,7 @@ private fun ConsentDialog(p: AiProvider, onAgree: () -> Unit, onCancel: () -> Un
         title = { Text(tr("把数据发给 ${p.short}？", "Send your data to ${p.short}?", "Inviare i tuoi dati a ${p.short}?")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                listOf(company, sent, notSent, kept).forEach { Text(it, color = c.label, fontSize = 15.sp, lineHeight = 21.sp) }
+                (company.split("\n\n") + sent + notSent + kept).forEach { Text(it, color = c.label, fontSize = 15.sp, lineHeight = 21.sp) }
             }
         },
         confirmButton = { TextButton(onClick = onAgree) { Text(tr("同意并使用", "Agree and use it", "Accetta e usa")) } },

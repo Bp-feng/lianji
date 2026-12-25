@@ -5,7 +5,7 @@ import com.gymlog.app.data.sync.DataSpace
 import com.gymlog.app.data.sync.dataSpace
 import java.time.LocalDate
 
-/** Where the AI runs: off, the 练迹 coach function (signed in, its owner's key), or the user's own key from the phone. */
+/** Where the AI runs: off, the 练迹 coach function (signed in, its owner's key), or the user's own key or ChatGPT plan from the phone. */
 enum class AiMode(val id: String) {
     OFF("off"), SERVER("server"), OWN_KEY("own");
 
@@ -14,11 +14,12 @@ enum class AiMode(val id: String) {
     }
 }
 
-/** An AI company the phone can ask with the user's own key. [country] is where it keeps what it is sent. */
+/** An AI company the phone can ask itself: with the user's own key, or for ChatGPT with their sign-in, on the plan they have there. */
 enum class AiProvider(val id: String, val label: String) {
     DEEPSEEK("deepseek", "DeepSeek"),
     CLAUDE("claude", "Claude (Anthropic)"),
-    OPENROUTER("openrouter", "OpenRouter");
+    OPENROUTER("openrouter", "OpenRouter"),
+    CHATGPT("chatgpt", "ChatGPT");
 
     companion object {
         fun of(id: String?) = entries.firstOrNull { it.id == id }
@@ -36,6 +37,8 @@ data class AiPrefs(
     val provider: AiProvider = AiProvider.DEEPSEEK,
     val claudeModel: String = DEFAULT_CLAUDE_MODEL,
     val openRouterModel: String = DEFAULT_OPENROUTER_MODEL,
+    /** One of the models of the user's plan; "" for the first of them ([ChatGptAccount.model]). */
+    val chatGptModel: String = "",
     /** Requests a day in the own-key mode; 0 = no limit. */
     val dailyLimit: Int = DEFAULT_DAILY_LIMIT,
     /** Companies (ids) the user agreed to send their data to, after the consent sheet. */
@@ -60,11 +63,19 @@ data class AiPrefs(
         else -> "set_up_ai"
     }
 
+    /** Why nothing may be sent to [provider], as an error code: the user hasn't agreed to it yet, or hasn't picked any company so far. */
+    fun notAgreed(): String? = when {
+        provider.id in consented -> null
+        consented.isEmpty() -> "set_up_ai"
+        else -> "no_consent"
+    }
+
     /** The model asked in the own-key mode ("" for DeepSeek, whose model goes by the tier). */
     val model: String
         get() = when (provider) {
             AiProvider.CLAUDE -> claudeModel
             AiProvider.OPENROUTER -> openRouterModel
+            AiProvider.CHATGPT -> chatGptModel
             AiProvider.DEEPSEEK -> ""
         }
 
@@ -111,6 +122,7 @@ internal class SharedAiPrefs(context: Context, private val space: DataSpace = co
         provider = AiProvider.of(sp.getString("provider", null)) ?: AiProvider.DEEPSEEK,
         claudeModel = sp.getString("claude_model", null)?.takeIf { it.isNotBlank() } ?: AiPrefs.DEFAULT_CLAUDE_MODEL,
         openRouterModel = sp.getString("openrouter_model", null)?.takeIf { it.isNotBlank() } ?: AiPrefs.DEFAULT_OPENROUTER_MODEL,
+        chatGptModel = sp.getString("chatgpt_model", null).orEmpty(),
         dailyLimit = AiPrefs.clampLimit(sp.getInt("daily_limit", AiPrefs.DEFAULT_DAILY_LIMIT)),
         consented = sp.getStringSet("consented", emptySet()).orEmpty().toSet(),
         usedOn = sp.getString("used_on", null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
@@ -124,6 +136,7 @@ internal class SharedAiPrefs(context: Context, private val space: DataSpace = co
             .putString("provider", prefs.provider.id)
             .putString("claude_model", prefs.claudeModel)
             .putString("openrouter_model", prefs.openRouterModel)
+            .putString("chatgpt_model", prefs.chatGptModel)
             .putInt("daily_limit", AiPrefs.clampLimit(prefs.dailyLimit))
             .putStringSet("consented", prefs.consented)
             .putString("used_on", prefs.usedOn?.toString())

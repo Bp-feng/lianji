@@ -1,5 +1,7 @@
 package com.gymlog.app.ui.coach
 
+import com.gymlog.app.ui.chatgpt.ManageUsage
+import com.gymlog.app.ui.chatgpt.OnChatGptPlan
 import com.gymlog.app.ui.common.Chip
 import com.gymlog.app.ui.common.PageDialog
 import com.gymlog.app.ui.common.Tints
@@ -101,6 +103,7 @@ fun CoachScreen(
     val plan by vm.plan.collectAsState()
     val aiBlocked by vm.aiBlocked.collectAsState()
     val canAsk = aiBlocked == null
+    val onChatGptPlan by vm.onChatGptPlan.collectAsState()
     val sees by vm.sees.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     var input by rememberSaveable { mutableStateOf("") }
@@ -170,6 +173,7 @@ fun CoachScreen(
                     style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp),
                 )
             }
+            if (onChatGptPlan) OnChatGptPlan(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 6.dp))
             Composer(
                 input = input,
                 onInput = { input = it },
@@ -203,10 +207,11 @@ fun CoachScreen(
                 }
                 Text(
                     tr(
-                        "每次提问都会把这些记录的摘要一起发给 AI，所以它的建议是基于你的真实数据。AI 通过你自己的 API 密钥（DeepSeek 或 Claude）调用，按用量计费。",
-                        "Each question goes to the AI with a summary of these records, so its advice is based on your real data. It runs on your own API key (DeepSeek or Claude) and is charged by use.",
-                        "Ogni domanda va all'IA con un riepilogo di questi dati, così i consigli si basano sui tuoi dati reali. Usa la tua chiave API (DeepSeek o Claude) e si paga in base all'uso.",
-                    ),
+                        "每次提问都会把这些记录的摘要一起发给 AI，所以它的建议是基于你的真实数据。",
+                        "Each question goes to the AI with a summary of these records, so its advice is based on your real data.",
+                        "Ogni domanda va all'IA con un riepilogo di questi dati, così i consigli si basano sui tuoi dati reali.",
+                    ) + if (onChatGptPlan) tr("AI 用的是你的 ChatGPT 会员额度。", " It runs on your ChatGPT plan.", " Usa il tuo piano ChatGPT.")
+                    else tr("用自己的 Key 时，AI 公司按用量向你收费。", " With your own key, the AI company charges you by use.", " Con la tua chiave, l'azienda IA ti fa pagare in base all'uso."),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -274,6 +279,7 @@ private fun Bubble(m: ChatMessage, writing: Boolean) {
                     color = if (m.err) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            if (m.limit) ManageUsage()
         }
     }
 }
@@ -366,7 +372,12 @@ private fun PlanDialog(draft: PlanDraft, onSave: () -> Unit, onAgain: () -> Unit
                         Text(draft.message, color = MaterialTheme.colorScheme.error)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                             TextButton(onClick = onClose) { Text(tr("关闭", "Close", "Chiudi")) }
-                            Button(onClick = onAgain) { Text(tr("重新生成", "Plan again", "Ripianifica")) }
+                            if (draft.limit) {
+                                SoftButton(onClick = onAgain) { Text(tr("重新生成", "Plan again", "Ripianifica")) }
+                                ManageUsage()
+                            } else {
+                                Button(onClick = onAgain) { Text(tr("重新生成", "Plan again", "Ripianifica")) }
+                            }
                         }
                     }
                     is PlanDraft.Ready -> {

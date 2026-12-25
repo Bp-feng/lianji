@@ -113,8 +113,9 @@ class AiCallsTest {
         delta("""{"content":"很好。"}""", finish) + "data: [DONE]\n\n"
 
     // The calls as the debug builds' test server gets them (DirectAi.callFor): the companies' own paths.
-    private val deepSeek get() = DirectAi.callFor(AiProvider.DEEPSEEK, base)
-    private val openRouter get() = DirectAi.callFor(AiProvider.OPENROUTER, base)
+    private val deepSeek get() = callFor(AiProvider.DEEPSEEK, base)
+    private val openRouter get() = callFor(AiProvider.OPENROUTER, base)
+    private fun callFor(p: AiProvider, base: String) = DirectAi.callFor(p, base) { error("not ChatGPT") }
     private val question = listOf(AiTurn("user", "看看我的卧推"), AiTurn("assistant", "好"), AiTurn("user", "继续"))
 
     private fun ask(call: AiCall, req: AiRequest, model: String = "", abort: CoachApi.Abort? = null, texts: MutableList<String>? = null): String =
@@ -128,6 +129,25 @@ class AiCallsTest {
         }
         fail("no CoachError")
         throw AssertionError()
+    }
+
+    @Test
+    fun `no company is told about the phone`() {
+        answer = { _, ex -> reply(ex, 400, "{}") }
+        for (p in AiProvider.entries - AiProvider.CHATGPT) {
+            seen.clear()
+            failure { ask(callFor(p, base), AiRequest(question), model = "claude-opus-5-5") }
+            failure { callFor(p, base).check("test-key", "claude-opus-5-5") }
+            assertEquals(2, seen.size)
+            for (s in seen) {
+                val said = "$p: ${s.headers}"
+                // Android's own User-Agent names the phone's model and system.
+                assertTrue(said, s.headers["user-agent"].orEmpty().let { it == USER_AGENT || (p == AiProvider.CLAUDE && it.startsWith("AnthropicClientImpl/Java ")) })
+                // The Anthropic SDK has headers of its own for the system and the processor.
+                assertEquals(said, emptySet<String>(), listOf("os", "os-version", "arch").mapNotNull { s.headers["x-stainless-$it"] }.toSet() - "unknown")
+                assertFalse(said, s.headers.values.any { System.getProperty("os.version")!! in it })
+            }
+        }
     }
 
     @Test
@@ -234,8 +254,8 @@ class AiCallsTest {
         answer = { _, ex -> stream(ex, cut(delta("""{"content":"卧"}""") + """data: {"error":{"code":502,"message":"provider down"},"choices":[{"index":0,"delta":{"content":""},"finish_reason":"error"}]}""" + "\n\n")) }
         assertEquals("upstream_error", failure { ask(openRouter, AiRequest(question), model = "openrouter/auto") }.code)
         // Nothing listening: nothing was sent.
-        for (p in AiProvider.entries) {
-            val e = failure { ask(DirectAi.callFor(p, "http://127.0.0.1:1"), AiRequest(question), model = "claude-opus-5-5") }
+        for (p in AiProvider.entries - AiProvider.CHATGPT) { // which has a test of its own: ChatGptCallTest
+            val e = failure { ask(callFor(p, "http://127.0.0.1:1"), AiRequest(question), model = "claude-opus-5-5") }
             assertEquals("$p", "unreachable" to "网络连不上，检查一下网络再试。", e.code to CoachApi.message(e))
         }
     }
@@ -244,16 +264,16 @@ class AiCallsTest {
     fun `a reply that breaks off halfway is an error the screens know`() {
         // The view models catch only CoachError: anything else would end the app.
         HangsUp(HangsUp.halfway("401 Unauthorized", """{"error":{"mess""")).use { s ->
-            val call = DirectAi.callFor(AiProvider.DEEPSEEK, s.url)
+            val call = callFor(AiProvider.DEEPSEEK, s.url)
             assertEquals("key_rejected", failure { ask(call, AiRequest(question)) }.code) // its status still says why
             assertEquals("key_rejected", failure { call.check("test-key", "") }.code)
         }
         HangsUp(HangsUp.halfway("200 OK", """{"is_available":""")).use { s ->
-            assertEquals("network", failure { DirectAi.callFor(AiProvider.DEEPSEEK, s.url).check("test-key", "") }.code)
+            assertEquals("network", failure { callFor(AiProvider.DEEPSEEK, s.url).check("test-key", "") }.code)
         }
         HangsUp(HangsUp.halfway("200 OK", delta("""{"content":"卧推"}"""))).use { s ->
             val texts = mutableListOf<String>()
-            val e = failure { ask(DirectAi.callFor(AiProvider.OPENROUTER, s.url), AiRequest(question), model = "openrouter/auto", texts = texts) }
+            val e = failure { ask(callFor(AiProvider.OPENROUTER, s.url), AiRequest(question), model = "openrouter/auto", texts = texts) }
             assertEquals("network" to listOf("卧推"), e.code to texts) // the words that came were shown
         }
     }
@@ -323,7 +343,7 @@ class AiCallsTest {
             ev("message_delta", """{"type":"message_delta","delta":{"stop_reason":"$stop","stop_sequence":null},"usage":{"output_tokens":5}}""") +
             ev("message_stop", """{"type":"message_stop"}""")
 
-    private val claude get() = DirectAi.callFor(AiProvider.CLAUDE, base)
+    private val claude get() = callFor(AiProvider.CLAUDE, base)
 
     @Test
     fun `Claude is asked through the SDK as the coach function asks it`() {

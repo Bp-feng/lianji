@@ -1,5 +1,6 @@
 package com.gymlog.app.data.ai
 
+import com.gymlog.app.BuildConfig
 import com.gymlog.app.data.ai.CoachApi.CoachError
 import com.gymlog.app.data.core.AiTurn
 import kotlinx.serialization.json.Json
@@ -26,7 +27,7 @@ import java.net.URL
  */
 data class AiRequest(val turns: List<AiTurn>, val images: List<String> = emptyList(), val tier: String = "default", val json: Boolean = false)
 
-/** Asking one AI company with the user's own key, straight from the phone. Blocking: call from Dispatchers.IO. */
+/** Asking one AI company with the user's own key or sign-in, straight from the phone. Blocking: call from Dispatchers.IO. */
 interface AiCall {
     /**
      * Streams the answer and returns all of it: [onText] sees the answer so far, [stopped] is checked
@@ -41,6 +42,33 @@ interface AiCall {
     fun check(key: String, model: String)
 }
 
+/** Who is asking. Left alone, Android names the phone's model and system here, and the user is told that isn't sent. */
+internal const val USER_AGENT = "Lianji/${BuildConfig.VERSION_NAME}"
+
+/** A request to [to] with [key], sending [body] for an answer that streams or, without one, asking for what is there. */
+internal fun connect(to: String, key: String, provider: AiProvider, body: JsonObject?, stopped: () -> Boolean, abort: CoachApi.Abort?): HttpURLConnection = try {
+    (URL(to).openConnection() as HttpURLConnection).apply {
+        abort?.attach(this)
+        connectTimeout = 15_000
+        readTimeout = 180_000 // deep thinking can take a while before the first words
+        setRequestProperty("User-Agent", USER_AGENT)
+        setRequestProperty("Authorization", "Bearer $key")
+        setRequestProperty("Accept", if (body != null) "text/event-stream" else "application/json")
+        if (body != null) {
+            requestMethod = "POST"
+            doOutput = true
+            setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+        }
+    }
+} catch (e: IOException) {
+    // What is written above is only sent once the answer is asked for: nothing has gone out yet.
+    throw if (stopped()) CoachError("cancelled") else CoachError("unreachable", e.message)
+} catch (_: IllegalArgumentException) {
+    // A character in the key can't be sent, such as a line break pasted with it.
+    throw CoachError("key_rejected", provider = provider.label)
+}
+
 /**
  * DeepSeek and OpenRouter: both take OpenAI's chat-completions format and stream server-sent events.
  * DeepSeek is asked as the coach function asks it (viaDeepSeek in supabase/functions/coach/index.ts), with the same
@@ -53,13 +81,13 @@ class ChatCompletionsCall internal constructor(
     private val checkUrl: String,
 ) : AiCall {
     init {
-        require(provider != AiProvider.CLAUDE) { "Claude has its own call" }
+        require(provider == AiProvider.DEEPSEEK || provider == AiProvider.OPENROUTER) { "$provider has its own call" }
     }
 
     override fun ask(req: AiRequest, key: String, model: String, onText: (String) -> Unit, stopped: () -> Boolean, abort: CoachApi.Abort?): String {
         if (stopped()) throw CoachError("cancelled")
         val body = if (provider == AiProvider.DEEPSEEK) deepSeekBody(req) else openRouterBody(req, model)
-        val conn = connect(url, key, abort, stopped, body)
+        val conn = connect(url, key, provider, body, stopped, abort)
         try {
             val code = conn.responseCode
             if (code !in 200..299) {
@@ -79,7 +107,7 @@ class ChatCompletionsCall internal constructor(
 
     override fun check(key: String, model: String) {
         val stopped = { false }
-        val conn = connect(checkUrl, key, null, stopped, null)
+        val conn = connect(checkUrl, key, provider, null, stopped, null)
         try {
             val code = conn.responseCode
             if (code !in 200..299) throw statusError(provider, code, conn.errorText())
@@ -94,28 +122,6 @@ class ChatCompletionsCall internal constructor(
         } finally {
             conn.disconnect()
         }
-    }
-
-    private fun connect(to: String, key: String, abort: CoachApi.Abort?, stopped: () -> Boolean, body: JsonObject?): HttpURLConnection = try {
-        (URL(to).openConnection() as HttpURLConnection).apply {
-            abort?.attach(this)
-            connectTimeout = 15_000
-            readTimeout = 180_000 // deep thinking can take a while before the first words
-            setRequestProperty("Authorization", "Bearer $key")
-            setRequestProperty("Accept", if (body != null) "text/event-stream" else "application/json")
-            if (body != null) {
-                requestMethod = "POST"
-                doOutput = true
-                setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-            }
-        }
-    } catch (e: IOException) {
-        // What is written above is only sent once the answer is asked for: nothing has gone out yet.
-        throw if (stopped()) CoachError("cancelled") else CoachError("unreachable", e.message)
-    } catch (_: IllegalArgumentException) {
-        // A character in the key can't be sent, such as a line break pasted with it.
-        throw CoachError("key_rejected", provider = provider.label)
     }
 
     companion object {

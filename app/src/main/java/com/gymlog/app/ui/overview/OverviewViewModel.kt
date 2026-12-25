@@ -70,7 +70,7 @@ sealed interface Review {
     data object Idle : Review
     data class Writing(val text: String) : Review
     /** [text]: the words it got to, shown but not kept. */
-    data class Failed(val message: String, val text: String = "") : Review
+    data class Failed(val message: String, val text: String = "", val limit: Boolean = false) : Review
 }
 
 /**
@@ -172,7 +172,7 @@ class OverviewViewModel(app: Application) : AndroidViewModel(app) {
                 Review.Idle
             } catch (e: CoachApi.CoachError) {
                 ensureActive() // it failed just as it was stopped
-                Review.Failed(CoachApi.message(e), if (e.code == "refused") "" else soFar)
+                Review.Failed(CoachApi.message(e), if (e.code == "refused") "" else soFar, e.atLimit)
             }
         }
     }

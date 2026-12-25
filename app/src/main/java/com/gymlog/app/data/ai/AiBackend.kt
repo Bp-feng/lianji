@@ -89,7 +89,7 @@ class ServerAi(private val dataKey: String, private val api: CoachApi = CoachApi
 }
 
 /**
- * The user's own key, straight from the phone to their AI company: the coach function's work, done here.
+ * The user's own key (or ChatGPT sign-in), straight from the phone to their AI company: the coach function's work, done here.
  * The prompt is built from this phone's data (CorePrompts, word for word the function's), nothing goes
  * through the 练迹 server, and no sign-in is needed. Before anything is sent: the user must have agreed
  * to send their data to that company, have a key, and have requests left today ([AiPrefs.take]).
@@ -99,7 +99,7 @@ class DirectAi(
     private val keys: KeyVault,
     private val source: suspend (LocalDate) -> CoreSource,
     private val latestReview: suspend () -> String?,
-    private val call: (AiProvider) -> AiCall = ::defaultCall,
+    private val call: (AiProvider) -> AiCall,
     private val now: () -> LocalDate = LocalDate::now,
 ) : AiBackend {
     override suspend fun ask(body: JsonObject, images: List<String>, onText: (String) -> Unit, abort: CoachApi.Abort?): String =
@@ -107,7 +107,7 @@ class DirectAi(
             val settings = prefs.load()
             val provider = settings.provider
             val label = provider.label
-            if (provider.id !in settings.consented) throw CoachError("no_consent", provider = label)
+            settings.notAgreed()?.let { throw CoachError(it, provider = label) }
             val key = keys.load(provider) ?: throw CoachError("no_key", provider = label)
             // The coach function's checks on what it is sent.
             if (images.size > MAX_IMAGES || images.any { it.length > 7_000_000 }) throw CoachError("image_rejected")
@@ -131,7 +131,7 @@ class DirectAi(
             try {
                 stoppable(abort) { stop -> call(provider).ask(req, key, settings.model, onText, { stop.aborted }, stop) }
             } catch (e: CoachError) {
-                if (e.code == "unreachable") synchronized(COUNT_LOCK) { prefs.save(prefs.load().giveBack(day)) }
+                if (e.unsent) synchronized(COUNT_LOCK) { prefs.save(prefs.load().giveBack(day)) }
                 throw e
             }
         }
@@ -146,21 +146,15 @@ class DirectAi(
         internal fun recentReview(review: CoachNote?, now: Instant): String? =
             review?.takeIf { Duration.between(it.createdAt, now) <= REVIEW_AGE }?.text
 
-        fun defaultCall(p: AiProvider): AiCall = callFor(p, null)
-
         /**
-         * The call for [p]; [base] (debug builds only, see [Ai.debugBase]) sends all three companies' requests
-         * to one test server instead, at the same paths.
+         * The call for [p]; [base] (debug builds only, see [Ai.debugBase]) sends every company's requests to one test
+         * server instead, at the same paths. ChatGPT is asked for [account], the one signed in with.
          */
-        fun callFor(p: AiProvider, base: String?): AiCall = when {
-            base == null -> when (p) {
-                AiProvider.DEEPSEEK -> ChatCompletionsCall.deepSeek()
-                AiProvider.CLAUDE -> ClaudeCall()
-                AiProvider.OPENROUTER -> ChatCompletionsCall.openRouter()
-            }
-            p == AiProvider.DEEPSEEK -> ChatCompletionsCall(p, "$base/chat/completions", "$base/user/balance")
-            p == AiProvider.CLAUDE -> ClaudeCall(base)
-            else -> ChatCompletionsCall(p, "$base/api/v1/chat/completions", "$base/api/v1/key")
+        fun callFor(p: AiProvider, base: String?, account: () -> ChatGptAccount): AiCall = when (p) {
+            AiProvider.DEEPSEEK -> if (base == null) ChatCompletionsCall.deepSeek() else ChatCompletionsCall(p, "$base/chat/completions", "$base/user/balance")
+            AiProvider.CLAUDE -> if (base == null) ClaudeCall() else ClaudeCall(base)
+            AiProvider.OPENROUTER -> if (base == null) ChatCompletionsCall.openRouter() else ChatCompletionsCall(p, "$base/api/v1/chat/completions", "$base/api/v1/key")
+            AiProvider.CHATGPT -> if (base == null) ChatGptCall(account()) else ChatGptCall(account(), "$base/v1")
         }
 
         /** The chat's turns as the function's toTurns reads them: only user and assistant turns with words. */
@@ -205,13 +199,13 @@ class Ai(
                 prefs, KeyVault.of(app, space),
                 source = { today -> dao.coreSource(LianjiNames.load(app), today) },
                 latestReview = { DirectAi.recentReview(dao.latestCoachNote(), Instant.now()) },
-                call = { p -> DirectAi.callFor(p, base) },
+                call = { p -> DirectAi.callFor(p, base) { ChatGptAccount.of(app, space) } },
             )
             return Ai(prefs, ServerAi(space.suffix), direct, hasServer = SyncConfig.enabled && !space.restored)
         }
 
         /**
-         * Debug builds only: a test server for all three companies, from the file ai_debug_base.txt in the
+         * Debug builds only: a test server for all the companies, from the file ai_debug_base.txt in the
          * app's private folder (written with adb run-as for the emulator check; cleartext is allowed only to
          * the emulator's host, 10.0.2.2, and only in debug builds). Release builds never read it.
          */

@@ -1,5 +1,6 @@
 package com.gymlog.app.ui.overview
 
+import com.gymlog.app.ui.chatgpt.ManageUsage
 import com.gymlog.app.ui.common.SoftButton
 import com.gymlog.app.ui.theme.LocalLianjiColors
 import com.gymlog.app.ui.common.Tints
@@ -323,6 +324,7 @@ private fun AdviceSection(note: CoachNote?, review: Review, vm: OverviewViewMode
             // What it got to, and why it ended there; the last whole review stays below.
             MarkdownText(failed.text)
             Text(failed.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            if (failed.limit) ManageUsage()
             HorizontalDivider()
         }
         if (note != null) {
@@ -347,7 +349,10 @@ private fun AdviceSection(note: CoachNote?, review: Review, vm: OverviewViewMode
             )
             Button(onClick = vm::writeReview) { Text(tr("生成本周点评", "Write this week's review", "Scrivi l'analisi di questa settimana")) }
         }
-        if (failed != null && failed.text.isEmpty()) Text(failed.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        if (failed != null && failed.text.isEmpty()) {
+            Text(failed.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            if (failed.limit) ManageUsage()
+        }
     }
 }
 

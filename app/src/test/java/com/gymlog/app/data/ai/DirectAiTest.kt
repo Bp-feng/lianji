@@ -27,16 +27,12 @@ import org.junit.Assert.fail
 import org.junit.Test
 import java.io.File
 import java.nio.file.Files
-import java.security.SecureRandom
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.util.Locale
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import javax.crypto.Cipher
-import javax.crypto.KeyGenerator
-import javax.crypto.spec.GCMParameterSpec
 
 /**
  * The own-key mode on the phone (AiBackend.kt, AiSettings.kt, KeyVault.kt): the same task bodies the
@@ -53,25 +49,6 @@ class DirectAiTest {
         override fun load() = prefs
         override fun save(prefs: AiPrefs) {
             this.prefs = prefs
-        }
-    }
-
-    /** AES-GCM with a key in memory: the Keystore's work, for tests on this computer. */
-    private class TestBox : SecretBox {
-        var forgotten = 0
-        override fun forget() {
-            forgotten++
-        }
-        private val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
-        override fun seal(plain: ByteArray): ByteArray {
-            val iv = ByteArray(12).also { SecureRandom().nextBytes(it) }
-            val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, key, GCMParameterSpec(128, iv)) }
-            return byteArrayOf(iv.size.toByte()) + iv + c.doFinal(plain)
-        }
-        override fun open(sealed: ByteArray): ByteArray {
-            val n = sealed[0].toInt()
-            val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, sealed, 1, n)) }
-            return c.doFinal(sealed, 1 + n, sealed.size - 1 - n)
         }
     }
 
@@ -330,7 +307,7 @@ class DirectAiTest {
         assertEquals(30, AiPrefs().dailyLimit)
         assertEquals("claude-opus-5-5", AiPrefs().claudeModel)
         assertEquals("openrouter/auto", AiPrefs().openRouterModel)
-        assertEquals(listOf("", "claude-opus-5-5", "openrouter/auto"), AiProvider.entries.map { AiPrefs(provider = it).model })
+        assertEquals(listOf("", "claude-opus-5-5", "openrouter/auto", ""), AiProvider.entries.map { AiPrefs(provider = it).model })
     }
 
     @Test
@@ -385,7 +362,7 @@ class DirectAiTest {
         assertEquals("ai_off", AiSetup(AiPrefs(mode = AiMode.OFF)).blocker(signedIn = false, server = false))
         val ready = AiSetup(AiPrefs(mode = AiMode.OWN_KEY, consented = setOf("deepseek")), setOf(AiProvider.DEEPSEEK))
         assertNull(ready.blocker(signedIn = false, server = false))
-        assertEquals("在设置里打开 AI：填你自己的 Key。", CoachApi.message("set_up_ai"))
+        assertEquals("在设置里打开 AI：用 ChatGPT 登录，或者填你自己的 Key。", CoachApi.message("set_up_ai"))
     }
 
     @Test
@@ -399,12 +376,22 @@ class DirectAiTest {
         assertEquals("signed_out", server.blocker(signedIn = false))
         assertNull(server.blocker(signedIn = true))
         val own = AiSetup(AiPrefs(mode = AiMode.OWN_KEY, provider = AiProvider.CLAUDE))
-        assertEquals("no_consent", own.blocker(signedIn = true))
+        assertEquals("set_up_ai", own.blocker(signedIn = true)) // no company picked yet
+        assertEquals("no_consent", own.copy(prefs = own.prefs.copy(consented = setOf("deepseek"))).blocker(signedIn = true))
         val agreed = own.copy(prefs = own.prefs.copy(consented = setOf("claude")))
         assertEquals("no_key", agreed.blocker(signedIn = false))
         assertEquals("no_key", agreed.copy(withKey = setOf(AiProvider.DEEPSEEK)).blocker(signedIn = false))
         assertNull(agreed.copy(withKey = setOf(AiProvider.CLAUDE)).blocker(signedIn = false))
-        assertEquals("在设置里打开 AI：登录账号用练迹的服务器，或者填你自己的 Key。", CoachApi.message("signed_out"))
+        assertEquals("在设置里打开 AI：登录账号用练迹的服务器，用 ChatGPT 登录，或者填你自己的 Key。", CoachApi.message("signed_out"))
+        // ChatGPT is signed in to, and has to let the app use the plan.
+        val chatGpt = AiSetup(AiPrefs(mode = AiMode.OWN_KEY, provider = AiProvider.CHATGPT, consented = setOf("chatgpt")), chatGpt = ChatGptProfile(planUse = true))
+        assertEquals("no_key" to false, chatGpt.blocker(signedIn = false) to chatGpt.onChatGptPlan)
+        val inside = chatGpt.copy(withKey = setOf(AiProvider.CHATGPT))
+        assertEquals(null to true, inside.blocker(signedIn = false) to inside.onChatGptPlan)
+        val noPlan = inside.copy(chatGpt = ChatGptProfile(planUse = false))
+        assertEquals("chatgpt_no_plan_use" to false, noPlan.blocker(signedIn = false) to noPlan.onChatGptPlan)
+        assertFalse(inside.copy(prefs = inside.prefs.copy(mode = AiMode.OFF)).onChatGptPlan)
+        assertFalse(agreed.copy(withKey = setOf(AiProvider.CLAUDE)).onChatGptPlan)
     }
 
     @Test

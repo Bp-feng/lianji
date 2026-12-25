@@ -38,9 +38,18 @@ class CoachApi(
 ) {
     /**
      * Why a request failed, with the same codes (and messages) as the web page. [provider] names the
-     * AI company when the user's own key was used, for the messages about their key and credit.
+     * AI company when the user's own key was used, for the messages about their key and credit. [unsent]: the question
+     * never got out to the company, so it isn't one of the day's.
      */
-    class CoachError(val code: String, message: String? = null, val provider: String? = null) : Exception(message ?: code)
+    class CoachError(
+        val code: String,
+        message: String? = null,
+        val provider: String? = null,
+        val unsent: Boolean = code == "unreachable",
+    ) : Exception(message ?: code) {
+        /** Of the user's ChatGPT plan: the place to go is its usage settings. */
+        val atLimit: Boolean get() = code == "chatgpt_limit"
+    }
 
     /**
      * Stops a request from another thread: closes its connection, so a read still waiting for the
@@ -178,7 +187,59 @@ class CoachApi(
                 "Your $provider account is out of credit. Top it up on the $provider website and try again.",
                 "Il credito del tuo account $provider è esaurito. Ricaricalo sul sito di $provider e riprova.",
             )
+            provider == AiProvider.CHATGPT.label -> chatGptMessage(code) ?: commonMessage(code, provider)
             else -> commonMessage(code, provider)
+        }
+
+        /** ChatGPT is signed in to and has a plan, where the others have a key and a balance. Null: nothing of its own to say. */
+        private fun chatGptMessage(code: String?): String? = when (code) {
+            "no_consent" -> tr(
+                "用 ChatGPT 之前，要先在设置里同意把数据发给 OpenAI。",
+                "Before using ChatGPT, agree in Settings to send your data to OpenAI.",
+                "Prima di usare ChatGPT, accetta nelle Impostazioni di inviare i tuoi dati a OpenAI.",
+            )
+            "no_key" -> tr("还没有登录 ChatGPT，到设置里登录。", "You aren't signed in to ChatGPT yet. Sign in in Settings.", "Non hai ancora effettuato l'accesso a ChatGPT. Accedi nelle Impostazioni.")
+            "key_rejected" -> tr(
+                "ChatGPT 没有接受你的登录。到设置里退出，再重新登录。",
+                "ChatGPT didn't accept your sign-in. Sign out in Settings, then sign in again.",
+                "ChatGPT non ha accettato il tuo accesso. Esci nelle Impostazioni e accedi di nuovo.",
+            )
+            "forbidden" -> tr(
+                "OpenAI 拒绝了这个请求，可能是你现在所在的地区不支持。",
+                "OpenAI refused this request. It may not support the region you are in now.",
+                "OpenAI ha rifiutato la richiesta. Forse non supporta la zona in cui ti trovi ora.",
+            )
+            "chatgpt_signed_out" -> tr("ChatGPT 的登录失效了，到设置里重新登录。", "Your ChatGPT sign-in has ended. Sign in again in Settings.", "L'accesso a ChatGPT non è più valido. Accedi di nuovo nelle Impostazioni.")
+            "chatgpt_no_plan_use" -> tr(
+                "你登录了 ChatGPT，但没有允许练迹用你的会员额度。到设置里允许。",
+                "You signed in to ChatGPT but didn't let Lianji use your plan. Allow it in Settings.",
+                "Hai effettuato l'accesso a ChatGPT ma non hai permesso a Lianji di usare il tuo piano. Consentilo nelle Impostazioni.",
+            )
+            "chatgpt_limit" -> tr(
+                "ChatGPT 的额度用到上限了，可能是会员额度，也可能是你给练迹设的上限。可以在 ChatGPT 的用量设置里查看。",
+                "You've reached a ChatGPT usage limit: your plan's, or the one you set for Lianji. See ChatGPT's usage settings.",
+                "Hai raggiunto un limite di utilizzo di ChatGPT: quello del tuo piano o quello che hai impostato per Lianji. Guarda le impostazioni di utilizzo di ChatGPT.",
+            )
+            "chatgpt_not_eligible" -> tr(
+                "这个 ChatGPT 账号不能在别的应用里用会员额度，可能是方案或工作区不支持。",
+                "This ChatGPT account can't use its plan in other apps. Its plan or workspace may not allow it.",
+                "Questo account ChatGPT non può usare il suo piano in altre app. Forse il piano o lo spazio di lavoro non lo permette.",
+            )
+            "chatgpt_not_signed_in" -> tr("登录没有完成，再登录一次。", "The sign-in wasn't completed. Sign in again.", "L'accesso non è stato completato. Accedi di nuovo.")
+            "chatgpt_declined" -> tr("你在 ChatGPT 的页面上没有同意，所以没有登录。", "You didn't agree on ChatGPT's page, so you aren't signed in.", "Non hai accettato sulla pagina di ChatGPT, quindi l'accesso non è avvenuto.")
+            "chatgpt_other_account" -> tr(
+                "你登录的是另一个 ChatGPT 账号，和上次的不一样。要换账号，点“换个账号登录”。",
+                "That is another ChatGPT account than last time. To change accounts, tap “Use another account”.",
+                "È un account ChatGPT diverso dall'ultima volta. Per cambiare account, tocca “Usa un altro account”.",
+            )
+            "chatgpt_clock" -> tr(
+                "手机的时间不对，没法确认登录。在手机设置里打开自动设置时间，再登录一次。",
+                "The phone's clock is wrong, so the sign-in couldn't be checked. Set the time automatically in the phone's settings, then sign in again.",
+                "L'orologio del telefono è sbagliato e l'accesso non si può verificare. Imposta l'ora automatica nelle impostazioni del telefono, poi accedi di nuovo.",
+            )
+            "chatgpt_timeout" -> tr("等了 10 分钟没有等到登录结果，已经停了。要用的话再登录一次。", "No sign-in came within 10 minutes, so the wait has ended. Sign in again if you want to.", "In 10 minuti non è arrivato alcun accesso e l'attesa è finita. Accedi di nuovo se vuoi.")
+            "chatgpt_no_browser" -> tr("没有找到能打开登录页的浏览器。装一个浏览器再试。", "There is no browser to open the sign-in page with. Install one and try again.", "Non c'è un browser per aprire la pagina di accesso. Installane uno e riprova.")
+            else -> null
         }
 
         private fun commonMessage(code: String?, provider: String?): String = when (code) {
@@ -208,7 +269,7 @@ class CoachApi(
                 "L'IA del server è riservata al proprietario. Aggiungi la tua chiave nelle Impostazioni.",
             )
             "ai_off" -> tr("AI 已关闭，可以在设置里打开。", "The AI is turned off. You can turn it on in Settings.", "L'IA è disattivata. Puoi attivarla nelle Impostazioni.")
-            // Only Claude and OpenRouter have a model to pick; DeepSeek's goes by the tier and the server's is its own.
+            // Claude, OpenRouter and ChatGPT have a model to pick; DeepSeek's goes by the tier and the server's is its own.
             "bad_request" -> if (provider != null && provider != AiProvider.DEEPSEEK.label) tr(
                 "$provider 不接受这个请求，看看设置里的型号对不对。",
                 "$provider didn't accept this request. Check the model in Settings.",
@@ -229,14 +290,14 @@ class CoachApi(
                 "Il servizio IA ha rifiutato la richiesta (un controllo dei contenuti, o un limite di spesa sulla chiave).",
             )
             "signed_out" -> tr(
-                "在设置里打开 AI：登录账号用练迹的服务器，或者填你自己的 Key。",
-                "Turn on the AI in Settings: sign in to use the Lianji server, or add your own key.",
-                "Attiva l'IA nelle Impostazioni: accedi per usare il server di Lianji, o aggiungi la tua chiave.",
+                "在设置里打开 AI：登录账号用练迹的服务器，用 ChatGPT 登录，或者填你自己的 Key。",
+                "Turn on the AI in Settings: sign in to use the Lianji server, sign in with ChatGPT, or add your own key.",
+                "Attiva l'IA nelle Impostazioni: accedi per usare il server di Lianji, accedi con ChatGPT, o aggiungi la tua chiave.",
             )
             "set_up_ai" -> tr(
-                "在设置里打开 AI：填你自己的 Key。",
-                "Turn on the AI in Settings with your own key.",
-                "Attiva l'IA nelle Impostazioni con la tua chiave.",
+                "在设置里打开 AI：用 ChatGPT 登录，或者填你自己的 Key。",
+                "Turn on the AI in Settings: sign in with ChatGPT, or add your own key.",
+                "Attiva l'IA nelle Impostazioni: accedi con ChatGPT, o aggiungi la tua chiave.",
             )
             "not_declared" -> tr("AI 功能当前不可用。", "The AI isn't available right now.", "L'IA non è disponibile al momento.")
             "rate_limited" -> tr("请求太频繁或已经用到额度上限，稍后再试。", "Too many requests, or the limit is used up. Try again later.", "Troppe richieste, o il limite è esaurito. Riprova più tardi.")

@@ -1,6 +1,7 @@
 package com.gymlog.app.ui.diet
 
 import com.gymlog.app.data.core.italianSource
+import com.gymlog.app.ui.chatgpt.ManageUsage
 import com.gymlog.app.ui.common.Chip
 import com.gymlog.app.ui.common.SoftButton
 import com.gymlog.app.ui.common.LianjiField
@@ -501,7 +502,10 @@ fun AiEstimateCard(vm: DietViewModel) {
                     )
                     TextButton(onClick = vm::cancelEstimate) { Text(tr("取消", "Cancel", "Annulla")) }
                 }
-                is Estimate.Failed -> Text(e.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                is Estimate.Failed -> {
+                    Text(e.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    if (e.limit) ManageUsage()
+                }
                 is Estimate.Preview -> EstimatePreview(e, meal, vm) {
                     text = ""
                     photo = null
@@ -568,6 +572,7 @@ private fun EstimatePreview(p: Estimate.Preview, meal: String, vm: DietViewModel
             }
         }
         p.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        if (p.limit) ManageUsage()
         if (p.note.isNotEmpty()) Text(p.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (fromLib) {
             Text(
